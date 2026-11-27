@@ -32,6 +32,7 @@
 #include "semact.h"
 #include "stackmemory.h"
 #include "storage.h"
+#include "symboltable.h"
 #include "type.h"
 #include "yacc_parser.h"
 
@@ -1572,7 +1573,7 @@ static void processPragmaDirective(void) {
 
         Symbol *symbol = ppmAlloc(sizeof(Symbol));
         *symbol = makeMacroSymbol(mname, position);
-        symbolTableAdd(symbolTable, symbol);
+        addToSymbolTable(symbol);
 
         /* 'once' has already had its extra lexem information consumed above, so
          * advance to the next lexem. Without this the loop below re-consumes

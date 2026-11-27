@@ -284,7 +284,7 @@ static void which_has_already_been_included() {
     strcpy(mname, "PragmaOnce-already_included.h");
     Symbol *pragmaSymbol = ppmAlloc(sizeof(Symbol));
     *pragmaSymbol = makeMacroSymbol(mname, NO_POSITION);
-    symbolTableAdd(symbolTable, pragmaSymbol);
+    addToSymbolTable(pragmaSymbol);
 }
 
 static void and_is_already_in_the_filetable() {

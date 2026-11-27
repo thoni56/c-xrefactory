@@ -19,6 +19,7 @@
 #include "referenceableitemtable.h"
 #include "semact.h"
 #include "stackmemory.h"
+#include "symboltable.h"
 
 
 #define EXTRACT_GEN_BUFFER_SIZE 500000
@@ -147,8 +148,7 @@ Symbol *addContinueBreakLabelSymbol(int labn) {
     symbol->type = TypeLabel;
     symbol->storage = StorageAuto;
 
-
-    addSymbolToTable(symbolTable, symbol);
+    addToSymbolTable(symbol);
     return symbol;
 }
 

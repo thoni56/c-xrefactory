@@ -266,7 +266,7 @@ static void initTokensFromTable(TokenNamesInitTable *tokenNamesInitTable) {
             Symbol *symbol = newSymbolAsKeyword(name, name, NO_POSITION, token);
             symbol->type = TypeKeyword;
             symbol->storage = StorageDefault;
-            symbolTableAdd(symbolTable, symbol);
+            addToSymbolTable(symbol);
         }
     }
 }
@@ -280,22 +280,22 @@ void initTokenNamesTables(void) {
     initTokensFromTable(tokenNamesCanonical);
 
     /* and add the 'defined' keyword for #if */
-    Symbol *symbolP = newSymbol("defined", NO_POSITION);
-    symbolP->type = TypeCppDefinedOp;
-    symbolP->storage = StorageDefault;
-    symbolTableAdd(symbolTable, symbolP);
+    Symbol *symbol = newSymbol("defined", NO_POSITION);
+    symbol->type = TypeCppDefinedOp;
+    symbol->storage = StorageDefault;
+    addToSymbolTable(symbol);
 
     /* and add the '__has_include' keyword for #if */
-    symbolP = newSymbol("__has_include", NO_POSITION);
-    symbolP->type = TypeCppHasIncludeOp;
-    symbolP->storage = StorageDefault;
-    symbolTableAdd(symbolTable, symbolP);
+    symbol = newSymbol("__has_include", NO_POSITION);
+    symbol->type = TypeCppHasIncludeOp;
+    symbol->storage = StorageDefault;
+    addToSymbolTable(symbol);
 
     /* and add the '__has_include_next' keyword for #if */
-    symbolP = newSymbol("__has_include_next", NO_POSITION);
-    symbolP->type = TypeCppHasIncludeNextOp;
-    symbolP->storage = StorageDefault;
-    symbolTableAdd(symbolTable, symbolP);
+    symbol = newSymbol("__has_include_next", NO_POSITION);
+    symbol->type = TypeCppHasIncludeNextOp;
+    symbol->storage = StorageDefault;
+    addToSymbolTable(symbol);
 }
 
 void initTypeNames(void) {
