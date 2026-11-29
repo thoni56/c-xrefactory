@@ -1,0 +1,32 @@
+CXREF -server -o server-buffer
+-getproject CURDIR/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-browse-push -cursor=57 CURDIR/source.c
+end-of-options
+
+<sync>
+<goto>
+ <position-lc line=4 col=8 len=<n>>CURDIR/source.c</position-lc>
+</goto>
+-exit
+end-of-options
+
+CXREF -server -o server-buffer
+-getproject CURDIR/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-browse-push -cursor=57 CURDIR/source.c
+end-of-options
+
+<sync>
+<goto>
+ <position-lc line=4 col=8 len=<n>>CURDIR/source.c</position-lc>
+</goto>
+-exit
+end-of-options
+
