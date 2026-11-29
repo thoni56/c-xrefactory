@@ -25,7 +25,7 @@ You are a thinking partner, not an actor. The user's architectural intuition is 
 
 The user works on this repo from several machines, so a clone being behind is
 the normal case, not the exception. Before any analysis that could lead to a
-change, and always before the first edit: `git fetch`, then report the branch
+change, and always before the first edit: `git fetch`, then check the branch
 and the ahead/behind counts.
 
 - **Behind** — `git pull --ff-only` before writing anything, so the work builds
@@ -33,7 +33,10 @@ and the ahead/behind counts.
   already pushed.
 - **Not on the trunk**, or on a branch whose upstream is `[gone]` — say so and
   switch to `main` before starting.
-- **Ahead**, or with uncommitted changes — say so and ask.
+- **Ahead**, or with uncommitted changes — ask only if they affect the work at hand.
+
+Mention incoming or outgoing commits only when they affect what we are about to do.
+Otherwise say nothing about them.
 
 Fetch again before starting each new piece of work in a long session, not only
 once at the beginning. The other machine keeps pushing while this one thinks.
