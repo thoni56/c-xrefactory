@@ -1003,8 +1003,8 @@ position. Needs tests for macros, `##` and several symbols at one position first
 This is the target line of the shape: the request CU is made current, then the symbol
 is looked up, so that its reach is the goal. Locals are in the table only after a parse
 in this server run, since the snapshot skips `VisibilityLocal` (`cxfile.c:355`). So a
-lookup that finds nothing parses the request CU; a test for a local after a restart
-(WSL, session `d25255b8`, 2026-11-24).
+lookup that finds nothing parses the request CU, as `test_push_on_a_local_after_a_restart`
+pins (WSL, session `d25255b8`, 2026-11-24).
 Today the lexer finds the cursor during the parse (`lexer.c:448`), so every operation
 with a cursor parses the request file, also when its knowledge is current, as ADR-0032
 says it should not. Completion and Extract still need the parse, their target is the
