@@ -1021,15 +1021,16 @@ the cursor (`cxref.c:328`), although the refresh has just built its references. 
 LSP looks it up by position (`lsp_adapter.c:43`), and so do `##` symbols
 (`refactory.c:482`). The lookup has to give the set of referenceables at the position,
 visible usages only, with the caller position. A macro use gets its `#define` from the
-table once `macro-per-definition` is done, so the best fit is not rebuilt here. Needs tests for macros, `##` and several symbols at one position first
-(WSL, session `d25255b8`, 2026-11-17).
+table once `macro-per-definition` is done, so the best fit is not rebuilt here. Needs a
+test for several symbols at one position first (WSL, session `d25255b8`, 2026-11-17).
 For `##`, in `MACRO(a, c)` with `#define MACRO(x, y) x##y`, the reference to the pasted
 `ac` is at the `c`, the last pasted token, and it is the same symbol as a declared `ac`.
 So Next from `ac` lands on the `c`, which is good enough. A Push on the pasted name from
 `MACRO` is not possible, which is left as it is. A Push on `MACRO` is a goto to the
 `#define`. The `c` also has the collation item `a##c`, so the table has two referenceables
-there. A Push on the `c` is a goto to `ac`, so the lookup must not count `a##c`. The
-test is a Push on the `c` (WSL, session `a5892822`, 2026-11-30).
+there. A Push on the `c` is a goto to `ac`, so the lookup must not count `a##c`, as
+`test_push_on_a_pasted_argument_goes_to_the_pasted_name` pins (WSL, session `a5892822`,
+2026-11-30).
 This is the target line of the shape: the request CU is made current, then the symbol
 is looked up, so that its reach is the goal. Locals are in the table only after a parse
 in this server run, since the snapshot skips `VisibilityLocal` (`cxfile.c:355`). So a
