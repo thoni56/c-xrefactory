@@ -256,7 +256,11 @@ One row for each kind of answer: can it come from the table, and does it?
 |Answer |Can come from the table |Does
 
 |A symbol at the cursor
-|Yes, a lookup by position in the current request CU
+|Yes, a lookup by position, once the request CU is current.
+It gives every symbol at the position, also from the other CUs that include a header (`test_push_where_two_passes_see_two_fields_shows_both`).
+A collation item, e.g. `a##c`, is not counted (`test_push_on_a_pasted_argument_goes_to_the_pasted_name`).
+Not for a local after a restart, which the snapshot does not keep, so the request CU is parsed (`test_push_on_a_local_after_a_restart`).
+Not yet for a macro use, since the table does not know which `#define` it expanded (`macro-per-definition`)
 |No, the request file is parsed for the cursor every time (`symbol-at-cursor-from-table`)
 
 |A name in a macro body
@@ -266,6 +270,26 @@ One row for each kind of answer: can it come from the table, and does it?
 |Completion and Extract
 |No. They need the code at one position: completion the scope and the types at the cursor, Extract the flow through the region. The table has references, not those
 |Yes, they parse the request file, as the answer line allows
+
+|Next and Previous
+|Yes, the session's copy, made from the table at the push
+|Yes. The copy's refresh is `index-based-sessions`
+
+|Search and Push by Name
+|Yes
+|Yes, the request file is opened but not parsed (`operationParsesRequestFile()`)
+
+|Unused in Project
+|Yes
+|No, the request file is parsed in every pass, for no known need
+
+|Unused in File
+|Yes, once the request CU is parsed in this server run, since the snapshot does not keep locals
+|Yes, it parses the request file
+
+|The references of a refactoring
+|Yes, once the symbol is known
+|No, the request file is parsed, and a rename parses the buffer again (`symbol-at-cursor-from-table`)
 |===
 
 [[freshness-is-make]]
