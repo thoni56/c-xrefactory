@@ -199,11 +199,22 @@ all. The Setup Ladder's step 1 answers it in principle; this makes it concrete.
   console log level. One of them should get a name of its own.
 - Everything project-scoped — `-p`, `-I`, `-D`, `-optinclude` — belongs to
   the config and binds at the future `-openproject`, not here.
-- **`-exactpositionresolve` has no strategy.** It is real: it changes link names
-  (`src/semact.c`) and goes into the snapshot's check number (`src/cxfile.c`). Since it
-  changes what a symbol is, it is probably project-scoped, although `options.h` marks it
-  REQUEST. Decide whether it belongs in the config or goes. Item 14 waits on the same
-  question.
+- **`-exactpositionresolve` goes, and each kind of symbol gets one rule.** The option
+  changes link names (`src/semact.c`) and goes into the snapshot's check number
+  (`src/cxfile.c`). A Rename decides which identity is right, and Off is right for some
+  kinds, On for others:
+  - A static in a header: Off, one symbol for all the CUs that include it. On gives one
+    per CU, so a Rename changes the shared definition but the uses in one CU only. This
+    settles the question in #14.
+  - An `extern` in a block: Off, the link name is the bare name, i.e. the global. On
+    makes it a symbol of its own, which a Rename of the global misses.
+  - Struct, union and enum tags, and macros (`setGlobalFileDepNames()`): On, one symbol
+    for each definition. Off joins unrelated definitions with the same name, e.g. two
+    `struct node`, so a Rename of one renames both. On puts the line and column of the
+    definition in the link name, so the name probably changes when lines are added
+    above it. The rule needs an identity that does not.
+  The best fit for a macro (`cxref.c:347`) exists only because Off joins the
+  definitions, so it goes with that rule (`symbol-at-cursor-from-table`).
 - **The mode is chosen from argv alone.** `main()` picks `-help`, `-lsp`, `-server` or
   `-about` by scanning argv, before any option is processed, so only `-server` runs the
   initialisations. That scan is where the check belongs: `-lsp`, `-about` and `-help`
@@ -327,10 +338,10 @@ After: files-appear-vanish
 ### (#14) Header static: prototype and definition get different link names `header-static-link-names`
 
 `setStaticFunctionLinkName` (`src/semact.c`); renames break the build today.
-`tests/test_static_declared_and_defined_in_header/.suspended` has the
-`exactPositionResolve` question to settle first, so it starts as a decision.
+Every usage is named after the file it is written in, as `startup-command-line` decides
+for a static in a header (`tests/test_static_declared_and_defined_in_header/.suspended`).
 
-Waits for: startup-command-line
+After: startup-command-line
 
 ### (#15) The other correctness bugs `correctness-by-cost`
 

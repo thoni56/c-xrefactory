@@ -44,8 +44,10 @@ the file it is in only for its definition. Other usages, like the prototype, are
 after the compilation unit being parsed, so the prototype becomes `main.c!helper` while
 the definition is `helper.h!helper`.
 
-*Test:* `test_static_declared_and_defined_in_header` (suspended; the note covers the
-`exactPositionResolve` question to settle before fixing).
+*Fix:* Name every usage after the file it is written in, so all the CUs that include
+the header share one symbol.
+
+*Test:* `test_static_declared_and_defined_in_header` (suspended).
 
 === Token pasting that forms numbers
 

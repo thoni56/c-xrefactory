@@ -7,7 +7,8 @@ the definition and the call are helper.h!helper. Renaming helper from main.c
 would leave the prototype in helper.h unchanged.
 
 The //& lines in that function are a pre-2016 symbol-table lookup that would have
-reused the prototype's link name; it no longer compiles. The obvious fix is to
-name every usage after p->position.file, but the exactPositionResolve branch
-deliberately uses the compilation unit, so decide what that setting should mean
-first. Follows on from the project-relative link name fix (b3d5949d).
+reused the prototype's link name; it no longer compiles. The fix is to name
+every usage after p->position.file, so all the CUs that include the header share
+one symbol. The exactPositionResolve branch, which uses the compilation unit,
+goes with the option (backlog startup-command-line). Follows on from the
+project-relative link name fix (b3d5949d).
