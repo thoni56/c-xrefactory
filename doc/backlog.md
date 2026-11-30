@@ -647,7 +647,7 @@ After: output-parameter-to-return
 ### (#123) Inline Variable `inline-variable`
 
 A declaration with an initializer, on a line of its own, is inlined, and Emacs offers it on
-a local. Left: refuse a variable that is assigned again or whose address is taken, put
+a local. It refuses a variable that is assigned again or whose address is taken. Left: put
 parentheses around an initializer where a use needs them, a cursor on a use, and a
 declaration that shares its line. 11-planned-features → Inline Variable.
 

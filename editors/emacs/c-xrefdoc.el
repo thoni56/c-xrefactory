@@ -301,8 +301,9 @@ Input Parameters: None.
 
 Mechanics: Replace each use with the initializer, and remove
       the line with the declaration.
-      NOTE: it does not yet refuse a variable that is assigned
-      again, and it does not add parentheses.
+      Refuse if the variable is assigned again, or if its
+      address is taken.
+      NOTE: it does not add parentheses yet.
 
 
 ----------------------------------------------------------
