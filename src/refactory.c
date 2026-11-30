@@ -714,6 +714,24 @@ static bool readInitializer(EditorMarker *definition, char *name, char initializ
     return true;
 }
 
+/* A name, a literal, or a call, index or member access on one, i.e. no operator outside brackets */
+static bool isSingleOperand(char *expression) {
+    int depth = 0;
+    for (char *c = expression; *c != '\0'; c++) {
+        if (*c == '(' || *c == '[')
+            depth++;
+        else if (*c == ')' || *c == ']')
+            depth--;
+        else if (depth > 0 || isalnum(*c) || *c == '_' || *c == '.')
+            continue;
+        else if (c[0] == '-' && c[1] == '>')
+            c++;
+        else
+            return false;
+    }
+    return true;
+}
+
 /* The whole line of the declaration, from its start to after its newline. Returns its start. */
 static int removeDeclarationLine(EditorMarker *definition) {
     char *text = definition->buffer->allocation.text;
@@ -779,9 +797,15 @@ static void inlineVariable(EditorMarker *point) {
         return;
     }
 
+    char replacement[TMP_STRING_SIZE + 2];
+    if (isSingleOperand(initializer))
+        strcpy(replacement, initializer);
+    else
+        sprintf(replacement, "(%s)", initializer);
+
     for (EditorMarkerList *l = occurrences; l != NULL; l = l->next)
         if (l->marker != definition)
-            checkedReplaceString(l->marker, name, initializer);
+            checkedReplaceString(l->marker, name, replacement);
 
     int declarationLine = removeDeclarationLine(definition);
 

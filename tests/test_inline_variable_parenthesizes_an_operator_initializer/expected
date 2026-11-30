@@ -1,0 +1,37 @@
+CXREF -server -o server-buffer
+-getproject CURDIR/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-rfct-inline-variable -cursor=40 CURDIR/source.c
+end-of-options
+
+<sync>
+<goto>
+ <position-off off=39 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<precheck len=<n>> sum </precheck>
+<goto>
+ <position-off off=67 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<precheck len=<n>> sum;</precheck>
+<goto>
+ <position-off off=68 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>>sum</str>  <str len=<n>>(a + b)</str>
+</replacement>
+<goto>
+ <position-off off=32 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>>    int sum = a + b;
+</str>  <str len=<n>></str>
+</replacement>
+<goto>
+ <position-off off=32 len=<n>>CURDIR/source.c</position-off>
+</goto>
+-exit
+end-of-options
+
