@@ -302,8 +302,8 @@ Input Parameters: None.
 Mechanics: Replace each use with the initializer, and remove
       the line with the declaration.
       Refuse if the variable is assigned again, or if its
-      address is taken.
-      NOTE: it does not add parentheses yet.
+      address is taken. An initializer with an operator gets
+      parentheses, also where none are needed.
 
 
 ----------------------------------------------------------

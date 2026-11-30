@@ -275,7 +275,7 @@ If the new code does not parse, the extraction is undone and a window shows what
 NOTE: Inline Variable is not finished.
 It handles a declaration with an initializer on a line of its own.
 It refuses a variable that is assigned again, or whose address is taken.
-It does not add parentheses around the initializer yet.
+An initializer with an operator gets parentheses, also where none are needed, e.g. `return (a + b);`.
 
 === Moving Code
 

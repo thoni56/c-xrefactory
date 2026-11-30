@@ -796,7 +796,7 @@ This is the same type that *Extract an Expression as a Function* needs, so the t
 **Status**: Partially implemented.
 A declaration with an initializer, on a line of its own, is inlined.
 It refuses a variable that is assigned again, or whose address is taken.
-The parentheses are not done.
+An initializer with an operator gets parentheses, also where the use does not need them.
 
 ==== Background
 
