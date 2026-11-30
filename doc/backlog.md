@@ -34,7 +34,7 @@ run with the tests, fails if a name is unknown.
 ### (#3) Partition `options` by lifetime, in this sequence `partition-options`
 
 Session / Project / Request,
-one owner each, and a pure `parseCommandLine()`. `doc/docs/18-major-codebase-improvements.adoc` §17.3.
+one owner each, and a pure `parseCommandLine()`. `doc/docs/19-major-codebase-improvements.adoc` §17.3.
 The roadmap's Setup Ladder says it gates the rows below it.
 
 #### c. A change of pass does not reload the config `config-without-pass`
@@ -301,7 +301,7 @@ Waits for: adr-0035
 
 ### (#111) Files that appear or vanish between requests are not seen `files-appear-vanish`
 
-An accepted gap, `doc/docs/12-components.adoc` ("Design boundary"), to be looked at
+An accepted gap, `doc/docs/13-components.adoc` ("Design boundary"), to be looked at
 again. Files are found only by the walk on the first request and on a config change,
 by a request naming one, and by an include a scan or parse resolves. So a new CU that
 nothing includes and no request names is missing until a restart, also from an
@@ -329,7 +329,7 @@ Extract Function is not checked. Seen in a Move Function's comment (WSL, session
 ### (#13) Token pasting trio `token-pasting-trio`
 
 In this order — the later two assume the first
-(`doc/docs/19-known-bugs.adoc`): `tests/test_token_pasting_numbers` (changes the
+(`doc/docs/20-known-bugs.adoc`): `tests/test_token_pasting_numbers` (changes the
 passing `test_collate_const_suffix_pasting`) → `tests/test_token_pasting_float` →
 `tests/test_collate_hex_prefix_pasting` (touches how every number is lexed).
 
@@ -346,7 +346,7 @@ After: startup-command-line
 ### (#15) The other correctness bugs `correctness-by-cost`
 
 Their order is not
-known. Each has a `.suspended` note or a `19-known-bugs.adoc` entry,
+known. Each has a `.suspended` note or a `20-known-bugs.adoc` entry,
 or says it has no repo home yet:
 
 #### b. A relative `-I` in `.c-xrefrc` resolves against the working directory of the server process `relative-include-path`
@@ -369,7 +369,7 @@ After: adr-0031
 
 #### g. GlobalUnused gives a false positive for statics in `.y` files `unused-yacc-statics`
 
-`19-known-bugs.adoc`.
+`20-known-bugs.adoc`.
 
 After: token-pasting-trio
 
@@ -588,7 +588,7 @@ Test: `tests/test_extract_array_declared_in_region_used_after`.
 *no repo home yet.*
 Each step starts from a red test.
 1. Put Extract Variable's declaration before the statement: see "Extract Variable puts
-   the declaration in the wrong place for some statements" in `19-known-bugs.adoc`.
+   the declaration in the wrong place for some statements" in `20-known-bugs.adoc`.
 2. Keep `volatile`, `restrict` and `_Atomic`, and the qualifiers on a pointer (`char *const`).
    The grammar maps them to QualifierNone (`src/c_parser.y`).
 3. Extract Predicate, a `bool`. It needs a marker for an expression, since
@@ -677,7 +677,7 @@ It landed
 2026-09-24 as a deliberate stopgap (`c-xref-project-remove-references-and-restart`,
 `editors/emacs/c-xref.el`), because discarding the database is the standing remedy for
 two unrelated symptoms: shadow occurrences after behind-the-back disk changes, and a
-stale snapshot outliving a visibility fix (both in `doc/docs/19-known-bugs.adoc`). The
+stale snapshot outliving a visibility fix (both in `doc/docs/20-known-bugs.adoc`). The
 real work is making the database not need discarding — behind-the-back detection and
 entry refresh are probably most of it,
 and `index-based-sessions` dissolves another part. Remove the entry when they land, and check the
@@ -906,7 +906,7 @@ environment, and ignore the personal options in a config, with a warning.
 
 After: project-extent
 
-### (#28) Chapter 18 hygiene, opportunistically `chapter-18-hygiene`
+### (#28) Chapter 19 hygiene, opportunistically `chapter-19-hygiene`
 
 Incremental `cxfile.c` cleanup,
 hashtab → hashlist, split the editor module. Also "tags" in the elisp, the last of
@@ -923,7 +923,7 @@ now sit together at its top, under section comments. The plan in §17.2 is older
 that, and says 2353 lines, so check it against the code first (WSL, session
 `d25255b8`, 2026-10-22).
 
-After: chapter-18-hygiene
+After: chapter-19-hygiene
 
 ### (#29) Dump Reference Database `dump-reference-database`
 
@@ -1263,7 +1263,7 @@ persisting* says what the snapshot keeps of a held file (WSL, session `d25255b8`
 The include graph that a request takes now answers both directions, from the scan's
 edges and the parse's include references. That makes
 `20-insights` ("The include edges are inputs, not knowledge"), Pass 2's
-Discovery in `08-algorithms` and `12-components.adoc:129` stale, since they describe a walk over `TypeCppInclude`
+Discovery in `08-algorithms` and `13-components.adoc:129` stale, since they describe a walk over `TypeCppInclude`
 references in the table.
 
 Waits for: adr-0035
@@ -1356,11 +1356,10 @@ After: refactoring-catalogue
 
 ### (#73) Every known refactoring, with its status `refactoring-catalogue`
 
-A list,
-one row per refactoring, done, planned or left out, linking to its design in
-`doc/docs/11-planned-features.adoc` and its recipe in `20-refactoring-recipes.adoc`.
-It shows how many of them c-xrefactory can do, so probably in the user manual or the
-README. *No repo home yet.*
+The catalogue is `doc/docs/12-refactoring-catalogue.adoc`. What is left: a link from each
+Planned row to its section, which needs anchors in `11-planned-features.adoc` and
+`21-refactoring-recipes.adoc`. And perhaps a count of what c-xrefactory can do in the
+user manual or the README.
 
 After: customize-names
 

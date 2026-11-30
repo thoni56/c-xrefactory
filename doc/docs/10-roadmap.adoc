@@ -134,7 +134,7 @@ that fixes it is in link:/workspace/1/documentation/C-xrefactory#major-codebase-
 
 |Partition `options` by lifetime
 |Session, Project and Request with one owner each, and a pure `parseCommandLine()` that
- opens no files and flips no flags. Chapter 18.3. It gates the three rows below, so it
+ opens no files and flips no flags. Chapter 19.3. It gates the three rows below, so it
  comes first even though it reads last.
 
 |The client stops sending `-p`
@@ -391,7 +391,17 @@ extension API, such as Zed and Helix, get tiers 1 and 2 only.
 === Further refactorings
 
 `c-xrefactory` crossed the "Refactoring Rubicon" early, but only a fraction of the
-refactorings that apply to C are automated today. Extending the catalogue — both deeper
-versions of what exists (move-function follow-ups, delete-function) and new operations —
-is a standing source of value. Several candidates are specified in
-link:/workspace/1/documentation/C-xrefactory#planned-features[Planned Features].
+refactorings that apply to C are automated today.
+The link:/workspace/1/documentation/C-xrefactory#refactoring-catalogue[Refactoring Catalogue] lists them all, with their status.
+
+These are on the radar, and designed in
+link:/workspace/1/documentation/C-xrefactory#planned-features[Planned Features]:
+
+* Make Static
+* Inline Function and Inline Macro
+* Inline Variable and Inline Output Parameter
+* Introduce Parameter Object
+* Name and Define Constant
+* Unify Parameter Names
+* Finish Extract Variable, Extract an Expression as a Function, and Extract Function with Jumps out of the Region
+* The Move Function follow-ups, e.g. Delete Function

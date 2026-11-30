@@ -2,9 +2,9 @@
 
 This chapter documents planned user-facing features—new refactorings, navigation capabilities, and editor integrations. These represent functionality users will interact with directly.
 
-For internal architectural improvements and code quality work, see link:/workspace/1/documentation/C-xrefactory#major-codebase-improvements[Chapter 18: Major Codebase Improvements].
+For internal architectural improvements and code quality work, see link:/workspace/1/documentation/C-xrefactory#major-codebase-improvements[Chapter 19: Major Codebase Improvements].
 
-For detailed specifications of refactoring operations (both existing and planned), see link:/workspace/1/documentation/C-xrefactory#refactoring-recipes[Chapter 20: Refactoring Recipes].
+For detailed specifications of refactoring operations (both existing and planned), see link:/workspace/1/documentation/C-xrefactory#refactoring-recipes[Chapter 21: Refactoring Recipes].
 
 [[move-function-refactoring]]
 === Move Function Between Files
@@ -136,8 +136,8 @@ See the README for LSP client configuration examples. Basic setup:
 
 ==== Related Work
 
-* link:/workspace/1/documentation/C-xrefactory#major-codebase-improvements[Chapter 18: Major Codebase Improvements] discusses the technical architecture
-* Multi-file support requires include graph and on-demand parsing (foundational work described in Chapter 18)
+* link:/workspace/1/documentation/C-xrefactory#major-codebase-improvements[Chapter 19: Major Codebase Improvements] discusses the technical architecture
+* Multi-file support requires include graph and on-demand parsing (foundational work described in Chapter 19)
 
 ==== Implementation Path
 
@@ -384,7 +384,7 @@ That is probably a later step, if at all.
 
 A session reads its references from the table, so Next, Previous, Pop and Re-push always go to a reference that is up to date.
 Today a session holds a copy of its references, made at the Push.
-link:/workspace/1/documentation/C-xrefactory#data-structures[Chapter 14: Data Structures] → Browser Stack describes how it works today.
+link:/workspace/1/documentation/C-xrefactory#data-structures[Chapter 15: Data Structures] → Browser Stack describes how it works today.
 
 ==== Only the user's pushes on the browsing stack
 

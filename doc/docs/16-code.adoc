@@ -308,7 +308,7 @@ extract operations and similar.
 
 NOTE: The global-variable communication channel is targeted for removal; see "Replace
 Global `options` with Typed Requests" in
-link:/workspace/1/documentation/C-xrefactory#major-codebase-improvements[Chapter 18].
+link:/workspace/1/documentation/C-xrefactory#major-codebase-improvements[Chapter 19].
 
 Findings:
 
@@ -356,13 +356,13 @@ Two structures currently hold this information; the main one is `parsedInfo`.
 
 NOTE: `parsedInfo` is one of the structures targeted for unification under
 "Replace Global `options` with Typed Requests" in
-link:/workspace/1/documentation/C-xrefactory#major-codebase-improvements[Chapter 18].
+link:/workspace/1/documentation/C-xrefactory#major-codebase-improvements[Chapter 19].
 
 === Reference Database
 
 See the **Cxref** component (in-memory reference tables and symbol resolution) and the **Cxfile** component (on-disk database format and reading) in the link:/workspace/1/documentation/C-xrefactory#components[Components] chapter.
 
-NOTE: The architectural direction for `cxfile.c` is documented in link:/workspace/1/documentation/C-xrefactory#major-codebase-improvements[Chapter 18: Incremental cxfile.c Cleanup]. The high-level "Memory as Truth" vision is in link:/workspace/1/documentation/C-xrefactory#roadmap[Chapter 10: Roadmap].
+NOTE: The architectural direction for `cxfile.c` is documented in link:/workspace/1/documentation/C-xrefactory#major-codebase-improvements[Chapter 19: Incremental cxfile.c Cleanup]. The high-level "Memory as Truth" vision is in link:/workspace/1/documentation/C-xrefactory#roadmap[Chapter 10: Roadmap].
 
 === Editor Plugin
 
@@ -456,7 +456,7 @@ NOTE: Some refactoring state still lives in dedicated structures inherited from 
 two-process era — e.g. `refactoring_options`, a separate copy of the options struct
 used only during refactoring. Folding these into a unified options model is covered
 in "Replace Global `options` with Typed Requests" in
-link:/workspace/1/documentation/C-xrefactory#major-codebase-improvements[Chapter 18].
+link:/workspace/1/documentation/C-xrefactory#major-codebase-improvements[Chapter 19].
 
 
 ==== Protocol

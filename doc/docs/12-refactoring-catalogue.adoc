@@ -1,0 +1,437 @@
+[[refactoring-catalogue]]
+== Refactoring Catalogue
+
+This chapter lists every refactoring we know of, with its status in `c-xrefactory`.
+It starts from the catalogue at https://refactoring.com/catalog/[refactoring.com], which covers the second edition of Fowler's "Refactoring" and the names from the first.
+Refactorings that are particular to C come after it.
+
+A designed refactoring has its design in link:/workspace/1/documentation/C-xrefactory#planned-features[Planned Features].
+Its steps are in link:/workspace/1/documentation/C-xrefactory#refactoring-recipes[Refactoring Recipes].
+
+=== Status
+
+Done:: Available in the editor.
+Partly:: Available, with known gaps.
+Planned:: Designed in Planned Features or Refactoring Recipes, not implemented.
+Not planned:: Applies to C, but there is no design yet.
+Left out:: Does not apply to C.
+
+=== What a Refactoring Needs
+
+Each refactoring needs some facts before it can be offered or done.
+The Needs column uses these letters:
+
+K:: The kind of symbol and its usage at the cursor, e.g. a macro, or the definition of a function.
+F:: Whether the symbol is a function.
+R:: The references of the symbol.
+T:: The full type of the symbol, more than whether it is a function.
+B:: The code in a region or a body.
+
+The table has K and R.
+It does not have F or T.
+B always needs a parse.
+
+So a refactoring that needs F or T can be offered only after the request file is parsed.
+That is the case for Available Refactorings today, see link:/workspace/1/documentation/C-xrefactory#the-shape[The Shape It Converges To].
+A new refactoring that needs F or T adds to the reasons to keep that parse, or to put the fact in the table.
+
+=== Fowler's Refactorings
+
+A row marked "?" applies to C only in a C reading, which is given in parentheses.
+
+[cols="3,1,1,3",options="header"]
+|===
+|Refactoring |Status |Needs |Notes
+
+|Change Function Declaration: Add, Remove and Move Parameter
+|Done
+|K F R
+|Also for a macro, where K is enough
+
+|Change Function Declaration: Rename Function
+|Done
+|K
+|Rename Symbol
+
+|Change Reference to Value ?
+|Not planned
+|T R B
+|(Pass a struct by value instead of by pointer)
+
+|Change Value to Reference ?
+|Not planned
+|T R B
+|(Pass a struct by pointer instead of by value)
+
+|Collapse Hierarchy
+|Left out
+|
+|Inheritance
+
+|Combine Functions into Class
+|Left out
+|
+|(Several functions into one module is Move Function, several times)
+
+|Combine Functions into Transform
+|Left out
+|
+|
+
+|Consolidate Conditional Expression
+|Not planned
+|B
+|
+
+|Decompose Conditional
+|Not planned
+|B
+|
+
+|Encapsulate Collection
+|Left out
+|
+|
+
+|Encapsulate Record ?
+|Not planned
+|K R T
+|(Make a struct opaque, with access functions)
+
+|Encapsulate Variable
+|Not planned
+|K R T
+|Also Encapsulate Field. The original Xrefactory had it for Java.
+
+|Extract Class ?
+|Not planned
+|K R T
+|(Move some fields of a struct to a struct of their own)
+
+|Extract Function
+|Done
+|B
+|Also Extract Macro. Jumps out of the region and Extract an Expression as a Function are planned.
+
+|Extract Superclass
+|Left out
+|
+|Inheritance
+
+|Extract Variable
+|Partly
+|B T
+|The type of the new variable is not known, so `int` is suggested. Finish Extract Variable is planned.
+
+|Hide Delegate
+|Left out
+|
+|
+
+|Inline Class ?
+|Not planned
+|K R T
+|(Move the fields of a struct into the struct that holds it)
+
+|Inline Function
+|Planned
+|F R B
+|Inline Function and Inline Macro
+
+|Inline Variable
+|Planned
+|R B
+|Also Inline Output Parameter, for the copies Extract Function makes
+
+|Introduce Assertion
+|Not planned
+|B
+|
+
+|Introduce Parameter Object
+|Planned
+|F R T
+|Also for a group of locals
+
+|Introduce Special Case
+|Left out
+|
+|
+
+|Move Field
+|Not planned
+|K R T
+|Between structs
+
+|Move Function
+|Done
+|K F R
+|Between files. Follow-ups are planned.
+
+|Move Statements into Function
+|Not planned
+|F R B
+|
+
+|Move Statements to Callers
+|Not planned
+|F R B
+|
+
+|Parameterize Function
+|Not planned
+|F R B
+|
+
+|Preserve Whole Object
+|Not planned
+|F R T
+|
+
+|Pull Up Constructor Body
+|Left out
+|
+|Inheritance
+
+|Pull Up Field
+|Left out
+|
+|Inheritance
+
+|Pull Up Method
+|Left out
+|
+|Inheritance
+
+|Push Down Field
+|Left out
+|
+|Inheritance
+
+|Push Down Method
+|Left out
+|
+|Inheritance
+
+|Remove Dead Code
+|Not planned
+|K R
+|Unused in Project and Unused in File find it
+
+|Remove Flag Argument
+|Not planned
+|F R B
+|
+
+|Remove Middle Man
+|Left out
+|
+|
+
+|Remove Setting Method
+|Left out
+|
+|
+
+|Remove Subclass
+|Left out
+|
+|Inheritance
+
+|Rename Field
+|Done
+|K
+|Rename Symbol
+
+|Rename Variable
+|Done
+|K
+|Rename Symbol. A parameter is renamed in one declaration only, Unify Parameter Names is planned.
+
+|Replace Command with Function
+|Left out
+|
+|
+
+|Replace Conditional with Polymorphism
+|Left out
+|
+|Inheritance
+
+|Replace Constructor with Factory Function
+|Left out
+|
+|
+
+|Replace Control Flag with Break
+|Not planned
+|B
+|
+
+|Replace Derived Variable with Query
+|Not planned
+|B
+|
+
+|Replace Error Code with Exception
+|Left out
+|
+|C has no exceptions
+
+|Replace Exception with Precheck
+|Left out
+|
+|C has no exceptions
+
+|Replace Function with Command
+|Left out
+|
+|
+
+|Replace Inline Code with Function Call
+|Not planned
+|B
+|Also needs to find the copies
+
+|Replace Loop with Pipeline
+|Left out
+|
+|
+
+|Replace Magic Literal
+|Planned
+|B
+|Name and Define Constant
+
+|Replace Nested Conditional with Guard Clauses
+|Not planned
+|B
+|
+
+|Replace Parameter with Query
+|Not planned
+|F R B
+|
+
+|Replace Primitive with Object ?
+|Not planned
+|T R
+|(Introduce a typedef or a struct). Introduce Semantic Type Aliases is a recipe.
+
+|Replace Query with Parameter
+|Not planned
+|F R B
+|
+
+|Replace Subclass with Delegate
+|Left out
+|
+|Inheritance
+
+|Replace Superclass with Delegate
+|Left out
+|
+|Inheritance
+
+|Replace Temp with Query
+|Not planned
+|B
+|
+
+|Replace Type Code with Subclasses
+|Left out
+|
+|Inheritance
+
+|Return Modified Value
+|Not planned
+|B
+|
+
+|Separate Query from Modifier
+|Not planned
+|F R B
+|
+
+|Slide Statements
+|Not planned
+|B
+|
+
+|Split Loop
+|Not planned
+|B
+|
+
+|Split Phase
+|Not planned
+|B
+|
+
+|Split Variable
+|Not planned
+|B
+|
+
+|Substitute Algorithm
+|Left out
+|
+|A manual change
+|===
+
+=== Refactorings for C
+
+[cols="3,1,1,3",options="header"]
+|===
+|Refactoring |Status |Needs |Notes
+
+|Rename Included File
+|Done
+|K
+|
+
+|Rename Module
+|Done
+|K
+|
+
+|Organize Includes
+|Done
+|K
+|
+
+|Make Static
+|Planned
+|K R
+|Every reference is in one file
+
+|Inline Macro
+|Planned
+|K R B
+|With Inline Function
+
+|Delete Function
+|Not planned
+|K R
+|A Move Function follow-up in the Roadmap
+
+|Move Declaration to Header
+|Not planned
+|K R
+|
+
+|Move Type to New File
+|Planned
+|K R
+|A recipe
+
+|Change Return Type
+|Planned
+|F R T
+|A tentative recipe
+
+|Turn Include Guard into Pragma Once
+|Planned
+|K
+|A tentative recipe
+|===

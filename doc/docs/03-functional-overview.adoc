@@ -58,14 +58,12 @@ The term "automated" means that some software can examine the source
 code and quickly and safely modify it using patterns from the list of
 possible refactorings, without user interaction. Many refactorings in
 the book, and on the website, are applicable mostly for OO-languages,
-but many also apply to C. `c-xrefactory` can perform some of
-them. More are considered for implementation.
+but many also apply to C.
 
-- "Rename Symbol" - change the name of a variable, type, function only for the semantic scope of the symbol
-- "Extract Macro/Function" - a region of the code can be extracted to a new function or macro
-- "Organize Includes" - clean up a list of #include directives by particioning and sorting them
-- "Rename Included File" - rename the file in the #include directive and update all other #include directives of that file
-- "Move Function To Other File" - move a function to another file, automatically add an extern declaration in an appropriate header file and ensure that is included in the file where the function originally was
+`c-xrefactory` can rename symbols, included files and modules.
+It can add, delete and move the parameters of functions and macros.
+It can extract a region to a function, a macro or a variable, move a function to another file, and organize includes.
+The link:/workspace/1/documentation/C-xrefactory#refactoring-catalogue[Refactoring Catalogue] lists every refactoring, done or not.
 
 Using these automated refactorings it is much easier and safer to
 continuously maintain and improve the quality of any code base.
