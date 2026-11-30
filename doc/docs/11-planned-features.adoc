@@ -793,7 +793,9 @@ This is the same type that *Extract an Expression as a Function* needs, so the t
 
 === Inline Variable
 
-**Status**: Not implemented.
+**Status**: Partially implemented.
+A declaration with an initializer, on a line of its own, is inlined.
+The refusals and the parentheses are not done.
 
 ==== Background
 

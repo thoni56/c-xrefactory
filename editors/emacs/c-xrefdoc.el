@@ -277,6 +277,35 @@ Mechanics: Move the region into an initialization of a new
 
 
 ----------------------------------------------------------
+* Inline Variable:
+----------------------------------------------------------
+
+Description: Replace each use of a local with its initializer.
+
+Example:
+
+        Before refactoring:
+
+            int ok = confirm(n);
+            return ok;
+
+        After refactoring:
+
+            return confirm(n);
+
+
+Refactoring Context: Cursor has to be on the name of a local
+      that is declared with an initializer.
+
+Input Parameters: None.
+
+Mechanics: Replace each use with the initializer, and remove
+      the line with the declaration.
+      NOTE: it does not yet refuse a variable that is assigned
+      again, and it does not add parentheses.
+
+
+----------------------------------------------------------
 * Move Function:
 ----------------------------------------------------------
 

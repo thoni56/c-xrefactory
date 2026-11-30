@@ -646,13 +646,10 @@ After: output-parameter-to-return
 
 ### (#123) Inline Variable `inline-variable`
 
-Replaces each use of a local assigned once with
-its initializer and removes the declaration. 11-planned-features → Inline Variable.
-A real case: `hasBeenScanned()` in `src/projectstructure.c`, where a variable extracted from an
-`if` and a `FileItem *` from `getFileItemWithFileNumber()` were both inlined by hand
-(WSL session d25255b8, 2026-11-22).
-And `okToAnalyse()` in `src/server.c`, where the extracted `bool` was returned
-directly instead of through its local.
+A declaration with an initializer, on a line of its own, is inlined, and Emacs offers it on
+a local. Left: refuse a variable that is assigned again or whose address is taken, put
+parentheses around an initializer where a use needs them, a cursor on a use, and a
+declaration that shares its line. 11-planned-features → Inline Variable.
 
 After: extract-guard-return
 

@@ -139,9 +139,9 @@ A row marked "?" applies to C only in a C reading, which is given in parentheses
 |Inline Function and Inline Macro
 
 |Inline Variable
-|Planned
-|R B
-|Also Inline Output Parameter, for the copies Extract Function makes
+|Partly
+|K R B
+|Only a declaration with an initializer, on a line of its own. Inline Output Parameter, for the copies Extract Function makes, is planned.
 
 |Introduce Assertion
 |Not planned

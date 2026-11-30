@@ -270,6 +270,12 @@ It suggests `int` as the type, so you might need to change it when it asks for t
 The declaration might not end up where it should for some statements, e.g. a statement spanning several lines.
 If the new code does not parse, the extraction is undone and a window shows what happened.
 
+*Inline Variable* — put the cursor on a local, then replace each use with its initializer and remove the declaration.
+
+NOTE: Inline Variable is not finished.
+It handles a declaration with an initializer on a line of its own.
+It does not yet refuse a variable that is assigned again, or whose address is taken, and it does not add parentheses around the initializer.
+
 === Moving Code
 
 *Move Function* — moves the function at cursor to another place, possibly in another file.
