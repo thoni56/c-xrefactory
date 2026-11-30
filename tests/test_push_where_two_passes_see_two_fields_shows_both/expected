@@ -1,0 +1,22 @@
+CXREF -server -o server-buffer
+-getproject CURDIR/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-browse-push -cursor=133 CURDIR/source.c
+end-of-options
+
+<sync>
+<display-or-update-browser len=<n>></display-or-update-browser>
+-menu-filter=0
+end-of-options
+
+<sync>
+<resolution>
+ <symbol line=2 selected=1 base=0 drefn=1 refn=1 len=<n>>a.x</symbol>
+ <symbol line=3 selected=1 base=0 drefn=1 refn=1 len=<n>>b.x</symbol>
+</resolution>
+-exit
+end-of-options
+

@@ -1,0 +1,8 @@
+CXREF -server
+-getproject CURDIR/source.c
+<sync>
+-browse-push -cursor=133 CURDIR/source.c
+<sync>
+-menu-filter=0
+<sync>
+<exit>
