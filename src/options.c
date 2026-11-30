@@ -1252,6 +1252,10 @@ static bool processROption(int *argi, ArgumentsVector args) {
         options.theRefactoring = AVR_EXTRACT_VARIABLE;
         options.serverOperation = OP_REFACTORY;
     }
+    else if (strcmp(args.argv[i], "-rfct-inline-variable")==0)  {
+        options.theRefactoring = AVR_INLINE_VARIABLE;
+        options.serverOperation = OP_REFACTORY;
+    }
     else if (strncmp(args.argv[i], "-rfct-parameter-name=", 21)==0)  {
         options.refactorParameterName = allocateStringForOption(&options.refactorParameterName, args.argv[i]+21);
     }

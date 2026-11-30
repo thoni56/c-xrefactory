@@ -679,6 +679,97 @@ static void renameAtPoint(EditorMarker *point) {
     freeEditorMarkerListAndMarkers(occurrences); // O(n^2)!
 }
 
+/* The text between the '=' after the name and the ';' that ends the declaration */
+static bool readInitializer(EditorMarker *definition, char *name, char initializer[]) {
+    char *text = definition->buffer->allocation.text;
+    int   size = definition->buffer->allocation.bufferSize;
+    int   i    = definition->offset + strlen(name);
+
+    while (i < size && isspace(text[i]))
+        i++;
+    if (i >= size || text[i] != '=')
+        return false;
+    i++;
+    while (i < size && isspace(text[i]))
+        i++;
+
+    int start = i;
+    int depth = 0;
+    while (i < size && !(depth == 0 && text[i] == ';')) {
+        if (text[i] == '(')
+            depth++;
+        else if (text[i] == ')')
+            depth--;
+        i++;
+    }
+    if (i >= size)
+        return false;
+    int end = i;
+    while (end > start && isspace(text[end - 1]))
+        end--;
+    if (end - start >= TMP_STRING_SIZE)
+        return false;
+    memcpy(initializer, text + start, end - start);
+    initializer[end - start] = '\0';
+    return true;
+}
+
+/* The whole line of the declaration, from its start to after its newline. Returns its start. */
+static int removeDeclarationLine(EditorMarker *definition) {
+    char *text = definition->buffer->allocation.text;
+    int   size = definition->buffer->allocation.bufferSize;
+
+    int start = definition->offset;
+    while (start > 0 && text[start - 1] != '\n')
+        start--;
+    int end = definition->offset;
+    while (end < size && text[end] != '\n')
+        end++;
+    if (end < size)
+        end++;
+
+    EditorMarker *lineStart = newEditorMarker(definition->buffer, start);
+    replaceString(lineStart, end - start, "");
+    freeEditorMarker(lineStart);
+    return start;
+}
+
+static void inlineVariable(EditorMarker *point) {
+    char name[TMP_STRING_SIZE];
+    strcpy(name, getIdentifierOnMarker_static(point));
+
+    EditorMarkerList *occurrences = getAndPreCheckReferences(point, name, STANDARD_C_SELECT_SYMBOLS_MESSAGE,
+                                                             PPCV_BROWSER_TYPE_INFO);
+    if (occurrences == NULL)
+        return;
+
+    EditorMarker *definition = NULL;
+    for (EditorMarkerList *l = occurrences; l != NULL; l = l->next)
+        if (isDefinitionUsage(l->usage))
+            definition = l->marker;
+
+    char initializer[TMP_STRING_SIZE];
+    if (definition == NULL || !readInitializer(definition, name, initializer)) {
+        errorMessage(ERR_ST, "Inline Variable needs a declaration with an initializer");
+        freeEditorMarkerListAndMarkers(occurrences);
+        return;
+    }
+
+    for (EditorMarkerList *l = occurrences; l != NULL; l = l->next)
+        if (l->marker != definition)
+            checkedReplaceString(l->marker, name, initializer);
+
+    int declarationLine = removeDeclarationLine(definition);
+
+    applyWholeRefactoringFromUndo();
+
+    EditorMarker *whereItWas = newEditorMarker(definition->buffer, declarationLine);
+    ppcGotoMarker(whereItWas);
+    freeEditorMarker(whereItWas);
+
+    freeEditorMarkerListAndMarkers(occurrences);
+}
+
 static void updateIncludeGuard(char *includedFileName, char headerPath[]) {
     EditorBuffer *bufferForHeaderFile = findOrCreateAndLoadEditorBufferForFile(headerPath);
     if (bufferForHeaderFile != NULL) {
@@ -1318,6 +1409,9 @@ void serverPerformRefactoring(void) {
         break;
     case AVR_EXTRACT_VARIABLE:
         extractVariable(point, mark);
+        break;
+    case AVR_INLINE_VARIABLE:
+        inlineVariable(point);
         break;
     case AVR_ADD_PARAMETER:
     case AVR_DEL_PARAMETER:

@@ -1,0 +1,37 @@
+CXREF -server -o server-buffer
+-getproject CURDIR/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-rfct-inline-variable -cursor=88 CURDIR/source.c
+end-of-options
+
+<sync>
+<goto>
+ <position-off off=87 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<precheck len=<n>> ok </precheck>
+<goto>
+ <position-off off=115 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<precheck len=<n>> ok;</precheck>
+<goto>
+ <position-off off=116 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>>ok</str>  <str len=<n>>confirm(n)</str>
+</replacement>
+<goto>
+ <position-off off=80 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>>    int ok = confirm(n);
+</str>  <str len=<n>></str>
+</replacement>
+<goto>
+ <position-off off=80 len=<n>>CURDIR/source.c</position-off>
+</goto>
+-exit
+end-of-options
+
