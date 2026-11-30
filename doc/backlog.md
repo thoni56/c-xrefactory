@@ -1060,6 +1060,19 @@ decides both.
 Waits for: macro-per-definition
 After: every-parse-all-passes
 
+### (#137) Investigate why Unused in Project parses the request file `unused-in-project-parses`
+
+Unused in Project answers from the whole table (`answerPushGlobalUnusedSymbolsAction()`),
+but it parses the request file in every pass (`processFile()`). It probably gets the parse
+by accident: it opens a browsing session to show the symbols, and every operation that
+does parses the request file. Nothing in its answer is known to need the parse: it skips
+locals, and the request CU is current after the build. If nothing needs it, it joins
+Search and Push by Name in `operationParsesRequestFile()`. A probe first: does any test
+change without the parse? 08-algorithms → The Shape It Converges To → Answer (WSL,
+session `a5892822`, 2026-11-30).
+
+After: symbol-at-cursor-from-table
+
 ### (#116) The refactorings' push operations are session kinds `refactoring-session-kinds`
 
 `OP_INTERNAL_PUSH_FOR_RENAME`, `_ARGUMENT_MANIPULATION`, `_USAGE_CHECK` and
