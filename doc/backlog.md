@@ -1032,6 +1032,10 @@ structs (`tests/test_push_where_two_passes_see_two_fields_shows_both`). For a he
 that two CUs include with different `-D`, the lookup gives everything the table has at
 the position, not only what the request CU sees, as for a macro body (ADR-0027) (WSL,
 session `a5892822`, 2026-11-30).
+The lookup alone does not serve Available Refactorings. It needs to know whether the
+symbol is a function (`symbol->typeModifier` in `setAvailableRefactorings()`), and the
+table does not keep that. Either the table gets it, or Available Refactorings keeps the
+parse of the request CU, as Completion and Extract do. That is to decide.
 For `##`, in `MACRO(a, c)` with `#define MACRO(x, y) x##y`, the reference to the pasted
 `ac` is at the `c`, the last pasted token, and it is the same symbol as a declared `ac`.
 So Next from `ac` lands on the `c`, which is good enough. A Push on the pasted name from

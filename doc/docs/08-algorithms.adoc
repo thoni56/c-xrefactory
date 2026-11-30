@@ -290,6 +290,10 @@ Not yet for a macro use, since the table does not know which `#define` it expand
 |The references of a refactoring
 |Yes, once the symbol is known
 |No, the request file is parsed, and a rename parses the buffer again (`symbol-at-cursor-from-table`)
+
+|Available Refactorings
+|Partly. The kind of symbol and the usage at the cursor are in the table. Whether it is a function, which decides the parameter refactorings and Move Function, is not
+|No, the request file is parsed
 |===
 
 [[freshness-is-make]]
