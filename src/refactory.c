@@ -734,14 +734,33 @@ static int removeDeclarationLine(EditorMarker *definition) {
     return start;
 }
 
+static bool isAssignedAgain(EditorMarkerList *occurrences) {
+    for (EditorMarkerList *l = occurrences; l != NULL; l = l->next)
+        if (l->usage == UsageLvalUsed)
+            return true;
+    return false;
+}
+
 static void inlineVariable(EditorMarker *point) {
     char name[TMP_STRING_SIZE];
     strcpy(name, getIdentifierOnMarker_static(point));
 
-    EditorMarkerList *occurrences = getAndPreCheckReferences(point, name, STANDARD_C_SELECT_SYMBOLS_MESSAGE,
-                                                             PPCV_BROWSER_TYPE_INFO);
+    EditorMarkerList *occurrences = getReferences(point, STANDARD_C_SELECT_SYMBOLS_MESSAGE, PPCV_BROWSER_TYPE_INFO);
     if (occurrences == NULL)
         return;
+
+    if (isAssignedAgain(occurrences)) {
+        char message[TMP_STRING_SIZE + 50];
+        sprintf(message, "'%s' is assigned again, so it cannot be inlined", name);
+        errorMessage(ERR_ST, message);
+        freeEditorMarkerListAndMarkers(occurrences);
+        return;
+    }
+
+    if (precheckThatSymbolRefsCorresponds(name, occurrences) != RESULT_OK) {
+        freeEditorMarkerListAndMarkers(occurrences);
+        return;
+    }
 
     EditorMarker *definition = NULL;
     for (EditorMarkerList *l = occurrences; l != NULL; l = l->next)
