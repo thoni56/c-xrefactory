@@ -114,7 +114,7 @@ static Reference *getDefinitionReference(Reference *reference) {
     return definitionReference;
 }
 
-static void setAvailableRefactorings(Symbol *symbol, Usage usage) {
+static void setAvailableRefactorings(Symbol *symbol, Visibility visibility, Usage usage) {
     switch (symbol->type) {
     case TypeStruct:
     case TypeMacroArg:
@@ -179,6 +179,9 @@ static void setAvailableRefactorings(Symbol *symbol, Usage usage) {
     case TypeUnknown:
     case TypeDefault:
         makeRefactoringAvailable(PPC_AVR_RENAME_SYMBOL, "");
+
+        if (visibility == VisibilityLocal && symbol->typeModifier && symbol->typeModifier->type != TypeFunction)
+            makeRefactoringAvailable(PPC_AVR_INLINE_VARIABLE, "");
 
         if (symbol->typeModifier && (symbol->typeModifier->type == TypeFunction || symbol->typeModifier->type == TypeMacro)) {
             makeRefactoringAvailable(PPC_AVR_ADD_PARAMETER, "");
@@ -327,7 +330,7 @@ Reference *handleFoundSymbolReference(Symbol *symbol, Position position, Usage u
         if (symbol->linkName[0] == ' ') {  // special symbols for internal use!
             if (strcmp(symbol->linkName, LINK_NAME_UNIMPORTED_QUALIFIED_ITEM)==0) {
                 if (options.serverOperation == OP_GET_AVAILABLE_REFACTORINGS) {
-                    setAvailableRefactorings(symbol, usage);
+                    setAvailableRefactorings(symbol, visibility, usage);
                 }
             }
         } else {
@@ -363,7 +366,7 @@ Reference *handleFoundSymbolReference(Symbol *symbol, Position position, Usage u
                     menu->defaultUsage = usage;
                 }
                 if (options.serverOperation == OP_GET_AVAILABLE_REFACTORINGS) {
-                    setAvailableRefactorings(symbol, usage);
+                    setAvailableRefactorings(symbol, visibility, usage);
                 }
             }
         }

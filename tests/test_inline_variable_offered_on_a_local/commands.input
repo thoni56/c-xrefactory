@@ -1,0 +1,6 @@
+CXREF -server
+-getproject CURDIR/source.c
+<sync>
+-get-available-refactorings -cursor=88 CURDIR/source.c
+<sync>
+<exit>

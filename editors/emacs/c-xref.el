@@ -196,6 +196,7 @@ has to do it after this returns rather than before.
      (list c-xref_PPC_AVR_EXTRACT_FUNCTION "Extract Function" 'c-xref-extract-function nil)
      (list c-xref_PPC_AVR_EXTRACT_MACRO "Extract Macro" 'c-xref-extract-macro nil)
      (list c-xref_PPC_AVR_EXTRACT_VARIABLE "Extract Variable" 'c-xref-extract-variable nil)
+     (list c-xref_PPC_AVR_INLINE_VARIABLE "Inline Variable" 'c-xref-inline-variable nil)
      (list c-xref_PPC_AVR_MOVE_FUNCTION "Move Function" 'c-xref-move-function nil)
      (list c-xref_PPC_AVR_ORGANIZE_INCLUDES "Organize Includes" 'c-xref-organize-includes nil)
      (list c-xref_PPC_AVR_SET_MOVE_TARGET "Set Target for Next Moving Refactoring" 'c-xref-set-moving-target-position nil)
@@ -6195,6 +6196,12 @@ refactoring.
 (defun c-xref-extract-variable (_rd)
   (c-xref-refactoring-init-actions (format "extract variable"))
   (c-xref-do-refactoring (list "-rfct-extract-variable"))
+  (c-xref-refactoring-finish-actions)
+  )
+
+(defun c-xref-inline-variable (_rd)
+  (c-xref-refactoring-init-actions (format "inline variable"))
+  (c-xref-do-refactoring (list "-rfct-inline-variable"))
   (c-xref-refactoring-finish-actions)
   )
 
