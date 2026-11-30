@@ -1002,15 +1002,34 @@ buffer in every pass" can become one function (WSL, session `d25255b8`, 2026-11-
 
 After: index-based-sessions
 
+### (#136) A macro is one symbol for each `#define` `macro-per-definition`
+
+The rule for macros that `startup-command-line` decides for `-exactpositionresolve`.
+Today a macro's link name is its name, so every `#define LIMIT` is one symbol, and a push
+needs the best fit (`cxref.c:347`) to land on the `#define` the use expanded. With one
+symbol for each `#define`, the use refers to it in the table, and the best fit goes. The
+option's link name has the line and column, which change when lines are added above the
+`#define`, so the identity has to be designed first. Tags take the same rule through
+`setGlobalFileDepNames()`.
+
+After: every-parse-all-passes
+
 ### (#113) The symbol at the cursor is looked up in the table, not parsed for `symbol-at-cursor-from-table`
 
 A push, browsing or for a refactoring, parses the request file only to find what is at
 the cursor (`cxref.c:328`), although the refresh has just built its references. The
 LSP looks it up by position (`lsp_adapter.c:43`), and so do `##` symbols
 (`refactory.c:482`). The lookup has to give the set of referenceables at the position,
-visible usages only, with the macro default position (`cxref.c:351`) and the caller
-position. Needs tests for macros, `##` and several symbols at one position first
+visible usages only, with the caller position. A macro use gets its `#define` from the
+table once `macro-per-definition` is done, so the best fit is not rebuilt here. Needs tests for macros, `##` and several symbols at one position first
 (WSL, session `d25255b8`, 2026-11-17).
+For `##`, in `MACRO(a, c)` with `#define MACRO(x, y) x##y`, the reference to the pasted
+`ac` is at the `c`, the last pasted token, and it is the same symbol as a declared `ac`.
+So Next from `ac` lands on the `c`, which is good enough. A Push on the pasted name from
+`MACRO` is not possible, which is left as it is. A Push on `MACRO` is a goto to the
+`#define`. The `c` also has the collation item `a##c`, so the table has two referenceables
+there. A Push on the `c` is a goto to `ac`, so the lookup must not count `a##c`. The
+test is a Push on the `c` (WSL, session `a5892822`, 2026-11-30).
 This is the target line of the shape: the request CU is made current, then the symbol
 is looked up, so that its reach is the goal. Locals are in the table only after a parse
 in this server run, since the snapshot skips `VisibilityLocal` (`cxfile.c:355`). So a
@@ -1028,6 +1047,7 @@ A parse that needs only a point, e.g. the bounds, also selects the symbol at the
 cursor, into the refactoring's browsing entry, since `needsReferenceAtCursor()`
 decides both.
 
+Waits for: macro-per-definition
 After: every-parse-all-passes
 
 ### (#116) The refactorings' push operations are session kinds `refactoring-session-kinds`
