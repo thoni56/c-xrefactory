@@ -890,6 +890,11 @@ Ideas for making the rest fit C:
 - Unused Symbols uses the browser as a plain list. A buffer like
   `*c-xref-diagnostics*`, with `M-g n`, is what it wants.
 - It need not take the whole frame without a tree to show.
+- Two passes can give two symbols at one position, e.g. `a.x` and `b.x`
+  (`tests/test_push_where_two_passes_see_two_fields_shows_both`). The place of each
+  definition tells them apart, and points to its `#ifdef` branch. Why there are two,
+  i.e. which pass, is not kept: a reference has no pass, and the cursor parse that knows
+  it goes with `symbol-at-cursor-from-table`.
 
 After: refactoring-help
 
@@ -1021,8 +1026,12 @@ the cursor (`cxref.c:328`), although the refresh has just built its references. 
 LSP looks it up by position (`lsp_adapter.c:43`), and so do `##` symbols
 (`refactory.c:482`). The lookup has to give the set of referenceables at the position,
 visible usages only, with the caller position. A macro use gets its `#define` from the
-table once `macro-per-definition` is done, so the best fit is not rebuilt here. Needs a
-test for several symbols at one position first (WSL, session `d25255b8`, 2026-11-17).
+table once `macro-per-definition` is done, so the best fit is not rebuilt here.
+Several symbols at one position are all given, e.g. a field that two passes see in two
+structs (`tests/test_push_where_two_passes_see_two_fields_shows_both`). For a header
+that two CUs include with different `-D`, the lookup gives everything the table has at
+the position, not only what the request CU sees, as for a macro body (ADR-0027) (WSL,
+session `a5892822`, 2026-11-30).
 For `##`, in `MACRO(a, c)` with `#define MACRO(x, y) x##y`, the reference to the pasted
 `ac` is at the `c`, the last pasted token, and it is the same symbol as a declared `ac`.
 So Next from `ac` lands on the `c`, which is good enough. A Push on the pasted name from
