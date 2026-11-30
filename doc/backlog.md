@@ -1036,6 +1036,8 @@ The lookup alone does not serve Available Refactorings. It needs to know whether
 symbol is a function (`symbol->typeModifier` in `setAvailableRefactorings()`), and the
 table does not keep that. Either the table gets it, or Available Refactorings keeps the
 parse of the request CU, as Completion and Extract do. That is to decide.
+A new refactoring that is offered only for some symbols adds to this. It needs a fact
+about the symbol, and the table must keep it, or the parse stays.
 For `##`, in `MACRO(a, c)` with `#define MACRO(x, y) x##y`, the reference to the pasted
 `ac` is at the `c`, the last pasted token, and it is the same symbol as a declared `ac`.
 So Next from `ac` lands on the `c`, which is good enough. A Push on the pasted name from
