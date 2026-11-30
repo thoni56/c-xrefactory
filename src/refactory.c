@@ -734,11 +734,15 @@ static int removeDeclarationLine(EditorMarker *definition) {
     return start;
 }
 
-static bool isAssignedAgain(EditorMarkerList *occurrences) {
-    for (EditorMarkerList *l = occurrences; l != NULL; l = l->next)
+/* NULL if nothing stops the variable from being inlined */
+static char *whyItCannotBeInlined(EditorMarkerList *occurrences) {
+    for (EditorMarkerList *l = occurrences; l != NULL; l = l->next) {
         if (l->usage == UsageLvalUsed)
-            return true;
-    return false;
+            return "is assigned again";
+        if (l->usage == UsageAddrUsed)
+            return "has its address taken";
+    }
+    return NULL;
 }
 
 static void inlineVariable(EditorMarker *point) {
@@ -749,9 +753,10 @@ static void inlineVariable(EditorMarker *point) {
     if (occurrences == NULL)
         return;
 
-    if (isAssignedAgain(occurrences)) {
+    char *reason = whyItCannotBeInlined(occurrences);
+    if (reason != NULL) {
         char message[TMP_STRING_SIZE + 50];
-        sprintf(message, "'%s' is assigned again, so it cannot be inlined", name);
+        sprintf(message, "'%s' %s, so it cannot be inlined", name, reason);
         errorMessage(ERR_ST, message);
         freeEditorMarkerListAndMarkers(occurrences);
         return;
