@@ -716,18 +716,25 @@ static bool readInitializer(EditorMarker *definition, char *name, char initializ
 
 /* A name, a literal, or a call, index or member access on one, i.e. no operator outside brackets */
 static bool isSingleOperand(char *expression) {
-    int depth = 0;
+    int  depth      = 0;
+    bool justClosed = false;
     for (char *c = expression; *c != '\0'; c++) {
+        bool closed = false;
         if (*c == '(' || *c == '[')
             depth++;
-        else if (*c == ')' || *c == ']')
+        else if (*c == ')' || *c == ']') {
             depth--;
-        else if (depth > 0 || isalnum(*c) || *c == '_' || *c == '.')
-            continue;
-        else if (c[0] == '-' && c[1] == '>')
+            closed = depth == 0;
+        } else if (depth > 0 || *c == '.')
+            ;
+        else if (isalnum(*c) || *c == '_') {
+            if (justClosed) /* a cast, e.g. (char *)p */
+                return false;
+        } else if (c[0] == '-' && c[1] == '>')
             c++;
         else
             return false;
+        justClosed = closed;
     }
     return true;
 }
