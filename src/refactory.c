@@ -722,7 +722,7 @@ static int removeDeclarationLines(EditorMarker *definition, int semicolon) {
 }
 
 /* NULL if nothing stops the variable from being inlined */
-static char *whyItCannotBeInlined(EditorMarkerList *occurrences) {
+static char *whyTheUsesPreventInlining(EditorMarkerList *occurrences) {
     for (EditorMarkerList *l = occurrences; l != NULL; l = l->next) {
         if (l->usage == UsageLvalUsed)
             return "is assigned again";
@@ -730,6 +730,18 @@ static char *whyItCannotBeInlined(EditorMarkerList *occurrences) {
             return "has its address taken";
     }
     return NULL;
+}
+
+static char *whyTheDeclarationPreventsInlining(int useCount, DeclarationResult declaration) {
+    if (declaration.found && declaration.declaratorCount != 1)
+        return "is declared together with other variables";
+    if (declaration.found && declaration.initializerIsBraces)
+        return "has a brace initializer";
+    if (declaration.found && declaration.initializerHasCall && useCount > 1)
+        return "is initialized with a call and used more than once";
+    if (!declaration.found || declaration.initializer.file == NO_FILE_NUMBER)
+        return "has no initializer";
+    return NULL;              /* No reason */
 }
 
 static void inlineVariable(EditorMarker *point) {
@@ -740,53 +752,32 @@ static void inlineVariable(EditorMarker *point) {
     if (occurrences == NULL)
         return;
 
-    char *reason = whyItCannotBeInlined(occurrences);
-    if (reason != NULL) {
-        char message[TMP_STRING_SIZE + 50];
-        sprintf(message, "'%s' %s, so it cannot be inlined", name, reason);
-        errorMessage(ERR_ST, message);
-        freeEditorMarkerListAndMarkers(occurrences);
-        return;
-    }
+    char *reason = whyTheUsesPreventInlining(occurrences);
 
     EditorMarker *definition = NULL;
-    for (EditorMarkerList *l = occurrences; l != NULL; l = l->next)
+    int useCount = 0;
+    for (EditorMarkerList *l = occurrences; l != NULL; l = l->next) {
         if (isDefinitionUsage(l->usage))
             definition = l->marker;
+        if (l->marker != definition)
+            useCount++;
+    }
 
     DeclarationResult declaration = {.found = false};
     if (definition != NULL)
         declaration = getDeclaration(definition);
-    if (declaration.found && declaration.declaratorCount != 1) {
-        char message[TMP_STRING_SIZE + 80];
-        sprintf(message, "'%s' is declared together with other variables, so it cannot be inlined", name);
-        errorMessage(ERR_ST, message);
-        freeEditorMarkerListAndMarkers(occurrences);
-        return;
-    }
-    if (declaration.found && declaration.initializerIsBraces) {
-        char message[TMP_STRING_SIZE + 60];
-        sprintf(message, "'%s' has a brace initializer, so it cannot be inlined", name);
-        errorMessage(ERR_ST, message);
-        freeEditorMarkerListAndMarkers(occurrences);
-        return;
-    }
-    int useCount = 0;
-    for (EditorMarkerList *l = occurrences; l != NULL; l = l->next)
-        if (l->marker != definition)
-            useCount++;
-    if (declaration.found && declaration.initializerHasCall && useCount > 1) {
-        char message[TMP_STRING_SIZE + 90];
-        sprintf(message, "'%s' is initialized with a call and used more than once, so it cannot be inlined", name);
-        errorMessage(ERR_ST, message);
-        freeEditorMarkerListAndMarkers(occurrences);
-        return;
-    }
+
+    if (reason == NULL)
+        reason = whyTheDeclarationPreventsInlining(useCount, declaration);
+
     char initializer[TMP_STRING_SIZE];
-    if (!declaration.found || declaration.initializer.file == NO_FILE_NUMBER
-        || !readInitializer(declaration, initializer)) {
-        char message[TMP_STRING_SIZE + 50];
-        sprintf(message, "'%s' has no initializer, so it cannot be inlined", name);
+    if (reason == NULL && !readInitializer(declaration, initializer)) {
+        reason = "has no initializer";
+    }
+
+    if (reason != NULL) {
+        char message[TMP_STRING_SIZE + 90];
+        sprintf(message, "'%s' %s, so it cannot be inlined", name, reason);
         errorMessage(ERR_ST, message);
         freeEditorMarkerListAndMarkers(occurrences);
         return;
