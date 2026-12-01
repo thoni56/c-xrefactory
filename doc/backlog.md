@@ -1086,6 +1086,18 @@ session `a5892822`, 2026-11-30).
 
 After: symbol-at-cursor-from-table
 
+### (#139) Investigate why a rename flags the mock as a conflict `safety-check-goal`
+
+Renaming `getDeclaration()` and two more in `src/parsing.c` renamed `src/parsing.mock` too,
+but flagged the mock's references as conflicts, every time. Hypothesis: `safetyCheck()` in
+`src/refactory.c` drops the references of changed files, then rebuilds only the held CUs.
+The mock is no CU, and the `*_tests.c` that include it are not held, so its references do
+not come back. The answer reads the mock, but the goal lacks its CUs. Start with a test:
+`f.c` and `f.mock` define `f()`, `f_tests.c` includes only `f.mock`, rename `f`. 08-algorithms
+→ The Shape It Converges To → Goal (WSL, session `a5892822`, 2026-12-01).
+
+After: unused-in-project-parses
+
 ### (#116) The refactorings' push operations are session kinds `refactoring-session-kinds`
 
 `OP_INTERNAL_PUSH_FOR_RENAME`, `_ARGUMENT_MANIPULATION`, `_USAGE_CHECK` and
