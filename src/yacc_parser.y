@@ -447,7 +447,10 @@ string_literals
     ;
 
 postfix_expr
-    : primary_expr                              { $$.data = $1.data; }
+    : primary_expr                              {
+        $$.data = $1.data;
+        $$.data.precedence = PrecedencePostfix;
+    }
     | postfix_expr '[' expr ']'                 {
         if ($1.data.typeModifier->type==TypePointer || $1.data.typeModifier->type==TypeArray) $$.data.typeModifier=$1.data.typeModifier->next;
         else if ($3.data.typeModifier->type==TypePointer || $3.data.typeModifier->type==TypeArray) $$.data.typeModifier=$3.data.typeModifier->next;
@@ -513,7 +516,10 @@ postfix_expr
         $$.data.typeModifier = $1.data.typeModifier;
         setReferenceUsage($1.data.reference, UsageAddrUsed);
     }
-    | compound_literal
+    | compound_literal                          {
+        $$.data = $1.data;
+        $$.data.precedence = PrecedencePostfix;
+    }
     ;
 
 compound_literal                /* Added in C99 */
@@ -569,37 +575,45 @@ unary_expr
     | INC_OP unary_expr             {
         $$.data.typeModifier = $2.data.typeModifier;
         setReferenceUsage($2.data.reference, UsageAddrUsed);
+        $$.data.precedence = PrecedenceUnary;
     }
     | DEC_OP unary_expr             {
         $$.data.typeModifier = $2.data.typeModifier;
         setReferenceUsage($2.data.reference, UsageAddrUsed);
+        $$.data.precedence = PrecedenceUnary;
     }
     | unary_operator cast_expr      {
         $$.data.typeModifier = $2.data.typeModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceUnary;
     }
     | '&' cast_expr                 {
         $$.data.typeModifier = newPointerTypeModifier($2.data.typeModifier);
         setReferenceUsage($2.data.reference, UsageAddrUsed);
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceUnary;
     }
     | '*' cast_expr                 {
         if ($2.data.typeModifier->type==TypePointer || $2.data.typeModifier->type==TypeArray) $$.data.typeModifier=$2.data.typeModifier->next;
         else $$.data.typeModifier = &errorModifier;
         assert($$.data.typeModifier);
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceUnary;
     }
     | SIZEOF unary_expr             {
         $$.data.typeModifier = newSimpleTypeModifier(TypeInt);
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceUnary;
     }
     | SIZEOF '(' type_name ')'      {
         $$.data.typeModifier = newSimpleTypeModifier(TypeInt);
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceUnary;
     }
     /* yet another GCC ext. */
     | AND_OP identifier     {
         labelReference($2.data, UsageLvalUsed);
+        $$.data.precedence = PrecedenceUnary;
     }
     ;
 
@@ -615,6 +629,7 @@ cast_expr
     | '(' type_name ')' cast_expr       {
         $$.data.typeModifier = $2.data;
         $$.data.reference = $4.data.reference;
+        $$.data.precedence = PrecedenceCast;
     }
     ;
 
@@ -623,14 +638,17 @@ multiplicative_expr
     | multiplicative_expr '*' cast_expr {
         $$.data.typeModifier = &defaultIntModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceMultiplicative;
     }
     | multiplicative_expr '/' cast_expr {
         $$.data.typeModifier = &defaultIntModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceMultiplicative;
     }
     | multiplicative_expr '%' cast_expr {
         $$.data.typeModifier = &defaultIntModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceMultiplicative;
     }
     ;
 
@@ -640,11 +658,13 @@ additive_expr
         if ($3.data.typeModifier->type==TypePointer || $3.data.typeModifier->type==TypeArray) $$.data.typeModifier = $3.data.typeModifier;
         else $$.data.typeModifier = $1.data.typeModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceAdditive;
     }
     | additive_expr '-' multiplicative_expr     {
         if ($3.data.typeModifier->type==TypePointer || $3.data.typeModifier->type==TypeArray) $$.data.typeModifier = $3.data.typeModifier;
         else $$.data.typeModifier = $1.data.typeModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceAdditive;
     }
     ;
 
@@ -653,10 +673,12 @@ shift_expr
     | shift_expr LEFT_OP additive_expr          {
         $$.data.typeModifier = &defaultIntModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceShift;
     }
     | shift_expr RIGHT_OP additive_expr         {
         $$.data.typeModifier = &defaultIntModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceShift;
     }
     ;
 
@@ -665,18 +687,22 @@ relational_expr
     | relational_expr '<' shift_expr            {
         $$.data.typeModifier = &defaultIntModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceRelational;
     }
     | relational_expr '>' shift_expr            {
         $$.data.typeModifier = &defaultIntModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceRelational;
     }
     | relational_expr LE_OP shift_expr          {
         $$.data.typeModifier = &defaultIntModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceRelational;
     }
     | relational_expr GE_OP shift_expr          {
         $$.data.typeModifier = &defaultIntModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceRelational;
     }
     ;
 
@@ -685,10 +711,12 @@ equality_expr
     | equality_expr EQ_OP relational_expr       {
         $$.data.typeModifier = &defaultIntModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceEquality;
     }
     | equality_expr NE_OP relational_expr       {
         $$.data.typeModifier = &defaultIntModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceEquality;
     }
     ;
 
@@ -697,6 +725,7 @@ and_expr
     | and_expr '&' equality_expr                {
         $$.data.typeModifier = &defaultIntModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceAnd;
     }
     ;
 
@@ -705,6 +734,7 @@ exclusive_or_expr
     | exclusive_or_expr '^' and_expr            {
         $$.data.typeModifier = &defaultIntModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceExclusiveOr;
     }
     ;
 
@@ -713,6 +743,7 @@ inclusive_or_expr
     | inclusive_or_expr '|' exclusive_or_expr   {
         $$.data.typeModifier = &defaultIntModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceInclusiveOr;
     }
     ;
 
@@ -721,6 +752,7 @@ logical_and_expr
     | logical_and_expr AND_OP inclusive_or_expr {
         $$.data.typeModifier = &defaultIntModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceLogicalAnd;
     }
     ;
 
@@ -729,6 +761,7 @@ logical_or_expr
     | logical_or_expr OR_OP logical_and_expr    {
         $$.data.typeModifier = &defaultIntModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceLogicalOr;
     }
     ;
 
@@ -737,11 +770,13 @@ conditional_expr
     | logical_or_expr '?' logical_or_expr ':' conditional_expr  {
         $$.data.typeModifier = $3.data.typeModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceConditional;
     }
     /* GNU Conditional operator (a?:b meaning if a then a else b) */
     | logical_or_expr '?' ':' conditional_expr  {
         $$.data.typeModifier = $4.data.typeModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceConditional;
     }
     ;
 
@@ -764,6 +799,7 @@ assignment_expr
             }
         }
         $$.data = $1.data;    /* $$.d.r will be used for FOR completions ! */
+        $$.data.precedence = PrecedenceAssignment;
     }
     ;
 
@@ -786,6 +822,7 @@ expr
     | expr ',' assignment_expr                  {
         $$.data.typeModifier = $3.data.typeModifier;
         $$.data.reference = NULL;
+        $$.data.precedence = PrecedenceComma;
     }
     ;
 
@@ -802,6 +839,7 @@ declaration
             parsedPositions[IPP_DECLARATION_END] = $2.begin;
             parsedPositions[IPP_INITIALIZER_BEGIN] = parsedInfo.initializerBegin;
             parsedInfo.declaratorCountAtCursor = parsedInfo.declaratorCount;
+            parsedInfo.initializerPrecedenceAtCursor = parsedInfo.initializerPrecedence;
         }
     }
     | static_assert_declaration ';'
@@ -1431,6 +1469,7 @@ abstract_declarator2
 initializer
     : assignment_expr       {
         $$.data = NULL;
+        parsedInfo.initializerPrecedence = $1.data.precedence;
     }
       /* it is enclosed because on linux kernel it overflows memory */
     | '{' initializer_list '}'  {

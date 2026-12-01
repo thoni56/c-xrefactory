@@ -700,41 +700,6 @@ static bool readInitializer(DeclarationResult declaration, char initializer[]) {
     return true;
 }
 
-/* Past the bracket that closes the one at c */
-static char *skipBracketGroup(char *c) {
-    int depth = 0;
-    do {
-        if (*c == '(' || *c == '[')
-            depth++;
-        else if (*c == ')' || *c == ']')
-            depth--;
-        c++;
-    } while (depth > 0 && *c != '\0');
-    return c;
-}
-
-static bool isNameCharacter(char c) {
-    return isalnum(c) || c == '_';
-}
-
-/* A name, a literal, or a call, index or member access on one, i.e. no operator outside brackets */
-static bool isSingleOperand(char *expression) {
-    char *c = expression;
-    while (*c != '\0') {
-        if (*c == '(' || *c == '[') {
-            c = skipBracketGroup(c);
-            if (isNameCharacter(*c)) /* a cast, e.g. (char *)p */
-                return false;
-        } else if (isNameCharacter(*c) || *c == '.')
-            c++;
-        else if (c[0] == '-' && c[1] == '>')
-            c += 2;
-        else
-            return false;
-    }
-    return true;
-}
-
 /* The whole lines of the declaration, from the start of its first line to after the newline
    that follows its ';'. Returns the start. */
 static int removeDeclarationLines(EditorMarker *definition, int semicolon) {
@@ -811,7 +776,7 @@ static void inlineVariable(EditorMarker *point) {
     }
 
     char replacement[TMP_STRING_SIZE + 2];
-    if (isSingleOperand(initializer))
+    if (declaration.initializerPrecedence == PrecedencePostfix)
         strcpy(replacement, initializer);
     else
         sprintf(replacement, "(%s)", initializer);

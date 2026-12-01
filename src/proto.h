@@ -94,6 +94,26 @@ typedef struct structSpec {
 } StructSpec;
 
 
+/* Lowest first. A primary expression is at the postfix level. */
+typedef enum {
+    PrecedenceComma,
+    PrecedenceAssignment,
+    PrecedenceConditional,
+    PrecedenceLogicalOr,
+    PrecedenceLogicalAnd,
+    PrecedenceInclusiveOr,
+    PrecedenceExclusiveOr,
+    PrecedenceAnd,
+    PrecedenceEquality,
+    PrecedenceRelational,
+    PrecedenceShift,
+    PrecedenceAdditive,
+    PrecedenceMultiplicative,
+    PrecedenceCast,
+    PrecedenceUnary,
+    PrecedencePostfix
+} Precedence;
+
 typedef struct parsedInfo {
     bool              extractProcessedFlag;
     bool              regionMarkerAtCursorInserted;
@@ -105,7 +125,9 @@ typedef struct parsedInfo {
     struct symbol    *function;
     int               declaratorCount;  /* In the declaration being parsed */
     Position          initializerBegin; /* The '=' of its first declarator */
+    Precedence        initializerPrecedence; /* Of the last initializer parsed */
     int               declaratorCountAtCursor; /* In the declaration around the cursor */
+    Precedence        initializerPrecedenceAtCursor;
     unsigned          functionBeginPosition;
     unsigned          previousFunctionBeginPosition;
     int               functionNameLine; /* Where the name of the function begins */
@@ -125,6 +147,7 @@ typedef struct expressionTokenType {
     struct typeModifier *typeModifier;
     struct reference    *reference;
     struct position     *position;
+    Precedence           precedence;   /* Of its operator outside any brackets */
 } ExpressionTokenType;
 
 typedef struct nestedConstrTokenType {

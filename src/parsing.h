@@ -117,6 +117,7 @@ typedef struct {
     Position end;              /* Its ';' */
     Position initializer;      /* The '=' of its first declarator, or NO_POSITION */
     int      declaratorCount;
+    Precedence initializerPrecedence;
 } DeclarationResult;
 
 /**
