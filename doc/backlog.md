@@ -135,6 +135,10 @@ and so `cxFileLocation`. `initializeProjectContext()` has a copy of that discove
 With the setup in the open, `projectWasOpen` in `callServer()` is true for every operation,
 so `collectGoal()` adds the held CUs also on the first request after the open. Decide
 first why they are in the goal (`held-cus-on-first-request`).
+The base options stay in the project baseline, and a pass's options go on top from
+`set[pass]`, as ADR-0037 relies on. If the base options leave the baseline, e.g. for
+`set[0]`, which is collected but never applied today, then both `startCompilationUnit()`
+and `startCompilationUnitForPass()` must apply `set[0]`.
 
 Waits for: side-effects-to-dispatcher, adr-0030
 
