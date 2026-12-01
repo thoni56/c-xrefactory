@@ -34,21 +34,21 @@ bool allowsDuplicateReferences(ParserOperation op) {
     return (bool)mock(op);
 }
 
-bool isValidMoveTarget(EditorMarker *target) {
+bool parseForValidMoveTarget(EditorMarker *target) {
     return (bool)mock(target);
 }
 
-DefinitionBoundariesResult getFunctionBoundaries(EditorMarker *marker) {
+DefinitionBoundariesResult parseForFunctionBoundaries(EditorMarker *marker) {
     DefinitionBoundariesResult *result = (DefinitionBoundariesResult *)mock(marker);
     return *result;
 }
 
-DefinitionBoundariesResult getDefinitionBoundaries(EditorMarker *marker) {
+DefinitionBoundariesResult parseForDefinitionBoundaries(EditorMarker *marker) {
     DefinitionBoundariesResult *result = (DefinitionBoundariesResult *)mock(marker);
     return *result;
 }
 
-DeclarationResult getDeclaration(EditorMarker *marker) {
+DeclarationResult parseForDeclaration(EditorMarker *marker) {
     DeclarationResult *result = (DeclarationResult *)mock(marker);
     return *result;
 }

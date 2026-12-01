@@ -764,7 +764,7 @@ static void inlineVariable(EditorMarker *point) {
 
     DeclarationResult declaration = {.found = false};
     if (definition != NULL)
-        declaration = getDeclaration(definition);
+        declaration = parseForDeclaration(definition);
 
     if (reason == NULL)
         reason = whyTheDeclarationPreventsInlining(useCount, declaration);

@@ -606,7 +606,7 @@ static void addCandidatesAsHelpers(UsesOfMovedFunction *uses) {
     for (int i = 0; i < uses->candidateCount; i++) {
         StaticUsed candidate = uses->candidates[i];
         EditorMarker *definition = newEditorMarkerForPosition(candidate.definition);
-        candidate.bounds = getDefinitionBoundaries(definition);
+        candidate.bounds = parseForDefinitionBoundaries(definition);
         freeEditorMarker(definition);
         if (candidate.bounds.found && uses->helperCount < MAX_STATICS)
             addStaticUsed(candidate, uses->helpers, &uses->helperCount);
@@ -708,7 +708,7 @@ void moveFunction(EditorMarker *point) {
         return;
     }
 
-    DefinitionBoundariesResult bounds = getFunctionBoundaries(point);
+    DefinitionBoundariesResult bounds = parseForFunctionBoundaries(point);
 
     if (!bounds.found) {
         FATAL_ERROR(ERR_INTERNAL, "Can't find declaration coordinates", EXIT_FAILURE);

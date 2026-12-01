@@ -92,19 +92,19 @@ bool isValidMoveTarget(EditorMarker *target) {
     return parsingResult.moveTargetAccepted;
 }
 
-DefinitionBoundariesResult getFunctionBoundaries(EditorMarker *marker) {
+DefinitionBoundariesResult parseForFunctionBoundaries(EditorMarker *marker) {
     parseFor(marker, PARSE_TO_GET_FUNCTION_BOUNDS);
     return parsingResult.function;
 }
 
-DefinitionBoundariesResult getDefinitionBoundaries(EditorMarker *marker) {
+DefinitionBoundariesResult parseForDefinitionBoundaries(EditorMarker *marker) {
     parseFor(marker, PARSE_TO_GET_FUNCTION_BOUNDS);
     if (parsingResult.function.found)
         return parsingResult.function;
     return parsingResult.variable;
 }
 
-DeclarationResult getDeclaration(EditorMarker *marker) {
+DeclarationResult parseForDeclaration(EditorMarker *marker) {
     parseFor(marker, PARSE_TO_GET_DECLARATION);
     return parsingResult.declaration;
 }

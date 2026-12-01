@@ -14,7 +14,7 @@
  * Flow during parsing:
  *
  *   server.c, refactory.c, move_function.c (orchestration)
- *     │ sets parsingConfig.operation, or calls a query, e.g. getDeclaration()
+ *     │ sets parsingConfig.operation, or calls a query, e.g. parseForDeclaration()
  *     ↓
  *   c_parser.y / yacc_parser.y (parsing infrastructure)
  *     │
@@ -221,7 +221,7 @@ extern bool isValidMoveTarget(EditorMarker *target);
  * @param marker        Editor marker at cursor position
  * @return              Result with function boundaries, or found=false if no function at cursor
  */
-extern DefinitionBoundariesResult getFunctionBoundaries(EditorMarker *marker);
+extern DefinitionBoundariesResult parseForFunctionBoundaries(EditorMarker *marker);
 
 /**
  * Get the boundaries of the function definition, or the top level declaration of a single
@@ -230,7 +230,7 @@ extern DefinitionBoundariesResult getFunctionBoundaries(EditorMarker *marker);
  * @param marker        Editor marker at cursor position
  * @return              Result with the boundaries, or found=false if there is no such definition
  */
-extern DefinitionBoundariesResult getDefinitionBoundaries(EditorMarker *marker);
+extern DefinitionBoundariesResult parseForDefinitionBoundaries(EditorMarker *marker);
 
 /**
  * Get the declaration inside a block that is around the marker position.
@@ -238,7 +238,7 @@ extern DefinitionBoundariesResult getDefinitionBoundaries(EditorMarker *marker);
  * @param marker        Editor marker at cursor position
  * @return              Result with the declaration, or found=false if there is none
  */
-extern DeclarationResult getDeclaration(EditorMarker *marker);
+extern DeclarationResult parseForDeclaration(EditorMarker *marker);
 
 /**
  * Initialize the parsing subsystem.
