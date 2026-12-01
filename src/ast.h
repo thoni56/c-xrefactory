@@ -3,7 +3,20 @@
 
 #include "symbol.h"
 #include "id.h"
-#include "proto.h"              /* Because some AST nodes need types */
+#include "precedence.h"
+
+
+typedef struct expressionTokenType {
+    struct typeModifier *typeModifier;
+    struct reference    *reference;
+    struct position     *position;
+    Precedence           precedence;   /* Of its operator outside any brackets */
+} ExpressionTokenType;
+
+typedef struct symbolPositionListPair {
+    struct symbol       *symbol;
+    struct positionList *positionList;
+} SymbolPositionListPair;
 
 
 /* **************     parse tree with positions    *********** */
@@ -57,28 +70,8 @@ typedef struct {
 } Ast_expressionTokenType;
 typedef struct {
     struct position begin, end;
-    struct nestedConstrTokenType data;
-} Ast_nestedConstrTokenType;
-typedef struct {
-    struct position begin, end;
-    struct intPair  data;
-} Ast_intPair;
-typedef struct {
-    struct position begin, end;
-    struct whileExtractData *data;
-} Ast_whileExtractData;
-typedef struct {
-    struct position begin, end;
     struct position data;
 } Ast_position;
-typedef struct {
-    struct position begin, end;
-    struct unsignedPositionPair data;
-} Ast_unsignedPositionPair;
-typedef struct {
-    struct position begin, end;
-    struct symbolPositionPair data;
-} Ast_symbolPositionPair;
 typedef struct {
     struct position begin, end;
     struct symbolPositionListPair data;
@@ -87,9 +80,5 @@ typedef struct {
     struct position begin, end;
     struct positionList *data;
 } Ast_positionList;
-typedef struct {
-    struct position begin, end;
-    struct typeModifiersListPositionListPair data;
-} Ast_typeModifiersListPositionListPair;
 
 #endif

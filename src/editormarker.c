@@ -10,7 +10,6 @@
 #include "log.h"
 #include "misc.h"
 #include "ppc.h"
-#include "proto.h"
 
 
 EditorMarkerList *newEditorMarkerList(EditorMarker *marker, Usage usage, EditorMarkerList *next) {

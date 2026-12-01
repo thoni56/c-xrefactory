@@ -24,6 +24,7 @@
 #include "ast.h"
 
 #include "stackmemory.h"
+#include "typemodifier.h"
 
 
 typedef union {

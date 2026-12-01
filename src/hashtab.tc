@@ -60,7 +60,6 @@
 
 #include "head.h"
 #include "log.h"
-#include "proto.h"
 #include "stackmemory.h"
 
 #define GLUE(a,b) a ## b

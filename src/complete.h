@@ -23,7 +23,7 @@
  * Related: completion.h (completion data structures)
  */
 
-#include "proto.h"              /* For ExpressionTokenType */
+#include "ast.h"
 #include "completion.h"
 
 

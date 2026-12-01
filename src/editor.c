@@ -12,7 +12,6 @@
 #include "list.h"
 #include "log.h"
 #include "misc.h"
-#include "proto.h"
 #include "timestamp.h"
 #include "undo.h"
 #include "usage.h"

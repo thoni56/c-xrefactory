@@ -2,10 +2,9 @@
 
 #include <stdlib.h>
 
-#include "log.h"
+#include "commons.h"
 #include "head.h"
-#include "proto.h"
-
+#include "log.h"
 
 
 /* Dynamic memory for cross-references and similar stuff */

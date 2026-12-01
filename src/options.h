@@ -6,10 +6,8 @@
 
 #include "argumentsvector.h"
 #include "constants.h"
-#include "extract.h"
 #include "memory.h"
 #include "position.h"
-#include "proto.h"
 #include "refactorings.h"
 #include "server.h"
 #include "stringlist.h"
@@ -27,6 +25,25 @@ typedef struct variable {
     char *name;
     char *value;
 } Variable;
+
+typedef enum resolveDialog {
+    RESOLVE_DIALOG_DEFAULT,
+    RESOLVE_DIALOG_ALWAYS,
+    RESOLVE_DIALOG_NEVER,
+} ResolveDialog;
+
+typedef enum {
+    SEARCH_FULL,
+    SEARCH_DEFINITIONS,
+    SEARCH_FULL_SHORT,
+    SEARCH_DEFINITIONS_SHORT
+} SearchKind;
+
+typedef enum {
+    RC_NONE,     // no response yet
+    RC_CONTINUE, // user confirmed, continue
+    RC_CANCEL,   // user declined, cancel
+} ContinueRefactoringKind;
 
 
 #define NO_CURSOR_OFFSET -1

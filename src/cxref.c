@@ -26,7 +26,6 @@
 #include "parsing.h"
 #include "position.h"
 #include "ppc.h"
-#include "proto.h"
 #include "protocol.h"
 #include "refactorings.h"
 #include "refactory.h"

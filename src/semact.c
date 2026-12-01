@@ -10,7 +10,6 @@
 #include "parsing.h"
 #include "misc.h"
 #include "position.h"
-#include "proto.h"
 #include "storage.h"
 #include "type.h"
 #include "usage.h"

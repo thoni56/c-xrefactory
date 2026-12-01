@@ -2,6 +2,7 @@
 #include <cgreen/mocks.h>
 
 #include "globals.h"
+#include "parsing.h"
 #include "usage.h"
 
 #include "lexem.h"

@@ -12,6 +12,7 @@
 /* Define hashtab functions: */
 #include "hash.h"               /* Required because HASH_FUN has hashFun() */
 #include "commons.h"
+#include "constants.h"
 
 #define HASH_FUN(element) hashFun(element->name)
 #define HASH_ELEM_EQUAL(e1,e2) (strcmp(e1->name,e2->name)==0)

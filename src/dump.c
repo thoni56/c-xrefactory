@@ -8,7 +8,6 @@
 #include "constants.h"
 #include "filetable.h"
 #include "ppc.h"
-#include "proto.h"
 #include "protocol.h"
 #include "timestamp.h"
 

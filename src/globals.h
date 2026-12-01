@@ -6,7 +6,7 @@
 #include "completion.h"
 #include "constants.h"
 #include "id.h"
-#include "proto.h"
+#include "typemodifier.h"
 #include "usage.h"
 
 
@@ -45,7 +45,6 @@ extern char *cppVarArgsName;
 
 extern FILE *outputFile;
 
-extern ParsedInfo parsedInfo;
 
 extern TypeModifier defaultIntModifier;
 extern Symbol defaultIntDefinition;

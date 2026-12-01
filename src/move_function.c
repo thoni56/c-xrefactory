@@ -19,7 +19,6 @@
 #include "parsing.h"
 #include "position.h"
 #include "ppc.h"
-#include "proto.h"
 #include "protocol.h"
 #include "refactory.h"
 #include "reference.h"
@@ -27,6 +26,12 @@
 #include "stackmemory.h"
 #include "undo.h"
 #include "usage.h"
+
+typedef enum {
+    MARKER_IS_IN_CODE,
+    MARKER_IS_IN_SLASH_COMMENT,
+    MARKER_IS_IN_STAR_COMMENT
+} MarkerLocationKind;
 
 
 static void moveMarkerToTheEndOfDefinitionScope(EditorMarker *marker) {

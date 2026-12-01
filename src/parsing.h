@@ -46,11 +46,41 @@
 #include "extract.h"
 #include "head.h"
 #include "options.h"
+#include "precedence.h"
+#include "commons.h"
 #include "position.h"
 #include "server.h"
 #include "stringlist.h"
 
 typedef struct editorMarker EditorMarker;
+
+/**
+ * The parser's working state during one parse.
+ */
+typedef struct parsedInfo {
+    bool              extractProcessedFlag;
+    bool              regionMarkerAtCursorInserted;
+    bool              regionMarkerAtMarkInserted;
+    bool              moveTargetAccepted;
+    struct codeBlock *blockAtBegin;
+    struct codeBlock *blockAtEnd;
+    struct symbol    *function;
+    int               declaratorCount;  /* In the declaration being parsed */
+    Position          initializerBegin; /* The '=' of its first declarator */
+    Precedence        initializerPrecedence; /* Of the last initializer parsed */
+    bool              initializerIsBraces;  /* For the last initializer parsed */
+    Position          lastCallPosition; /* The '(' of the last call parsed */
+    unsigned          functionBeginPosition;
+    unsigned          previousFunctionBeginPosition;
+    int               functionNameLine; /* Where the name of the function begins */
+    int               blockBeginLine;
+    int               cxMemoryIndexAtFunctionBegin;
+    int               cxMemoryIndexAtFunctionEnd;
+    int               cxMemoryIndexAtBlockBegin;
+    int               cxMemoryIndexAtBlockEnd;
+} ParsedInfo;
+
+extern ParsedInfo parsedInfo;
 
 /**
  * Operation that determines parser behavior.

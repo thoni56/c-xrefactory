@@ -17,7 +17,6 @@
 #include "misc.h"
 #include "options.h"
 #include "ppc.h"
-#include "proto.h"
 #include "protocol.h"
 
 

@@ -1,10 +1,10 @@
 #define IN_SYMBOLTABLE_C
 #include "symboltable.h"
 
-#include "proto.h"
 #include "stackmemory.h"
 #include "log.h"
 #include "memory.h"
+#include "structspec.h"
 
 
 #define HASH_FUN(element) hashFun(element->name)

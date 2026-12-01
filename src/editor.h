@@ -9,7 +9,6 @@
 #include "contenttoken.h"
 #include "editorbuffer.h"
 #include "editormarker.h"
-#include "proto.h"
 #include "rebuild.h"
 #include "reference.h"
 #include "undo.h"

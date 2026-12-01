@@ -1,6 +1,6 @@
 #include "globals.h"
 
-#include "proto.h"
+#include "parsing.h"
 #include "usage.h"
 #include "lexem.h"
 

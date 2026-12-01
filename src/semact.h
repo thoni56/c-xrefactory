@@ -24,8 +24,13 @@
 #include "usage.h"
 #include "reference.h"
 #include "id.h"
-#include "proto.h"
+#include "commons.h"
+#include "structspec.h"
 
+typedef enum memoryClass {
+    MEMORY_XX,                  /* Means StackMemory... */
+    MEMORY_PPM,
+} MemoryClass;
 
 extern void initSymStructSpec(StructSpec *symStruct, Symbol *records);
 extern void fillStructMemberFindInfo(StructMemberFindInfo *info, Symbol *currentStructure,

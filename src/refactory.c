@@ -25,7 +25,6 @@
 #include "position.h"
 #include "ppc.h"
 #include "progress.h"
-#include "proto.h"
 #include "protocol.h"
 #include "refactorings.h"
 #include "referenceableitemtable.h"

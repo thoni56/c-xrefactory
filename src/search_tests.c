@@ -1,4 +1,3 @@
-#include "proto.h"
 #include "search.h"
 
 #include <cgreen/cgreen.h>

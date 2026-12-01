@@ -6,6 +6,23 @@
 #include "position.h"
 
 
+enum {
+    ERR_ST, /* standard, no pre-prepared message*/
+    ERR_CANT_OPEN,
+    ERR_CANT_OPEN_FOR_READ,
+    ERR_CANT_OPEN_FOR_WRITE,
+    ERR_NO_MEMORY,
+    ERR_INTERNAL,
+    ERR_INTERNAL_CHECK,
+};
+
+typedef enum result {
+    RESULT_OK,
+    RESULT_NOT_FOUND,
+    RESULT_ERR
+} Result;
+
+
 #define InternalCheck(expr) {\
     if (!(expr)) internalCheckFail(#expr, __FILE__, __LINE__);\
 }
