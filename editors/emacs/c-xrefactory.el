@@ -540,52 +540,6 @@ faces and highlighting in buffers created by C-xrefactory.
     )
   )
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;                           Custom menu
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-(defvar c-xref-custom-menu-symbol-count 1)
-
-(defun c-xref-emacs-add-menu-item (menu text expression)
-  ;; first create a new function with expression as body
-  (let ((expr expression))
-    (defalias (intern (format "c-xref-custom-menu-fun-%d" c-xref-custom-menu-symbol-count))
-      (lambda () "C-xrefactory menu custom function" (interactive) (eval expr))))
-
-  ;; now put new menu item for this function
-  (define-key menu
-              (vector (make-symbol (format "c-xref-custom-menu-sym-%d" c-xref-custom-menu-symbol-count)))
-              (cons text (intern (format "c-xref-custom-menu-fun-%d" c-xref-custom-menu-symbol-count))))
-
-  ;; increment counter
-  (setq c-xref-custom-menu-symbol-count (1+ c-xref-custom-menu-symbol-count))
-  )
-
-(defvar c-xref-custom-menu nil "C-xrefactory Custom Menu keymap.")
-
-(defun c-xref-add-custom-menu-item (text expression)
-  "Add an item to C-xrefactory's `Custom' submenu. If the `Custom'
-submenu does not exist, create it. TEXT is the name of the
-inserted item. EXPRESSION is an expression which will be
-evaluated when the item is selected. For example:
-(c-xref-add-custom-menu-item \"Call java2html\"
-`(shell-command (c-xref-get-env \"java2html\"))) will add a `Call
-java2html' menu item, which will execute the shell command
-specified by the `java2html' c-xref environment variable. This
-variable should be set by a `-set java2html <command>' option in
-your .c-xrefrc file.
-"
-
-  (unless c-xref-custom-menu
-    (setq c-xref-custom-menu (make-sparse-keymap "C-xref Custom Menu"))
-        (fset 'c-xref-custom-menu (symbol-value 'c-xref-custom-menu))
-        (define-key-after c-xref-menu [c-xref-custom-menu]
-          (cons "Custom" c-xref-custom-menu)
-          (car (nth 3 c-xref-menu)))
-        )
-  (c-xref-emacs-add-menu-item c-xref-custom-menu text expression)
-  )
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;  autoloads ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (defvar c-xref-default-documentation-string "Documentation not yet available, please invoke an C-xrefactory function first.")
 
@@ -642,16 +596,3 @@ your .c-xrefrc file.
 (autoload 'c-xref-soft-select-dispach-data-caller-window "c-xref" c-xref-default-documentation-string t)
 
 (provide 'c-xrefactory)
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; examples on how to use 'c-xref-add-custom-menu-item function
-
-;;(c-xref-add-custom-menu-item
-;; "Call Java2html"
-;; '(shell-command (c-xref-get-env "java2html"))
-;;)
-;;(c-xref-add-custom-menu-item
-;; "Gen HTML Documentation"
-;; '(c-xref-call-non-interactive-process c-xref-current-project "-html" 'assynchronized
-;;                                                                       'newwin "Generating HTML. ")
-;;)
