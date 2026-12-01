@@ -38,6 +38,7 @@ configuration that matters most first.
 ## Consequences and Risks
 
 - `parseToExtract()` and `parseFor()` use `startCompilationUnitForPass(1)`.
+- A project without passes is not affected: its first pass is the options it has today.
 - Code that the first pass does not see cannot be refactored this way. The refactoring
   must then say so. Today a region it does not see gives no answer at all, which is a
   defect of its own.
