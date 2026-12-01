@@ -957,6 +957,16 @@ own, and Rename changes only one. 11-planned-features → Unify Parameter Names.
 
 After: rename-keeps-alignment
 
+### (#138) Unused in Project finds a field of a struct defined in a header `unused-fields`
+
+Four fields of `parsedInfo` in `src/proto.h` were unused, and Unused in Project did not
+list them. `mapAddGlobalUnusedSymbolsToHkSelection()` in `src/cxref.c` needs a definition
+in a compilation unit, and a field is defined where its struct is, usually a header. To
+decide first: relax the rule for fields only, or for typedefs and enumerators too. Start
+with a test: one used and one unused field in a header. (WSL session a5892822, 2026-12-01)
+
+After: make-static
+
 ### (#132) Completion inside Cgreen's `when(` offers the parameters of the mocked function `cgreen-when-completion`
 
 `expect(helper, when(count, ...))` is now a reference to `helper()`, so the server knows
