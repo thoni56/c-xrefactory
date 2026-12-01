@@ -119,7 +119,6 @@ typedef struct parsedInfo {
     bool              regionMarkerAtCursorInserted;
     bool              regionMarkerAtMarkInserted;
     bool              moveTargetAccepted;
-    int               methodCoordEndLine;
     struct codeBlock *blockAtBegin;
     struct codeBlock *blockAtEnd;
     struct symbol    *function;
@@ -140,9 +139,6 @@ typedef struct parsedInfo {
     int               cxMemoryIndexAtFunctionEnd;
     int               cxMemoryIndexAtBlockBegin;
     int               cxMemoryIndexAtBlockEnd;
-    int               lastImportLine;
-    struct symbol    *lastDeclaratorType;
-    struct symbol    *lastAssignmentStruct;
 } ParsedInfo;
 
 /* *********************************************************** */
