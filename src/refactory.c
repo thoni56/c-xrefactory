@@ -679,8 +679,9 @@ static void renameAtPoint(EditorMarker *point) {
     freeEditorMarkerListAndMarkers(occurrences); // O(n^2)!
 }
 
-/* The text between the '=' after the name and the ';' that ends the declaration */
-static bool readInitializer(EditorMarker *definition, char *name, char initializer[]) {
+/* The text between the '=' after the name and the ';' that ends the declaration.
+   Returns the offset of that ';', or -1 if there is no initializer. */
+static int readInitializer(EditorMarker *definition, char *name, char initializer[]) {
     char *text = definition->buffer->allocation.text;
     int size = definition->buffer->allocation.bufferSize;
     int i = definition->offset + strlen(name);
@@ -688,7 +689,7 @@ static bool readInitializer(EditorMarker *definition, char *name, char initializ
     while (i < size && isspace(text[i]))
         i++;
     if (i >= size || text[i] != '=')
-        return false;
+        return -1;
     i++;
     while (i < size && isspace(text[i]))
         i++;
@@ -703,15 +704,15 @@ static bool readInitializer(EditorMarker *definition, char *name, char initializ
         i++;
     }
     if (i >= size)
-        return false;
+        return -1;
     int end = i;
     while (end > start && isspace(text[end - 1]))
         end--;
     if (end - start >= TMP_STRING_SIZE)
-        return false;
+        return -1;
     memcpy(initializer, text + start, end - start);
     initializer[end - start] = '\0';
-    return true;
+    return i;
 }
 
 /* Past the bracket that closes the one at c */
@@ -749,15 +750,16 @@ static bool isSingleOperand(char *expression) {
     return true;
 }
 
-/* The whole line of the declaration, from its start to after its newline. Returns its start. */
-static int removeDeclarationLine(EditorMarker *definition) {
+/* The whole lines of the declaration, from the start of its first line to after the newline
+   that follows its ';'. Returns the start. */
+static int removeDeclarationLines(EditorMarker *definition, int semicolon) {
     char *text = definition->buffer->allocation.text;
     int size = definition->buffer->allocation.bufferSize;
 
     int start = definition->offset;
     while (start > 0 && text[start - 1] != '\n')
         start--;
-    int end = definition->offset;
+    int end = semicolon;
     while (end < size && text[end] != '\n')
         end++;
     if (end < size)
@@ -808,7 +810,8 @@ static void inlineVariable(EditorMarker *point) {
             definition = l->marker;
 
     char initializer[TMP_STRING_SIZE];
-    if (definition == NULL || !readInitializer(definition, name, initializer)) {
+    int semicolon = definition == NULL ? -1 : readInitializer(definition, name, initializer);
+    if (semicolon < 0) {
         errorMessage(ERR_ST, "Inline Variable needs a declaration with an initializer");
         freeEditorMarkerListAndMarkers(occurrences);
         return;
@@ -824,7 +827,7 @@ static void inlineVariable(EditorMarker *point) {
         if (l->marker != definition)
             checkedReplaceString(l->marker, name, replacement);
 
-    int declarationLine = removeDeclarationLine(definition);
+    int declarationLine = removeDeclarationLines(definition, semicolon);
 
     applyWholeRefactoringFromUndo();
 
