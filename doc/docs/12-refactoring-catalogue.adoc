@@ -3,7 +3,7 @@
 
 This chapter lists every refactoring we know of, with its status in `c-xrefactory`.
 It starts from the catalogue at https://refactoring.com/catalog/[refactoring.com], which covers the second edition of Fowler's "Refactoring" and the names from the first.
-Refactorings that are particular to C come after it.
+Refactorings that are particular to C, or that are not in that catalogue, come after it.
 
 A designed refactoring has its design in link:/workspace/1/documentation/C-xrefactory#planned-features[Planned Features].
 Its steps are in link:/workspace/1/documentation/C-xrefactory#refactoring-recipes[Refactoring Recipes].
@@ -379,7 +379,7 @@ A row marked "?" applies to C only in a C reading, which is given in parentheses
 |A manual change
 |===
 
-=== Refactorings for C
+=== Other Refactorings
 
 [cols="3,1,1,3",options="header"]
 |===
@@ -434,4 +434,9 @@ A row marked "?" applies to C only in a C reading, which is given in parentheses
 |Planned
 |K
 |A tentative recipe
+
+|Convert Local Assignment to Return
+|Not planned
+|B
+|A chain of assignments to a local that is then returned becomes a chain of returns
 |===
