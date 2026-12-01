@@ -15,3 +15,17 @@
             (insert "#define GIT_HASH \"1.10.0-3-g46498\"\n#define VERSION \"1.10.0\"\n"))
           (should (equal (c-xref-installed-version) "1.10.0-3-g46498")))
       (delete-directory c-xref-install-directory t))))
+
+;; An upgrade reloads the new code into a running Emacs. A refactoring that
+;; the new server offers must then have its name in the menu.
+
+(ert-deftest c-xref-reload-replaces-the-refactorings ()
+  (let ((before c-xref-refactorings-assoc-list))
+    (unwind-protect
+        (progn
+          (setq c-xref-refactorings-assoc-list
+                (list (list c-xref_PPC_AVR_RENAME_SYMBOL "Rename Symbol" 'c-xref-rename-symbol nil)))
+          (load (expand-file-name "c-xref.el" c-xref-elisp-directory) nil t)
+          (should (equal (cadr (assoc c-xref_PPC_AVR_INLINE_VARIABLE c-xref-refactorings-assoc-list))
+                         "Inline Variable")))
+      (setq c-xref-refactorings-assoc-list before))))
