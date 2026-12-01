@@ -648,9 +648,8 @@ After: output-parameter-to-return
 
 A declaration with an initializer, on a line of its own, is inlined, and Emacs offers it on
 a local. It refuses a variable that is assigned again or whose address is taken, and puts
-parentheses around an initializer with an operator. Left: a cast, which is taken for a
-single operand, a cursor on a use, and a declaration that shares its line. Perhaps
-parentheses only where a use needs them. 11-planned-features → Inline Variable.
+parentheses around an initializer with an operator or a cast. Left: a cursor on a use,
+and a declaration that shares its line. Perhaps parentheses only where a use needs them. 11-planned-features → Inline Variable.
 
 After: extract-guard-return
 
