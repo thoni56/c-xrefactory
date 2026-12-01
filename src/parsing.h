@@ -13,8 +13,8 @@
  *
  * Flow during parsing:
  *
- *   server.c (orchestration)
- *     │ sets parsingConfig.operation
+ *   server.c, refactory.c, move_function.c (orchestration)
+ *     │ sets parsingConfig.operation, or calls a getter, e.g. getDeclaration()
  *     ↓
  *   c_parser.y / yacc_parser.y (parsing infrastructure)
  *     │
@@ -26,11 +26,19 @@
  *     │   └─→ reference.c (manages reference lists)
  *     │       └─→ allowsDuplicateReferences()
  *     │
- *     ├─→ extract.c (feature semantic actions - if PARSER_OP_EXTRACT)
+ *     ├─→ extract.c (feature semantic actions - if PARSE_TO_EXTRACT)
  *     │   └─→ track blocks, variables, control flow
  *     │
- *     └─→ complete.c (feature semantic actions - if PARSER_OP_COMPLETION)
+ *     └─→ complete.c (feature semantic actions - if PARSE_TO_COMPLETE)
  *         └─→ build completion candidates
+ *
+ * Results flow back through parsingResult:
+ *
+ *   c_parser.y / yylex.c write parsingResult, e.g. the declaration at the cursor
+ *     ↓
+ *   parsing.c: parseFor() clears it before each parse, and a getter returns its part
+ *     ↓
+ *   the caller gets a value, e.g. a DeclarationResult, and never reads parsingResult
  *
  * Module Categories:
  * - Parsing Infrastructure: Core parsing and lexical analysis
@@ -47,7 +55,6 @@
 #include "head.h"
 #include "options.h"
 #include "precedence.h"
-#include "commons.h"
 #include "position.h"
 #include "server.h"
 #include "stringlist.h"
