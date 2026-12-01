@@ -119,6 +119,7 @@ typedef struct {
     int      declaratorCount;
     Precedence initializerPrecedence;
     bool     initializerIsBraces;
+    bool     initializerHasCall;
 } DeclarationResult;
 
 /**

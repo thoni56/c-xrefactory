@@ -1,0 +1,15 @@
+CXREF -server -o server-buffer
+-getproject CURDIR/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-rfct-inline-variable -cursor=57 CURDIR/source.c
+end-of-options
+
+<sync>
+<error len=<n>>'n' is initialized with a call and used more than once, so it cannot be inlined
+</error>
+-exit
+end-of-options
+

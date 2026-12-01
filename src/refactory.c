@@ -769,6 +769,17 @@ static void inlineVariable(EditorMarker *point) {
         freeEditorMarkerListAndMarkers(occurrences);
         return;
     }
+    int useCount = 0;
+    for (EditorMarkerList *l = occurrences; l != NULL; l = l->next)
+        if (l->marker != definition)
+            useCount++;
+    if (declaration.found && declaration.initializerHasCall && useCount > 1) {
+        char message[TMP_STRING_SIZE + 90];
+        sprintf(message, "'%s' is initialized with a call and used more than once, so it cannot be inlined", name);
+        errorMessage(ERR_ST, message);
+        freeEditorMarkerListAndMarkers(occurrences);
+        return;
+    }
     char initializer[TMP_STRING_SIZE];
     if (!declaration.found || declaration.initializer.file == NO_FILE_NUMBER
         || !readInitializer(declaration, initializer)) {

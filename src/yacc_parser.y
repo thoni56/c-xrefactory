@@ -478,6 +478,7 @@ postfix_expr
             }
       '(' argument_expr_list_opt ')'    {
         upLevelFunctionCompletionType = $<typeModifier>2;
+        parsedInfo.lastCallPosition = $3.data;
         if ($1.data.typeModifier->type==TypeFunction) {
             $$.data.typeModifier=$1.data.typeModifier->next;
             if ($4.data == NULL) {
@@ -841,6 +842,8 @@ declaration
             parsedInfo.declaratorCountAtCursor = parsedInfo.declaratorCount;
             parsedInfo.initializerPrecedenceAtCursor = parsedInfo.initializerPrecedence;
             parsedInfo.initializerIsBracesAtCursor = parsedInfo.initializerIsBraces;
+            parsedInfo.initializerHasCallAtCursor =
+                positionIsBetween(parsedInfo.lastCallPosition, parsedInfo.initializerBegin, $2.begin);
         }
     }
     | static_assert_declaration ';'
