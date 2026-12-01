@@ -84,15 +84,13 @@ history and a naming legacy to remember.
 
 ==== Modules and Include Files ====
 
-The source code for `c-xrefactory` was using a very old C style with a
-separate `proto.h` where all prototypes for all externally visible
-functions were placed. Definitions are all over the place and it was
-hard to see where data is actually declared. This must change into
-module-oriented include-strategy.
+The source code for `c-xrefactory` used a very old C style.
+A separate `proto.h` held the prototypes and types for all modules, so it was hard to see where data was declared.
+`proto.h` is gone now.
 
-Of course this will have to change into the modern x.h/x.c externally
-visible interface model so that we get clean modules that can be
-unittested.
+Each module has an `x.h` with its externally visible interface, and an `x.c` with the rest.
+A type belongs in the header of the module that owns it.
+A header includes what it uses itself, and does not rely on what other headers include.
 
 The function prototypes have been now moved out to header files for
 each "module". Some of the types have also done that, but this is
