@@ -655,6 +655,17 @@ parse? (WSL, session `a5892822`, 2026-12-01)
 
 After: extract-guard-return
 
+### (#141) A refactoring inside a function parses as one pass does `refactoring-pass`
+
+Extract and the `parseFor...()` queries parse with no pass options, so they see code no
+pass compiles. ADR-0037 (Proposed) says: use the first pass, and accept that a definition
+that changes the code can make the result wrong. Decide that first. Then: the passes, a
+message when the region is not seen, and a line in the user manual. The suspended
+`test_extract_function_in_a_region_only_pass2_sees` has the details (WSL, session
+`a5892822`, 2026-12-01).
+
+After: extract-after-parse
+
 ### (#123) Inline Variable `inline-variable`
 
 A declaration with an initializer, on a line of its own, is inlined, and Emacs offers it on
