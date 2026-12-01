@@ -682,8 +682,8 @@ static void renameAtPoint(EditorMarker *point) {
 /* The text between the '=' after the name and the ';' that ends the declaration */
 static bool readInitializer(EditorMarker *definition, char *name, char initializer[]) {
     char *text = definition->buffer->allocation.text;
-    int   size = definition->buffer->allocation.bufferSize;
-    int   i    = definition->offset + strlen(name);
+    int size = definition->buffer->allocation.bufferSize;
+    int i = definition->offset + strlen(name);
 
     while (i < size && isspace(text[i]))
         i++;
@@ -714,27 +714,37 @@ static bool readInitializer(EditorMarker *definition, char *name, char initializ
     return true;
 }
 
-/* A name, a literal, or a call, index or member access on one, i.e. no operator outside brackets */
-static bool isSingleOperand(char *expression) {
-    int  depth      = 0;
-    bool justClosed = false;
-    for (char *c = expression; *c != '\0'; c++) {
-        bool closed = false;
+/* Past the bracket that closes the one at c */
+static char *skipBracketGroup(char *c) {
+    int depth = 0;
+    do {
         if (*c == '(' || *c == '[')
             depth++;
-        else if (*c == ')' || *c == ']') {
+        else if (*c == ')' || *c == ']')
             depth--;
-            closed = depth == 0;
-        } else if (depth > 0 || *c == '.')
-            ;
-        else if (isalnum(*c) || *c == '_') {
-            if (justClosed) /* a cast, e.g. (char *)p */
+        c++;
+    } while (depth > 0 && *c != '\0');
+    return c;
+}
+
+static bool isNameCharacter(char c) {
+    return isalnum(c) || c == '_';
+}
+
+/* A name, a literal, or a call, index or member access on one, i.e. no operator outside brackets */
+static bool isSingleOperand(char *expression) {
+    char *c = expression;
+    while (*c != '\0') {
+        if (*c == '(' || *c == '[') {
+            c = skipBracketGroup(c);
+            if (isNameCharacter(*c)) /* a cast, e.g. (char *)p */
                 return false;
-        } else if (c[0] == '-' && c[1] == '>')
+        } else if (isNameCharacter(*c) || *c == '.')
             c++;
+        else if (c[0] == '-' && c[1] == '>')
+            c += 2;
         else
             return false;
-        justClosed = closed;
     }
     return true;
 }
@@ -742,7 +752,7 @@ static bool isSingleOperand(char *expression) {
 /* The whole line of the declaration, from its start to after its newline. Returns its start. */
 static int removeDeclarationLine(EditorMarker *definition) {
     char *text = definition->buffer->allocation.text;
-    int   size = definition->buffer->allocation.bufferSize;
+    int size = definition->buffer->allocation.bufferSize;
 
     int start = definition->offset;
     while (start > 0 && text[start - 1] != '\n')
