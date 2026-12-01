@@ -31,6 +31,27 @@
 #define SWITCH_LABEL_NAME " %swtl%"
 
 
+/* Where the region and the function around it are, found during the parse */
+typedef struct {
+    bool              extractProcessedFlag;
+    struct codeBlock *blockAtBegin;
+    struct codeBlock *blockAtEnd;
+    unsigned          functionBeginPosition;
+    unsigned          previousFunctionBeginPosition;
+    int               blockBeginLine;
+    int               cxMemoryIndexAtFunctionBegin;
+    int               cxMemoryIndexAtFunctionEnd;
+    int               cxMemoryIndexAtBlockBegin;
+    int               cxMemoryIndexAtBlockEnd;
+} Extraction;
+
+static Extraction extraction;
+
+void resetExtraction(void) {
+    extraction = (Extraction){0};
+}
+
+
 protected bool isImplicitFunctionShadowLinkName(char *linkName) {
     /* Extract-mode encodes an implicit-decl symbol as
      *     " extern !int! !<name>!()!<file>-<line>-<col>-<counter>"
@@ -209,8 +230,8 @@ static ProgramGraphNode *newProgramGraphNode(ReferenceableItem *referenceableIte
 static void extractFunGraphRef(ReferenceableItem *referenceableItem, void *prog) {
     ProgramGraphNode **ap = (ProgramGraphNode **) prog;
     for (Reference *r=referenceableItem->references; r!=NULL; r=r->next) {
-        if (cxMemoryPointerIsBetween(r, parsedInfo.cxMemoryIndexAtFunctionBegin,
-                                     parsedInfo.cxMemoryIndexAtFunctionEnd)
+        if (cxMemoryPointerIsBetween(r, extraction.cxMemoryIndexAtFunctionBegin,
+                                     extraction.cxMemoryIndexAtFunctionEnd)
             ){
             ProgramGraphNode *p = newProgramGraphNode(referenceableItem, r, NULL, 0, 0,
                                                       CLASSIFIED_AS_NONE, *ap);
@@ -958,10 +979,10 @@ static void generateNewFunctionTail(ProgramGraphNode *program) {
 /* ******************************************************************* */
 
 static bool programStructureMismatch() {
-    return parsedInfo.cxMemoryIndexAtFunctionBegin > parsedInfo.cxMemoryIndexAtBlockBegin
-        || parsedInfo.cxMemoryIndexAtBlockBegin > parsedInfo.cxMemoryIndexAtBlockEnd
-        || parsedInfo.cxMemoryIndexAtBlockEnd > parsedInfo.cxMemoryIndexAtFunctionEnd
-        || parsedInfo.blockAtBegin != parsedInfo.blockAtEnd;
+    return extraction.cxMemoryIndexAtFunctionBegin > extraction.cxMemoryIndexAtBlockBegin
+        || extraction.cxMemoryIndexAtBlockBegin > extraction.cxMemoryIndexAtBlockEnd
+        || extraction.cxMemoryIndexAtBlockEnd > extraction.cxMemoryIndexAtFunctionEnd
+        || extraction.blockAtBegin != extraction.blockAtEnd;
 }
 
 static void generateNewVariableAccess(char *extractionName) {
@@ -987,10 +1008,10 @@ static void generateLineNumber(int lineNumber) {
  * function begins, as when a macro expands to several definitions on one line */
 static unsigned extractionInsertionPosition(void) {
     if (parsedInfo.functionNameLine > 0
-        && parsedInfo.functionBeginPosition > (unsigned)parsedInfo.functionNameLine) {
-        return parsedInfo.previousFunctionBeginPosition;
+        && extraction.functionBeginPosition > (unsigned)parsedInfo.functionNameLine) {
+        return extraction.previousFunctionBeginPosition;
     }
-    return parsedInfo.functionBeginPosition;
+    return extraction.functionBeginPosition;
 }
 
 /* The link name of a local is " storage!type!declarator!name!declarator suffix" */
@@ -1031,7 +1052,7 @@ static void makeVariableExtraction(void) {
     generateNewVariableAccess(extractionName);
     generateNewVariableDeclaration(extractionName);
     generateNewVariableTail();
-    generateLineNumber(parsedInfo.blockBeginLine);
+    generateLineNumber(extraction.blockBeginLine);
     ppcEnd(PPC_EXTRACTION_DIALOG);
 }
 
@@ -1049,13 +1070,13 @@ static void makeExtraction(void) {
     }
 
     log_trace("!cxMemories: funBegin, blockBegin, blockEnd, funEnd: %x, %x, %x, %x",
-              parsedInfo.cxMemoryIndexAtFunctionBegin,
-              parsedInfo.cxMemoryIndexAtBlockBegin,
-              parsedInfo.cxMemoryIndexAtBlockEnd, parsedInfo.cxMemoryIndexAtFunctionEnd);
-    assert(parsedInfo.cxMemoryIndexAtFunctionBegin);
-    assert(parsedInfo.cxMemoryIndexAtBlockBegin);
-    assert(parsedInfo.cxMemoryIndexAtBlockEnd);
-    assert(parsedInfo.cxMemoryIndexAtFunctionEnd);
+              extraction.cxMemoryIndexAtFunctionBegin,
+              extraction.cxMemoryIndexAtBlockBegin,
+              extraction.cxMemoryIndexAtBlockEnd, extraction.cxMemoryIndexAtFunctionEnd);
+    assert(extraction.cxMemoryIndexAtFunctionBegin);
+    assert(extraction.cxMemoryIndexAtBlockBegin);
+    assert(extraction.cxMemoryIndexAtBlockEnd);
+    assert(extraction.cxMemoryIndexAtFunctionEnd);
 
     program = makeProgramGraph();
     setInOutBlockFields(program);
@@ -1096,23 +1117,23 @@ static void makeExtraction(void) {
 
 
 void actionsBeforeAfterExternalDefinition(void) {
-    if (parsedInfo.cxMemoryIndexAtBlockEnd != 0
+    if (extraction.cxMemoryIndexAtBlockEnd != 0
         // you have to check for matching class method
         // i.e. for case 'void mmm() { //blockbeg; ...; //blockend; class X { mmm(){}!!}; }'
-        && parsedInfo.cxMemoryIndexAtFunctionBegin != 0
-        && parsedInfo.cxMemoryIndexAtFunctionBegin <= parsedInfo.cxMemoryIndexAtBlockBegin
+        && extraction.cxMemoryIndexAtFunctionBegin != 0
+        && extraction.cxMemoryIndexAtFunctionBegin <= extraction.cxMemoryIndexAtBlockBegin
         // is it an extraction action ?
         && parsingConfig.operation == PARSE_TO_EXTRACT
-        && (! parsedInfo.extractProcessedFlag))
+        && (! extraction.extractProcessedFlag))
     {
         // O.K. make extraction
-        parsedInfo.cxMemoryIndexAtFunctionEnd = cxMemory.index;
+        extraction.cxMemoryIndexAtFunctionEnd = cxMemory.index;
         makeExtraction();
-        parsedInfo.extractProcessedFlag = true;
+        extraction.extractProcessedFlag = true;
         /* here should be a longjmp to stop file processing !!!! */
         /* No, all this extraction should be after parsing ! */
     }
-    parsedInfo.cxMemoryIndexAtFunctionBegin = cxMemory.index;
+    extraction.cxMemoryIndexAtFunctionBegin = cxMemory.index;
 
     int currentLine;
     if (includeStack.pointer > 0) {
@@ -1123,22 +1144,22 @@ void actionsBeforeAfterExternalDefinition(void) {
 
     static int previousBefLineNumber = -1;
     if (currentLine != previousBefLineNumber) {
-        parsedInfo.previousFunctionBeginPosition = parsedInfo.functionBeginPosition;
-        parsedInfo.functionBeginPosition = currentLine + 1;
+        extraction.previousFunctionBeginPosition = extraction.functionBeginPosition;
+        extraction.functionBeginPosition = currentLine + 1;
     }
     previousBefLineNumber = currentLine;
 }
 
 
 void extractActionOnBlockMarker(void) {
-    if (parsedInfo.cxMemoryIndexAtBlockBegin == 0) {
-        parsedInfo.cxMemoryIndexAtBlockBegin = cxMemory.index;
-        parsedInfo.blockAtBegin = currentBlock->outerBlock;
-        parsedInfo.blockBeginLine = currentFile.lineNumber;
+    if (extraction.cxMemoryIndexAtBlockBegin == 0) {
+        extraction.cxMemoryIndexAtBlockBegin = cxMemory.index;
+        extraction.blockAtBegin = currentBlock->outerBlock;
+        extraction.blockBeginLine = currentFile.lineNumber;
     } else {
-        assert(parsedInfo.cxMemoryIndexAtBlockEnd == 0);
-        parsedInfo.cxMemoryIndexAtBlockEnd = cxMemory.index;
-        parsedInfo.blockAtEnd = currentBlock->outerBlock;
+        assert(extraction.cxMemoryIndexAtBlockEnd == 0);
+        extraction.cxMemoryIndexAtBlockEnd = cxMemory.index;
+        extraction.blockAtEnd = currentBlock->outerBlock;
     }
     Position pos = makePosition(currentFile.characterBuffer.fileNumber, 0, 0);
     addTrivialCxReference("Block", TypeBlockMarker, StorageDefault, pos, UsageUsed);

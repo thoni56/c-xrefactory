@@ -9,6 +9,7 @@
 #include "constants.h"
 #include "counters.h"
 #include "editor.h"
+#include "extract.h"
 #include "fileio.h"
 #include "filetable.h"
 #include "globals.h"
@@ -82,6 +83,7 @@ static void initOptions(void) {
 
 static void initializationsPerInvocation(void) {
     parsedInfo = (ParsedInfo){0,};
+    resetExtraction();
     completionPositionFound = false;
     completionStringServed = false;
     completionStringInMacroBody = NULL;
