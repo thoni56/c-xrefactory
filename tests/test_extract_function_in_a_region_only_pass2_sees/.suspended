@@ -1,0 +1,12 @@
+Bug: Extract parses with no pass options, and a region it does not see gives no answer
+
+The project has -pass1 -DPASS1 and -pass2 -DPASS2, and the region is inside #ifdef PASS2.
+parseToExtract() in src/refactory.c calls startCompilationUnit(), not
+startCompilationUnitForPass(), so Extract parses with neither PASS1 nor PASS2. It sees
+only one of the region's two markers, makeExtraction() is never called, and the answer
+is empty: no extraction dialog and no error.
+
+The expected here is what a project with PASS2 always defined gives. To decide first,
+in ADR-0037 (Proposed): if a refactoring inside a function uses the first pass, pass 1
+does not see this region either, and the expected becomes an error message saying so.
+Then this test is the test for the missing message.
