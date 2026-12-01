@@ -984,8 +984,9 @@ If the new code does not parse, the extraction is undone and a window shows what
 </td>
 <td class="content">
 Inline Variable is not finished.
-It handles a declaration with an initializer on a line of its own.
-It refuses a variable that is assigned again, or whose address is taken.
+It handles a declaration of one variable with an initializer, on a line of its own.
+It refuses a variable that is assigned again, whose address is taken, or that has a brace initializer, e.g. <code>{1, 2}</code>.
+It also refuses an initializer with a call when the variable is used more than once, since the call would then be made more than once.
 An initializer with an operator gets parentheses, also where none are needed, e.g. <code>return (a + b);</code>.
 </td>
 </tr>
@@ -1142,7 +1143,7 @@ Search → Declarations → enter <code>config*</code> → browse results</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-01 16:16:13 UTC
+Last updated 2026-12-01 20:00:35 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
