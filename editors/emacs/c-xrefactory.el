@@ -449,12 +449,12 @@ faces and highlighting in buffers created by C-xrefactory.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 ;; peek menu
-(defvar c-xref-peek-menu (make-sparse-keymap "Peek"))
+(defconst c-xref-peek-menu (make-sparse-keymap "Peek"))
 (fset 'c-xref-peek-menu (symbol-value 'c-xref-peek-menu))
 (define-key c-xref-peek-menu [c-xref-peek-next] '("Next Reference to This Symbol (or Alternatives)" . c-xref-alternative-next-reference))
 (define-key c-xref-peek-menu [c-xref-peek-previous] '("Previous Reference to This Symbol (or Alternatives)" . c-xref-alternative-previous-reference))
 
-(defvar c-xref-sb-menu (make-sparse-keymap "Browsing with Symbol Stack"))
+(defconst c-xref-sb-menu (make-sparse-keymap "Browsing with Symbol Stack"))
 (fset 'c-xref-sb-menu (symbol-value 'c-xref-sb-menu))
 (define-key c-xref-sb-menu [c-xref-sb-repush] '("Re-push Popped Symbol" . c-xref-re-push))
 (define-key c-xref-sb-menu [c-xref-sb-sep3] '("--"))
@@ -472,7 +472,7 @@ faces and highlighting in buffers created by C-xrefactory.
 (define-key c-xref-sb-menu [c-xref-sb-push] '("Push This Symbol" . c-xref-push-references))
 
 
-(defvar c-xref-project-menu (make-sparse-keymap "Project"))
+(defconst c-xref-project-menu (make-sparse-keymap "Project"))
 (fset 'c-xref-project-menu (symbol-value 'c-xref-project-menu))
 (define-key c-xref-project-menu [c-xref-prj-remove-refs] '("Remove References and Restart Server" .
                                                                                            c-xref-project-remove-references-and-restart))
@@ -486,7 +486,7 @@ faces and highlighting in buffers created by C-xrefactory.
 
 ;; Every definition is also a declaration, so Declarations finds the definitions too.
 ;; Neither finds local variables or parameters. Entries show in reverse order.
-(defvar c-xref-search-menu (make-sparse-keymap "Search"))
+(defconst c-xref-search-menu (make-sparse-keymap "Search"))
 (fset 'c-xref-search-menu (symbol-value 'c-xref-search-menu))
 (define-key c-xref-search-menu [c-xref-search-symbol]
   '(menu-item "Declarations" c-xref-search-symbol
@@ -495,13 +495,13 @@ faces and highlighting in buffers created by C-xrefactory.
   '(menu-item "Definitions" c-xref-search-definition
               :help "Search the definitions in the project, of symbols visible outside a function"))
 
-(defvar c-xref-unused-menu (make-sparse-keymap "Unused Symbols Menu"))
+(defconst c-xref-unused-menu (make-sparse-keymap "Unused Symbols Menu"))
 (fset 'c-xref-unused-menu (symbol-value 'c-xref-unused-menu))
 (define-key c-xref-unused-menu [c-xref-dm-globals] '("... in Project" . c-xref-push-global-unused-symbols))
 (define-key c-xref-unused-menu [c-xref-dm-locals] '("... in File" . c-xref-push-this-file-unused-symbols))
 
 
-(defvar c-xref-misc-menu (make-sparse-keymap "Misc Menu"))
+(defconst c-xref-misc-menu (make-sparse-keymap "Misc Menu"))
 (fset 'c-xref-misc-menu (symbol-value 'c-xref-misc-menu))
 (define-key c-xref-misc-menu [c-xref-tutorial] '("Tutorial" . c-xref-tutorial))
 (define-key c-xref-misc-menu [c-xref-about] '("About C-xref" . c-xref-about))
@@ -511,7 +511,7 @@ faces and highlighting in buffers created by C-xrefactory.
 (define-key c-xref-misc-menu [c-xref-show-server-pid] '("Show Server PID" . c-xref-show-server-pid))
 
 
-(defvar c-xref-menu (make-sparse-keymap "C-xref"))
+(defconst c-xref-menu (make-sparse-keymap "C-xref"))
 (if (commandp 'customize)
         (define-key c-xref-menu [c-xref-global-options] '("Options" . c-xref-global-options))
   )

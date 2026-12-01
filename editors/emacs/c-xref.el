@@ -5176,10 +5176,6 @@ the reset was performed, nil if the reset was cancelled."
           (unless (zerop (call-process "make" nil output-buffer nil))
             (pop-to-buffer output-buffer)
             (error "Build failed"))
-          ;; Clear menu keymaps so defvar reinitializes them on reload,
-          ;; preventing stale entries from renamed/removed menu items
-          (makunbound 'c-xref-menu)
-          (makunbound 'c-xref-misc-menu)
           (c-xref-reload-directory c-xref-elisp-directory)
           (kill-buffer output-buffer)
           (message "c-xrefactory %s installed" (c-xref-installed-version))))))

@@ -29,3 +29,10 @@
           (should (equal (cadr (assoc c-xref_PPC_AVR_INLINE_VARIABLE c-xref-refactorings-assoc-list))
                          "Inline Variable")))
       (setq c-xref-refactorings-assoc-list before))))
+
+;; A menu entry that an upgrade renames or removes must go from the menu.
+
+(ert-deftest c-xref-reload-replaces-the-menus ()
+  (define-key c-xref-search-menu [c-xref-stale] '("Stale" . ignore))
+  (load (expand-file-name "c-xrefactory.el" c-xref-elisp-directory) nil t)
+  (should-not (lookup-key c-xref-search-menu [c-xref-stale])))
