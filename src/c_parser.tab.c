@@ -4085,9 +4085,9 @@ case 353:
         if (parsingConfig.operation == PARSE_TO_GET_FUNCTION_BOUNDS
             && parsedInfo.declaratorCount == 1
             && positionIsBetween(parsingConfig.positionOfSelectedReference, yyvsp[-1].ast_symbol.begin, yyvsp[0].ast_position.end)) {
-            parsedPositions[IPP_VARIABLE_BEGIN] = yyvsp[-1].ast_symbol.begin;
-            parsedPositions[IPP_VARIABLE_END] = yyvsp[0].ast_position.end;
-            parsedPositions[IPP_VARIABLE_END].col++;  /* Move past the ';' */
+            parsingResult.variable = (DefinitionBoundariesResult){
+                .found = true, .begin = yyvsp[-1].ast_symbol.begin, .end = yyvsp[0].ast_position.end};
+            parsingResult.variable.end.col++;  /* Move past the ';' */
         }
     }
 break;
@@ -4133,9 +4133,9 @@ case 355:
              * of function_definition_head $3.end is the position OF the closing '}', so
              * we increment col to point AFTER it
              */
-            parsedPositions[IPP_FUNCTION_BEGIN] = yyvsp[-2].ast_symbol.begin;
-            parsedPositions[IPP_FUNCTION_END] = yyvsp[0].ast_position.end;
-            parsedPositions[IPP_FUNCTION_END].col++;  /* Move past the closing '}' */
+            parsingResult.function = (DefinitionBoundariesResult){
+                .found = true, .begin = yyvsp[-2].ast_symbol.begin, .end = yyvsp[0].ast_position.end};
+            parsingResult.function.end.col++;  /* Move past the closing '}' */
         }
         endBlock();
         parsedInfo.function = NULL;

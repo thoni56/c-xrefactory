@@ -16,7 +16,6 @@ bool olStringSecondProcessing;
 bool cxResizingBlocked;
 
 ParsedInfo parsedInfo;
-Position parsedPositions[IPP_MAX];
 
 int currentPass;
 

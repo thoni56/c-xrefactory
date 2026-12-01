@@ -1816,9 +1816,9 @@ external_definition
         if (parsingConfig.operation == PARSE_TO_GET_FUNCTION_BOUNDS
             && parsedInfo.declaratorCount == 1
             && positionIsBetween(parsingConfig.positionOfSelectedReference, $1.begin, $2.end)) {
-            parsedPositions[IPP_VARIABLE_BEGIN] = $1.begin;
-            parsedPositions[IPP_VARIABLE_END] = $2.end;
-            parsedPositions[IPP_VARIABLE_END].col++;  /* Move past the ';' */
+            parsingResult.variable = (DefinitionBoundariesResult){
+                .found = true, .begin = $1.begin, .end = $2.end};
+            parsingResult.variable.end.col++;  /* Move past the ';' */
         }
     }
     | function_definition_head {
@@ -1857,9 +1857,9 @@ external_definition
              * of function_definition_head $3.end is the position OF the closing '}', so
              * we increment col to point AFTER it
              */
-            parsedPositions[IPP_FUNCTION_BEGIN] = $1.begin;
-            parsedPositions[IPP_FUNCTION_END] = $3.end;
-            parsedPositions[IPP_FUNCTION_END].col++;  /* Move past the closing '}' */
+            parsingResult.function = (DefinitionBoundariesResult){
+                .found = true, .begin = $1.begin, .end = $3.end};
+            parsingResult.function.end.col++;  /* Move past the closing '}' */
         }
         endBlock();
         parsedInfo.function = NULL;

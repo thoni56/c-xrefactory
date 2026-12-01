@@ -157,7 +157,9 @@ typedef struct {
  * The parsers write it and only parsing.c reads it. It is cleared before each parse.
  */
 typedef struct {
-    DeclarationResult declaration;
+    DefinitionBoundariesResult function;
+    DefinitionBoundariesResult variable;
+    DeclarationResult          declaration;
 } ParsingResult;
 
 extern ParsingResult parsingResult;

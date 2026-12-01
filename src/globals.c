@@ -10,8 +10,6 @@ unsigned memberFindCount = 1;
 
 ParsedInfo parsedInfo;
 
-Position parsedPositions[IPP_MAX];
-
 
 /* Variables for capturing parameter positions */
 bool parameterListIsVoid; /* Is what looks like a parameter declaration actually "void" */

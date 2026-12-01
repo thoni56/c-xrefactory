@@ -97,41 +97,25 @@ static void parseToGetPositions(EditorMarker *marker, ParserOperation operation)
     parsingConfig.cursorOffset = marker->offset;
 
     /* Clear previous results */
-    for (int i = 0; i < IPP_MAX; i++)
-        parsedPositions[i] = NO_POSITION;
-    parsingResult = (ParsingResult){.declaration = {.found = false}};
+    parsingResult = (ParsingResult){
+        .function = {.found = false, .begin = NO_POSITION, .end = NO_POSITION},
+        .variable = {.found = false, .begin = NO_POSITION, .end = NO_POSITION},
+        .declaration = {.found = false}
+    };
 
     callParser();
 }
 
-/* Extract results from global state */
-static DefinitionBoundariesResult parsedBoundaries(ImportantParsedPositionKind begin,
-                                                   ImportantParsedPositionKind end) {
-    DefinitionBoundariesResult result = {
-        .found = false,
-        .begin = NO_POSITION,
-        .end = NO_POSITION
-    };
-    if (parsedPositions[begin].file != NO_FILE_NUMBER &&
-        parsedPositions[end].file != NO_FILE_NUMBER) {
-        result.found = true;
-        result.begin = parsedPositions[begin];
-        result.end = parsedPositions[end];
-    }
-    return result;
-}
-
 DefinitionBoundariesResult getFunctionBoundaries(EditorMarker *marker) {
     parseToGetPositions(marker, PARSE_TO_GET_FUNCTION_BOUNDS);
-    return parsedBoundaries(IPP_FUNCTION_BEGIN, IPP_FUNCTION_END);
+    return parsingResult.function;
 }
 
 DefinitionBoundariesResult getDefinitionBoundaries(EditorMarker *marker) {
     parseToGetPositions(marker, PARSE_TO_GET_FUNCTION_BOUNDS);
-    DefinitionBoundariesResult result = parsedBoundaries(IPP_FUNCTION_BEGIN, IPP_FUNCTION_END);
-    if (!result.found)
-        result = parsedBoundaries(IPP_VARIABLE_BEGIN, IPP_VARIABLE_END);
-    return result;
+    if (parsingResult.function.found)
+        return parsingResult.function;
+    return parsingResult.variable;
 }
 
 DeclarationResult getDeclaration(EditorMarker *marker) {
