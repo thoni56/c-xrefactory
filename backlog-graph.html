@@ -90,7 +90,7 @@ flowchart BT
   refactoring_help["§5 · 92 · The refactoring dialog's help describes what the dialog offers"]
   browser_for_c["§5 · 82 · The browser's Symbol Pane says which symbol each line is"]
   local_config_fragments["§5 · 27 · Local config fragments: the config names, the fragment binds"]
-  chapter_18_hygiene["§5 · 28 · Chapter 18 hygiene, opportunistically"]
+  chapter_19_hygiene["§5 · 28 · Chapter 19 hygiene, opportunistically"]
   macro_expansion_module["§5 · 76 · Extract the macro expansion module from `src/yylex.c`"]
   dump_reference_database["§5 · 29 · Dump Reference Database"]
   compile_commands["§5 · 30 · Read `-I` and `-D` from `compile_commands.json`"]
@@ -98,10 +98,11 @@ flowchart BT
   cgreen_when_completion["§5 · 132 · Completion inside Cgreen's `when(` offers the parameters of the mocked function"]
   yydebug_to_log["§6 · 61 · The `-yydebug` parse trace goes to the log"]
   every_parse_all_passes["§7 · 115 · Every parse of a CU parses it once for each pass"]
+  macro_per_definition["§7 · 136 · A macro is one symbol for each `#define`"]
   symbol_at_cursor_from_table["§7 · 113 · The symbol at the cursor is looked up in the table, not parsed for"]
+  unused_in_project_parses["§7 · 137 · Investigate why Unused in Project parses the request file"]
   refactoring_session_kinds["§7 · 116 · The refactorings' push operations are session kinds"]
   refactoring_own_stack["§7 · 135 · A refactoring gets a stack of its own"]
-  session_refresh_time["§7 · 109 · A session refreshes a file by a time, not a flag"]
   cap_is_a_question["§7 · 107 · The macro path parses CUs that are current"]
   cu_prerequisites["§7 · 35 · A CU's prerequisites"]
   out_of_date["§7 · 36 · The config as an input of `knowledgeIsOutOfDate()`"]
@@ -138,11 +139,11 @@ flowchart BT
   setup_into_openproject --&gt; openproject_tripwire
   adr_0031 --&gt; project_extent
   adr_0035 --&gt; refactoring_refusals
-  startup_command_line --&gt; header_static_link_names
   header_filtered_siblings --&gt; scan_angle_includes
   scan_angle_includes --&gt; lexing_cache
   lexing_cache --&gt; parallel_parsing
   adr_0035 --&gt; remove_references_stopgap
+  macro_per_definition --&gt; symbol_at_cursor_from_table
   adr_0035 --&gt; cap_is_a_question
   index_based_sessions --&gt; held_cus_on_first_request
   held_cus_on_first_request --&gt; whole_project_goal
@@ -163,10 +164,12 @@ flowchart BT
   side_effects_to_dispatcher -.-&gt; rebuild_keeps_request_options
   side_effects_to_dispatcher -.-&gt; typed_request_pilot
   typed_request_pilot -.-&gt; refactoring_request
+  held_cus_on_first_request -.-&gt; setup_into_openproject
   project_config_constructor -.-&gt; indexing_log_buffer
   indexing_log_buffer -.-&gt; options_carry_scope
   freshness_docs -.-&gt; docs_audit
   files_appear_vanish -.-&gt; token_pasting_trio
+  startup_command_line -.-&gt; header_static_link_names
   adr_0031 -.-&gt; relative_include_path
   token_pasting_trio -.-&gt; unused_yacc_statics
   unused_yacc_statics -.-&gt; push_by_name
@@ -207,18 +210,19 @@ flowchart BT
   retry_creating_request -.-&gt; refactoring_help
   refactoring_help -.-&gt; browser_for_c
   project_extent -.-&gt; local_config_fragments
-  parse_all -.-&gt; chapter_18_hygiene
-  chapter_18_hygiene -.-&gt; macro_expansion_module
+  parse_all -.-&gt; chapter_19_hygiene
+  chapter_19_hygiene -.-&gt; macro_expansion_module
   macro_expansion_module -.-&gt; dump_reference_database
   local_config_fragments -.-&gt; compile_commands
   rename_keeps_alignment -.-&gt; unify_parameter_names
   unify_parameter_names -.-&gt; cgreen_when_completion
   dump_reference_database -.-&gt; yydebug_to_log
   index_based_sessions -.-&gt; every_parse_all_passes
+  every_parse_all_passes -.-&gt; macro_per_definition
   every_parse_all_passes -.-&gt; symbol_at_cursor_from_table
+  symbol_at_cursor_from_table -.-&gt; unused_in_project_parses
   symbol_at_cursor_from_table -.-&gt; refactoring_session_kinds
   refactoring_session_kinds -.-&gt; refactoring_own_stack
-  refactoring_session_kinds -.-&gt; session_refresh_time
   cu_prerequisites -.-&gt; out_of_date
   session_symbol_reach -.-&gt; request_cu_target
   whole_project_goal -.-&gt; modules_follow_the_shape
@@ -226,7 +230,7 @@ flowchart BT
   refactoring_catalogue -.-&gt; windows_build
   customize_names -.-&gt; refactoring_catalogue
   linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26 stroke:#333,stroke-width:2.5px
-  linkStyle 27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93 stroke:#aaa,stroke-width:1px
+  linkStyle 27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96 stroke:#aaa,stroke-width:1px
   class config_without_pass ready
   class defines_at_parse_start ready
   class side_effects_to_dispatcher ready
@@ -247,7 +251,7 @@ flowchart BT
   class files_appear_vanish ready
   class inserted_text_loses_non_ascii ready
   class token_pasting_trio ready
-  class header_static_link_names blocked
+  class header_static_link_names ready
   class relative_include_path ready
   class unused_yacc_statics ready
   class push_by_name ready
@@ -298,7 +302,7 @@ flowchart BT
   class refactoring_help ready
   class browser_for_c ready
   class local_config_fragments ready
-  class chapter_18_hygiene ready
+  class chapter_19_hygiene ready
   class macro_expansion_module ready
   class dump_reference_database ready
   class compile_commands ready
@@ -306,10 +310,11 @@ flowchart BT
   class cgreen_when_completion ready
   class yydebug_to_log ready
   class every_parse_all_passes ready
-  class symbol_at_cursor_from_table ready
+  class macro_per_definition ready
+  class symbol_at_cursor_from_table blocked
+  class unused_in_project_parses ready
   class refactoring_session_kinds ready
   class refactoring_own_stack ready
-  class session_refresh_time ready
   class cap_is_a_question ready
   class cu_prerequisites ready
   class out_of_date ready
