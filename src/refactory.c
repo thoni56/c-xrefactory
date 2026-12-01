@@ -679,8 +679,8 @@ static void renameAtPoint(EditorMarker *point) {
     freeEditorMarkerListAndMarkers(occurrences); // O(n^2)!
 }
 
-/* The text between the '=' after the name and the ';' that ends the declaration.
-   Returns the offset of that ';', or -1 if there is no initializer. */
+/* The text between the '=' after the name and the ',' or ';' that ends its declarator.
+   Returns the offset of that ',' or ';', or -1 if there is no initializer. */
 static int readInitializer(EditorMarker *definition, char *name, char initializer[]) {
     char *text = definition->buffer->allocation.text;
     int size = definition->buffer->allocation.bufferSize;
@@ -696,7 +696,7 @@ static int readInitializer(EditorMarker *definition, char *name, char initialize
 
     int start = i;
     int depth = 0;
-    while (i < size && !(depth == 0 && text[i] == ';')) {
+    while (i < size && !(depth == 0 && (text[i] == ';' || text[i] == ','))) {
         if (text[i] == '(')
             depth++;
         else if (text[i] == ')')
@@ -799,11 +799,6 @@ static void inlineVariable(EditorMarker *point) {
         return;
     }
 
-    if (precheckThatSymbolRefsCorresponds(name, occurrences) != RESULT_OK) {
-        freeEditorMarkerListAndMarkers(occurrences);
-        return;
-    }
-
     EditorMarker *definition = NULL;
     for (EditorMarkerList *l = occurrences; l != NULL; l = l->next)
         if (isDefinitionUsage(l->usage))
@@ -813,6 +808,16 @@ static void inlineVariable(EditorMarker *point) {
     int semicolon = definition == NULL ? -1 : readInitializer(definition, name, initializer);
     if (semicolon < 0) {
         errorMessage(ERR_ST, "Inline Variable needs a declaration with an initializer");
+        freeEditorMarkerListAndMarkers(occurrences);
+        return;
+    }
+    if (definition->buffer->allocation.text[semicolon] == ',') {
+        errorMessage(ERR_ST, "Inline Variable needs a declaration of one variable, on a line of its own");
+        freeEditorMarkerListAndMarkers(occurrences);
+        return;
+    }
+
+    if (precheckThatSymbolRefsCorresponds(name, occurrences) != RESULT_OK) {
         freeEditorMarkerListAndMarkers(occurrences);
         return;
     }
