@@ -1022,7 +1022,8 @@ needs the best fit (`cxref.c:347`) to land on the `#define` the use expanded. Wi
 symbol for each `#define`, the use refers to it in the table, and the best fit goes. The
 option's link name has the line and column, which change when lines are added above the
 `#define`, so the identity has to be designed first. Tags take the same rule through
-`setGlobalFileDepNames()`.
+`setGlobalFileDepNames()`. A rename still changes every `#define` of the name, as it changes
+a function and its mock, so Rename has to collect the symbols again.
 
 After: every-parse-all-passes
 
