@@ -71,27 +71,7 @@ void startParsingBuffer(EditorBuffer *buffer, ParserOperation operation) {
     parsingConfig.operation = operation;
 }
 
-bool isValidMoveTarget(EditorMarker *target) {
-    MoveTargetValidationResult result = {
-        .valid = false
-    };
-
-    startCompilationUnit();
-    startParsingBuffer(target->buffer, PARSE_TO_VALIDATE_MOVE_TARGET);
-    parsingConfig.cursorOffset = target->offset;
-
-    /* Clear previous results */
-    parsedInfo.moveTargetAccepted = false;
-
-    callParser();
-
-    /* Extract result from global state */
-    result.valid = parsedInfo.moveTargetAccepted;
-
-    return result.valid;
-}
-
-static void parseToGetPositions(EditorMarker *marker, ParserOperation operation) {
+static void parseFor(EditorMarker *marker, ParserOperation operation) {
     startCompilationUnit();
     startParsingBuffer(marker->buffer, operation);
     parsingConfig.cursorOffset = marker->offset;
@@ -100,26 +80,32 @@ static void parseToGetPositions(EditorMarker *marker, ParserOperation operation)
     parsingResult = (ParsingResult){
         .function = {.found = false, .begin = NO_POSITION, .end = NO_POSITION},
         .variable = {.found = false, .begin = NO_POSITION, .end = NO_POSITION},
-        .declaration = {.found = false}
+        .declaration = {.found = false},
+        .moveTargetAccepted = false
     };
 
     callParser();
 }
 
+bool isValidMoveTarget(EditorMarker *target) {
+    parseFor(target, PARSE_TO_VALIDATE_MOVE_TARGET);
+    return parsingResult.moveTargetAccepted;
+}
+
 DefinitionBoundariesResult getFunctionBoundaries(EditorMarker *marker) {
-    parseToGetPositions(marker, PARSE_TO_GET_FUNCTION_BOUNDS);
+    parseFor(marker, PARSE_TO_GET_FUNCTION_BOUNDS);
     return parsingResult.function;
 }
 
 DefinitionBoundariesResult getDefinitionBoundaries(EditorMarker *marker) {
-    parseToGetPositions(marker, PARSE_TO_GET_FUNCTION_BOUNDS);
+    parseFor(marker, PARSE_TO_GET_FUNCTION_BOUNDS);
     if (parsingResult.function.found)
         return parsingResult.function;
     return parsingResult.variable;
 }
 
 DeclarationResult getDeclaration(EditorMarker *marker) {
-    parseToGetPositions(marker, PARSE_TO_GET_DECLARATION);
+    parseFor(marker, PARSE_TO_GET_DECLARATION);
     return parsingResult.declaration;
 }
 

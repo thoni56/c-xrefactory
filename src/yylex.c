@@ -2641,7 +2641,7 @@ static LexemCode lookupIdentifier(char *id, Position position) {
 
 static void actionOnBlockMarker(void) {
     if (parsingConfig.operation == PARSE_TO_VALIDATE_MOVE_TARGET) {
-        parsedInfo.moveTargetAccepted = parsedInfo.function == NULL;
+        parsingResult.moveTargetAccepted = parsedInfo.function == NULL;
     } else if (parsingConfig.operation == PARSE_TO_EXTRACT) {
         extractActionOnBlockMarker();
     }

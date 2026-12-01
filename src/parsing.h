@@ -61,7 +61,6 @@ typedef struct parsedInfo {
     bool              extractProcessedFlag;
     bool              regionMarkerAtCursorInserted;
     bool              regionMarkerAtMarkInserted;
-    bool              moveTargetAccepted;
     struct codeBlock *blockAtBegin;
     struct codeBlock *blockAtEnd;
     struct symbol    *function;
@@ -160,17 +159,10 @@ typedef struct {
     DefinitionBoundariesResult function;
     DefinitionBoundariesResult variable;
     DeclarationResult          declaration;
+    bool                       moveTargetAccepted;
 } ParsingResult;
 
 extern ParsingResult parsingResult;
-
-/**
- * Result of parsing to validate a move target position.
- */
-typedef struct {
-    bool valid;                  /* True if position is valid for moving a function to */
-} MoveTargetValidationResult;
-
 
 /**
  * The filenumber for the currently parsed file, might be an include file.
