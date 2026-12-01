@@ -14,7 +14,7 @@
  * Flow during parsing:
  *
  *   server.c, refactory.c, move_function.c (orchestration)
- *     │ sets parsingConfig.operation, or calls a getter, e.g. getDeclaration()
+ *     │ sets parsingConfig.operation, or calls a query, e.g. getDeclaration()
  *     ↓
  *   c_parser.y / yacc_parser.y (parsing infrastructure)
  *     │
@@ -36,7 +36,7 @@
  *
  *   c_parser.y / yylex.c write parsingResult, e.g. the declaration at the cursor
  *     ↓
- *   parsing.c: parseFor() clears it before each parse, and a getter returns its part
+ *   parsing.c: a query calls parseFor(), which clears it and parses, then returns its part
  *     ↓
  *   the caller gets a value, e.g. a DeclarationResult, and never reads parsingResult
  *
