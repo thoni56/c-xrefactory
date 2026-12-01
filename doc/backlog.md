@@ -644,6 +644,17 @@ in `src/server.c`, extracted from `callServer()`, whose failure did `goto done`
 
 After: output-parameter-to-return
 
+### (#140) Extract runs after the parse, as a query `extract-after-parse`
+
+`actionsBeforeAfterExternalDefinition()` in `src/extract.c` calls `makeExtraction()` in the
+middle of the parse, and its own comment says "all this extraction should be after
+parsing". The parse would record the region and the function around it, and a
+`parseForExtraction()` in `src/parsing.c` would hand that back, as the other queries do.
+To find out first: are the references between the `cxMemory` indexes still there after the
+parse? (WSL, session `a5892822`, 2026-12-01)
+
+After: extract-guard-return
+
 ### (#123) Inline Variable `inline-variable`
 
 A declaration with an initializer, on a line of its own, is inlined, and Emacs offers it on
