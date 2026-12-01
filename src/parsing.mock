@@ -9,6 +9,7 @@
 
 
 ParsingConfig parsingConfig;
+ParsingResult parsingResult;
 
 int currentFileNumber = -1;
 

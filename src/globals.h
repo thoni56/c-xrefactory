@@ -15,9 +15,6 @@ typedef enum {
     IPP_FUNCTION_END,
     IPP_VARIABLE_BEGIN,
     IPP_VARIABLE_END,
-    IPP_DECLARATION_BEGIN,
-    IPP_DECLARATION_END,      /* the ';' */
-    IPP_INITIALIZER_BEGIN,    /* the '=' */
     IPP_MAX
 } ImportantParsedPositionKind;
 

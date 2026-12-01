@@ -625,14 +625,17 @@ declaration
     | init_declarations ';' {
         if (parsingConfig.operation == PARSE_TO_GET_DECLARATION
             && positionIsBetween(parsingConfig.positionOfSelectedReference, $1.begin, $2.end)) {
-            parsedPositions[IPP_DECLARATION_BEGIN] = $1.begin;
-            parsedPositions[IPP_DECLARATION_END] = $2.begin;
-            parsedPositions[IPP_INITIALIZER_BEGIN] = parsedInfo.initializerBegin;
-            parsedInfo.declaratorCountAtCursor = parsedInfo.declaratorCount;
-            parsedInfo.initializerPrecedenceAtCursor = parsedInfo.initializerPrecedence;
-            parsedInfo.initializerIsBracesAtCursor = parsedInfo.initializerIsBraces;
-            parsedInfo.initializerHasCallAtCursor =
-                positionIsBetween(parsedInfo.lastCallPosition, parsedInfo.initializerBegin, $2.begin);
+            parsingResult.declaration = (DeclarationResult){
+                .found = true,
+                .begin = $1.begin,
+                .end = $2.begin,
+                .initializer = parsedInfo.initializerBegin,
+                .declaratorCount = parsedInfo.declaratorCount,
+                .initializerPrecedence = parsedInfo.initializerPrecedence,
+                .initializerIsBraces = parsedInfo.initializerIsBraces,
+                .initializerHasCall = positionIsBetween(parsedInfo.lastCallPosition,
+                                                        parsedInfo.initializerBegin, $2.begin)
+            };
         }
     }
     | static_assert_declaration ';'

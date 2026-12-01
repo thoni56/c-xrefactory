@@ -125,12 +125,8 @@ typedef struct parsedInfo {
     int               declaratorCount;  /* In the declaration being parsed */
     Position          initializerBegin; /* The '=' of its first declarator */
     Precedence        initializerPrecedence; /* Of the last initializer parsed */
-    int               declaratorCountAtCursor; /* In the declaration around the cursor */
-    Precedence        initializerPrecedenceAtCursor;
     bool              initializerIsBraces;  /* For the last initializer parsed */
-    bool              initializerIsBracesAtCursor;
     Position          lastCallPosition; /* The '(' of the last call parsed */
-    bool              initializerHasCallAtCursor;
     unsigned          functionBeginPosition;
     unsigned          previousFunctionBeginPosition;
     int               functionNameLine; /* Where the name of the function begins */

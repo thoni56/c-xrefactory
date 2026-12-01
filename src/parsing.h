@@ -123,6 +123,16 @@ typedef struct {
 } DeclarationResult;
 
 /**
+ * What a parse found, for the operation in parsingConfig.
+ * The parsers write it and only parsing.c reads it. It is cleared before each parse.
+ */
+typedef struct {
+    DeclarationResult declaration;
+} ParsingResult;
+
+extern ParsingResult parsingResult;
+
+/**
  * Result of parsing to validate a move target position.
  */
 typedef struct {

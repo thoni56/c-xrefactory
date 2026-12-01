@@ -16,6 +16,7 @@
 
 /* Global parsing configuration - set before parsing starts */
 ParsingConfig parsingConfig;
+ParsingResult parsingResult;
 
 
 int currentFileNumber = -1;     /* Currently parsed file, maybe a header file */
@@ -98,6 +99,7 @@ static void parseToGetPositions(EditorMarker *marker, ParserOperation operation)
     /* Clear previous results */
     for (int i = 0; i < IPP_MAX; i++)
         parsedPositions[i] = NO_POSITION;
+    parsingResult = (ParsingResult){.declaration = {.found = false}};
 
     callParser();
 }
@@ -134,17 +136,7 @@ DefinitionBoundariesResult getDefinitionBoundaries(EditorMarker *marker) {
 
 DeclarationResult getDeclaration(EditorMarker *marker) {
     parseToGetPositions(marker, PARSE_TO_GET_DECLARATION);
-    DefinitionBoundariesResult boundaries = parsedBoundaries(IPP_DECLARATION_BEGIN, IPP_DECLARATION_END);
-    return (DeclarationResult){
-        .found = boundaries.found,
-        .begin = boundaries.begin,
-        .end = boundaries.end,
-        .initializer = parsedPositions[IPP_INITIALIZER_BEGIN],
-        .declaratorCount = parsedInfo.declaratorCountAtCursor,
-        .initializerPrecedence = parsedInfo.initializerPrecedenceAtCursor,
-        .initializerIsBraces = parsedInfo.initializerIsBracesAtCursor,
-        .initializerHasCall = parsedInfo.initializerHasCallAtCursor
-    };
+    return parsingResult.declaration;
 }
 
 void initializeParsingSubsystem(void) {
