@@ -8,7 +8,7 @@ end-of-options
 end-of-options
 
 <sync>
-<error len=<n>>Inline Variable needs a declaration of one variable, on a line of its own
+<error len=<n>>'w' is declared together with other variables, so it cannot be inlined
 </error>
 -exit
 end-of-options

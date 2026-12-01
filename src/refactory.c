@@ -758,7 +758,9 @@ static void inlineVariable(EditorMarker *point) {
     if (definition != NULL)
         declaration = getDeclaration(definition);
     if (declaration.found && declaration.declaratorCount != 1) {
-        errorMessage(ERR_ST, "Inline Variable needs a declaration of one variable, on a line of its own");
+        char message[TMP_STRING_SIZE + 80];
+        sprintf(message, "'%s' is declared together with other variables, so it cannot be inlined", name);
+        errorMessage(ERR_ST, message);
         freeEditorMarkerListAndMarkers(occurrences);
         return;
     }
@@ -783,7 +785,9 @@ static void inlineVariable(EditorMarker *point) {
     char initializer[TMP_STRING_SIZE];
     if (!declaration.found || declaration.initializer.file == NO_FILE_NUMBER
         || !readInitializer(declaration, initializer)) {
-        errorMessage(ERR_ST, "Inline Variable needs a declaration with an initializer");
+        char message[TMP_STRING_SIZE + 50];
+        sprintf(message, "'%s' has no initializer, so it cannot be inlined", name);
+        errorMessage(ERR_ST, message);
         freeEditorMarkerListAndMarkers(occurrences);
         return;
     }
