@@ -762,6 +762,13 @@ static void inlineVariable(EditorMarker *point) {
         freeEditorMarkerListAndMarkers(occurrences);
         return;
     }
+    if (declaration.found && declaration.initializerIsBraces) {
+        char message[TMP_STRING_SIZE + 60];
+        sprintf(message, "'%s' has a brace initializer, so it cannot be inlined", name);
+        errorMessage(ERR_ST, message);
+        freeEditorMarkerListAndMarkers(occurrences);
+        return;
+    }
     char initializer[TMP_STRING_SIZE];
     if (!declaration.found || declaration.initializer.file == NO_FILE_NUMBER
         || !readInitializer(declaration, initializer)) {

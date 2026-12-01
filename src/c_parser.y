@@ -629,6 +629,7 @@ declaration
             parsedPositions[IPP_INITIALIZER_BEGIN] = parsedInfo.initializerBegin;
             parsedInfo.declaratorCountAtCursor = parsedInfo.declaratorCount;
             parsedInfo.initializerPrecedenceAtCursor = parsedInfo.initializerPrecedence;
+            parsedInfo.initializerIsBracesAtCursor = parsedInfo.initializerIsBraces;
         }
     }
     | static_assert_declaration ';'
@@ -1258,18 +1259,22 @@ abstract_declarator2
 initializer
     : assignment_expr       {
         $$.data = NULL;
+        parsedInfo.initializerIsBraces = false;
         parsedInfo.initializerPrecedence = $1.data.precedence;
     }
       /* it is enclosed because on linux kernel it overflows memory */
     | '{' initializer_list '}'  {
         $$.data = $2.data;
+        parsedInfo.initializerIsBraces = true;
     }
     | '{' initializer_list ',' '}'  {
         $$.data = $2.data;
+        parsedInfo.initializerIsBraces = true;
     }
       /* GNU extension: empty initializer */
     | '{' '}'  {
         $$.data = NULL;
+        parsedInfo.initializerIsBraces = true;
     }
     | error             {
         $$.data = NULL;

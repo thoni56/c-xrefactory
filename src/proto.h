@@ -128,6 +128,8 @@ typedef struct parsedInfo {
     Precedence        initializerPrecedence; /* Of the last initializer parsed */
     int               declaratorCountAtCursor; /* In the declaration around the cursor */
     Precedence        initializerPrecedenceAtCursor;
+    bool              initializerIsBraces;  /* For the last initializer parsed */
+    bool              initializerIsBracesAtCursor;
     unsigned          functionBeginPosition;
     unsigned          previousFunctionBeginPosition;
     int               functionNameLine; /* Where the name of the function begins */

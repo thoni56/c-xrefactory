@@ -141,7 +141,8 @@ DeclarationResult getDeclaration(EditorMarker *marker) {
         .end = boundaries.end,
         .initializer = parsedPositions[IPP_INITIALIZER_BEGIN],
         .declaratorCount = parsedInfo.declaratorCountAtCursor,
-        .initializerPrecedence = parsedInfo.initializerPrecedenceAtCursor
+        .initializerPrecedence = parsedInfo.initializerPrecedenceAtCursor,
+        .initializerIsBraces = parsedInfo.initializerIsBracesAtCursor
     };
 }
 
