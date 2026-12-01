@@ -1,12 +1,10 @@
-Bug: Inline Variable misreads an initializer with a bracket in a string
+Bug: Inline Variable puts parentheses around a call with a bracket in a string
 
-readInitializer() in refactory.c reads the declaration as raw text. It counts
-brackets, so the ')' in count(")") closes the call too early. The depth then
-goes below zero, no ';' is found at depth 0, and the scan runs to the end of
-the buffer. The answer is "Inline Variable needs a declaration with an
-initializer". isSingleOperand() has the same flaw and would add parentheses.
+The declaration and its initializer now come from the parser, through
+getDeclaration() in parsing.c, so count(")") is read whole. But
+isSingleOperand() in refactory.c still counts brackets in the text. The ')' in
+the string closes the call too early, so count(")") gets parentheses.
 
-The fix is to take the declaration and its initializer from the parser, as
-Move Function takes a variable's bounds through parseToGetDefinitionBoundaries()
-in parsing.c. Refactor readInitializer() and removeDeclarationLines() to use
-the parsed positions while this test is suspended, then remove this file.
+The fix is to let the parser say whether the initializer is a single operand,
+i.e. a postfix or primary expression, instead of scanning the text. Remove this
+file with that fix.

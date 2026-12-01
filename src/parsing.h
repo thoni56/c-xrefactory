@@ -59,6 +59,7 @@ typedef struct editorMarker EditorMarker;
 typedef enum {
     PARSE_TO_CREATE_REFERENCES,    /* Just parse, create references */
     PARSE_TO_GET_FUNCTION_BOUNDS,  /* Record function boundaries */
+    PARSE_TO_GET_DECLARATION,      /* Record the declaration around the cursor */
     PARSE_TO_VALIDATE_MOVE_TARGET, /* Check if position is valid move target */
     PARSE_TO_EXTRACT,              /* Extract refactoring - track blocks/vars */
     PARSE_TO_TRACK_PARAMETERS,     /* Track parameter positions for navigation */
@@ -106,6 +107,17 @@ typedef struct {
     Position begin;            /* Start of definition (including comments/attributes) */
     Position end;              /* End of definition (past closing brace and newline) */
 } DefinitionBoundariesResult;
+
+/**
+ * Result of parsing to find the declaration around the cursor.
+ */
+typedef struct {
+    bool     found;            /* True if a declaration inside a block is around the cursor */
+    Position begin;            /* Start of the declaration */
+    Position end;              /* Its ';' */
+    Position initializer;      /* The '=' of its first declarator, or NO_POSITION */
+    int      declaratorCount;
+} DeclarationResult;
 
 /**
  * Result of parsing to validate a move target position.
@@ -175,6 +187,14 @@ extern DefinitionBoundariesResult getFunctionBoundaries(EditorMarker *marker);
  * @return              Result with the boundaries, or found=false if there is no such definition
  */
 extern DefinitionBoundariesResult getDefinitionBoundaries(EditorMarker *marker);
+
+/**
+ * Get the declaration inside a block that is around the marker position.
+ *
+ * @param marker        Editor marker at cursor position
+ * @return              Result with the declaration, or found=false if there is none
+ */
+extern DeclarationResult getDeclaration(EditorMarker *marker);
 
 /**
  * Initialize the parsing subsystem.

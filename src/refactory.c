@@ -679,40 +679,25 @@ static void renameAtPoint(EditorMarker *point) {
     freeEditorMarkerListAndMarkers(occurrences); // O(n^2)!
 }
 
-/* The text between the '=' after the name and the ',' or ';' that ends its declarator.
-   Returns the offset of that ',' or ';', or -1 if there is no initializer. */
-static int readInitializer(EditorMarker *definition, char *name, char initializer[]) {
-    char *text = definition->buffer->allocation.text;
-    int size = definition->buffer->allocation.bufferSize;
-    int i = definition->offset + strlen(name);
+/* The text between the '=' and the ';' of a declaration, without the whitespace around it */
+static bool readInitializer(DeclarationResult declaration, char initializer[]) {
+    EditorMarker *equals = newEditorMarkerForPosition(declaration.initializer);
+    EditorMarker *semicolon = newEditorMarkerForPosition(declaration.end);
+    char *text = equals->buffer->allocation.text;
+    int start = equals->offset + 1;
+    int end = semicolon->offset;
+    freeEditorMarker(equals);
+    freeEditorMarker(semicolon);
 
-    while (i < size && isspace(text[i]))
-        i++;
-    if (i >= size || text[i] != '=')
-        return -1;
-    i++;
-    while (i < size && isspace(text[i]))
-        i++;
-
-    int start = i;
-    int depth = 0;
-    while (i < size && !(depth == 0 && (text[i] == ';' || text[i] == ','))) {
-        if (text[i] == '(')
-            depth++;
-        else if (text[i] == ')')
-            depth--;
-        i++;
-    }
-    if (i >= size)
-        return -1;
-    int end = i;
+    while (start < end && isspace(text[start]))
+        start++;
     while (end > start && isspace(text[end - 1]))
         end--;
     if (end - start >= TMP_STRING_SIZE)
-        return -1;
+        return false;
     memcpy(initializer, text + start, end - start);
     initializer[end - start] = '\0';
-    return i;
+    return true;
 }
 
 /* Past the bracket that closes the one at c */
@@ -804,15 +789,18 @@ static void inlineVariable(EditorMarker *point) {
         if (isDefinitionUsage(l->usage))
             definition = l->marker;
 
-    char initializer[TMP_STRING_SIZE];
-    int semicolon = definition == NULL ? -1 : readInitializer(definition, name, initializer);
-    if (semicolon < 0) {
-        errorMessage(ERR_ST, "Inline Variable needs a declaration with an initializer");
+    DeclarationResult declaration = {.found = false};
+    if (definition != NULL)
+        declaration = getDeclaration(definition);
+    if (declaration.found && declaration.declaratorCount != 1) {
+        errorMessage(ERR_ST, "Inline Variable needs a declaration of one variable, on a line of its own");
         freeEditorMarkerListAndMarkers(occurrences);
         return;
     }
-    if (definition->buffer->allocation.text[semicolon] == ',') {
-        errorMessage(ERR_ST, "Inline Variable needs a declaration of one variable, on a line of its own");
+    char initializer[TMP_STRING_SIZE];
+    if (!declaration.found || declaration.initializer.file == NO_FILE_NUMBER
+        || !readInitializer(declaration, initializer)) {
+        errorMessage(ERR_ST, "Inline Variable needs a declaration with an initializer");
         freeEditorMarkerListAndMarkers(occurrences);
         return;
     }
@@ -832,7 +820,9 @@ static void inlineVariable(EditorMarker *point) {
         if (l->marker != definition)
             checkedReplaceString(l->marker, name, replacement);
 
-    int declarationLine = removeDeclarationLines(definition, semicolon);
+    EditorMarker *semicolon = newEditorMarkerForPosition(declaration.end);
+    int declarationLine = removeDeclarationLines(definition, semicolon->offset);
+    freeEditorMarker(semicolon);
 
     applyWholeRefactoringFromUndo();
 

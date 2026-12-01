@@ -47,6 +47,11 @@ DefinitionBoundariesResult getDefinitionBoundaries(EditorMarker *marker) {
     return *result;
 }
 
+DeclarationResult getDeclaration(EditorMarker *marker) {
+    DeclarationResult *result = (DeclarationResult *)mock(marker);
+    return *result;
+}
+
 void initializeParsingSubsystem(void) {
     mock();
 }

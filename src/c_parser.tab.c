@@ -2004,7 +2004,7 @@ YYSTYPE yylval;
 short yyss[YYSTACKSIZE];
 YYSTYPE yyvs[YYSTACKSIZE];
 #define yystacksize YYSTACKSIZE
-#line 1690 "c_parser.y"
+#line 1702 "c_parser.y"
 
 static CompletionFunctionsTable specialCompletionsCollectorsTable[]  = {
     {COMPLETE_FOR_STATEMENT1,    collectForStatementCompletions1},
@@ -2797,34 +2797,49 @@ case 99:
         yyval.ast_expressionType.data.reference = NULL;
     }
 break;
+case 102:
+#line 587 "c_parser.y"
+{
+        if (parsingConfig.operation == PARSE_TO_GET_DECLARATION
+            && positionIsBetween(parsingConfig.positionOfSelectedReference, yyvsp[-1].ast_symbol.begin, yyvsp[0].ast_position.end)) {
+            parsedPositions[IPP_DECLARATION_BEGIN] = yyvsp[-1].ast_symbol.begin;
+            parsedPositions[IPP_DECLARATION_END] = yyvsp[0].ast_position.begin;
+            parsedPositions[IPP_INITIALIZER_BEGIN] = parsedInfo.initializerBegin;
+            parsedInfo.declaratorCountAtCursor = parsedInfo.declaratorCount;
+        }
+    }
+break;
 case 104:
-#line 590 "c_parser.y"
+#line 598 "c_parser.y"
 {
         }
 break;
 case 107:
-#line 600 "c_parser.y"
+#line 608 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-2].ast_symbol.data;
         addNewDeclaration(symbolTable, yyvsp[-2].ast_symbol.data, yyvsp[-1].ast_symbol.data, yyvsp[0].ast_idList.data, StorageAuto);
+        parsedInfo.declaratorCount = 1;
+        parsedInfo.initializerBegin = yyvsp[0].ast_idList.begin;
     }
 break;
 case 108:
-#line 604 "c_parser.y"
+#line 614 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-3].ast_symbol.data;
         addNewDeclaration(symbolTable, yyvsp[-3].ast_symbol.data, yyvsp[-1].ast_symbol.data, yyvsp[0].ast_idList.data, StorageAuto);
+        parsedInfo.declaratorCount++;
     }
 break;
 case 109:
-#line 608 "c_parser.y"
+#line 619 "c_parser.y"
 {
         /* $$.d = &s_errorSymbol; */
         yyval.ast_symbol.data = typeSpecifier2(&errorModifier);
     }
 break;
 case 112:
-#line 620 "c_parser.y"
+#line 631 "c_parser.y"
 {
         int usage;
         yyval.ast_id.data = yyvsp[0].ast_id.data;
@@ -2838,7 +2853,7 @@ case 112:
     }
 break;
 case 113:
-#line 634 "c_parser.y"
+#line 645 "c_parser.y"
 {
         assert(yyvsp[0].ast_id.data);
         assert(yyvsp[0].ast_id.data->symbol);
@@ -2846,19 +2861,19 @@ case 113:
     }
 break;
 case 114:
-#line 639 "c_parser.y"
+#line 650 "c_parser.y"
 {
         yyval.ast_symbol.data  = typeSpecifier1(yyvsp[0].ast_unsigned.data);
     }
 break;
 case 115:
-#line 642 "c_parser.y"
+#line 653 "c_parser.y"
 {
         yyval.ast_symbol.data  = typeSpecifier2(yyvsp[0].ast_typeModifiers.data);
     }
 break;
 case 116:
-#line 645 "c_parser.y"
+#line 656 "c_parser.y"
 {
         assert(yyvsp[0].ast_id.data);
         assert(yyvsp[0].ast_id.data->symbol);
@@ -2867,222 +2882,223 @@ case 116:
     }
 break;
 case 117:
-#line 651 "c_parser.y"
+#line 662 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
         declTypeSpecifier1(yyvsp[-1].ast_symbol.data,yyvsp[0].ast_unsigned.data);
     }
 break;
 case 118:
-#line 655 "c_parser.y"
+#line 666 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
         declTypeSpecifier2(yyvsp[-1].ast_symbol.data,yyvsp[0].ast_typeModifiers.data);
     }
 break;
 case 119:
-#line 659 "c_parser.y"
+#line 670 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
         yyval.ast_symbol.data->qualifiers |= yyvsp[0].ast_unsigned.data;
     }
 break;
 case 120:
-#line 663 "c_parser.y"
+#line 674 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
         declTypeSpecifier1(yyvsp[-1].ast_symbol.data,yyvsp[0].ast_unsigned.data);
     }
 break;
 case 121:
-#line 667 "c_parser.y"
+#line 678 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
         declTypeSpecifier2(yyvsp[-1].ast_symbol.data,yyvsp[0].ast_typeModifiers.data);
     }
 break;
 case 122:
-#line 671 "c_parser.y"
+#line 682 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
         yyval.ast_symbol.data->storage = yyvsp[0].ast_unsigned.data;
     }
 break;
 case 123:
-#line 675 "c_parser.y"
+#line 686 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
     }
 break;
 case 124:
-#line 678 "c_parser.y"
+#line 689 "c_parser.y"
 {
         assert(0);
     }
 break;
 case 125:
-#line 681 "c_parser.y"
+#line 692 "c_parser.y"
 {
         assert(0); /* token never used */
     }
 break;
 case 126:
-#line 687 "c_parser.y"
+#line 698 "c_parser.y"
 {
         yyval.ast_symbol.data  = typeSpecifier1(TypeDefault);
         yyval.ast_symbol.data->storage = yyvsp[0].ast_unsigned.data;
     }
 break;
 case 127:
-#line 691 "c_parser.y"
+#line 702 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
         yyval.ast_symbol.data->storage = yyvsp[0].ast_unsigned.data;
     }
 break;
 case 128:
-#line 695 "c_parser.y"
+#line 706 "c_parser.y"
 {
         yyval.ast_symbol.data  = typeSpecifier1(TypeDefault);
         yyval.ast_symbol.data->qualifiers = yyvsp[0].ast_unsigned.data;
     }
 break;
 case 129:
-#line 699 "c_parser.y"
+#line 710 "c_parser.y"
 {
         yyvsp[-1].ast_symbol.data->qualifiers |= yyvsp[0].ast_unsigned.data;
     }
 break;
 case 130:
-#line 702 "c_parser.y"
+#line 713 "c_parser.y"
 {
         yyval.ast_symbol.data = typeSpecifier1(TypeDefault);
     }
 break;
 case 131:
-#line 705 "c_parser.y"
+#line 716 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
     }
 break;
 case 134:
-#line 718 "c_parser.y"
+#line 729 "c_parser.y"
 {
         yyval.ast_idList.data = NULL;
+        yyval.ast_idList.begin = NO_POSITION;
     }
 break;
 case 135:
-#line 721 "c_parser.y"
+#line 733 "c_parser.y"
 {
         yyval.ast_idList.data = yyvsp[0].ast_idList.data;
     }
 break;
 case 136:
-#line 727 "c_parser.y"
+#line 739 "c_parser.y"
 { yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data; }
 break;
 case 137:
-#line 731 "c_parser.y"
+#line 743 "c_parser.y"
 { yyval.ast_unsigned.data = StorageTypedef; }
 break;
 case 138:
-#line 732 "c_parser.y"
+#line 744 "c_parser.y"
 { yyval.ast_unsigned.data = StorageExtern; }
 break;
 case 139:
-#line 733 "c_parser.y"
+#line 745 "c_parser.y"
 { yyval.ast_unsigned.data = StorageStatic; }
 break;
 case 140:
-#line 734 "c_parser.y"
+#line 746 "c_parser.y"
 { yyval.ast_unsigned.data = StorageThreadLocal; }
 break;
 case 141:
-#line 735 "c_parser.y"
+#line 747 "c_parser.y"
 { yyval.ast_unsigned.data = StorageAuto; }
 break;
 case 142:
-#line 736 "c_parser.y"
+#line 748 "c_parser.y"
 { yyval.ast_unsigned.data = StorageAuto; }
 break;
 case 143:
-#line 740 "c_parser.y"
+#line 752 "c_parser.y"
 { yyval.ast_unsigned.data = QualifierConst; }
 break;
 case 144:
-#line 741 "c_parser.y"
+#line 753 "c_parser.y"
 { yyval.ast_unsigned.data = QualifierNone; }
 break;
 case 145:
-#line 742 "c_parser.y"
+#line 754 "c_parser.y"
 { yyval.ast_unsigned.data = QualifierNone; }
 break;
 case 146:
-#line 743 "c_parser.y"
+#line 755 "c_parser.y"
 { yyval.ast_unsigned.data = QualifierNone; }
 break;
 case 147:
-#line 744 "c_parser.y"
+#line 756 "c_parser.y"
 { yyval.ast_unsigned.data = QualifierNone; }
 break;
 case 150:
-#line 753 "c_parser.y"
+#line 765 "c_parser.y"
 { yyval.ast_unsigned.data = TypeChar; }
 break;
 case 151:
-#line 754 "c_parser.y"
+#line 766 "c_parser.y"
 { yyval.ast_unsigned.data = TmodShort; }
 break;
 case 152:
-#line 755 "c_parser.y"
+#line 767 "c_parser.y"
 { yyval.ast_unsigned.data = TypeInt; }
 break;
 case 153:
-#line 756 "c_parser.y"
+#line 768 "c_parser.y"
 { yyval.ast_unsigned.data = TmodLong; }
 break;
 case 154:
-#line 757 "c_parser.y"
+#line 769 "c_parser.y"
 { yyval.ast_unsigned.data = TmodSigned; }
 break;
 case 155:
-#line 758 "c_parser.y"
+#line 770 "c_parser.y"
 { yyval.ast_unsigned.data = TmodUnsigned; }
 break;
 case 156:
-#line 759 "c_parser.y"
+#line 771 "c_parser.y"
 { yyval.ast_unsigned.data = TypeFloat; }
 break;
 case 157:
-#line 760 "c_parser.y"
+#line 772 "c_parser.y"
 { yyval.ast_unsigned.data = TypeDouble; }
 break;
 case 158:
-#line 761 "c_parser.y"
+#line 773 "c_parser.y"
 { yyval.ast_unsigned.data = TypeVoid; }
 break;
 case 159:
-#line 762 "c_parser.y"
+#line 774 "c_parser.y"
 { yyval.ast_unsigned.data = TypeBool; }
 break;
 case 160:
-#line 766 "c_parser.y"
+#line 778 "c_parser.y"
 { yyval.ast_typeModifiers.data = yyvsp[0].ast_typeModifiers.data; }
 break;
 case 161:
-#line 767 "c_parser.y"
+#line 779 "c_parser.y"
 { yyval.ast_typeModifiers.data = yyvsp[0].ast_typeModifiers.data; }
 break;
 case 162:
-#line 768 "c_parser.y"
+#line 780 "c_parser.y"
 { yyval.ast_typeModifiers.data = yyvsp[-1].ast_expressionType.data.typeModifier; }
 break;
 case 163:
-#line 769 "c_parser.y"
+#line 781 "c_parser.y"
 { yyval.ast_typeModifiers.data = yyvsp[-1].ast_typeModifiers.data; }
 break;
 case 166:
-#line 778 "c_parser.y"
+#line 790 "c_parser.y"
 {
         int usage;
         if (nestingLevel() == 0)
@@ -3093,7 +3109,7 @@ case 166:
     }
 break;
 case 167:
-#line 786 "c_parser.y"
+#line 798 "c_parser.y"
 {
         assert(yyvsp[-3].ast_typeModifiers.data && yyvsp[-3].ast_typeModifiers.data->typeSymbol);
         yyval.ast_typeModifiers.data = yyvsp[-3].ast_typeModifiers.data;
@@ -3101,45 +3117,45 @@ case 167:
     }
 break;
 case 168:
-#line 791 "c_parser.y"
+#line 803 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = yyvsp[-2].ast_typeModifiers.data;
     }
 break;
 case 169:
-#line 797 "c_parser.y"
+#line 809 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = simpleStructOrUnionSpecifier(yyvsp[-1].ast_id.data, yyvsp[0].ast_id.data, UsageDefined);
     }
 break;
 case 170:
-#line 800 "c_parser.y"
+#line 812 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = createNewAnonymousStructOrUnion(yyvsp[0].ast_id.data);
     }
 break;
 case 171:
-#line 806 "c_parser.y"
+#line 818 "c_parser.y"
 { yyval.ast_id.data = yyvsp[0].ast_id.data; }
 break;
 case 172:
-#line 807 "c_parser.y"
+#line 819 "c_parser.y"
 { assert(0); /* token never used */ }
 break;
 case 173:
-#line 811 "c_parser.y"
+#line 823 "c_parser.y"
 { yyval.ast_id.data = yyvsp[0].ast_id.data; }
 break;
 case 174:
-#line 812 "c_parser.y"
+#line 824 "c_parser.y"
 { yyval.ast_id.data = yyvsp[0].ast_id.data; }
 break;
 case 175:
-#line 816 "c_parser.y"
+#line 828 "c_parser.y"
 { yyval.ast_symbol.data = yyvsp[0].ast_symbol.data; }
 break;
 case 176:
-#line 817 "c_parser.y"
+#line 829 "c_parser.y"
 {
         if (yyvsp[-1].ast_symbol.data == &errorSymbol || yyvsp[-1].ast_symbol.data->type==TypeError) {
             yyval.ast_symbol.data = yyvsp[0].ast_symbol.data;
@@ -3152,7 +3168,7 @@ case 176:
     }
 break;
 case 177:
-#line 830 "c_parser.y"
+#line 842 "c_parser.y"
 {
         assert(yyvsp[-2].ast_symbol.data && yyvsp[-1].ast_symbol.data);
         for (Symbol *symbol=yyvsp[-1].ast_symbol.data; symbol!=NULL; symbol=symbol->next) {
@@ -3162,27 +3178,27 @@ case 177:
     }
 break;
 case 178:
-#line 837 "c_parser.y"
+#line 849 "c_parser.y"
 {
         /* static_assert in struct - just ignore it */
         yyval.ast_symbol.data = NULL;
     }
 break;
 case 179:
-#line 841 "c_parser.y"
+#line 853 "c_parser.y"
 {
         yyval.ast_symbol.data = newSymbolAsCopyOf(&errorSymbol);
     }
 break;
 case 180:
-#line 847 "c_parser.y"
+#line 859 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[0].ast_symbol.data;
         assert(yyval.ast_symbol.data->next == NULL);
     }
 break;
 case 181:
-#line 851 "c_parser.y"
+#line 863 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-2].ast_symbol.data;
         assert(yyvsp[0].ast_symbol.data->next == NULL);
@@ -3190,27 +3206,27 @@ case 181:
     }
 break;
 case 182:
-#line 859 "c_parser.y"
+#line 871 "c_parser.y"
 {
         yyval.ast_symbol.data = createEmptyField();
     }
 break;
 case 183:
-#line 862 "c_parser.y"
+#line 874 "c_parser.y"
 {
         yyval.ast_symbol.data = createEmptyField();
     }
 break;
 case 184:
-#line 865 "c_parser.y"
+#line 877 "c_parser.y"
 { yyval.ast_symbol.data = yyvsp[0].ast_symbol.data; }
 break;
 case 185:
-#line 866 "c_parser.y"
+#line 878 "c_parser.y"
 { yyval.ast_symbol.data = yyvsp[-2].ast_symbol.data; }
 break;
 case 186:
-#line 870 "c_parser.y"
+#line 882 "c_parser.y"
 {
         Usage usage;
         if (nestingLevel() == 0)
@@ -3221,7 +3237,7 @@ case 186:
     }
 break;
 case 187:
-#line 878 "c_parser.y"
+#line 890 "c_parser.y"
 {
         assert(yyvsp[-3].ast_typeModifiers.data && yyvsp[-3].ast_typeModifiers.data->type == TypeEnum && yyvsp[-3].ast_typeModifiers.data->typeSymbol);
         yyval.ast_typeModifiers.data = yyvsp[-3].ast_typeModifiers.data;
@@ -3232,76 +3248,76 @@ case 187:
     }
 break;
 case 188:
-#line 886 "c_parser.y"
+#line 898 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = createNewAnonymousEnum(yyvsp[-1].ast_symbolList.data);
     }
 break;
 case 189:
-#line 892 "c_parser.y"
+#line 904 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = simpleEnumSpecifier(yyvsp[0].ast_id.data, UsageDefined);
     }
 break;
 case 190:
-#line 898 "c_parser.y"
+#line 910 "c_parser.y"
 { yyval.ast_id.data = yyvsp[0].ast_id.data; }
 break;
 case 191:
-#line 899 "c_parser.y"
+#line 911 "c_parser.y"
 { assert(0); /* token never used */ }
 break;
 case 192:
-#line 903 "c_parser.y"
+#line 915 "c_parser.y"
 { yyval.ast_symbolList.data = yyvsp[0].ast_symbolList.data; }
 break;
 case 193:
-#line 904 "c_parser.y"
+#line 916 "c_parser.y"
 { yyval.ast_symbolList.data = yyvsp[-1].ast_symbolList.data; }
 break;
 case 194:
-#line 908 "c_parser.y"
+#line 920 "c_parser.y"
 {
         yyval.ast_symbolList.data = createDefinitionList(yyvsp[0].ast_symbol.data);
     }
 break;
 case 195:
-#line 911 "c_parser.y"
+#line 923 "c_parser.y"
 {
         yyval.ast_symbolList.data = yyvsp[-2].ast_symbolList.data;
         LIST_APPEND(SymbolList, yyval.ast_symbolList.data, createDefinitionList(yyvsp[0].ast_symbol.data));
     }
 break;
 case 196:
-#line 918 "c_parser.y"
+#line 930 "c_parser.y"
 {
         yyval.ast_symbol.data = createSimpleDefinition(StorageConstant,TypeInt,yyvsp[0].ast_id.data);
         addNewSymbolDefinition(symbolTable, parsingConfig.fileName, yyval.ast_symbol.data, StorageConstant, UsageDefined);
     }
 break;
 case 197:
-#line 922 "c_parser.y"
+#line 934 "c_parser.y"
 {
         yyval.ast_symbol.data = createSimpleDefinition(StorageConstant,TypeInt,yyvsp[-2].ast_id.data);
         addNewSymbolDefinition(symbolTable, parsingConfig.fileName, yyval.ast_symbol.data, StorageConstant, UsageDefined);
     }
 break;
 case 198:
-#line 926 "c_parser.y"
+#line 938 "c_parser.y"
 {
         yyval.ast_symbol.data = newSymbolAsCopyOf(&errorSymbol);
     }
 break;
 case 199:
-#line 929 "c_parser.y"
+#line 941 "c_parser.y"
 { assert(0); /* token never used */ }
 break;
 case 200:
-#line 933 "c_parser.y"
+#line 945 "c_parser.y"
 { yyval.ast_symbol.data = yyvsp[0].ast_symbol.data; }
 break;
 case 201:
-#line 934 "c_parser.y"
+#line 946 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[0].ast_symbol.data;
         assert(yyval.ast_symbol.data->npointers == 0);
@@ -3309,20 +3325,20 @@ case 201:
     }
 break;
 case 202:
-#line 942 "c_parser.y"
+#line 954 "c_parser.y"
 {
         yyval.ast_symbol.data = newSymbol(yyvsp[0].ast_id.data->name, yyvsp[0].ast_id.data->position);
     }
 break;
 case 203:
-#line 945 "c_parser.y"
+#line 957 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
         unpackPointers(yyval.ast_symbol.data);
     }
 break;
 case 204:
-#line 949 "c_parser.y"
+#line 961 "c_parser.y"
 {
         assert(yyvsp[-2].ast_symbol.data);
         yyval.ast_symbol.data = yyvsp[-2].ast_symbol.data;
@@ -3330,7 +3346,7 @@ case 204:
     }
 break;
 case 205:
-#line 954 "c_parser.y"
+#line 966 "c_parser.y"
 {
         assert(yyvsp[-3].ast_symbol.data);
         yyval.ast_symbol.data = yyvsp[-3].ast_symbol.data;
@@ -3338,7 +3354,7 @@ case 205:
     }
 break;
 case 206:
-#line 959 "c_parser.y"
+#line 971 "c_parser.y"
 {
         TypeModifier *modifier;
         assert(yyvsp[-2].ast_symbol.data);
@@ -3349,7 +3365,7 @@ case 206:
     }
 break;
 case 207:
-#line 967 "c_parser.y"
+#line 979 "c_parser.y"
 {
         TypeModifier *modifier;
         assert(yyvsp[-3].ast_symbol.data);
@@ -3361,7 +3377,7 @@ case 207:
     }
 break;
 case 208:
-#line 976 "c_parser.y"
+#line 988 "c_parser.y"
 {
         TypeModifier *modifier;
         assert(yyvsp[-3].ast_symbol.data);
@@ -3372,56 +3388,56 @@ case 208:
     }
 break;
 case 209:
-#line 984 "c_parser.y"
+#line 996 "c_parser.y"
 { assert(0); /* token never used */ }
 break;
 case 210:
-#line 988 "c_parser.y"
+#line 1000 "c_parser.y"
 {
         yyval.ast_integer.data = 1;
     }
 break;
 case 211:
-#line 991 "c_parser.y"
+#line 1003 "c_parser.y"
 {
         yyval.ast_integer.data = 1;
     }
 break;
 case 212:
-#line 994 "c_parser.y"
+#line 1006 "c_parser.y"
 {
         yyval.ast_integer.data = yyvsp[0].ast_integer.data+1;
     }
 break;
 case 213:
-#line 997 "c_parser.y"
+#line 1009 "c_parser.y"
 {
         yyval.ast_integer.data = yyvsp[0].ast_integer.data+1;
     }
 break;
 case 214:
-#line 1003 "c_parser.y"
+#line 1015 "c_parser.y"
 {
         yyval.ast_symbol.data  = typeSpecifier1(TypeDefault);
         yyval.ast_symbol.data->qualifiers = yyvsp[0].ast_unsigned.data;
     }
 break;
 case 215:
-#line 1007 "c_parser.y"
+#line 1019 "c_parser.y"
 {
         yyvsp[-1].ast_symbol.data->qualifiers |= yyvsp[0].ast_unsigned.data;
     }
 break;
 case 216:
-#line 1030 "c_parser.y"
+#line 1042 "c_parser.y"
 { yyval.ast_symbol.data = yyvsp[0].ast_symbol.data; }
 break;
 case 217:
-#line 1031 "c_parser.y"
+#line 1043 "c_parser.y"
 { yyval.ast_symbol.data = yyvsp[0].ast_symbol.data; }
 break;
 case 218:
-#line 1035 "c_parser.y"
+#line 1047 "c_parser.y"
 {
         assert(yyvsp[0].ast_id.data);
         assert(yyvsp[0].ast_id.data->symbol);
@@ -3430,19 +3446,19 @@ case 218:
     }
 break;
 case 219:
-#line 1041 "c_parser.y"
+#line 1053 "c_parser.y"
 {
         yyval.ast_symbol.data  = typeSpecifier1(yyvsp[0].ast_unsigned.data);
     }
 break;
 case 220:
-#line 1044 "c_parser.y"
+#line 1056 "c_parser.y"
 {
         yyval.ast_symbol.data  = typeSpecifier2(yyvsp[0].ast_typeModifiers.data);
     }
 break;
 case 221:
-#line 1047 "c_parser.y"
+#line 1059 "c_parser.y"
 {
         assert(yyvsp[0].ast_id.data);
         assert(yyvsp[0].ast_id.data->symbol);
@@ -3452,58 +3468,58 @@ case 221:
     }
 break;
 case 222:
-#line 1054 "c_parser.y"
-{
-        yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
-        declTypeSpecifier1(yyvsp[-1].ast_symbol.data,yyvsp[0].ast_unsigned.data);
-    }
-break;
-case 223:
-#line 1058 "c_parser.y"
-{
-        yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
-        declTypeSpecifier2(yyvsp[-1].ast_symbol.data,yyvsp[0].ast_typeModifiers.data);
-    }
-break;
-case 224:
-#line 1062 "c_parser.y"
-{
-        yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
-        yyval.ast_symbol.data->qualifiers |= yyvsp[0].ast_unsigned.data;
-    }
-break;
-case 225:
 #line 1066 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
         declTypeSpecifier1(yyvsp[-1].ast_symbol.data,yyvsp[0].ast_unsigned.data);
     }
 break;
-case 226:
+case 223:
 #line 1070 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
         declTypeSpecifier2(yyvsp[-1].ast_symbol.data,yyvsp[0].ast_typeModifiers.data);
     }
 break;
-case 227:
+case 224:
 #line 1074 "c_parser.y"
+{
+        yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
+        yyval.ast_symbol.data->qualifiers |= yyvsp[0].ast_unsigned.data;
+    }
+break;
+case 225:
+#line 1078 "c_parser.y"
+{
+        yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
+        declTypeSpecifier1(yyvsp[-1].ast_symbol.data,yyvsp[0].ast_unsigned.data);
+    }
+break;
+case 226:
+#line 1082 "c_parser.y"
+{
+        yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
+        declTypeSpecifier2(yyvsp[-1].ast_symbol.data,yyvsp[0].ast_typeModifiers.data);
+    }
+break;
+case 227:
+#line 1086 "c_parser.y"
 {
         assert(0);
     }
 break;
 case 228:
-#line 1077 "c_parser.y"
+#line 1089 "c_parser.y"
 {
         assert(0); /* token never used */
     }
 break;
 case 229:
-#line 1083 "c_parser.y"
+#line 1095 "c_parser.y"
 { yyval.ast_symbolPositionListPair.data = yyvsp[0].ast_symbolPositionListPair.data; }
 break;
 case 230:
-#line 1084 "c_parser.y"
+#line 1096 "c_parser.y"
 {
         Symbol *symbol = newSymbol("", NO_POSITION);
         symbol->type = TypeEllipsis;
@@ -3514,14 +3530,14 @@ case 230:
     }
 break;
 case 231:
-#line 1095 "c_parser.y"
+#line 1107 "c_parser.y"
 {
         yyval.ast_symbolPositionListPair.data.symbol = newSymbol(yyvsp[0].ast_id.data->name, yyvsp[0].ast_id.data->position);
         yyval.ast_symbolPositionListPair.data.positionList = NULL;
     }
 break;
 case 232:
-#line 1099 "c_parser.y"
+#line 1111 "c_parser.y"
 {
         Symbol *symbol = newSymbol(yyvsp[0].ast_id.data->name, yyvsp[0].ast_id.data->position);
         yyval.ast_symbolPositionListPair.data = yyvsp[-2].ast_symbolPositionListPair.data;
@@ -3530,15 +3546,15 @@ case 232:
     }
 break;
 case 233:
-#line 1105 "c_parser.y"
+#line 1117 "c_parser.y"
 { assert(0); /* token never used */ }
 break;
 case 234:
-#line 1109 "c_parser.y"
+#line 1121 "c_parser.y"
 { yyval.ast_symbolPositionListPair.data = yyvsp[0].ast_symbolPositionListPair.data; }
 break;
 case 235:
-#line 1110 "c_parser.y"
+#line 1122 "c_parser.y"
 {
         Symbol *symbol = newSymbol("", NO_POSITION);
         symbol->type = TypeEllipsis;
@@ -3549,14 +3565,14 @@ case 235:
     }
 break;
 case 236:
-#line 1121 "c_parser.y"
+#line 1133 "c_parser.y"
 {
         yyval.ast_symbolPositionListPair.data.symbol = yyvsp[0].ast_symbol.data;
         yyval.ast_symbolPositionListPair.data.positionList = NULL;
     }
 break;
 case 237:
-#line 1125 "c_parser.y"
+#line 1137 "c_parser.y"
 {
         yyval.ast_symbolPositionListPair.data = yyvsp[-2].ast_symbolPositionListPair.data;
         LIST_APPEND(Symbol, yyvsp[-2].ast_symbolPositionListPair.data.symbol, yyvsp[0].ast_symbol.data);
@@ -3564,103 +3580,103 @@ case 237:
     }
 break;
 case 238:
-#line 1134 "c_parser.y"
+#line 1146 "c_parser.y"
 {
         completeDeclarator(yyvsp[-1].ast_symbol.data, yyvsp[0].ast_symbol.data);
         yyval.ast_symbol.data = yyvsp[0].ast_symbol.data;
     }
 break;
 case 239:
-#line 1138 "c_parser.y"
+#line 1150 "c_parser.y"
 {
         yyval.ast_symbol.data = newSymbolAsType(NULL, NULL, NO_POSITION, yyvsp[0].ast_typeModifiers.data);
     }
 break;
 case 240:
-#line 1141 "c_parser.y"
+#line 1153 "c_parser.y"
 {
         yyval.ast_symbol.data = newSymbolAsCopyOf(&errorSymbol);
     }
 break;
 case 241:
-#line 1147 "c_parser.y"
+#line 1159 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = yyvsp[0].ast_symbol.data->typeModifier;
     }
 break;
 case 242:
-#line 1150 "c_parser.y"
+#line 1162 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = yyvsp[0].ast_typeModifiers.data;
         LIST_APPEND(TypeModifier, yyval.ast_typeModifiers.data, yyvsp[-1].ast_symbol.data->typeModifier);
     }
 break;
 case 243:
-#line 1157 "c_parser.y"
+#line 1169 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = newPointerTypeModifier(NULL);
         for (int i=1; i<yyvsp[0].ast_integer.data; i++) appendComposedType(&(yyval.ast_typeModifiers.data), TypePointer);
     }
 break;
 case 244:
-#line 1161 "c_parser.y"
+#line 1173 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = yyvsp[0].ast_typeModifiers.data;
     }
 break;
 case 245:
-#line 1164 "c_parser.y"
+#line 1176 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = yyvsp[0].ast_typeModifiers.data;
         for (int i=0; i<yyvsp[-1].ast_integer.data; i++) appendComposedType(&(yyval.ast_typeModifiers.data), TypePointer);
     }
 break;
 case 246:
-#line 1171 "c_parser.y"
+#line 1183 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = yyvsp[-1].ast_typeModifiers.data;
     }
 break;
 case 247:
-#line 1174 "c_parser.y"
+#line 1186 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = newArrayTypeModifier();
     }
 break;
 case 248:
-#line 1177 "c_parser.y"
+#line 1189 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = newArrayTypeModifier();
     }
 break;
 case 249:
-#line 1180 "c_parser.y"
+#line 1192 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = yyvsp[-2].ast_typeModifiers.data;
         appendComposedType(&(yyval.ast_typeModifiers.data), TypeArray);
     }
 break;
 case 250:
-#line 1184 "c_parser.y"
+#line 1196 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = yyvsp[-3].ast_typeModifiers.data;
         appendComposedType(&(yyval.ast_typeModifiers.data), TypeArray);
     }
 break;
 case 251:
-#line 1188 "c_parser.y"
+#line 1200 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = newFunctionTypeModifier(NULL, NULL, NULL);
     }
 break;
 case 252:
-#line 1191 "c_parser.y"
+#line 1203 "c_parser.y"
 {
         yyval.ast_typeModifiers.data = newFunctionTypeModifier(yyvsp[-1].ast_symbolPositionListPair.data.symbol, NULL, NULL);
     }
 break;
 case 253:
-#line 1194 "c_parser.y"
+#line 1206 "c_parser.y"
 {
         TypeModifier *modifier;
         yyval.ast_typeModifiers.data = yyvsp[-2].ast_typeModifiers.data;
@@ -3669,7 +3685,7 @@ case 253:
     }
 break;
 case 254:
-#line 1200 "c_parser.y"
+#line 1212 "c_parser.y"
 {
         TypeModifier *modifier;
         yyval.ast_typeModifiers.data = yyvsp[-3].ast_typeModifiers.data;
@@ -3678,201 +3694,201 @@ case 254:
     }
 break;
 case 255:
-#line 1209 "c_parser.y"
+#line 1221 "c_parser.y"
 {
         yyval.ast_idList.data = NULL;
     }
 break;
 case 256:
-#line 1213 "c_parser.y"
+#line 1225 "c_parser.y"
 {
         yyval.ast_idList.data = yyvsp[-1].ast_idList.data;
     }
 break;
 case 257:
-#line 1216 "c_parser.y"
+#line 1228 "c_parser.y"
 {
         yyval.ast_idList.data = yyvsp[-2].ast_idList.data;
     }
 break;
 case 258:
-#line 1220 "c_parser.y"
+#line 1232 "c_parser.y"
 {
         yyval.ast_idList.data = NULL;
     }
 break;
 case 259:
-#line 1223 "c_parser.y"
+#line 1235 "c_parser.y"
 {
         yyval.ast_idList.data = NULL;
     }
 break;
 case 260:
-#line 1229 "c_parser.y"
+#line 1241 "c_parser.y"
 {
         yyval.ast_idList.data = yyvsp[-3].ast_idList.data;
     }
 break;
 case 261:
-#line 1232 "c_parser.y"
+#line 1244 "c_parser.y"
 {
         LIST_APPEND(IdList, yyvsp[-5].ast_idList.data, yyvsp[-3].ast_idList.data);
     }
 break;
 case 262:
-#line 1238 "c_parser.y"
+#line 1250 "c_parser.y"
 {
         yyval.ast_idList.data = NULL;
     }
 break;
 case 263:
-#line 1241 "c_parser.y"
+#line 1253 "c_parser.y"
 {
         yyval.ast_idList.data = stackMemoryAlloc(sizeof(IdList));
         *(yyval.ast_idList.data) = makeIdList(*yyvsp[-1].ast_id.data, NULL);
     }
 break;
 case 264:
-#line 1248 "c_parser.y"
+#line 1260 "c_parser.y"
 {
         yyval.ast_id.data = yyvsp[0].ast_id.data;
     }
 break;
 case 265:
-#line 1251 "c_parser.y"
+#line 1263 "c_parser.y"
 {
         LIST_APPEND(Id, yyvsp[-1].ast_id.data, yyvsp[0].ast_id.data);
     }
 break;
 case 266:
-#line 1257 "c_parser.y"
+#line 1269 "c_parser.y"
 {
         yyval.ast_id.data = stackMemoryAlloc(sizeof(Id));
         *(yyval.ast_id.data) = makeId("", NULL, NO_POSITION);
     }
 break;
 case 267:
-#line 1261 "c_parser.y"
+#line 1273 "c_parser.y"
 {
         yyval.ast_id.data = stackMemoryAlloc(sizeof(Id));
         *(yyval.ast_id.data) = *(yyvsp[0].ast_id.data);
     }
 break;
 case 277:
-#line 1280 "c_parser.y"
+#line 1292 "c_parser.y"
 {
             generateSwitchCaseFork(false);
     }
 break;
 case 278:
-#line 1283 "c_parser.y"
+#line 1295 "c_parser.y"
 {
             generateSwitchCaseFork(false);
     }
 break;
 case 279:
-#line 1286 "c_parser.y"
+#line 1298 "c_parser.y"
 {
             generateSwitchCaseFork(false);
     }
 break;
 case 281:
-#line 1296 "c_parser.y"
+#line 1308 "c_parser.y"
 {
         labelReference(yyvsp[0].ast_id.data,UsageDefined);
     }
 break;
 case 282:
-#line 1299 "c_parser.y"
+#line 1311 "c_parser.y"
 { assert(0); /* token never used */ }
 break;
 case 283:
-#line 1303 "c_parser.y"
+#line 1315 "c_parser.y"
 {
         labelReference(yyvsp[0].ast_id.data,UsageUsed);
     }
 break;
 case 284:
-#line 1306 "c_parser.y"
+#line 1318 "c_parser.y"
 { assert(0); /* token never used */ }
 break;
 case 285:
-#line 1310 "c_parser.y"
+#line 1322 "c_parser.y"
 { yyval.ast_position.begin = yyvsp[-1].ast_position.data; yyval.ast_position.end = yyvsp[0].ast_position.data; }
 break;
 case 286:
-#line 1311 "c_parser.y"
+#line 1323 "c_parser.y"
 { yyval.ast_position.begin = yyvsp[-5].ast_position.data; yyval.ast_position.end = yyvsp[0].ast_position.data; }
 break;
 case 289:
-#line 1324 "c_parser.y"
+#line 1336 "c_parser.y"
 {
         labelReference(yyvsp[0].ast_id.data,UsageDeclared);
     }
 break;
 case 290:
-#line 1327 "c_parser.y"
+#line 1339 "c_parser.y"
 {
         labelReference(yyvsp[0].ast_id.data,UsageDeclared);
     }
 break;
 case 295:
-#line 1352 "c_parser.y"
+#line 1364 "c_parser.y"
 { yyval.ast_expressionType.data.typeModifier = NULL; yyval.ast_expressionType.data.reference = NULL; }
 break;
 case 296:
-#line 1353 "c_parser.y"
+#line 1365 "c_parser.y"
 { yyval.ast_expressionType.data = yyvsp[0].ast_expressionType.data; }
 break;
 case 298:
-#line 1361 "c_parser.y"
+#line 1373 "c_parser.y"
 {yyval.ast_integer.data = nextGeneratedLocalSymbol();}
 break;
 case 299:
-#line 1364 "c_parser.y"
+#line 1376 "c_parser.y"
 {yyval.ast_integer.data = nextGeneratedLabelSymbol();}
 break;
 case 300:
-#line 1367 "c_parser.y"
+#line 1379 "c_parser.y"
 {yyval.ast_integer.data = nextGeneratedGotoSymbol();}
 break;
 case 301:
-#line 1370 "c_parser.y"
+#line 1382 "c_parser.y"
 {yyval.ast_integer.data = nextGeneratedForkSymbol();}
 break;
 case 302:
-#line 1374 "c_parser.y"
+#line 1386 "c_parser.y"
 {
         generateInternalLabelReference(yyvsp[-1].ast_integer.data, UsageDefined);
     }
 break;
 case 303:
-#line 1377 "c_parser.y"
+#line 1389 "c_parser.y"
 {
         generateInternalLabelReference(yyvsp[-3].ast_integer.data, UsageDefined);
     }
 break;
 case 304:
-#line 1379 "c_parser.y"
+#line 1391 "c_parser.y"
 {
         generateInternalLabelReference(yyvsp[-2].ast_integer.data, UsageDefined);
     }
 break;
 case 305:
-#line 1382 "c_parser.y"
+#line 1394 "c_parser.y"
 {/*6*/
         yyval.symbol = addContinueBreakLabelSymbol(1000*yyvsp[0].ast_integer.data);
     }
 break;
 case 306:
-#line 1384 "c_parser.y"
+#line 1396 "c_parser.y"
 {/*7*/
         yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data);
         generateInternalLabelReference(yyvsp[-1].ast_integer.data, UsageFork);
     }
 break;
 case 307:
-#line 1387 "c_parser.y"
+#line 1399 "c_parser.y"
 {
         generateSwitchCaseFork(true);
         deleteContinueBreakSymbol(yyvsp[-1].symbol);
@@ -3881,23 +3897,23 @@ case 307:
     }
 break;
 case 308:
-#line 1396 "c_parser.y"
+#line 1408 "c_parser.y"
 {completionTypeForForStatement=yyvsp[0].ast_expressionType.data;}
 break;
 case 311:
-#line 1406 "c_parser.y"
+#line 1418 "c_parser.y"
 {/*7*/
         yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-4].ast_integer.data);
     }
 break;
 case 312:
-#line 1408 "c_parser.y"
+#line 1420 "c_parser.y"
 {/*8*/
         yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data);
     }
 break;
 case 313:
-#line 1410 "c_parser.y"
+#line 1422 "c_parser.y"
 {
         deleteContinueBreakSymbol(yyvsp[-1].symbol);
         deleteContinueBreakSymbol(yyvsp[-2].symbol);
@@ -3906,19 +3922,19 @@ case 313:
     }
 break;
 case 314:
-#line 1417 "c_parser.y"
+#line 1429 "c_parser.y"
 { /*5*/
         yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data);
     }
 break;
 case 315:
-#line 1419 "c_parser.y"
+#line 1431 "c_parser.y"
 {/*6*/
         yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data);
     }
 break;
 case 316:
-#line 1421 "c_parser.y"
+#line 1433 "c_parser.y"
 {
         deleteContinueBreakSymbol(yyvsp[-2].symbol);
         deleteContinueBreakSymbol(yyvsp[-3].symbol);
@@ -3926,14 +3942,14 @@ case 316:
     }
 break;
 case 317:
-#line 1425 "c_parser.y"
+#line 1437 "c_parser.y"
 {
         generateInternalLabelReference(yyvsp[-11].ast_integer.data, UsageFork);
         generateInternalLabelReference(yyvsp[-9].ast_integer.data, UsageDefined);
     }
 break;
 case 318:
-#line 1433 "c_parser.y"
+#line 1445 "c_parser.y"
 { /*13*/
             generateInternalLabelReference(yyvsp[-7].ast_integer.data, UsageUsed);
             generateInternalLabelReference(yyvsp[-4].ast_integer.data, UsageDefined);
@@ -3941,13 +3957,13 @@ case 318:
         }
 break;
 case 319:
-#line 1438 "c_parser.y"
+#line 1450 "c_parser.y"
 { /*14*/
             yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data);
         }
 break;
 case 320:
-#line 1442 "c_parser.y"
+#line 1454 "c_parser.y"
 {
             deleteContinueBreakSymbol(yyvsp[-1].symbol);
             deleteContinueBreakSymbol(yyvsp[-2].symbol);
@@ -3956,7 +3972,7 @@ case 320:
         }
 break;
 case 321:
-#line 1452 "c_parser.y"
+#line 1464 "c_parser.y"
 { /*13*/
             generateInternalLabelReference(yyvsp[-7].ast_integer.data, UsageUsed);
             generateInternalLabelReference(yyvsp[-4].ast_integer.data, UsageDefined);
@@ -3964,13 +3980,13 @@ case 321:
         }
 break;
 case 322:
-#line 1457 "c_parser.y"
+#line 1469 "c_parser.y"
 { /*14*/
             yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data);
         }
 break;
 case 323:
-#line 1461 "c_parser.y"
+#line 1473 "c_parser.y"
 {
             deleteContinueBreakSymbol(yyvsp[-1].symbol);
             deleteContinueBreakSymbol(yyvsp[-2].symbol);
@@ -3979,37 +3995,37 @@ case 323:
         }
 break;
 case 329:
-#line 1476 "c_parser.y"
+#line 1488 "c_parser.y"
 {
         generateContinueBreakReference();
     }
 break;
 case 330:
-#line 1479 "c_parser.y"
+#line 1491 "c_parser.y"
 {
         generateContinueBreakReference();
     }
 break;
 case 331:
-#line 1482 "c_parser.y"
+#line 1494 "c_parser.y"
 {
         generateInternalLabelReference(-1, UsageUsed);
     }
 break;
 case 332:
-#line 1485 "c_parser.y"
+#line 1497 "c_parser.y"
 {
         generateInternalLabelReference(-1, UsageUsed);
     }
 break;
 case 333:
-#line 1490 "c_parser.y"
+#line 1502 "c_parser.y"
 {
         actionsBeforeAfterExternalDefinition();
     }
 break;
 case 353:
-#line 1541 "c_parser.y"
+#line 1553 "c_parser.y"
 {
         /* Capture variable boundaries for move-function refactoring */
         if (parsingConfig.operation == PARSE_TO_GET_FUNCTION_BOUNDS
@@ -4022,7 +4038,7 @@ case 353:
     }
 break;
 case 354:
-#line 1551 "c_parser.y"
+#line 1563 "c_parser.y"
 {
         assert(yyvsp[0].ast_symbol.data);
         /* I think that due to the following line sometimes*/
@@ -4050,7 +4066,7 @@ case 354:
     }
 break;
 case 355:
-#line 1575 "c_parser.y"
+#line 1587 "c_parser.y"
 {
         /* Capture function boundaries for move-function refactoring */
         if (parsedInfo.function != NULL
@@ -4072,7 +4088,7 @@ case 355:
     }
 break;
 case 363:
-#line 1604 "c_parser.y"
+#line 1616 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-2].ast_symbol.data;
         addNewDeclaration(symbolTable, yyvsp[-2].ast_symbol.data, yyvsp[-1].ast_symbol.data, yyvsp[0].ast_idList.data, StorageExtern);
@@ -4080,7 +4096,7 @@ case 363:
     }
 break;
 case 364:
-#line 1609 "c_parser.y"
+#line 1621 "c_parser.y"
 {
         yyval.ast_symbol.data = & defaultIntDefinition;
         addNewDeclaration(symbolTable, yyval.ast_symbol.data, yyvsp[-1].ast_symbol.data, yyvsp[0].ast_idList.data, StorageExtern);
@@ -4088,7 +4104,7 @@ case 364:
     }
 break;
 case 365:
-#line 1614 "c_parser.y"
+#line 1626 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-3].ast_symbol.data;
         addNewDeclaration(symbolTable, yyvsp[-3].ast_symbol.data, yyvsp[-1].ast_symbol.data, yyvsp[0].ast_idList.data, StorageExtern);
@@ -4096,7 +4112,7 @@ case 365:
     }
 break;
 case 366:
-#line 1619 "c_parser.y"
+#line 1631 "c_parser.y"
 {
         /* $$.d = &s_errorSymbol; */
         yyval.ast_symbol.data = typeSpecifier2(&errorModifier);
@@ -4104,11 +4120,11 @@ case 366:
     }
 break;
 case 367:
-#line 1627 "c_parser.y"
+#line 1639 "c_parser.y"
 { yyval.ast_symbol.data = yyvsp[0].ast_symbol.data; }
 break;
 case 368:
-#line 1628 "c_parser.y"
+#line 1640 "c_parser.y"
 {
         assert(yyvsp[-1].ast_symbol.data->typeModifier && yyvsp[-1].ast_symbol.data->typeModifier->type == TypeFunction);
         Result r = mergeArguments(yyvsp[-1].ast_symbol.data->typeModifier->args, yyvsp[0].ast_symbol.data);
@@ -4117,13 +4133,13 @@ case 368:
     }
 break;
 case 369:
-#line 1637 "c_parser.y"
+#line 1649 "c_parser.y"
 {
         yyval.ast_symbol.data = NULL;
     }
 break;
 case 370:
-#line 1640 "c_parser.y"
+#line 1652 "c_parser.y"
 {
         assert(yyvsp[-2].ast_symbol.data && yyvsp[-1].ast_symbol.data);
         for (Symbol *symbol=yyvsp[-1].ast_symbol.data; symbol!=NULL; symbol=symbol->next) {
@@ -4133,26 +4149,26 @@ case 370:
     }
 break;
 case 371:
-#line 1650 "c_parser.y"
+#line 1662 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-1].ast_symbol.data;
     }
 break;
 case 372:
-#line 1653 "c_parser.y"
+#line 1665 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-3].ast_symbol.data;
         LIST_APPEND(Symbol, yyval.ast_symbol.data, yyvsp[-1].ast_symbol.data);
     }
 break;
 case 373:
-#line 1657 "c_parser.y"
+#line 1669 "c_parser.y"
 {
         yyval.ast_symbol.data = yyvsp[-2].ast_symbol.data;
     }
 break;
 case 374:
-#line 1663 "c_parser.y"
+#line 1675 "c_parser.y"
 {
         completeDeclarator(&defaultIntDefinition, yyvsp[0].ast_symbol.data);
         assert(yyvsp[0].ast_symbol.data && yyvsp[0].ast_symbol.data->typeModifier);
@@ -4161,7 +4177,7 @@ case 374:
     }
 break;
 case 375:
-#line 1669 "c_parser.y"
+#line 1681 "c_parser.y"
 {
         completeDeclarator(yyvsp[-1].ast_symbol.data, yyvsp[0].ast_symbol.data);
         assert(yyvsp[0].ast_symbol.data && yyvsp[0].ast_symbol.data->typeModifier);
@@ -4170,22 +4186,22 @@ case 375:
     }
 break;
 case 376:
-#line 1678 "c_parser.y"
+#line 1690 "c_parser.y"
 { beginBlock(); }
 break;
 case 377:
-#line 1681 "c_parser.y"
+#line 1693 "c_parser.y"
 { endBlock(); }
 break;
 case 378:
-#line 1685 "c_parser.y"
+#line 1697 "c_parser.y"
 { yyval.ast_id.data = yyvsp[0].ast_id.data; }
 break;
 case 379:
-#line 1686 "c_parser.y"
+#line 1698 "c_parser.y"
 { yyval.ast_id.data = yyvsp[0].ast_id.data; }
 break;
-#line 4189 "c_parser.tab.c"
+#line 4205 "c_parser.tab.c"
     }
     yyssp -= yym;
     yystate = *yyssp;

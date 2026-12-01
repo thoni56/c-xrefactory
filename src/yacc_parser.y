@@ -795,7 +795,15 @@ constant_expr
 
 declaration
     : declaration_specifiers ';'
-    | init_declarations ';'
+    | init_declarations ';' {
+        if (parsingConfig.operation == PARSE_TO_GET_DECLARATION
+            && positionIsBetween(parsingConfig.positionOfSelectedReference, $1.begin, $2.end)) {
+            parsedPositions[IPP_DECLARATION_BEGIN] = $1.begin;
+            parsedPositions[IPP_DECLARATION_END] = $2.begin;
+            parsedPositions[IPP_INITIALIZER_BEGIN] = parsedInfo.initializerBegin;
+            parsedInfo.declaratorCountAtCursor = parsedInfo.declaratorCount;
+        }
+    }
     | static_assert_declaration ';'
     | error
         {
@@ -811,10 +819,13 @@ init_declarations
     : declaration_specifiers init_declarator eq_initializer_opt {
         $$.data = $1.data;
         addNewDeclaration(symbolTable, $1.data, $2.data, $3.data, StorageAuto);
+        parsedInfo.declaratorCount = 1;
+        parsedInfo.initializerBegin = $3.begin;
     }
     | init_declarations ',' init_declarator eq_initializer_opt  {
         $$.data = $1.data;
         addNewDeclaration(symbolTable, $1.data, $3.data, $4.data, StorageAuto);
+        parsedInfo.declaratorCount++;
     }
     | error                                             {
         /* $$.d = &s_errorSymbol; */
@@ -928,6 +939,7 @@ asm_opt
 eq_initializer_opt
     :                   {
         $$.data = NULL;
+        $$.begin = NO_POSITION;
     }
     | '=' initializer   {
         $$.data = $2.data;

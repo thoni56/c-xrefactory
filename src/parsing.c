@@ -90,9 +90,9 @@ bool isValidMoveTarget(EditorMarker *target) {
     return result.valid;
 }
 
-static void parseToGetDefinitionBoundaries(EditorMarker *marker) {
+static void parseToGetPositions(EditorMarker *marker, ParserOperation operation) {
     startCompilationUnit();
-    startParsingBuffer(marker->buffer, PARSE_TO_GET_FUNCTION_BOUNDS);
+    startParsingBuffer(marker->buffer, operation);
     parsingConfig.cursorOffset = marker->offset;
 
     /* Clear previous results */
@@ -120,16 +120,28 @@ static DefinitionBoundariesResult parsedBoundaries(ImportantParsedPositionKind b
 }
 
 DefinitionBoundariesResult getFunctionBoundaries(EditorMarker *marker) {
-    parseToGetDefinitionBoundaries(marker);
+    parseToGetPositions(marker, PARSE_TO_GET_FUNCTION_BOUNDS);
     return parsedBoundaries(IPP_FUNCTION_BEGIN, IPP_FUNCTION_END);
 }
 
 DefinitionBoundariesResult getDefinitionBoundaries(EditorMarker *marker) {
-    parseToGetDefinitionBoundaries(marker);
+    parseToGetPositions(marker, PARSE_TO_GET_FUNCTION_BOUNDS);
     DefinitionBoundariesResult result = parsedBoundaries(IPP_FUNCTION_BEGIN, IPP_FUNCTION_END);
     if (!result.found)
         result = parsedBoundaries(IPP_VARIABLE_BEGIN, IPP_VARIABLE_END);
     return result;
+}
+
+DeclarationResult getDeclaration(EditorMarker *marker) {
+    parseToGetPositions(marker, PARSE_TO_GET_DECLARATION);
+    DefinitionBoundariesResult boundaries = parsedBoundaries(IPP_DECLARATION_BEGIN, IPP_DECLARATION_END);
+    return (DeclarationResult){
+        .found = boundaries.found,
+        .begin = boundaries.begin,
+        .end = boundaries.end,
+        .initializer = parsedPositions[IPP_INITIALIZER_BEGIN],
+        .declaratorCount = parsedInfo.declaratorCountAtCursor
+    };
 }
 
 void initializeParsingSubsystem(void) {

@@ -73,6 +73,7 @@ typedef enum result {
 
 #include "typemodifier.h"
 #include "constants.h"
+#include "position.h"
 
 
 typedef struct {
@@ -102,7 +103,9 @@ typedef struct parsedInfo {
     struct codeBlock *blockAtBegin;
     struct codeBlock *blockAtEnd;
     struct symbol    *function;
-    int               declaratorCount;  /* In the top level declaration being parsed */
+    int               declaratorCount;  /* In the declaration being parsed */
+    Position          initializerBegin; /* The '=' of its first declarator */
+    int               declaratorCountAtCursor; /* In the declaration around the cursor */
     unsigned          functionBeginPosition;
     unsigned          previousFunctionBeginPosition;
     int               functionNameLine; /* Where the name of the function begins */
