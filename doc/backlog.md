@@ -670,15 +670,13 @@ a refusal (WSL, session `a5892822`, 2026-12-02).
 
 After: extract-after-parse
 
-### (#141) A refactoring parses a place as the first pass does `refactoring-pass`
+### (#141) Extract compares what every pass would extract `refactoring-pass`
 
-Extract and the `parseFor...()` queries parse with no pass options, so they see code no
-pass compiles. ADR-0037 (Proposed) says: the passes are assumed to agree on the code, a
-refactoring inside a function uses the first pass, and refuses a place the first pass does
-not see. Decide
-that first. Then: the passes, the refusal, and a line in the user manual. The suspended
-`test_extract_function_in_a_region_only_pass2_sees` has the details (WSL, session
-`a5892822`, 2026-12-01).
+Extract, Inline Variable and the `parseFor...()` queries parse with no pass options. By
+ADR-0037, Extract parses in every pass that sees the region, collects the edit each pass
+generates, and refuses if they differ. That lifts the guard from #144 for Extract. The edit
+is generated during the parse today, so `extract-after-parse` makes it easier. Inline
+Variable and Move Function then go the same way (WSL, session `a5892822`, 2026-12-02).
 
 After: refactoring-guard
 
