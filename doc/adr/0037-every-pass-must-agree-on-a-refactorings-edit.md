@@ -73,6 +73,24 @@ pass derives the edits from what it sees. Two rules follow.
 
 A place that no pass sees is refused too.
 
+### Until a refactoring compares the passes
+
+Each refactoring gets there in its own step. Until then, it works as if there were no
+passes, and refuses where that could go wrong. In a project with passes, a refactoring
+refuses if the region of its edit contains a conditional, i.e. a line with `#if`, `#ifdef`,
+`#ifndef`, `#elif`, `#else` or `#endif`.
+
+- Extract: the function around the region, since the declarations before the region decide
+  the new function's parameters.
+- Add, Delete and Move Parameter: the definition's parameter list and the argument list of
+  every call.
+- Inline Variable: the declaration and every use.
+
+This is a heuristic. A conditional in the region does not always change the edit, so some
+refusals are not needed. And a meaning that changes from outside the region is not caught,
+e.g. a macro or a typedef that is defined differently in each pass. So Rename gets nothing
+from it, and the `p->x` case below is still open. A project without passes is not affected.
+
 ## Consequences and Risks
 
 - The edit is compared, not what the parse built. Two passes can build the same program
