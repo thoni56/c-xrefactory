@@ -678,12 +678,24 @@ Add, Delete and Move Parameter find the definition and every call in all passes.
 that only pass 2 compiles is probably not seen, and the refactoring stops with "Can't get end
 of parameter.". No test shows it yet, so write that first. Until `303f2cad6` (2026-11-16)
 the parse ran in every pass and found such a call; that tidy lost the loop. By ADR-0037
-`parseToTrackParameter()` loops over the passes again, takes the first pass that sees the
-call, and refuses before any edit if no pass does. The `FATAL_ERROR` in
-`deleteParameter()` becomes an error message (WSL, session `a5892822`, 2026-12-02; history
-traced on the Mac, 2026-12-02).
+`parseToTrackParameter()` loops over every pass that sees the call and compares the
+argument's positions. If they differ, or no pass sees the call, it refuses before any edit.
+ADR-0037 has an example, `func`, where parameter 1 is the same in both passes and parameter 2
+is not. The `FATAL_ERROR` in `deleteParameter()` becomes that refusal's message (WSL, session
+`a5892822`, 2026-12-02; history traced on the Mac, 2026-12-02).
 
 After: refactoring-pass
+
+### (#143) Rename edits a place that another pass sees as another symbol `rename-pass-agreement`
+
+If `S` is a typedef for `struct A` in pass 1 and for `struct B` in pass 2, `p->x` is `A.x` in
+one pass and `B.x` in the other. Renaming `A.x` probably edits `p->x`, and pass 2 no longer
+compiles. Write the test first. Starting at `p->x` may select both symbols and be right, so
+start from `A`'s definition. By ADR-0037 rule 2, Rename refuses when a place it edits also
+has a reference to a symbol it does not rename. The references hold both, so no parse is
+needed (WSL, session `a5892822`, 2026-12-02).
+
+After: parameter-pass
 
 ### (#123) Inline Variable `inline-variable`
 
