@@ -130,9 +130,12 @@ CI.
 Passing tests are not a reason to push. Commit locally, report, and ask. CI runs on a
 limited budget of free credits, so a source push is worth batching.
 
-A commit with only docs or backlog changes (`[skip ci]`) stays local. Push it when the
-user says "push", or says they are leaving for a while. The other machine needs it then.
-Do not ask about it after each commit.
+A commit with only docs or backlog changes stays local. Push it when the user says "push",
+or says they are leaving for a while. The other machine needs it then. Do not ask about it
+after each commit.
+
+Do not mark commits with `[skip ci]`. Travis builds the newest commit in a push that lacks
+it, so it only saves a build for a push of docs alone. That is not worth the clutter.
 
 ## Tell the user when `stable` is worth an upgrade
 
