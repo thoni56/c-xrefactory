@@ -4,7 +4,7 @@ Date: 2026-12-02
 
 ## Status
 
-Proposed
+Accepted
 
 ## Deciders
 
@@ -63,7 +63,7 @@ parses once, with no pass options, so the loop was lost without a decision.
 
 ## Decision Outcome
 
-Proposed: a refactoring is a set of text edits. The text is shared by the passes, but each
+A refactoring is a set of text edits. The text is shared by the passes, but each
 pass derives the edits from what it sees. Two rules follow.
 
 1. The places a refactoring changes are collected from every pass. Each place is edited, or
