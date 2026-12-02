@@ -659,16 +659,27 @@ parse? (WSL, session `a5892822`, 2026-12-01)
 
 After: extract-guard-return
 
-### (#141) A refactoring inside a function parses as one pass does `refactoring-pass`
+### (#141) A refactoring parses a place as the first pass does `refactoring-pass`
 
 Extract and the `parseFor...()` queries parse with no pass options, so they see code no
-pass compiles. ADR-0037 (Proposed) says: use the first pass, and accept that a definition
-that changes the code can make the result wrong. Decide that first. Then: the passes, a
-message when the region is not seen, and a line in the user manual. The suspended
+pass compiles. ADR-0037 (Proposed) says: the passes are assumed to agree on the code, a
+refactoring uses the first pass, and refuses a place the first pass does not see. Decide
+that first. Then: the passes, the refusal, and a line in the user manual. The suspended
 `test_extract_function_in_a_region_only_pass2_sees` has the details (WSL, session
 `a5892822`, 2026-12-01).
 
 After: extract-after-parse
+
+### (#142) Parameter refactorings parse each place with no pass options `parameter-pass`
+
+Add, Delete and Move Parameter find the definition and every call in all passes. Then
+`getParameterPosition()` parses each place with no pass options, to find the argument. A call
+that only pass 2 compiles is probably not seen, and the refactoring stops with "Can't get end
+of parameter.". No test shows it yet, so write that first. By ADR-0037 they use the first
+pass, and refuse before any edit if it does not see one of the calls. The `FATAL_ERROR` in
+`deleteParameter()` becomes an error message (WSL, session `a5892822`, 2026-12-02).
+
+After: refactoring-pass
 
 ### (#123) Inline Variable `inline-variable`
 
