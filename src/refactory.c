@@ -6,6 +6,7 @@
 
 #include "argumentsvector.h"
 #include "commons.h"
+#include "cpp_conditionals.h"
 #include "cxref.h"
 #include "editor.h"
 #include "editorbuffer.h"
@@ -1387,7 +1388,27 @@ static void parameterManipulation(EditorMarker *point, int manip, int argn1, int
 
 // -------------------  Extract
 
+static bool mayExtractDifferentlyInPasses(EditorMarker *point) {
+    if (numberOfPasses() <= 1)
+        return false;
+    DefinitionBoundariesResult bounds = parseForFunctionBoundaries(point);
+    if (!bounds.found)
+        return false;
+    EditorMarker *begin = newEditorMarkerForPosition(bounds.begin);
+    EditorMarker *end = newEditorMarkerForPosition(bounds.end);
+    bool found = containsCppConditional(point->buffer->allocation.text, begin->offset, end->offset);
+    freeEditorMarker(begin);
+    freeEditorMarker(end);
+    return found;
+}
+
 static void parseToExtract(EditorMarker *point, EditorMarker *mark, ExtractMode extractMode) {
+    if (mayExtractDifferentlyInPasses(point)) {
+        errorMessage(ERR_ST, "The function seems to contain preprocessor conditionals. "
+                             "Some of the passes could extract it differently.");
+        return;
+    }
+
     startCompilationUnit();
     startParsingBuffer(point->buffer, PARSE_TO_EXTRACT);
 

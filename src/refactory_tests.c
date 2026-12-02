@@ -8,6 +8,7 @@
 #include "commons.mock"
 #include "complete.mock"
 #include "completion.mock"
+#include "cpp_conditionals.mock"
 #include "cxfile.mock"
 #include "cxref.mock"
 #include "editor.mock"

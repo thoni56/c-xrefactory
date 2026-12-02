@@ -1,0 +1,9 @@
+/* -*- c -*-*/
+#include <cgreen/mocks.h>
+
+#include "cpp_conditionals.h"
+
+
+bool containsCppConditional(char *text, int begin, int end) {
+    return (bool)mock(text, begin, end);
+}
