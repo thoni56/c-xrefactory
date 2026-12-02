@@ -659,6 +659,17 @@ parse? (WSL, session `a5892822`, 2026-12-01)
 
 After: extract-guard-return
 
+### (#144) A refactoring refuses a conditional in its region, in a project with passes `refactoring-guard`
+
+The short-term stage in ADR-0037. In a project with passes, Extract, the parameter
+refactorings and Inline Variable refuse if the region of their edit contains a line with
+`#if`, `#ifdef`, `#ifndef`, `#elif`, `#else` or `#endif`. The ADR says what each region is.
+The check is textual, a small function over a range of the buffer. The suspended
+`test_extract_function_in_a_region_only_pass2_sees` can drive it: with the guard it expects
+a refusal (WSL, session `a5892822`, 2026-12-02).
+
+After: extract-after-parse
+
 ### (#141) A refactoring parses a place as the first pass does `refactoring-pass`
 
 Extract and the `parseFor...()` queries parse with no pass options, so they see code no
@@ -669,7 +680,7 @@ that first. Then: the passes, the refusal, and a line in the user manual. The su
 `test_extract_function_in_a_region_only_pass2_sees` has the details (WSL, session
 `a5892822`, 2026-12-01).
 
-After: extract-after-parse
+After: refactoring-guard
 
 ### (#142) Parameter refactorings parse each place with no pass options `parameter-pass`
 
