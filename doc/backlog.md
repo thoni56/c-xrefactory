@@ -663,7 +663,8 @@ After: extract-guard-return
 
 Extract and the `parseFor...()` queries parse with no pass options, so they see code no
 pass compiles. ADR-0037 (Proposed) says: the passes are assumed to agree on the code, a
-refactoring uses the first pass, and refuses a place the first pass does not see. Decide
+refactoring inside a function uses the first pass, and refuses a place the first pass does
+not see. Decide
 that first. Then: the passes, the refusal, and a line in the user manual. The suspended
 `test_extract_function_in_a_region_only_pass2_sees` has the details (WSL, session
 `a5892822`, 2026-12-01).
@@ -675,9 +676,12 @@ After: extract-after-parse
 Add, Delete and Move Parameter find the definition and every call in all passes. Then
 `getParameterPosition()` parses each place with no pass options, to find the argument. A call
 that only pass 2 compiles is probably not seen, and the refactoring stops with "Can't get end
-of parameter.". No test shows it yet, so write that first. By ADR-0037 they use the first
-pass, and refuse before any edit if it does not see one of the calls. The `FATAL_ERROR` in
-`deleteParameter()` becomes an error message (WSL, session `a5892822`, 2026-12-02).
+of parameter.". No test shows it yet, so write that first. Until `303f2cad6` (2026-11-16)
+the parse ran in every pass and found such a call; that tidy lost the loop. By ADR-0037
+`parseToTrackParameter()` loops over the passes again, takes the first pass that sees the
+call, and refuses before any edit if no pass does. The `FATAL_ERROR` in
+`deleteParameter()` becomes an error message (WSL, session `a5892822`, 2026-12-02; history
+traced on the Mac, 2026-12-02).
 
 After: refactoring-pass
 
