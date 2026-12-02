@@ -270,9 +270,9 @@ written while the batch modes and the disk database were the truth. Each chapter
 read against the code as it is and against the shape, "The Shape It Converges To" in
 `08-algorithms`, and what is stale is fixed or becomes a line here.
 `06-principles` first, e.g. the snapshot paragraph in "Reference Database and Parsing".
-`14-code`'s server request flow, the dispatch tree with its line numbers, the Pass
+`16-code`'s server request flow, the dispatch tree with its line numbers, the Pass
 1/2/3 entry refresh and `firstPass`, describes code that is gone.
-`12-components`' Content Buffers, "Staleness Detection", compares `lastParsedMtime`
+`13-components`' Content Buffers, "Staleness Detection", compares `lastParsedMtime`
 with the buffer's modification time; that field is gone, and a change is found by
 its content token since ADR-0035/0036.
 `bringHeldFilesUpToDate()` is named in `08-algorithms` ("Buffer-driven refresh" and the
@@ -725,7 +725,7 @@ Waits for: adr-0035
 
 Dissolves stale-POP *and* lets an answer grow while you work. Roadmap → Memory as
 Truth → Remaining. The design and its steps are in 11-planned-features → Index-based
-Sessions, today's stack in 14-datastructures → Browser Stack. Step 1 is
+Sessions, today's stack in 15-datastructures → Browser Stack. Step 1 is
 `session-symbol-reach`, done for Next and Previous. Steps 2 to 4 are left. Before the request chain
 (`symbol-at-cursor-from-table`, `header-filtered-siblings`),
 since it decides what a push sees once those change what is built. It removes
@@ -1319,7 +1319,7 @@ persisting* says what the snapshot keeps of a held file (WSL, session `d25255b8`
 2026-11-10).
 The include graph that a request takes now answers both directions, from the scan's
 edges and the parse's include references. That makes
-`20-insights` ("The include edges are inputs, not knowledge"), Pass 2's
+`22-insights` ("The include edges are inputs, not knowledge"), Pass 2's
 Discovery in `08-algorithms` and `13-components.adoc:129` stale, since they describe a walk over `TypeCppInclude`
 references in the table.
 

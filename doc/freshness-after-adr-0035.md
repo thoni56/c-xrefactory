@@ -38,7 +38,7 @@ Most of the rows marked "none" go back to one root: the include edges.
 
 ## The centre of gravity is the include edges
 
-A `TypeCppInclude` reference is both knowledge and an edge (`20-insights`, "The include
+A `TypeCppInclude` reference is both knowledge and an edge (`22-insights`, "The include
 edges are inputs, not knowledge"). Because of that:
 
 - a changed CU cannot lose its references when it changes, since its edges would go with
