@@ -8,18 +8,8 @@ end-of-options
 end-of-options
 
 <sync>
-<extraction-dialog type=newFunction_> <str len=<n>>	r = newFunction_(a);
-</str>
- <str len=<n>>static int newFunction_(int a) {
-	int r;
-</str>
- <str len=<n>>
-	return r;
-}
-
-</str>
-  <int val=1 len=<n>></int>
-</extraction-dialog>
+<error len=<n>>The function seems to contain preprocessor conditionals. Some of the passes could extract it differently.
+</error>
 -exit
 end-of-options
 

@@ -5,7 +5,7 @@ include ../Makefile.server
 # Given the project config has -pass1 -DPASS1 and -pass2 -DPASS2
 # And the region is inside #ifdef PASS2
 # When the region is extracted to a function
-# Then the extraction is the one a project with PASS2 always defined gives
+# Then Extract refuses, since each pass may see a different function
 
 $(TEST): .c-xrefrc
 	@-$(SERVER_DRIVER) commands.input $(EXTRA) > output.tmp
