@@ -670,6 +670,16 @@ a refusal (WSL, session `a5892822`, 2026-12-02).
 
 After: extract-after-parse
 
+### (#145) The guard refuses only on a macro that a pass sets `interim-pass-macros-only`
+
+On the selected C projects the guard would refuse Extract in 6.4% of the functions, 16.5% of
+the function lines, and up to 52% in jq. Counting only conditionals on platform macros, which
+passes typically vary, gives about 1%. So the guard looks only at conditionals that name a
+macro set by a `-D` in a pass section. Do it if the refusals annoy in practice. ADR-0037 has
+the table (Mac, 2026-12-03).
+
+After: refactoring-guard
+
 ### (#141) Extract compares what every pass would extract `refactoring-pass`
 
 Extract, Inline Variable and the `parseFor...()` queries parse with no pass options. By

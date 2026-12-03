@@ -96,6 +96,39 @@ different lines". It refuses more often, e.g. deleting parameter 1 of `func` bel
 misses the same macro values. It is kept because a needless refusal is safe, and it needs no
 parse in each pass.
 
+How often it refuses was measured on the selected C projects (`utils/c-corpus.list`), with
+`utils/count-conditionals-in-functions`, on the Mac, 2026-12-03. It counts what would be
+refused if each project used passes:
+
+| Project | Functions | Extract refused | By lines | Platform only | Parameter list |
+|---|---:|---:|---:|---:|---:|
+| lua | 1177 | 0.7% | 7.6% | 0.1% | 0.0% |
+| cgreen | 1310 | 1.1% | 5.4% | 0.8% | 0.0% |
+| git | 10640 | 1.3% | 3.6% | 0.1% | 0.0% |
+| tmux | 2100 | 2.2% | 3.8% | 0.8% | 0.0% |
+| alan | 2518 | 2.5% | 4.6% | 1.0% | 0.0% |
+| redis | 8490 | 2.8% | 7.3% | 0.8% | 0.0% |
+| ffmpeg | 27771 | 5.0% | 10.1% | 1.7% | 0.0% |
+| sqlite | 9668 | 10.6% | 30.7% | 0.4% | 0.0% |
+| libuv | 3032 | 11.8% | 24.4% | 5.0% | 0.0% |
+| zlib | 475 | 14.9% | 31.7% | 0.6% | 0.0% |
+| curl | 4348 | 15.7% | 38.1% | 1.7% | 0.3% |
+| jq | 844 | 16.1% | 52.0% | 1.2% | 0.0% |
+| nginx | 3055 | 22.4% | 40.0% | 0.1% | 0.1% |
+| All | 75428 | 6.4% | 16.5% | 1.2% | 0.0% |
+
+- "By lines" is the share of all function lines. The large functions have the conditionals,
+  so Extract is refused more often than the share of functions says.
+- Most conditionals are feature switches, e.g. `SQLITE_OMIT_*`, `CURL_DISABLE_*` and
+  `NGX_HAVE_*`. Leaving out `DEBUG` and `NDEBUG` removes only 0.3 points.
+- "Platform only" counts functions whose conditionals name only platform macros, e.g.
+  `_WIN32`, `__linux__`, `HAVE_*` and `ARCH_*`. Passes typically vary those, so refusing only
+  on a macro that a pass sets would refuse about 1% (`interim-pass-macros-only`).
+- A conditional in a parameter list is almost never seen. The argument lists of calls were not
+  measured.
+- It is a scan, not a parse. Only the first branch of a conditional counts for braces, K&R
+  definitions are missed, and functions in `.h` files are left out.
+
 ## Consequences and Risks
 
 - The edit is compared, not what the parse built. Two passes can build the same program
