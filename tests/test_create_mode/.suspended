@@ -15,6 +15,17 @@ a shell around it - start, -getproject, -parse-all, save, exit - which is a
 convenience for a command line, not a second engine. The ADR is still Proposed, so
 it can be narrowed rather than superseded.
 
+A request can also carry its answer, e.g. `-push ... -continue`, so that the server
+never waits for one. A script cannot know if a question comes, since that depends on the
+project's size, and today it sends a `-continue` blindly. With the answer in the request,
+test_ffmpeg, test_systemd and utils/measure-corpus-parse ask for `-parse-all -continue`
+and are independent of the size. The Emacs client never sends it, so a user still gets
+the question. Only `okToAnalyse()` in src/server.c waits for an answer today, so the
+answer cannot reach a refactoring's question. `-cancel` works the same way, and gives a
+test a fixed "no". A bare `-continue` is then a request without an operation, which the
+server ignores, as `test_a_continue_without_a_question_is_ignored` expects. This part is
+worth doing first, and does not need `-parse-all` (WSL, session `a5892822`, 2026-12-03).
+
 Settle the spelling before implementing. This directory's Makefile still says
 -create2 and describes driving `options.serverOperation = OP_CREATE`, which is
 already an operation rather than a mode - the plan was closer to this than the name
