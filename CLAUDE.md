@@ -208,6 +208,20 @@ turned bare directory names in `.c-xrefrc` from "these are the project" into "al
 these", and no ADR recorded it. That surfaced only because the original meaning was
 traced back to the man page.
 
+## Measure on real code before judging a limitation
+
+A heuristic, a refusal or a limit can look bad in theory and still bite rarely in practice.
+Before a decision on whether one is good enough, measure it on the selected C projects
+(`utils/c-corpus.list`, chapter 17, "The selected C projects"). Report the number with the
+decision, e.g. in the ADR.
+
+For example, ADR-0037's interim guard refuses Extract in a function with a conditional. Without a
+number, the choice was between that guard and a full comparison of the passes. The corpus showed
+6.4% of 75428 functions refused, and about 1% if only the macros that a pass sets count.
+
+A run can also find bugs that no test hits. The first parse of the corpus found that a stray
+`-continue` reached the dispatcher as `OP_NONE` (04c0ce574).
+
 ## Check a fix against the shape
 
 A change to how a request finds, scans, removes, builds or answers from knowledge is checked against

@@ -417,6 +417,10 @@ Travis' Emacs is not the one on any of our machines.
 Cgreen. Each is pinned to a tag, or to a commit where there is no release tag. Use them to
 measure something on real code, and say which ref was used when a number is reported.
 
+Measure on them before a decision on whether a heuristic, a refusal or a limit is good
+enough. A limitation can look bad in theory and still bite rarely in real code. ADR-0037
+reports how often its interim guard refuses, measured on these projects.
+
 `utils/fetch-c-corpus` fetches them at depth 1, into a directory outside the repo:
 
     fetch-c-corpus <directory> [name...]
@@ -427,6 +431,13 @@ A project that is already at its ref is left alone. All 13 take about 450MB.
 ADR-0037's interim guard would refuse a refactoring:
 
     count-conditionals-in-functions <directory> [name...]
+
+`utils/measure-corpus-parse` times a whole-tree parse of each project, from no snapshot. It
+prints the wall time, c-xref's user time and maximum resident set, and the snapshot size. The
+numbers compare only on the same machine, so the machine and the c-xref commit are printed
+with them:
+
+    measure-corpus-parse <directory> [name...] [--cxref PATH] [--runs N]
 
 ==== Covers
 
