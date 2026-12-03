@@ -101,27 +101,14 @@ cat src/unittests.log       # the same for the unit tests
 Check each log is newer than the change before believing it, and judge the run by
 `utils/failing` and the log rather than by rerunning anything.
 
-**If the channel is not live - no watcher, only one of the two, or a watcher started
-before the logging targets existed - say so and ask.** Do not quietly run the build
-yourself instead: that is the clash the watchers exist to prevent, and restarting a
-watcher takes a second.
+**Never build yourself. The watchers build.** If they are not up, or only one of them is,
+say so and ask. Restarting a watcher takes a second. A build of yours races the watchers: it
+relinks `c-xref` under a running suite, and tests fail with `Permission denied`, in a
+different place each time.
 
-Do not run a build yourself while they are up. A build regenerates
-`options_config.h`, the unittest watcher sees a changed header and runs, that
-touches `.unittests.done`, and the system-test watcher then relinks `c-xref` and
-runs the whole suite beside yours. Tests fail with `Permission denied` on the
-binary, in a different place every time, and it looks like flakiness.
-
-If no watchers are running, produce the evidence yourself:
-
-```bash
-cd src && make          # build, and run the unittests
-cd src && make test     # all quick system tests, does not build first
-make -C tests/test_<name>   # one system test
-```
-
-Both, because `make test` does not rebuild. The slow tests (`.slow`) are left
-out locally. CI runs them, so check the Travis build after a source push.
+Running one system test, `make -C tests/test_<name>`, is fine, since it does not build. The
+slow tests (`.slow`) are left out locally. CI runs them, so check the Travis build after a
+source push.
 
 Judge a system test by `make`'s exit status. A leftover `output` file means it
 failed, but a test that dies before writing one leaves nothing behind, so absence
