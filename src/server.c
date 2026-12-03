@@ -486,11 +486,15 @@ void server(ArgumentsVector args) {
         if (outputFile==stdout && options.outputFileName!=NULL) {
             openOutputFile(options.outputFileName);
         }
-        callServer(args, pipedOptions);
-        if (options.serverOperation == OP_ABOUT) {
-            aboutMessage();
+        if (options.serverOperation == OP_NONE) {
+            /* Nothing to do, e.g. a -continue that answers no question */
         } else {
-            answerEditorAction();
+            callServer(args, pipedOptions);
+            if (options.serverOperation == OP_ABOUT) {
+                aboutMessage();
+            } else {
+                answerEditorAction();
+            }
         }
 
         closeAllEditorBuffersIfClosable();

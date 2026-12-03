@@ -893,6 +893,12 @@ static bool processCOption(int *argi, ArgumentsVector args) {
         options.commandlog = allocateStringForOption(&options.commandlog, args.argv[i]+12);
     else if (strcmp(args.argv[i], "-completioncasesensitive")==0)
         options.completionCaseSensitive = true;
+    else if (strcmp(args.argv[i], "-continue")==0 || strcmp(args.argv[i], "-cancel")==0) {
+        /* An answer to a question, read by ppcWaitConfirmation(). Here no question was
+         * asked: the client is out of sync, and the user cannot act on that. */
+        log_warn("%s answers no question, the request is ignored", args.argv[i]);
+        options.serverOperation = OP_NONE;
+    }
     else if (strcmp(args.argv[i], "-continuerefactoring")==0) {
         options.continueRefactoring = RC_CONTINUE;
     }
