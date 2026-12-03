@@ -285,6 +285,51 @@ before anything is built, so includes found while building wait for the next req
 do the 1439 files above the cap. The March number does not say which machine or build it
 came from, so the faster parse per compilation unit cannot be put down to a change.
 
+Since `b264406d6` there is no cap, so the PUSH builds every sibling in one request. The
+10.0s above does not describe the server after that commit.
+
+==== Measured, 2026-12-03
+
+The whole-tree parse of each of the selected C projects (`utils/c-corpus.list`), with
+`utils/measure-corpus-parse`. Machine Thomas-MBP-M1 (macOS, arm64), c-xref at `2ac559112`,
+the development build with coverage, from no snapshot, one run each. Each project has a
+generic config: the project directory, and every directory with a header on the include
+path. Projects that need a generated `config.h`, e.g. curl, nginx and git, parse with some
+includes missing.
+
+[cols="2,>1,>2,>1,>1,>1,>1,>1",options="header"]
+|===
+|Project |.c files |Lines |Wall s |User s |ms per .c |RSS MB |Snapshot MB
+|cgreen |145 |16,871 |6.0 |5.2 |41 |38 |0.81
+|lua |40 |31,742 |1.8 |1.4 |45 |38 |0.45
+|jq |45 |46,436 |2.1 |1.7 |47 |38 |0.60
+|alan |205 |71,780 |10.2 |9.2 |50 |38 |1.27
+|zlib |41 |41,288 |2.1 |1.6 |51 |38 |0.41
+|redis |424 |294,155 |23.3 |19.7 |55 |55 |5.01
+|sqlite |350 |424,546 |22.1 |19.0 |63 |54 |3.47
+|curl |637 |269,560 |47.8 |40.7 |75 |50 |3.80
+|tmux |184 |87,555 |14.5 |13.3 |79 |38 |1.94
+|nginx |258 |235,466 |28.0 |23.1 |108 |38 |2.48
+|libuv |319 |107,857 |52.8 |46.7 |166 |38 |2.13
+|ffmpeg |3,200 |1,695,774 |661.6 |587.3 |207 |214 |22.77
+|git |592 |411,153 |192.2 |162.6 |325 |61 |5.51
+|===
+
+* Lines count each `.c` and `.h` file once. A header is parsed once for each compilation
+  unit that includes it, so lines per second would mislead.
+* Most projects parse at 40–80ms per `.c` file. User time is 85–93% of wall time, so the
+  parse waits little on I/O.
+* git is the outlier at 325ms per `.c` file, libuv next at 166ms. Each of git's `.c` files
+  includes `git-compat-util.h` and a long header chain, which is probably the cause. Not
+  checked yet.
+* 38MB is c-xref's floor, its fixed memory pools. Only ffmpeg grows far above it.
+* ffmpeg n7.1 has more files than the fixture in `tests/test_ffmpeg`, since the generic
+  config also takes its tests and tools. Per compilation unit it is close to 2026-09-23:
+  207ms against 186ms, on the same machine, but with a different build and config.
+
+The cold-start PUSH on each project is not measured yet. It needs one symbol per project,
+as `AudioFIRContext` is for ffmpeg.
+
 CI cannot supply either number. Travis times script lines, not tests, and `make ci` runs
 the suite as `make -j` with no limit, so its total is build plus the longest test with
 everything else overlapped — an upper bound, not a measurement. Getting a series out of
