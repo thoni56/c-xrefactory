@@ -1,0 +1,19 @@
+# Selected C projects, for measurements: how often a refactoring refuses, performance, etc.
+# Each line: name, git URL, pinned ref (a tag, or a commit where there is no release tag).
+# A pinned ref keeps measurements comparable over time. Fetch them with utils/fetch-c-corpus.
+# Change a ref only on purpose, and say so where a measurement is reported.
+#
+# name    url                                         ref
+sqlite    https://github.com/sqlite/sqlite            version-3.47.2
+redis     https://github.com/redis/redis              7.4.1
+curl      https://github.com/curl/curl                curl-8_11_1
+lua       https://github.com/lua/lua                  v5.4.7
+git       https://github.com/git/git                  v2.47.1
+nginx     https://github.com/nginx/nginx              release-1.27.3
+zlib      https://github.com/madler/zlib              v1.3.1
+libuv     https://github.com/libuv/libuv              v1.49.2
+jq        https://github.com/jqlang/jq                jq-1.7.1
+tmux      https://github.com/tmux/tmux                3.5a
+ffmpeg    https://github.com/FFmpeg/FFmpeg            n7.1
+cgreen    https://github.com/cgreen-devs/cgreen       25137a17132ed7d7e5fd7bb9a6129aec34b49107
+alan      https://github.com/alan-if/alan             0b15a5bb35cc187e9a124726eccfecafa4d4308e

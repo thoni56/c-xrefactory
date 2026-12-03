@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""How often would ADR-0037's interim heuristic refuse, if a project used passes?
+
+For each project directory: the share of function definitions in .c files whose body
+contains a preprocessor conditional (Extract refuses the whole function), and whose
+parameter list contains one (the parameter refactorings refuse).
+
+Heuristic, not a parser: comments and strings are blanked, only the first branch of
+each conditional is used for brace counting, and a function is a '{' at depth 0 after
+a ')' with no '=' in the statement.
+
+    utils/count-conditionals-in-functions <corpus directory> [name...]
+
+The corpus is the one utils/fetch-c-corpus fetches.
+"""
+import os
+import re
+import sys
+
+COND = re.compile(r'^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)')
+IDENT = re.compile(r'[A-Za-z_]\w*')
+KEYWORDS = {'defined', 'if', 'ifdef', 'ifndef', 'elif'}
+
+DEBUG = re.compile(r'^(NDEBUG|_?DEBUG|.*_DEBUG|DEBUG_.*|.*_TRACE|TRACE_.*|.*_ASSERT.*|.*DEBUG.*)$')
+PLATFORM = re.compile(r'^(_?WIN32|_WIN64|__linux__|__linux|linux|__APPLE__|__MACH__|__unix__|__unix|'
+                      r'__FreeBSD__|__NetBSD__|__OpenBSD__|__DragonFly__|__sun|__sun__|sun|_AIX|__hpux|'
+                      r'__CYGWIN__|__MINGW32__|__MINGW64__|_MSC_VER|__GNUC__|__clang__|__INTEL_COMPILER|'
+                      r'__x86_64__|__i386__|__aarch64__|__arm__|__ARM_.*|__powerpc.*|__ppc.*|__mips.*|'
+                      r'__riscv.*|__s390.*|__sparc.*|_M_.*|__ANDROID__|__EMSCRIPTEN__|__wasm.*|'
+                      r'__STDC_VERSION__|__cplusplus|WORDS_BIGENDIAN|.*_ENDIAN.*|ARCH_.*|HAVE_.*|.*_WINDOWS?|'
+                      r'_POSIX_.*|_XOPEN_.*|__GLIBC__|__STDC__|O_.*|S_I.*|E[A-Z]+)$')
+
+
+def blank_comments_and_strings(text):
+    out = []
+    i, n = 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == '/' and i + 1 < n and text[i + 1] == '*':
+            j = text.find('*/', i + 2)
+            j = n if j < 0 else j + 2
+            out.append(re.sub(r'[^\n]', ' ', text[i:j]))
+            i = j
+        elif c == '/' and i + 1 < n and text[i + 1] == '/':
+            j = text.find('\n', i)
+            j = n if j < 0 else j
+            out.append(' ' * (j - i))
+            i = j
+        elif c in '"\'':
+            j = i + 1
+            while j < n and text[j] != c and text[j] != '\n':
+                j += 2 if text[j] == '\\' else 1
+            j = min(j + 1, n)
+            out.append(c + ' ' * (j - i - 2) + c if j - i >= 2 else text[i:j])
+            i = j
+        else:
+            out.append(c)
+            i += 1
+    return ''.join(out)
+
+
+def names_in(expression):
+    return [w for w in IDENT.findall(expression) if w not in KEYWORDS]
+
+
+def kind_of(names):
+    if not names:
+        return 'other'
+    if all(DEBUG.match(n) for n in names):
+        return 'debug'
+    if all(PLATFORM.match(n) or DEBUG.match(n) for n in names):
+        return 'platform'
+    return 'other'
+
+
+TRAILER = re.compile(r'(\s+|\w+|\(\([^()]*\)\))$')
+
+
+def ends_like_a_signature(signature):
+    """A ')' at the end, after dropping trailing words such as 'const' and '__attribute__((x))'."""
+    s = signature
+    for _ in range(20):
+        if s.endswith(')') and not s.endswith('))'):
+            return True
+        m = TRAILER.search(s)
+        if not m or m.start() == len(s):
+            return s.endswith(')')
+        s = s[:m.start()]
+    return False
+
+
+def functions_in(text):
+    """Yield each function: its first and last line, and the conditionals in its body and
+    in its parameter list."""
+    lines = blank_comments_and_strings(text).split('\n')
+    stack = []          # per open conditional: True while in a later branch
+    depth = 0
+    chars = []          # (line, char) since the last ';', '}' or '{' at depth 0
+    depth0_conds = []   # (line, names) of conditionals at depth 0 since the last reset
+    current = None
+    in_directive = False
+    for number, line in enumerate(lines):
+        if in_directive:
+            in_directive = line.rstrip().endswith('\\')
+            continue
+        if line.lstrip().startswith('#'):
+            in_directive = line.rstrip().endswith('\\')
+            m = COND.match(line)
+            if m:
+                directive, rest = m.group(1), m.group(2)
+                if directive in ('if', 'ifdef', 'ifndef'):
+                    stack.append(False)
+                elif directive in ('elif', 'else'):
+                    if stack:
+                        stack[-1] = True
+                elif directive == 'endif':
+                    if stack:
+                        stack.pop()
+                names = names_in(rest) if directive in ('if', 'ifdef', 'ifndef', 'elif') else []
+                if current is not None:
+                    current['conditionals'].append((number, names))
+                else:
+                    depth0_conds.append((number, names))
+            continue
+        if any(stack):
+            continue
+        for ch in line:
+            if current is None and depth == 0:
+                if ch == '{':
+                    signature = ''.join(c for _, c in chars).strip()
+                    if ends_like_a_signature(signature) \
+                            and '=' not in signature \
+                            and not re.match(r'^(typedef|struct|union|enum)\b', signature):
+                        # The parameter list: the last ')' and its matching '('
+                        close = max(i for i, (_, c) in enumerate(chars) if c == ')')
+                        level, open_ = 0, None
+                        for i in range(close, -1, -1):
+                            c = chars[i][1]
+                            if c == ')':
+                                level += 1
+                            elif c == '(':
+                                level -= 1
+                                if level == 0:
+                                    open_ = i
+                                    break
+                        if open_ is not None:
+                            first, last = chars[open_][0], chars[close][0]
+                            current = {'start': first, 'conditionals': [],
+                                       'params': [c for c in depth0_conds if first <= c[0] <= last]}
+                    depth = 1
+                    chars, depth0_conds = [], []
+                elif ch in ';}':
+                    chars, depth0_conds = [], []
+                else:
+                    chars.append((number, ch))
+            else:
+                if ch == '{':
+                    depth += 1
+                elif ch == '}':
+                    depth -= 1
+                    if depth == 0:
+                        if current is not None:
+                            current['end'] = number
+                            yield current
+                        current = None
+                        chars, depth0_conds = [], []
+        if current is None and depth == 0:
+            chars.append((number, ' '))
+
+
+def measure(project_dir):
+    totals = dict(functions=0, lines=0, refused=0, refused_lines=0, not_debug=0,
+                  platform_only=0, debug_only=0, params=0)
+    for root, dirs, files in os.walk(project_dir):
+        dirs[:] = [d for d in dirs if d != '.git']
+        for f in files:
+            if not f.endswith('.c'):
+                continue
+            try:
+                with open(os.path.join(root, f), encoding='latin-1') as fh:
+                    text = fh.read()
+            except OSError:
+                continue
+            for fn in functions_in(text):
+                size = fn['end'] - fn['start'] + 1
+                totals['functions'] += 1
+                totals['lines'] += size
+                if fn['params']:
+                    totals['params'] += 1
+                conds = fn['conditionals']
+                if conds:
+                    totals['refused'] += 1
+                    totals['refused_lines'] += size
+                    names = [n for _, ns in conds for n in ns]
+                    kind = kind_of(names)
+                    if kind == 'debug':
+                        totals['debug_only'] += 1
+                    else:
+                        totals['not_debug'] += 1
+                    if kind == 'platform':
+                        totals['platform_only'] += 1
+    return totals
+
+
+def pct(a, b):
+    return f"{100.0 * a / b:5.1f}%" if b else "   - "
+
+
+if __name__ == '__main__':
+    corpus = sys.argv[1]
+    names = sys.argv[2:] or sorted(os.listdir(corpus))
+    header = f"{'project':10} {'functions':>9} {'refused':>8} {'by lines':>8} {'not debug':>9} {'platform':>8} {'param list':>10}"
+    print(header)
+    print('-' * len(header))
+    grand = None
+    for name in names:
+        t = measure(os.path.join(corpus, name))
+        grand = t if grand is None else {k: grand[k] + t[k] for k in t}
+        print(f"{name:10} {t['functions']:9} {pct(t['refused'], t['functions']):>8} "
+              f"{pct(t['refused_lines'], t['lines']):>8} {pct(t['not_debug'], t['functions']):>9} "
+              f"{pct(t['platform_only'], t['functions']):>8} {pct(t['params'], t['functions']):>10}")
+    t = grand
+    print('-' * len(header))
+    print(f"{'all':10} {t['functions']:9} {pct(t['refused'], t['functions']):>8} "
+          f"{pct(t['refused_lines'], t['lines']):>8} {pct(t['not_debug'], t['functions']):>9} "
+          f"{pct(t['platform_only'], t['functions']):>8} {pct(t['params'], t['functions']):>10}")
