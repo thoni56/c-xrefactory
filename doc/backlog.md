@@ -31,6 +31,15 @@ run with the tests, fails if a name is unknown.
 
 ## 1. The foundational one
 
+### (#146) A request carries its answer, and one parses the whole project `parse-all`
+
+First `-push ... -continue`: the request carries the answer, and the server never waits.
+Scripts then do not depend on the project's size. Then `-parse-all`, which replaces the
+search for `non_existant_to_force_parse_all` in test_ffmpeg, test_systemd and
+utils/measure-corpus-parse. Do the first part early, since every new script gains from it.
+Both are in the `.suspended` note of `test_create_mode` (WSL, session `a5892822`,
+2026-12-03).
+
 ### (#3) Partition `options` by lifetime, in this sequence `partition-options`
 
 Session / Project / Request,
@@ -659,14 +668,11 @@ parse? (WSL, session `a5892822`, 2026-12-01)
 
 After: extract-guard-return
 
-### (#144) A refactoring refuses a conditional in its region, in a project with passes `refactoring-guard`
+### (#144) The parameter refactorings and Inline Variable refuse a conditional in their region, in a project with passes `refactoring-guard`
 
-The short-term stage in ADR-0037. In a project with passes, Extract, the parameter
-refactorings and Inline Variable refuse if the region of their edit contains a line with
-`#if`, `#ifdef`, `#ifndef`, `#elif`, `#else` or `#endif`. The ADR says what each region is.
-The check is textual, a small function over a range of the buffer. The suspended
-`test_extract_function_in_a_region_only_pass2_sees` can drive it: with the guard it expects
-a refusal (WSL, session `a5892822`, 2026-12-02).
+Extract has the guard (`mayExtractDifferentlyInPasses()` in `src/refactory.c`,
+`containsCppConditional()` in `src/cpp_conditionals.c`). Left: Inline Variable and the
+parameter refactorings, with the regions in ADR-0037 (WSL, session `a5892822`, 2026-12-03).
 
 After: extract-after-parse
 
