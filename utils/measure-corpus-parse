@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Time a whole-tree parse of each selected C project, from no snapshot.
+
+    utils/measure-corpus-parse <corpus directory> [name...] [--cxref PATH] [--runs N]
+
+The corpus is the one utils/fetch-c-corpus fetches. Each project gets a generic config,
+written to <project>/.c-xrefrc, since none of them is configured:
+
+- the project directory is the project, and is on the include path
+- every directory with a header is on the include path, unless one of its headers has the
+  name of a standard header, e.g. ffmpeg's compat/atomics/gcc/stdatomic.h
+
+The parse is forced as tests/test_ffmpeg does it: a search for a name that does not exist,
+and "yes" to the question whether to analyse every file. The snapshot is removed before each
+run. Report the machine and the c-xref commit with the numbers; they compare only on the
+same machine.
+
+c-xref runs under a small wrapper that records its user time and its maximum resident set,
+so the numbers are c-xref's own, not the driver's.
+"""
+import argparse
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DRIVER = os.path.join(HERE, 'server_driver.py')
+
+STANDARD_HEADERS = {
+    'assert.h', 'complex.h', 'ctype.h', 'errno.h', 'fenv.h', 'float.h', 'inttypes.h',
+    'iso646.h', 'limits.h', 'locale.h', 'math.h', 'setjmp.h', 'signal.h', 'stdalign.h',
+    'stdarg.h', 'stdatomic.h', 'stdbool.h', 'stddef.h', 'stdint.h', 'stdio.h', 'stdlib.h',
+    'stdnoreturn.h', 'string.h', 'tgmath.h', 'threads.h', 'time.h', 'uchar.h', 'wchar.h',
+    'wctype.h', 'unistd.h', 'fcntl.h', 'dirent.h', 'pthread.h', 'poll.h', 'dlfcn.h',
+    'getopt.h', 'malloc.h', 'memory.h', 'strings.h', 'syslog.h', 'termios.h', 'utime.h',
+    'netdb.h', 'pwd.h', 'grp.h', 'regex.h', 'sched.h', 'semaphore.h', 'spawn.h', 'stdckdint.h',
+}
+
+
+def walk(project):
+    for root, dirs, files in os.walk(project):
+        dirs[:] = sorted(d for d in dirs if d not in ('.git', '.c-xref'))
+        yield root, files
+
+
+def include_dirs(project):
+    found = []
+    for root, files in walk(project):
+        headers = [f for f in files if f.endswith('.h')]
+        if headers and not STANDARD_HEADERS.intersection(headers) and root != project:
+            found.append(root)
+    return found
+
+
+def size_of(project):
+    c_files, lines = [], 0
+    for root, files in walk(project):
+        for f in files:
+            if f.endswith('.c') or f.endswith('.h'):
+                path = os.path.join(root, f)
+                if f.endswith('.c'):
+                    c_files.append(path)
+                with open(path, 'rb') as fh:
+                    lines += fh.read().count(b'\n')
+    return c_files, lines
+
+
+def write_config(project):
+    with open(os.path.join(project, '.c-xrefrc'), 'w') as f:
+        f.write('  // Generic config, written by utils/measure-corpus-parse\n')
+        f.write(f'  {project}\n')
+        f.write(f'  -I{project}\n')
+        for d in include_dirs(project):
+            f.write(f'  -I{d}\n')
+
+
+def write_commands(path, request_file):
+    with open(path, 'w') as f:
+        f.write('CXREF -server\n')
+        f.write(f'-getproject {request_file}\n<sync>\n')
+        f.write(f'-search=non_existant_to_force_parse_all -cursor=1 {request_file} -p CURDIR\n<sync>\n')
+        f.write('-continue\n<sync>\n<exit>\n')
+
+
+WRAPPER = """#!{python}
+import resource, subprocess, sys
+status = subprocess.call([{cxref!r}] + sys.argv[1:])
+usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+rss = usage.ru_maxrss / (1e6 if sys.platform == 'darwin' else 1e3)
+with open({usage_file!r}, 'w') as f:
+    f.write(f'{{usage.ru_utime}} {{rss}}\\n')
+sys.exit(status)
+"""
+
+
+def write_wrapper(path, cxref, usage_file):
+    with open(path, 'w') as f:
+        f.write(WRAPPER.format(python=sys.executable, cxref=cxref, usage_file=usage_file))
+    os.chmod(path, 0o755)
+
+
+def user_and_rss(usage_file):
+    """c-xref's user seconds and maximum resident set in MB, as the wrapper wrote them."""
+    try:
+        with open(usage_file) as f:
+            user, rss = f.read().split()
+        return float(user), float(rss)
+    except (OSError, ValueError):
+        return None, None
+
+
+def measure(project, work, cxref):
+    name = os.path.basename(project)
+    c_files, lines = size_of(project)
+    if not c_files:
+        return None
+    write_config(project)
+    shutil.rmtree(os.path.join(project, '.c-xref'), ignore_errors=True)
+    commands = os.path.join(work, f'{name}.commands')
+    write_commands(commands, sorted(c_files)[0])
+    usage_file = os.path.join(work, f'{name}.usage')
+    if os.path.exists(usage_file):
+        os.remove(usage_file)
+    wrapper = os.path.join(work, f'{name}.cxref')
+    write_wrapper(wrapper, cxref, usage_file)
+    command = [sys.executable, DRIVER, '--curdir', project,
+               '--cxref', wrapper, '--buffer', os.path.join(work, f'{name}.buffer'),
+               '--exit-timeout', '0', '--answer-timeout', '7200', commands]
+    start = time.monotonic()
+    result = subprocess.run(command, capture_output=True, text=True, cwd=work)
+    wall = time.monotonic() - start
+    with open(os.path.join(work, f'{name}.stdout'), 'w') as f:
+        f.write(result.stdout)
+    with open(os.path.join(work, f'{name}.stderr'), 'w') as f:
+        f.write(result.stderr)
+    user, rss = user_and_rss(usage_file)
+    db = os.path.join(project, '.c-xref', 'db')
+    snapshot = os.path.getsize(db) / 1e6 if os.path.exists(db) else None
+    return dict(name=name, files=len(c_files), lines=lines, wall=wall, user=user, rss=rss,
+                snapshot=snapshot, status=result.returncode)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('corpus')
+    parser.add_argument('names', nargs='*')
+    parser.add_argument('--cxref', default=os.path.join(HERE, '..', 'src', 'c-xref'))
+    parser.add_argument('--runs', type=int, default=1)
+    args = parser.parse_args()
+    corpus = os.path.abspath(args.corpus)
+    cxref = os.path.abspath(args.cxref)
+    work = os.path.join(corpus, '.measure')
+    os.makedirs(work, exist_ok=True)
+    names = args.names or sorted(d for d in os.listdir(corpus)
+                                 if not d.startswith('.') and os.path.isdir(os.path.join(corpus, d)))
+    commit = subprocess.run(['git', '-C', HERE, 'rev-parse', '--short', 'HEAD'],
+                            capture_output=True, text=True).stdout.strip()
+    print(f'# {platform.node()}, {platform.system()} {platform.machine()}, c-xref at {commit}, '
+          f'{time.strftime("%Y-%m-%d")}')
+    header = (f"{'project':10} {'.c files':>8} {'lines':>9} {'wall s':>8} {'user s':>8} "
+              f"{'ms/.c':>7} {'lines/s':>8} {'RSS MB':>7} {'snap MB':>8} {'exit':>4}")
+    print(header)
+    print('-' * len(header))
+    sys.stdout.flush()
+    for name in names:
+        for _ in range(args.runs):
+            r = measure(os.path.join(corpus, name), work, cxref)
+            if r is None:
+                continue
+            fmt = lambda v, spec: format(v, spec) if v is not None else '-'
+            print(f"{r['name']:10} {r['files']:8} {r['lines']:9} {r['wall']:8.1f} "
+                  f"{fmt(r['user'], '8.1f'):>8} {1000 * r['wall'] / r['files']:7.0f} "
+                  f"{r['lines'] / r['wall']:8.0f} {fmt(r['rss'], '7.0f'):>7} "
+                  f"{fmt(r['snapshot'], '8.2f'):>8} {r['status']:4}")
+            sys.stdout.flush()
+
+
+if __name__ == '__main__':
+    main()
