@@ -91,6 +91,11 @@ refusals are not needed. And a meaning that changes from outside the region is n
 e.g. a macro or a typedef that is defined differently in each pass. So Rename gets nothing
 from it, and the `p->x` case below is still open. A project without passes is not affected.
 
+The heuristic is a cruder form of an option this ADR rejects, "Refuse when the passes skip
+different lines". It refuses more often, e.g. deleting parameter 1 of `func` below, and it
+misses the same macro values. It is kept because a needless refusal is safe, and it needs no
+parse in each pass.
+
 ## Consequences and Risks
 
 - The edit is compared, not what the parse built. Two passes can build the same program
@@ -109,9 +114,11 @@ from it, and the `p->x` case below is still open. A project without passes is no
   cpp passes") becomes the message for rule 2.
 - Extract generates its edit during the parse, with `ppcGenRecord()`. A loop needs to collect
   each pass's output, reset the `Extraction` state between passes, and then emit once or
-  refuse. Until that is done, Extract, Inline Variable and Move Function use the first pass
-  (`startCompilationUnitForPass(1)`). They refuse a place that the first pass does not see,
-  and their result is not guaranteed if the passes disagree.
+  refuse. Until that is done, Extract, Inline Variable and Move Function parse with no pass
+  options (`startCompilationUnit()`). Extract and Inline Variable refuse a conditional in
+  their region, as in "Until a refactoring compares the passes". Move Function has no region
+  in that list yet. Their result is not guaranteed if a macro or a typedef outside the region
+  differs between the passes.
 - A project without passes is not affected: its only pass is the options it has today.
 - The user manual and `doc/c-xrefrc.man` say that a refactoring refuses when the passes
   disagree on the change.
