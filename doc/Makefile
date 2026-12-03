@@ -100,11 +100,11 @@ clean-diagrams:
 exported-structurizr-diagrams:
 	@echo "Exporting Structurizr diagrams to PlantUML..."
 	rm -f diagrams/structurizr-*.puml
-	docker pull structurizr/cli:latest
+	docker pull structurizr/structurizr:latest
 	docker run --rm \
 		-v $(CURDIR):/usr/local/structurizr \
-		structurizr/cli \
-		export -workspace workspace.dsl -format plantuml -output diagrams
+		structurizr/structurizr \
+		export -w workspace.dsl -f plantuml -o diagrams
 	@ls diagrams/structurizr-*.puml > /dev/null 2>&1 || \
 		{ echo "ERROR: the export wrote no diagrams/structurizr-*.puml" ; exit 1 ; }
 	@echo "Exported diagrams to diagrams/structurizr-*.puml"
