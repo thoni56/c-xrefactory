@@ -65,6 +65,11 @@ flowchart BT
   inline_output_parameter["§5 · 118 · Inline Output Parameter"]
   output_parameter_to_return["§5 · 119 · Turn an output parameter into the return value"]
   extract_guard_return["§5 · 121 · Extract Function lets a region out by `return #lt;constant#gt;;`"]
+  extract_after_parse["§5 · 140 · Extract runs after the parse, as a query"]
+  refactoring_guard["§5 · 144 · A refactoring refuses a conditional in its region, in a project with passes"]
+  refactoring_pass["§5 · 141 · Extract compares what every pass would extract"]
+  parameter_pass["§5 · 142 · Parameter refactorings parse each place with no pass options"]
+  rename_pass_agreement["§5 · 143 · Rename edits a place that another pass sees as another symbol"]
   inline_variable["§5 · 123 · Inline Variable"]
   rename_keeps_alignment["§5 · 126 · Rename Symbol leaves the lines aligned to the old name"]
   rename_partial_in_broken_code["§5 · 97 · Rename in code that does not parse leaves occurrences behind"]
@@ -95,12 +100,14 @@ flowchart BT
   dump_reference_database["§5 · 29 · Dump Reference Database"]
   compile_commands["§5 · 30 · Read `-I` and `-D` from `compile_commands.json`"]
   unify_parameter_names["§5 · 131 · Unify Parameter Names"]
+  unused_fields["§5 · 138 · Unused in Project finds a field of a struct defined in a header"]
   cgreen_when_completion["§5 · 132 · Completion inside Cgreen's `when(` offers the parameters of the mocked function"]
   yydebug_to_log["§6 · 61 · The `-yydebug` parse trace goes to the log"]
   every_parse_all_passes["§7 · 115 · Every parse of a CU parses it once for each pass"]
   macro_per_definition["§7 · 136 · A macro is one symbol for each `#define`"]
   symbol_at_cursor_from_table["§7 · 113 · The symbol at the cursor is looked up in the table, not parsed for"]
   unused_in_project_parses["§7 · 137 · Investigate why Unused in Project parses the request file"]
+  safety_check_goal["§7 · 139 · Investigate why a rename flags the mock as a conflict"]
   refactoring_session_kinds["§7 · 116 · The refactorings' push operations are session kinds"]
   refactoring_own_stack["§7 · 135 · A refactoring gets a stack of its own"]
   cap_is_a_question["§7 · 107 · The macro path parses CUs that are current"]
@@ -190,6 +197,11 @@ flowchart BT
   extract_out_locals_declared -.-&gt; inline_output_parameter
   inline_output_parameter -.-&gt; output_parameter_to_return
   output_parameter_to_return -.-&gt; extract_guard_return
+  extract_guard_return -.-&gt; extract_after_parse
+  extract_after_parse -.-&gt; refactoring_guard
+  refactoring_guard -.-&gt; refactoring_pass
+  refactoring_pass -.-&gt; parameter_pass
+  parameter_pass -.-&gt; rename_pass_agreement
   extract_guard_return -.-&gt; inline_variable
   inline_variable -.-&gt; rename_keeps_alignment
   session_symbol_reach -.-&gt; index_based_sessions
@@ -215,12 +227,14 @@ flowchart BT
   macro_expansion_module -.-&gt; dump_reference_database
   local_config_fragments -.-&gt; compile_commands
   rename_keeps_alignment -.-&gt; unify_parameter_names
+  make_static -.-&gt; unused_fields
   unify_parameter_names -.-&gt; cgreen_when_completion
   dump_reference_database -.-&gt; yydebug_to_log
   index_based_sessions -.-&gt; every_parse_all_passes
   every_parse_all_passes -.-&gt; macro_per_definition
   every_parse_all_passes -.-&gt; symbol_at_cursor_from_table
   symbol_at_cursor_from_table -.-&gt; unused_in_project_parses
+  unused_in_project_parses -.-&gt; safety_check_goal
   symbol_at_cursor_from_table -.-&gt; refactoring_session_kinds
   refactoring_session_kinds -.-&gt; refactoring_own_stack
   cu_prerequisites -.-&gt; out_of_date
@@ -230,7 +244,7 @@ flowchart BT
   refactoring_catalogue -.-&gt; windows_build
   customize_names -.-&gt; refactoring_catalogue
   linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26 stroke:#333,stroke-width:2.5px
-  linkStyle 27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96 stroke:#aaa,stroke-width:1px
+  linkStyle 27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103 stroke:#aaa,stroke-width:1px
   class config_without_pass ready
   class defines_at_parse_start ready
   class side_effects_to_dispatcher ready
@@ -277,6 +291,11 @@ flowchart BT
   class inline_output_parameter ready
   class output_parameter_to_return ready
   class extract_guard_return ready
+  class extract_after_parse ready
+  class refactoring_guard ready
+  class refactoring_pass ready
+  class parameter_pass ready
+  class rename_pass_agreement ready
   class inline_variable ready
   class rename_keeps_alignment ready
   class rename_partial_in_broken_code ready
@@ -307,12 +326,14 @@ flowchart BT
   class dump_reference_database ready
   class compile_commands ready
   class unify_parameter_names ready
+  class unused_fields ready
   class cgreen_when_completion ready
   class yydebug_to_log ready
   class every_parse_all_passes ready
   class macro_per_definition ready
   class symbol_at_cursor_from_table blocked
   class unused_in_project_parses ready
+  class safety_check_goal ready
   class refactoring_session_kinds ready
   class refactoring_own_stack ready
   class cap_is_a_question ready

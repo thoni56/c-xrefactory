@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.26">
-<meta name="author" content="v{VERSION} - Generated 2026-12-01">
+<meta name="author" content="v{VERSION} - Generated 2026-12-03">
 <title>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
 <style>
@@ -441,7 +441,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div id="header">
 <h1>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</h1>
 <div class="details">
-<span id="author" class="author">v{VERSION} - Generated 2026-12-01</span><br>
+<span id="author" class="author">v{VERSION} - Generated 2026-12-03</span><br>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -550,7 +550,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <li><a href="#_status">12.1. Status</a></li>
 <li><a href="#_what_a_refactoring_needs">12.2. What a Refactoring Needs</a></li>
 <li><a href="#_fowlers_refactorings">12.3. Fowler&#8217;s Refactorings</a></li>
-<li><a href="#_refactorings_for_c">12.4. Refactorings for C</a></li>
+<li><a href="#_other_refactorings">12.4. Other Refactorings</a></li>
 </ul>
 </li>
 <li><a href="#components">13. Components</a>
@@ -788,39 +788,34 @@ and automated edits, refactorings, through the editor.</p>
 <div class="listingblock">
 <div class="content">
 <pre>Failed to generate image: PlantUML preprocessing failed:
-
-
-
-
-
-
      Welcome to PlantUML!
+
 
      You can start with a simple UML Diagram like:
 
      Bob-&gt;Alice: Hello
 
-
      Or
+
 
      class Example
 
-
      You will find more information about PlantUML syntax on                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 https://plantuml.com
+
 
      (Details by typing                                                                                                                                                                         license                                                                                                       keyword)
 
 
-
      PlantUML version 1.2026.9 / 18d0aae [2026-10-17 08:25:10 UTC]
+
 
       [From &lt;input&gt; (line 2) ]
 
 
      @startuml
-
      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Syntax Error? (Assumed diagram type: sequence)e::diagrams/structurizr-SystemContext.puml[]
+     Unresolved directive in guidebook.adoc - include::diagrams/structurizr-SystemContext.puml[]
+      Syntax Error? (Assumed diagram type: sequence)
 
 Unresolved directive in guidebook.adoc - include::diagrams/structurizr-SystemContext.puml[]</pre>
 </div>
@@ -1695,39 +1690,34 @@ cold start, less work.</p>
 <div class="listingblock">
 <div class="content">
 <pre>Failed to generate image: PlantUML preprocessing failed:
-
-
-
-
-
-
      Welcome to PlantUML!
+
 
      You can start with a simple UML Diagram like:
 
      Bob-&gt;Alice: Hello
 
-
      Or
+
 
      class Example
 
-
      You will find more information about PlantUML syntax on                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 https://plantuml.com
+
 
      (Details by typing                                                                                                                                                                         license                                                                                                       keyword)
 
 
-
      PlantUML version 1.2026.9 / 18d0aae [2026-10-17 08:25:10 UTC]
+
 
       [From &lt;input&gt; (line 2) ]
 
 
      @startuml
-
      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Syntax Error? (Assumed diagram type: sequence)e::diagrams/structurizr-ContainerView.puml[]
+     Unresolved directive in guidebook.adoc - include::diagrams/structurizr-ContainerView.puml[]
+      Syntax Error? (Assumed diagram type: sequence)
 
 Unresolved directive in guidebook.adoc - include::diagrams/structurizr-ContainerView.puml[]</pre>
 </div>
@@ -1758,39 +1748,34 @@ not always directly mapped to source files, but based on higher level responsibi
 <div class="listingblock">
 <div class="content">
 <pre>Failed to generate image: PlantUML preprocessing failed:
-
-
-
-
-
-
      Welcome to PlantUML!
+
 
      You can start with a simple UML Diagram like:
 
      Bob-&gt;Alice: Hello
 
-
      Or
+
 
      class Example
 
-
      You will find more information about PlantUML syntax on                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 https://plantuml.com
+
 
      (Details by typing                                                                                                                                                                         license                                                                                                       keyword)
 
 
-
      PlantUML version 1.2026.9 / 18d0aae [2026-10-17 08:25:10 UTC]
+
 
       [From &lt;input&gt; (line 2) ]
 
 
      @startuml
-
      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Syntax Error? (Assumed diagram type: sequence)e::diagrams/structurizr-CxrefProgram.puml[]
+     Unresolved directive in guidebook.adoc - include::diagrams/structurizr-CxrefProgram.puml[]
+      Syntax Error? (Assumed diagram type: sequence)
 
 Unresolved directive in guidebook.adoc - include::diagrams/structurizr-CxrefProgram.puml[]</pre>
 </div>
@@ -1843,39 +1828,34 @@ invocations of <code>c-xref</code> rather than through the server interface.</p>
 <div class="listingblock">
 <div class="content">
 <pre>Failed to generate image: PlantUML preprocessing failed:
-
-
-
-
-
-
      Welcome to PlantUML!
+
 
      You can start with a simple UML Diagram like:
 
      Bob-&gt;Alice: Hello
 
-
      Or
+
 
      class Example
 
-
      You will find more information about PlantUML syntax on                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 https://plantuml.com
+
 
      (Details by typing                                                                                                                                                                         license                                                                                                       keyword)
 
 
-
      PlantUML version 1.2026.9 / 18d0aae [2026-10-17 08:25:10 UTC]
+
 
       [From &lt;input&gt; (line 2) ]
 
 
      @startuml
-
      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      Syntax Error? (Assumed diagram type: sequence)e::diagrams/structurizr-EditorExtension.puml[]
+     Unresolved directive in guidebook.adoc - include::diagrams/structurizr-EditorExtension.puml[]
+      Syntax Error? (Assumed diagram type: sequence)
 
 Unresolved directive in guidebook.adoc - include::diagrams/structurizr-EditorExtension.puml[]</pre>
 </div>
@@ -6251,7 +6231,7 @@ A parse cannot be interrupted, so a request may wait for one CU to finish.</p>
 <div class="paragraph">
 <p>This chapter lists every refactoring we know of, with its status in <code>c-xrefactory</code>.
 It starts from the catalogue at <a href="https://refactoring.com/catalog/">refactoring.com</a>, which covers the second edition of Fowler&#8217;s "Refactoring" and the names from the first.
-Refactorings that are particular to C come after it.</p>
+Refactorings that are particular to C, or that are not in that catalogue, come after it.</p>
 </div>
 <div class="paragraph">
 <p>A designed refactoring has its design in <a href="/workspace/1/documentation/C-xrefactory#planned-features">Planned Features</a>.
@@ -6752,7 +6732,7 @@ A new refactoring that needs F or T adds to the reasons to keep that parse, or t
 </table>
 </div>
 <div class="sect2">
-<h3 id="_refactorings_for_c">12.4. Refactorings for C</h3>
+<h3 id="_other_refactorings">12.4. Other Refactorings</h3>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
 <col style="width: 37.5%;">
@@ -6828,6 +6808,12 @@ A new refactoring that needs F or T adds to the reasons to keep that parse, or t
 <td class="tableblock halign-left valign-top"><p class="tableblock">Planned</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">K</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A tentative recipe</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Convert Local Assignment to Return</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Not planned</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">B</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A chain of assignments to a local that is then returned becomes a chain of returns</p></td>
 </tr>
 </tbody>
 </table>
@@ -10152,16 +10138,14 @@ history and a naming legacy to remember.</p>
 <div class="sect3">
 <h4 id="_modules_and_include_files">17.4.2. Modules and Include Files</h4>
 <div class="paragraph">
-<p>The source code for <code>c-xrefactory</code> was using a very old C style with a
-separate <code>proto.h</code> where all prototypes for all externally visible
-functions were placed. Definitions are all over the place and it was
-hard to see where data is actually declared. This must change into
-module-oriented include-strategy.</p>
+<p>The source code for <code>c-xrefactory</code> used a very old C style.
+A separate <code>proto.h</code> held the prototypes and types for all modules, so it was hard to see where data was declared.
+<code>proto.h</code> is gone now.</p>
 </div>
 <div class="paragraph">
-<p>Of course this will have to change into the modern x.h/x.c externally
-visible interface model so that we get clean modules that can be
-unittested.</p>
+<p>Each module has an <code>x.h</code> with its externally visible interface, and an <code>x.c</code> with the rest.
+A type belongs in the header of the module that owns it.
+A header includes what it uses itself, and does not rely on what other headers include.</p>
 </div>
 <div class="paragraph">
 <p>The function prototypes have been now moved out to header files for
@@ -14428,7 +14412,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-01 20:01:28 UTC
+Last updated 2026-12-03 06:28:20 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
