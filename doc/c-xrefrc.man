@@ -86,6 +86,10 @@ be used once.
 Several passes make every parse slower, including the ones done while
 editing.
 
+With several passes, Extract Function, Macro and Variable refuse a
+function that contains #if, #ifdef or the like, since the passes could
+see it differently.
+
 .SH EXAMPLE
 
 ---------------------------------------------------------

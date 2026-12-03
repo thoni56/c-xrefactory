@@ -263,6 +263,9 @@ Deleting a function's only parameter leaves `(void)`, and a parameter that is no
 *Extract Function* / *Extract Macro* — select a region of code, then extract it into a new function or macro.
 C-xrefactory analyses the code to determine parameters and return values.
 
+In a project with several passes (`-pass1`, `-pass2` etc. in `.c-xrefrc`), the extractions refuse a function that contains preprocessor conditionals, e.g. `#ifdef`.
+Each pass could see the function differently, so you need to do such an extraction by hand.
+
 *Extract Variable* — select an expression, then replace it with a new variable that is initialised to it.
 
 NOTE: Extract Variable is not finished.
