@@ -956,6 +956,10 @@ Deleting a function&#8217;s only parameter leaves <code>(void)</code>, and a par
 C-xrefactory analyses the code to determine parameters and return values.</p>
 </div>
 <div class="paragraph">
+<p>In a project with several passes (<code>-pass1</code>, <code>-pass2</code> etc. in <code>.c-xrefrc</code>), the extractions refuse a function that contains preprocessor conditionals, e.g. <code>#ifdef</code>.
+Each pass could see the function differently, so you need to do such an extraction by hand.</p>
+</div>
+<div class="paragraph">
 <p><strong>Extract Variable</strong> — select an expression, then replace it with a new variable that is initialised to it.</p>
 </div>
 <div class="admonitionblock note">
@@ -1143,7 +1147,7 @@ Search → Declarations → enter <code>config*</code> → browse results</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-03 06:27:32 UTC
+Last updated 2026-12-03 06:28:06 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
