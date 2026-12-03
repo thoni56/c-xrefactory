@@ -95,29 +95,37 @@ clean-diagrams:
 
 # Export C4 diagrams from workspace.dsl as PlantUML (for HTML rendering)
 # These go into diagrams/ as structurizr-*.puml
+# The export can exit with 0 and write nothing, as structurizr/cli does since it was
+# deprecated, so the files are removed first and checked for after.
 exported-structurizr-diagrams:
 	@echo "Exporting Structurizr diagrams to PlantUML..."
+	rm -f diagrams/structurizr-*.puml
 	docker pull structurizr/cli:latest
 	docker run --rm \
 		-v $(CURDIR):/usr/local/structurizr \
 		structurizr/cli \
 		export -workspace workspace.dsl -format plantuml -output diagrams
+	@ls diagrams/structurizr-*.puml > /dev/null 2>&1 || \
+		{ echo "ERROR: the export wrote no diagrams/structurizr-*.puml" ; exit 1 ; }
 	@echo "Exported diagrams to diagrams/structurizr-*.puml"
 
 #==============================================================================
 # Static HTML Generation (for CI/GitHub Pages)
 #==============================================================================
 
+# asciidoctor only logs an error, e.g. a missing include, and exits with 0 without this
+ASCIIDOCTOR_FLAGS = --failure-level=ERROR
+
 html ci: dist/index.html dist/user-manual.html dist/c-xrefserver.html dist/guidebook.html dist/backlog-graph.html
 	@echo "HTML documentation built in dist/"
 
 dist/index.html: index.adoc
 	@mkdir -p dist
-	asciidoctor $^ -D dist
+	asciidoctor $(ASCIIDOCTOR_FLAGS) $^ -D dist
 
 dist/user-manual.html: user-manual.adoc
 	@mkdir -p dist
-	asciidoctor $^ -D dist
+	asciidoctor $(ASCIIDOCTOR_FLAGS) $^ -D dist
 
 backlog-graph: dist/backlog-graph.html
 
@@ -127,14 +135,14 @@ dist/backlog-graph.html: backlog.md ../utils/backlog_graph
 
 dist/c-xrefserver.html: c-xrefserver.md
 	@mkdir -p dist
-	asciidoctor $^ -D dist
+	asciidoctor $(ASCIIDOCTOR_FLAGS) $^ -D dist
 
 # Guidebook combines all docs/*.adoc files into one HTML document
 # Requires custom diagrams + exported Structurizr diagrams
 dist/guidebook.html: exported-structurizr-diagrams diagrams guidebook.adoc
 	@mkdir -p dist
 	python ../utils/replace_embeds_with_include_puml.py guidebook.adoc
-	asciidoctor -r asciidoctor-diagram guidebook.adoc -D dist
+	asciidoctor $(ASCIIDOCTOR_FLAGS) -r asciidoctor-diagram guidebook.adoc -D dist
 
 # The guidebook is built from all docs/*.adoc files
 guidebook.adoc: docs/*.adoc 00-guidebook.header
