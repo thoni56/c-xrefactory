@@ -3,8 +3,8 @@
 int progressOffset=0;
 int progressFactor=1;
 
-void initProgress(const char *format) {
-    mock(format);
+void initProgress(const char *heading) {
+    mock(heading);
 }
 
 void writeProgressInformation(int value) {
@@ -13,4 +13,8 @@ void writeProgressInformation(int value) {
 
 void writeRelativeProgress(int progress) {
     mock(progress);
+}
+
+void finishProgress(void) {
+    mock();
 }

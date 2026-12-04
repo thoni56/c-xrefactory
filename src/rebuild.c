@@ -58,15 +58,13 @@ bool addToBuildList(BuildList *list, int fileNumber) {
 }
 
 static void setupProgress(BuildList *list) {
-    static char progressFormat[128];
+    char heading[128];
     int totalFound = list->count + list->skippedCapped;
     if (list->skippedCapped > 0)
-        snprintf(progressFormat, sizeof(progressFormat),
-                 "Analysing %d of %d files... %%d remaining", list->count, totalFound);
+        snprintf(heading, sizeof(heading), "Analysing %d of %d files...", list->count, totalFound);
     else
-        snprintf(progressFormat, sizeof(progressFormat),
-                 "Analysing %d files... %%d remaining", list->count);
-    initProgress(progressFormat);
+        snprintf(heading, sizeof(heading), "Analysing %d files...", list->count);
+    initProgress(heading);
 }
 
 /* The request is parsed by the operation itself, not here */
@@ -418,4 +416,6 @@ void buildKnowledgeOfAll(BuildList *list, ArgumentsVector startupOptions) {
         if ((i + 1) % 100 == 0)
             saveReferences();
     }
+    if (options.cxrefProtocol)
+        finishProgress();
 }
