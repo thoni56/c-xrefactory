@@ -8,4 +8,3 @@ sudo dpkg -i ./cgreen-1.6.5-x86_64-linux.deb
 cgreen-runner --version
 gem install coveralls-lcov
 curl -L https://coveralls.io/coveralls-linux.tar.gz | sudo tar -xz -C /usr/local/bin
-pip install -r utils/requirements.txt

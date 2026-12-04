@@ -5,6 +5,10 @@
 
 include $(dir $(lastword $(MAKEFILE_LIST)))/Makefile.boilerplate
 
+# A failed lsp_driver.py must not leave an empty input.lsp behind, since it would then
+# be newer than input.json and never be generated again
+.DELETE_ON_ERROR:
+
 # Platform detection
 UNAME_S := $(shell uname -s)
 

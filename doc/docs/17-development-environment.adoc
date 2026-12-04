@@ -14,8 +14,8 @@ What you need:
 - Clean code and refactoring knowledge, to drive the code to a better and cleaner state
 - Compiler building knowledge helps (Yacc, but ASTs and symbol tables are heavily used)
 
-Your machine needs Cgreen, `lcov`, `libcjson` and Python 3 with `utils/requirements.txt`
-installed, and `watchexec` for the watchers. `.travis_install_linux.sh` shows how CI
+Your machine needs Cgreen, `lcov`, `libcjson` and Python 3 installed, and `watchexec` for
+the watchers. `.travis_install_linux.sh` shows how CI
 does it on Linux.
 
 === Building

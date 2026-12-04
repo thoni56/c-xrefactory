@@ -4,7 +4,6 @@ import sys
 import time
 import json
 import argparse
-import ijson
 import os
 
 def calculate_content_length(payload):
@@ -31,8 +30,7 @@ def send_requests(file_name, delay, curdir):
     """Read JSON requests from a file and send them as LSP frames."""
     try:
         with open(file_name, 'r') as file:
-            # Parse JSON objects one at a time
-            for obj in ijson.items(file, 'item'):
+            for obj in json.load(file):
                 try:
                     # Substitute CURDIR with actual path
                     obj = substitute_curdir(obj, curdir)
