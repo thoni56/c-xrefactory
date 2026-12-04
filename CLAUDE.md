@@ -114,12 +114,16 @@ CI.
 
 ## When to push
 
-Passing tests are not a reason to push. Commit locally, report, and ask. CI runs on a
-limited budget of free credits, so a source push is worth batching.
+The user decides when to push. Passing tests are not a reason to push. Commit locally and
+report the commit, without asking about a push and without saying that it is not pushed.
 
-A commit with only docs or backlog changes stays local. Push it when the user says "push",
-or says they are leaving for a while. The other machine needs it then. Do not ask about it
-after each commit.
+Suggest a push only when there is a reason that the user may not have seen. For example:
+
+- The user is about to use something from `stable`, e.g. Upgrade, and the commit is not pushed.
+- The user says they are leaving, and the other machine needs the commits.
+- Many source commits have collected, and a red build would be hard to trace to one of them.
+
+CI runs on a limited budget of free credits, so a source push is worth batching.
 
 Do not mark commits with `[skip ci]`. Travis builds the newest commit in a push that lacks
 it, so it only saves a build for a push of docs alone. That is not worth the clutter.
