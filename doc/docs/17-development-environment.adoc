@@ -308,6 +308,11 @@ NOTE: After an answer with edits, the next request must preload the edited files
 follow a `!` command that changes them on disk, as a real client would. Otherwise the
 driver stops with an error.
 
+NOTE: A request that can ask whether to analyse many files can carry the answer, e.g.
+`-search=non_existant_to_force_parse_all ... -continue`. The server then never waits for
+one, whatever the size of the project. `-cancel` gives a fixed "no". `test_ffmpeg` and
+`utils/measure-corpus-parse` do this.
+
 ==== Creating More Edit Server Tests
 
 You can relatively easy re-create a sequence of interactions by using Emacs with all the

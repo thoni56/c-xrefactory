@@ -48,6 +48,12 @@ the client between requests.
   continuations (next, previous, pop) are sent without a `-getproject` first.
 * Some operations ask the user something halfway, and continue with a request of their
   own, e.g. `-continuerefactoring`.
+* The question whether to analyse many files, `<wait-confirmation>`, waits for a bare
+  `-continue` or `-cancel` instead.
+* A request can carry that answer itself, e.g. `-search=<name> ... -continue`, and then
+  never waits for it. A script cannot know if the question comes, since that depends on the
+  size of the project. The Emacs client does not send it, so a user still gets the question.
+* A request with only an answer, and no operation, is ignored.
 * `-about` and `-exit`.
 
 [[protocol-held-files]]
