@@ -58,9 +58,10 @@ To load it every time Emacs starts, add this to your init file:
 (load "/full/path/to/c-xrefactory/load.el")
 ```
 
-`load.el` runs `make` in the clone each time it is loaded, so a
-`*compilation*` buffer shows up at startup. After a `git pull` that
-also rebuilds the server, so nothing more is needed to upgrade.
+`load.el` builds the server the first time it is loaded, so a
+`*compilation*` buffer shows up then.
+To upgrade, use `Upgrade` in the `C-xref` menu.
+It pulls `stable`, rebuilds the server and reloads the elisp.
 
 ### Using `el-get`:
 
