@@ -24,9 +24,11 @@ Clone and load in Emacs:
 [source,bash]
 ----
 git clone -b stable https://github.com/thoni56/c-xrefactory
-make -j -C c-xrefactory
 emacs -l c-xrefactory/load.el
 ----
+
+The first time, `load.el` builds the server in a `*compilation*` buffer.
+Wait for it to finish before you use C-xref.
 
 Or via `el-get`: `M-x el-get-install RET c-xrefactory RET`
 

@@ -45,7 +45,6 @@ Experimental configs for Emacs/LSP and VSCode/LSP exist but might not work. YMMV
 
 ```
 git clone -b stable https://github.com/thoni56/c-xrefactory
-make -j -C c-xrefactory
 emacs -l c-xrefactory/load.el
 ```
 
@@ -60,6 +59,7 @@ To load it every time Emacs starts, add this to your init file:
 
 `load.el` builds the server the first time it is loaded, so a
 `*compilation*` buffer shows up then.
+Wait for it to finish before you use C-xref.
 To upgrade, use `Upgrade` in the `C-xref` menu.
 It pulls `stable`, rebuilds the server and reloads the elisp.
 
