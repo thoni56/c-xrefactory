@@ -44,17 +44,18 @@ Experimental configs for Emacs/LSP and VSCode/LSP exist but might not work. YMMV
 ### From repo:
 
 ```
-git clone -b stable https://github.com/thoni56/c-xrefactory
-emacs -l c-xrefactory/load.el
+git clone -b stable https://github.com/thoni56/c-xrefactory ~/.local/share/c-xrefactory
+emacs -l ~/.local/share/c-xrefactory/load.el
 ```
 
 >[!NOTE]
->You can clone the repo anywhere and use a full path to `load.el`.
+>`~/.local/share` is a good place for it, but you can clone it anywhere.
+>Just use the same path to `load.el`.
 
 To load it every time Emacs starts, add this to your init file:
 
 ```elisp
-(load "/full/path/to/c-xrefactory/load.el")
+(load "~/.local/share/c-xrefactory/load.el")
 ```
 
 `load.el` builds the server the first time it is loaded, so a

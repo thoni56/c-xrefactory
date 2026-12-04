@@ -23,8 +23,8 @@ Clone and load in Emacs:
 
 [source,bash]
 ----
-git clone -b stable https://github.com/thoni56/c-xrefactory
-emacs -l c-xrefactory/load.el
+git clone -b stable https://github.com/thoni56/c-xrefactory ~/.local/share/c-xrefactory
+emacs -l ~/.local/share/c-xrefactory/load.el
 ----
 
 The first time, `load.el` builds the server in a `*compilation*` buffer.
