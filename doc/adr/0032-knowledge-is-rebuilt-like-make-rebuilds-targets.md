@@ -16,6 +16,10 @@ ADR-0033.
 Amended (2026-11-03): a changed file loses its references and nothing is left behind
 (ADR-0035), and the time budget is a question for every request, never a cap, see below.
 
+Amended (2026-11-11): the change time is when the server noticed the change, by its own
+clock, not a file's modification time, see
+[ADR-0036](0036-a-change-is-a-difference-and-the-server-orders-what-it-saw.md).
+
 Builds on [ADR-0014](0014-adopt-on-demand-parsing-architecture.md) and
 [ADR-0020](0020-separate-buffer-sync-from-operation-dispatch.md)
 Goes with [ADR-0035](0035-a-files-references-are-removed-when-its-content-changes.md),
@@ -41,7 +45,8 @@ Nothing in the table is kept per file or per CU.
   include closure, and the project config.
 - **Change time**: an input's modification time, from the held buffer if the client
   holds one, otherwise from disk. When the server stops reading a held buffer, the
-  moment it does (ADR-0035).
+  moment it does (ADR-0035). Since ADR-0036, it is when the server noticed that the
+  input's content token changed, by the server's own clock.
 - **Knowledge time**: when the knowledge of a CU was recorded.
 - **Out of date**: a CU's knowledge, when there is none, or when an input changed after
   the knowledge time.

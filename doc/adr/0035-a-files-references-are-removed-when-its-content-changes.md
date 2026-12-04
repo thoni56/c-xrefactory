@@ -10,6 +10,10 @@ Accepted (2026-11-03)
 
 Amended (2026-11-03): a change of a file is a change of every file that includes it.
 
+Amended (2026-11-11): a file has changed when its content token is not the same as when
+last seen, and the change time is when the server noticed that, by its own clock, see
+[ADR-0036](0036-a-change-is-a-difference-and-the-server-orders-what-it-saw.md).
+
 Supersedes [ADR-0033](0033-references-are-removed-when-every-cu-reaching-their-file-is-parsed-again.md),
 and with it the include-structure reparse and fingerprint gate of
 [ADR-0025](0025-clean-stale-header-emissions-by-reparse-not-provenance.md), keeping the
@@ -28,7 +32,8 @@ Used beside those of ADR-0032.
 - **Change time**: the time the content the server reads for a file last changed. For a
   file on disk that is its modification time, for a held buffer the buffer's. When the
   server stops reading a held buffer and reads the disk again, the content changes at
-  that moment, although the file on disk is older.
+  that moment, although the file on disk is older. Since ADR-0036, it is when the server
+  noticed that the file's content token changed, by the server's own clock.
 - **Reaching CU** (of a file): a CU whose include closure contains the file, or that is
   the file.
 

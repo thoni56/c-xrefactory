@@ -164,7 +164,7 @@ the clock.
 
 ## Considered Options
 
-- **A difference of modification time and size, ordered by the server's clock** — proposed.
+- **A difference of modification time and size, ordered by the server's clock** — chosen.
 - **Newer, as today.** Misses vanished and restored files, needs `letGoTime` and the clock
   gap, and is read three ways.
 - **A difference of modification time alone.** Misses same-tick edits of equal times

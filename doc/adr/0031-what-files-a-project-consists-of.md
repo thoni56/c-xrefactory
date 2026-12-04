@@ -236,7 +236,7 @@ tests have run), and a third-party tree outside the root would be listed as a di
 
 ## Considered Options
 
-- **Root plus listed directories minus prune, `-I` for headers only** — proposed.
+- **Root plus listed directories minus prune, `-I` for headers only** — chosen.
 - **Listed directories only**, the original meaning: the root contributes nothing unless
   listed. Faithful to the man page, but contradicts the root-path identity, since the
   directory that identifies the project would not have to belong to it.
