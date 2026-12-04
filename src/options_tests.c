@@ -315,6 +315,7 @@ Ensure(Options, can_return_project_name_from_autodetected_config) {
     char configFilename[1000];
 
     always_expect(getEnv, will_return("HOME"));
+    expect(fileStatus, will_return(-1)); /* HOME is not found, so the search does not stop */
     expect(isDirectory, will_return(false));
     expect(directoryName_static, will_return("HOME/projectdir"));
     expect(fileExists, will_return(true)); /* HOME/projectdir/.c-xrefrc */
@@ -326,11 +327,19 @@ Ensure(Options, can_return_project_name_from_autodetected_config) {
 
 Ensure(Options, finds_no_config_for_a_file_without_a_project_local_config) {
     char configFilename[1000];
+    struct stat home = {.st_dev = 1, .st_ino = 1};
+    struct stat src = {.st_dev = 1, .st_ino = 2};
 
     always_expect(getEnv, will_return("/home/user"));
+    expect(fileStatus, when(path, is_equal_to_string("/home/user")),
+           will_set_contents_of_parameter(statbuf, &home, sizeof(home)), will_return(0));
     expect(isDirectory, will_return(false));
     expect(directoryName_static, will_return("/home/user/src"));
+    expect(fileStatus, when(path, is_equal_to_string("/home/user/src")),
+           will_set_contents_of_parameter(statbuf, &src, sizeof(src)), will_return(0));
     expect(fileExists, will_return(false)); /* /home/user/src/.c-xrefrc */
+    expect(fileStatus, when(path, is_equal_to_string("/home/user")),
+           will_set_contents_of_parameter(statbuf, &home, sizeof(home)), will_return(0));
     never_expect(openFile);
 
     searchForProjectConfigFileAndProjectForFile("/home/user/src/source.c",
@@ -343,6 +352,7 @@ Ensure(Options, sets_convention_based_database_path) {
     char configFilename[1000];
 
     always_expect(getEnv, will_return("HOME"));
+    expect(fileStatus, will_return(-1)); /* HOME is not found, so the search does not stop */
     expect(isDirectory, will_return(false));
     expect(directoryName_static, will_return("/home/user/myproject"));
     expect(fileExists, will_return(true));

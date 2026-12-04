@@ -1,0 +1,60 @@
+== HOME is the home directory
+CXREF -server -o server-buffer
+-getproject CURDIR/home/project/source.c
+end-of-options
+
+<sync>
+<no-project-found len=<n>>CURDIR/home/project/source.c</no-project-found>
+-exit
+end-of-options
+
+== the file is in the home directory
+CXREF -server -o server-buffer
+-getproject CURDIR/home/source.c
+end-of-options
+
+<sync>
+<no-project-found len=<n>>CURDIR/home/source.c</no-project-found>
+-exit
+end-of-options
+
+== HOME is a link to the home directory
+CXREF -server -o server-buffer
+-getproject CURDIR/home/project/source.c
+end-of-options
+
+<sync>
+<no-project-found len=<n>>CURDIR/home/project/source.c</no-project-found>
+-exit
+end-of-options
+
+== the file is reached through a link to the home directory
+CXREF -server -o server-buffer
+-getproject CURDIR/home-link/project/source.c
+end-of-options
+
+<sync>
+<no-project-found len=<n>>CURDIR/home-link/project/source.c</no-project-found>
+-exit
+end-of-options
+
+== HOME ends in a slash
+CXREF -server -o server-buffer
+-getproject CURDIR/home/project/source.c
+end-of-options
+
+<sync>
+<no-project-found len=<n>>CURDIR/home/project/source.c</no-project-found>
+-exit
+end-of-options
+
+== a project below the home directory is found
+CXREF -server -o server-buffer
+-getproject CURDIR/home/own/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR/home/own</set-info>
+-exit
+end-of-options
+

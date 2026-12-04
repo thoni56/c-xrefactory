@@ -1552,12 +1552,15 @@ void applyConventionBasedDatabasePath(void) {
  * Returns true if found, the file is under the directory the config is in.
  * Sets foundConfigFilename to the path of the .c-xrefrc file.
  * Stops at HOME, so that a ~/.c-xrefrc from the old user-central config does not make
- * HOME a project root.
+ * HOME a project root. HOME is recognised as a directory, not by its name, since a link
+ * or a trailing slash gives the same directory another name.
  */
 static bool searchUpwardForProjectLocalConfig(char *sourceFilename, char *foundConfigFilename) {
     char searchDir[MAX_FILE_NAME_SIZE];
     char candidatePath[MAX_FILE_NAME_SIZE + 16];  /* Extra space for "/.c-xrefrc" suffix */
     char *homeDir = getEnv("HOME");
+    struct stat homeStat;
+    bool homeIsKnown = homeDir != NULL && fileStatus(homeDir, &homeStat) == 0;
 
     ENTER();
 
@@ -1571,7 +1574,9 @@ static bool searchUpwardForProjectLocalConfig(char *sourceFilename, char *foundC
 
     while (searchDir[0] != 0 && strlen(searchDir) > 1) {
         /* Stop at HOME, a ~/.c-xrefrc there is an old user-central config */
-        if (homeDir != NULL && strcmp(searchDir, homeDir) == 0) {
+        struct stat searchStat;
+        if (homeIsKnown && fileStatus(searchDir, &searchStat) == 0
+            && searchStat.st_dev == homeStat.st_dev && searchStat.st_ino == homeStat.st_ino) {
             log_debug("Reached HOME directory, stopping search");
             break;
         }

@@ -66,9 +66,9 @@ run:
 # any directory, a .c-xrefrc can be generated from a common
 # c-xrefrc.tpl by replacing some symbols as per rules below.
 #
-# We use the name '.c-xrefrc' so that a test can set HOME to CWD and
-# editors will automatically read the correct file as if it was in the
-# users HOME.
+# The server searches upward from the file it is asked about for a
+# '.c-xrefrc', so the generated file makes the test directory the
+# project root.
 #
 # Uses local c-xrefrc.tpl if it exists, otherwise falls back to ../c-xrefrc.tpl
 # wildcard makes the local template optional - expands to empty if it doesn't exist
