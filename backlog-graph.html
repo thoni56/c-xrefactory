@@ -19,6 +19,7 @@ flowchart BT
   classDef ready fill:#9fd4a8,stroke:#4f9a5d,color:#13261a
   classDef blocked fill:#f1c48b,stroke:#b9853f,color:#2b1d08
   classDef done fill:#c9d3cb,stroke:#8a958c,color:#1f2421
+  parse_all["§5 · 88 · `-parse-all`, a request that parses every compilation unit the scan found and has not parsed"]
   config_without_pass["§1 · 3c · A change of pass does not reload the config"]
   defines_at_parse_start["§1 · 3d · `-D` is applied when a parse starts"]
   side_effects_to_dispatcher["§1 · 3e · Opening the output file and initialising file processing move into the dispatcher"]
@@ -66,7 +67,8 @@ flowchart BT
   output_parameter_to_return["§5 · 119 · Turn an output parameter into the return value"]
   extract_guard_return["§5 · 121 · Extract Function lets a region out by `return #lt;constant#gt;;`"]
   extract_after_parse["§5 · 140 · Extract runs after the parse, as a query"]
-  refactoring_guard["§5 · 144 · A refactoring refuses a conditional in its region, in a project with passes"]
+  refactoring_guard["§5 · 144 · The parameter refactorings and Inline Variable refuse a conditional in their region, in a project with passes"]
+  interim_pass_macros_only["§5 · 145 · The guard refuses only on a macro that a pass sets"]
   refactoring_pass["§5 · 141 · Extract compares what every pass would extract"]
   parameter_pass["§5 · 142 · Parameter refactorings parse each place with no pass options"]
   rename_pass_agreement["§5 · 143 · Rename edits a place that another pass sees as another symbol"]
@@ -90,7 +92,6 @@ flowchart BT
   move_removes_extern["§5 · 102 · Move Function removes the extern from the source's header"]
   move_takes_types["§5 · 103 · Move Function takes a type that only moved code uses"]
   move_api_comment["§5 · 104 · Where an API comment goes when a function moves"]
-  parse_all["§5 · 88 · `-parse-all`, a request that parses every compilation unit the scan found and has not parsed"]
   make_static["§5 · 134 · Make Static"]
   refactoring_help["§5 · 92 · The refactoring dialog's help describes what the dialog offers"]
   browser_for_c["§5 · 82 · The browser's Symbol Pane says which symbol each line is"]
@@ -199,6 +200,7 @@ flowchart BT
   output_parameter_to_return -.-&gt; extract_guard_return
   extract_guard_return -.-&gt; extract_after_parse
   extract_after_parse -.-&gt; refactoring_guard
+  refactoring_guard -.-&gt; interim_pass_macros_only
   refactoring_guard -.-&gt; refactoring_pass
   refactoring_pass -.-&gt; parameter_pass
   parameter_pass -.-&gt; rename_pass_agreement
@@ -244,7 +246,8 @@ flowchart BT
   refactoring_catalogue -.-&gt; windows_build
   customize_names -.-&gt; refactoring_catalogue
   linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26 stroke:#333,stroke-width:2.5px
-  linkStyle 27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103 stroke:#aaa,stroke-width:1px
+  linkStyle 27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104 stroke:#aaa,stroke-width:1px
+  class parse_all ready
   class config_without_pass ready
   class defines_at_parse_start ready
   class side_effects_to_dispatcher ready
@@ -293,6 +296,7 @@ flowchart BT
   class extract_guard_return ready
   class extract_after_parse ready
   class refactoring_guard ready
+  class interim_pass_macros_only ready
   class refactoring_pass ready
   class parameter_pass ready
   class rename_pass_agreement ready
@@ -316,7 +320,6 @@ flowchart BT
   class move_removes_extern ready
   class move_takes_types ready
   class move_api_comment ready
-  class parse_all ready
   class make_static ready
   class refactoring_help ready
   class browser_for_c ready
