@@ -17,6 +17,13 @@
 
 ;; This file is autoloaded from c-xrefactory.el
 
+;; c-xrefactory.el defines the user options and loads the protocol constants before this
+;; file is loaded. Compiled on its own, e.g. by native compilation, it needs them too.
+(eval-when-compile (require 'c-xrefactory))
+(declare-function c-xref-refactoring-documentation "c-xrefdoc")
+(declare-function c-xref-read-key-sequence "c-xrefactory")
+(declare-function c-xref-add-bindings-to-keymap "c-xrefactory")
+
 (defvar c-xref-debug-mode nil)          ;; Set to t to debug communication
 (defvar c-xref-debug-preserve-tmp-files nil)
 ;;(toggle-debug-on-error)
