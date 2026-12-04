@@ -68,7 +68,7 @@ and tell the user. When all three machines are in the list, remove this section.
 The commit message then keeps the result.
 
 - Thomas-MBP-M1 (macOS 27.2): Emacs 31.1
-- thoni64 (WSL, Ubuntu 24.04): Emacs 29.3
+- thoni64 (WSL, Ubuntu 26.04): Emacs 30.2
 - thoni64 (Cygwin): Emacs 30.2
 
 ## Ensure a fresh build passes all tests before pushing
