@@ -43,7 +43,7 @@ typedef enum {
     RC_NONE,     // no response yet
     RC_CONTINUE, // user confirmed, continue
     RC_CANCEL,   // user declined, cancel
-} ContinueRefactoringKind;
+} ConfirmationAnswer;
 
 
 #define NO_CURSOR_OFFSET -1
@@ -112,11 +112,11 @@ typedef struct options {
     int lineLength;                             /* REQUEST */
     int maxCompletions;                         /* REQUEST */
     int index;                                  /* REQUEST */
-    ContinueRefactoringKind presetAnswer;       /* REQUEST */
+    ConfirmationAnswer presetAnswer;            /* REQUEST */
 
     /* --- REFACTORING: Set internally by refactoring engine --- */
     Refactoring theRefactoring;                 /* REFACTORING */
-    ContinueRefactoringKind continueRefactoring; /* REFACTORING */
+    ConfirmationAnswer continueRefactoring;     /* REFACTORING */
     char *renameTo;                             /* REFACTORING */
     char *moveTargetFile;                       /* REFACTORING */
     char *refactorParameterName;                /* REFACTORING */
