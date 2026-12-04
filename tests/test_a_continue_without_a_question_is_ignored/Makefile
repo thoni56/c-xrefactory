@@ -7,9 +7,9 @@ include ../Makefile.server
 # Then the server answers nothing, and logs a warning
 # And it answers the next request as usual
 #
-# -continue is only read as an answer, in ppcWaitConfirmation(). Sent as a
-# request, it is an unknown option, and the request has no operation. The
-# client and the server are out of sync, and the user cannot act on that.
+# A -continue in a request is the answer to a question the request may raise.
+# Sent alone, the request has an answer but no operation. The client and the
+# server are out of sync, and the user cannot act on that.
 
 $(TEST):
 	@rm -rf output output.tmp server-buffer
