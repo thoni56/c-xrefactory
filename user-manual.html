@@ -520,9 +520,12 @@ It lets you navigate symbols, find usages, complete code and refactor it.</p>
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">git clone -b stable https://github.com/thoni56/c-xrefactory
-make -j -C c-xrefactory
 emacs -l c-xrefactory/load.el</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>The first time, <code>load.el</code> builds the server in a <code><strong>compilation</strong></code> buffer.
+Wait for it to finish before you use C-xref.</p>
 </div>
 <div class="paragraph">
 <p>Or via <code>el-get</code>: <code>M-x el-get-install RET c-xrefactory RET</code></p>
@@ -1147,7 +1150,7 @@ Search → Declarations → enter <code>config*</code> → browse results</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-04 11:59:17 UTC
+Last updated 2026-12-04 13:09:43 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
