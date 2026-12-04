@@ -31,14 +31,12 @@ run with the tests, fails if a name is unknown.
 
 ## 1. The foundational one
 
-### (#146) A request carries its answer, and one parses the whole project `parse-all`
+### (#146) A request that parses the whole project `parse-all`
 
-First `-push ... -continue`: the request carries the answer, and the server never waits.
-Scripts then do not depend on the project's size. Then `-parse-all`, which replaces the
-search for `non_existant_to_force_parse_all` in test_ffmpeg, test_systemd and
-utils/measure-corpus-parse. Do the first part early, since every new script gains from it.
-Both are in the `.suspended` note of `test_create_mode` (WSL, session `a5892822`,
-2026-12-03).
+`-parse-all` replaces the search for `non_existant_to_force_parse_all` in test_ffmpeg,
+test_systemd and utils/measure-corpus-parse. The request already carries its `-continue`.
+The `.suspended` note of `test_create_mode` has the details (WSL, session `a5892822`,
+2026-12-04).
 
 ### (#3) Partition `options` by lifetime, in this sequence `partition-options`
 
