@@ -97,11 +97,13 @@ clean-diagrams:
 # These go into diagrams/ as structurizr-*.puml
 # The export can exit with 0 and write nothing, as structurizr/cli does since it was
 # deprecated, so the files are removed first and checked for after.
+# The image runs as its own user, which may not write to the checkout, e.g. on GitHub.
 exported-structurizr-diagrams:
 	@echo "Exporting Structurizr diagrams to PlantUML..."
 	rm -f diagrams/structurizr-*.puml
 	docker pull structurizr/structurizr:latest
 	docker run --rm \
+		--user $(shell id -u):$(shell id -g) \
 		-v $(CURDIR):/usr/local/structurizr \
 		structurizr/structurizr \
 		export -w workspace.dsl -f plantuml -o diagrams
