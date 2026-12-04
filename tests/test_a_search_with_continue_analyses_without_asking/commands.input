@@ -1,0 +1,6 @@
+CXREF -server
+-getproject CURDIR/main.c
+<sync>
+-search=s130 -cursor=1 CURDIR/main.c -p CURDIR -continue
+<sync>
+<exit>

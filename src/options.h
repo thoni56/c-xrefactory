@@ -112,6 +112,7 @@ typedef struct options {
     int lineLength;                             /* REQUEST */
     int maxCompletions;                         /* REQUEST */
     int index;                                  /* REQUEST */
+    ContinueRefactoringKind presetAnswer;       /* REQUEST */
 
     /* --- REFACTORING: Set internally by refactoring engine --- */
     Refactoring theRefactoring;                 /* REFACTORING */

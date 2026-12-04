@@ -379,6 +379,8 @@ static void collectGoal(BuildList *buildList, BuildList *wholeProject, bool proj
 static bool okToAnalyse(int outOfDateCUs) {
     if (!needsConfirmationToAnalyseThatMany(outOfDateCUs))
         return true;
+    if (options.presetAnswer != RC_NONE)
+        return options.presetAnswer == RC_CONTINUE;
     char msg[TMP_STRING_SIZE];
     sprintf(msg, "%d of %d files need analysing. Analyse all before %s?", outOfDateCUs,
             countCompilationUnits(), parseAllPromptFor(options.serverOperation));
@@ -469,6 +471,8 @@ void server(ArgumentsVector args) {
     for(;;) {
         currentPass = ANY_PASS;
         deepCopyOptionsFromTo(&savedOptions, &options);
+        /* The operation is the request's own, never the previous request's */
+        options.serverOperation = OP_NONE;
 
         pipedOptions = readOptionsFromPipe();
         struct timespec requestStart;
@@ -487,7 +491,9 @@ void server(ArgumentsVector args) {
             openOutputFile(options.outputFileName);
         }
         if (options.serverOperation == OP_NONE) {
-            /* Nothing to do, e.g. a -continue that answers no question */
+            /* Nothing to do, e.g. a request with only a -continue */
+            if (options.presetAnswer != RC_NONE)
+                log_warn("An answer without a request, it is ignored");
         } else {
             callServer(args, pipedOptions);
             if (options.serverOperation == OP_ABOUT) {
