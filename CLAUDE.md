@@ -58,19 +58,6 @@ the transcript could be identified by id (`7b84da61`, 2026-09-18). The note's ow
 phrase for where it happened, "the other machine", pointed in opposite directions
 depending on where it was read.
 
-### Pending: Emacs version on each machine (remove when done)
-
-The Emacs versions on the user's machines decide the lowest Emacs version that
-c-xrefactory must support. For example, installing with `package-vc` and `:make`
-needs Emacs 30. If this machine is not in the list below, run `emacs --version`,
-add the machine name, OS (macOS, Linux, WSL or Cygwin) and version to the list,
-and tell the user. When all three machines are in the list, remove this section.
-The commit message then keeps the result.
-
-- Thomas-MBP-M1 (macOS 27.2): Emacs 31.1
-- thoni64 (WSL, Ubuntu 26.04): Emacs 30.2
-- thoni64 (Cygwin): Emacs 30.2
-
 ## Ensure a fresh build passes all tests before pushing
 
 The obligation is on the evidence, not on who produces it. A stale `c-xref` makes
