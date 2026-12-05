@@ -89,23 +89,23 @@
 ;;  Completion coloring using faces that inherit from standard face
 
 (defface c-xref-list-default-face
-  '((t :inherit 'default))
+  '((t :inherit default))
   "Default face in c-xref lists"
   :group 'c-xrefactory-highlighting-coloring)
 (defface c-xref-list-pilot-face
-  '((t :inherit 'font-lock-string-face))
+  '((t :inherit font-lock-string-face))
   "Face for pilots(selection numbers?) in c-xref lists"
   :group 'c-xrefactory-highlighting-coloring)
 (defface c-xref-list-symbol-face
-  '((t :inherit 'font-lock-variable-name-face))
+  '((t :inherit font-lock-variable-name-face))
   "Face for symbols in c-xref lists"
   :group 'c-xrefactory-highlighting-coloring)
 (defface c-xref-keyword-face
-  '((t :inherit 'font-lock-type-face))
+  '((t :inherit font-lock-type-face))
   "Face for keywords in c-xref windows"
   :group 'c-xrefactory-highlighting-coloring)
 (defface c-xref-error-face
-  '((t :inherit 'error))
+  '((t :inherit error))
   "Face for errors in c-xref windows"
   :group 'c-xrefactory-highlighting-coloring)
 
