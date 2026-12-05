@@ -12,7 +12,9 @@
        (byte-compile-dest-file-function
         (lambda (file)
           (expand-file-name (concat (file-name-nondirectory file) "c") tmp)))
-       (byte-compile-error-on-warn t))
+       (byte-compile-error-on-warn t)
+       ;; A .elc left by an earlier install must not hide a newer source
+       (load-prefer-newer t))
   (add-hook 'kill-emacs-hook (lambda () (delete-directory tmp t)))
   (load (expand-file-name "compileCxrefactory.el") nil t)
   (let ((missing (seq-remove (lambda (file)
