@@ -61,10 +61,11 @@ static bool opensBrowsingSession(ServerOperation operation) {
         ;
 }
 
-/* Name-based operations: the request names a symbol, not a position, so the
-   name can live in any compilation unit and all of them must be parsed. */
+/* Operations that need every CU parsed: a name can live in any of them, and
+   parse-all asks for all of them. */
 static bool needsWholeProjectParsed(ServerOperation operation) {
-    return operation==OP_SEARCH
+    return operation==OP_PARSE_ALL
+        ||  operation==OP_SEARCH
         ||  operation==OP_UNUSED_IN_PROJECT
         ||  operation==OP_BROWSE_PUSH_NAME
         ;
@@ -377,6 +378,8 @@ static void collectGoal(BuildList *buildList, BuildList *wholeProject, bool proj
 
 /* Above the budget the user is asked */
 static bool okToAnalyse(int outOfDateCUs) {
+    if (options.serverOperation == OP_PARSE_ALL)    /* Parsing everything is the request */
+        return true;
     if (!needsConfirmationToAnalyseThatMany(outOfDateCUs))
         return true;
     if (options.presetAnswer != RC_NONE)

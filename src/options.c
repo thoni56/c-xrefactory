@@ -1175,6 +1175,9 @@ static bool processPOption(int *argi, ArgumentsVector args) {
         ensureThereIsAnotherArgument(&i, args);
         addToStringListOption(&options.pruneNames, args.argv[i]);
     }
+    else if (strcmp(args.argv[i], "-parse-all")==0) {
+        options.serverOperation = OP_PARSE_ALL;
+    }
     else if (strcmp(args.argv[i], "-progress-unthrottled")==0) {
         options.progressUnthrottled = true;
     }

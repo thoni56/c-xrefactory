@@ -1,0 +1,6 @@
+CXREF -server
+-getproject CURDIR/main.c
+<sync>
+-parse-all CURDIR/main.c
+<sync>
+<exit>

@@ -41,6 +41,7 @@
     ENUM(OP_MENU_SELECT_NONE)                           \
     ENUM(OP_MENU_SELECT_ONLY)                           \
     ENUM(OP_MENU_TOGGLE_SELECT)                         \
+    ENUM(OP_PARSE_ALL)                                  \
     ENUM(OP_REFACTORY)                                  \
     ENUM(OP_SEARCH)                                     \
     ENUM(OP_SEARCH_GOTO_N)                              \

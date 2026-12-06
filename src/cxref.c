@@ -1710,6 +1710,9 @@ void answerEditorAction(void) {
         dumpTable(options.dumpSelection);
         break;
 
+    case OP_PARSE_ALL:          /* The parse was the request, there is nothing to answer */
+        break;
+
         /* COMPLETION */
     case OP_COMPLETION:
         printCompletions(&collectedCompletions);
