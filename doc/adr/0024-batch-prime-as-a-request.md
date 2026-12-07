@@ -4,7 +4,7 @@ Date: 2026-09-23 (first proposed 2026-06-14, as CreateMode)
 
 ## Status
 
-Proposed
+Implemented (2026-12-06)
 
 Builds on [ADR-0022](0022-lightweight-file-structure-scanning.md)
 
@@ -155,3 +155,6 @@ and rendered by the client. See the roadmap, "Report what did not parse".
 - **2026-09-23** — rewritten around that question's answer. The request is the
   primitive, the mode becomes an option not taken, and config validation is
   separated out as a different need.
+- **2026-12-06** - implemented as decided, in `309c24c17` (WSL, thoni64). The system
+  tests and `utils/measure-corpus-parse` send `-parse-all` instead of the search. The
+  client has no menu entry for it.

@@ -31,13 +31,6 @@ run with the tests, fails if a name is unknown.
 
 ## 1. The foundational one
 
-### (#146) A request that parses the whole project `parse-all`
-
-`-parse-all` replaces the search for `non_existant_to_force_parse_all` in test_ffmpeg,
-test_systemd and utils/measure-corpus-parse. The request already carries its `-continue`.
-The `.suspended` note of `test_create_mode` has the details (WSL, session `a5892822`,
-2026-12-04).
-
 ### (#3) Partition `options` by lifetime, in this sequence `partition-options`
 
 Session / Project / Request,
