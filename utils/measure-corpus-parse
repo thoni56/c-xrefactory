@@ -81,7 +81,7 @@ def write_commands(path, request_file):
     with open(path, 'w') as f:
         f.write('CXREF -server\n')
         f.write(f'-getproject {request_file}\n<sync>\n')
-        f.write(f'-search=non_existant_to_force_parse_all -cursor=1 {request_file} -p CURDIR -continue\n<sync>\n')
+        f.write(f'-parse-all {request_file} -p CURDIR\n<sync>\n')
         f.write('<exit>\n')
 
 
