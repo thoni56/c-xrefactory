@@ -67,16 +67,12 @@ LexemCode peekLexemCodeAt(char *readPointer) {
     return (LexemCode)peekLexShort(&pointer);
 }
 
+/* The readers convert the pointer, never the pointer to it: reading a char * through an
+ * unsigned char ** breaks strict aliasing, and an inlining gcc then lost an advance */
 int getLexemIntAndAdvance(char **readPointerP) {
-    unsigned int value;
-    value = **(unsigned char**)readPointerP;
-    (*readPointerP)++;
-    value += 256 * **(unsigned char**)readPointerP;
-    (*readPointerP)++;
-    value += 256 * 256 * **(unsigned char**)readPointerP;
-    (*readPointerP)++;
-    value += 256 * 256 * 256 * **(unsigned char**)readPointerP;
-    (*readPointerP)++;
+    unsigned char *bytes = (unsigned char *)*readPointerP;
+    unsigned value = bytes[0] | bytes[1] << 8 | bytes[2] << 16 | (unsigned)bytes[3] << 24;
+    *readPointerP += 4;
     return value;
 }
 
@@ -102,21 +98,19 @@ protected void putLexCompactedAndAdvance(char **writePointerP, int value) {
 }
 
 protected int getLexCompactedAndAdvance(char **readPointerP) {
-    unsigned value;
+    unsigned char *bytes = (unsigned char *)*readPointerP;
+    unsigned value = *bytes++;
 
-    value = **(unsigned char**)readPointerP;
-    (*readPointerP)++;
     if (value >= 128) {
-        unsigned secondPart = **(unsigned char**)readPointerP;
-        (*readPointerP)++;
+        unsigned secondPart = *bytes++;
         if (secondPart < 128) {
-            value = ((unsigned)value)-128 + 128 * secondPart;
+            value = value-128 + 128 * secondPart;
         } else {
-            unsigned thirdPart = **(unsigned char**)readPointerP;
-            (*readPointerP)++;
-            value = ((unsigned)value)-128 + 128 * (secondPart-128) + 16384 * thirdPart;
+            unsigned thirdPart = *bytes++;
+            value = value-128 + 128 * (secondPart-128) + 16384 * thirdPart;
         }
     }
+    *readPointerP = (char *)bytes;
     return value;
 }
 

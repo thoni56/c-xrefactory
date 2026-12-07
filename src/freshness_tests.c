@@ -76,7 +76,7 @@ Ensure(Freshness, compilation_unit_with_knowledge_and_no_changes_prerequisite_is
 Ensure(Freshness, the_include_closure_is_taken_from_the_prerequisites_it_is_given) {
     expectACUWithKnowledgeAt(makeFileTimestamp(2000, 0));
     static int aGraph;
-    IncludeGraph *graph = (IncludeGraph *)&aGraph;
+    IncludeGraph *graph = (void *)&aGraph;
     expect(collectIncludeClosure, when(graph, is_equal_to(graph)),
            when(fileNumber, is_equal_to(A_C)), will_return(0));
 

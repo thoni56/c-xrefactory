@@ -369,7 +369,7 @@ Ensure(Options, sets_convention_based_database_path) {
 Ensure(Options, collects_option_field_that_allocate_a_string_in_options_space) {
     allocateStringForOption(&options.pushName, "pushName");
 
-    assert_that(containsPointerLocation(options.allUsedStringOptions, (void **)&options.pushName));
+    assert_that(containsPointerLocation(options.allUsedStringOptions, &options.pushName));
     assert_that(options.pushName, is_equal_to_string("pushName"));
     assert_that(memoryIsBetween(&options.memory, options.pushName, 0, options.memory.index));
 
@@ -377,7 +377,7 @@ Ensure(Options, collects_option_field_that_allocate_a_string_in_options_space) {
     allocateStringForOption(&options.compiler, "compiler");
     assert_that(memoryIsBetween(&options.memory, options.compiler, 0, options.memory.index));
     /* ... and that the option is collected ...*/
-    assert_that(containsPointerLocation(options.allUsedStringOptions, (void **)&options.compiler));
+    assert_that(containsPointerLocation(options.allUsedStringOptions, &options.compiler));
 
     /* ... and finally that the list nodes for allOptionFieldsPointingToAllocatedAreas are also in options memory. */
     assert_that(memoryIsBetween(&options.memory, options.allUsedStringOptions, 0, options.memory.index));
@@ -388,9 +388,9 @@ Ensure(Options, collects_variable_as_allocating_two_strings_in_options_space) {
     setOptionVariable("ENV", "env");
 
     assert_that(containsPointerLocation(options.allUsedStringOptions,
-                                        (void **)&options.variables[options.variablesCount-1].name));
+                                        &options.variables[options.variablesCount-1].name));
     assert_that(containsPointerLocation(options.allUsedStringOptions,
-                                        (void **)&options.variables[options.variablesCount-1].value));
+                                        &options.variables[options.variablesCount-1].value));
     assert_that(memoryIsBetween(&options.memory, options.variables[0].name, 0, options.memory.index));
     assert_that(memoryIsBetween(&options.memory, options.variables[0].value, 0, options.memory.index));
     assert_that(getOptionVariable("ENV"), is_equal_to_string("env"));
@@ -400,7 +400,7 @@ Ensure(Options, collects_variable_as_allocating_two_strings_in_options_space) {
 Ensure(Options, collects_option_field_that_allocate_a_string_list_in_options_space) {
     addToStringListOption(&options.includeDirs, "includeDir1");
 
-    assert_that(containsPointerLocation(options.allUsedStringListOptions, (void **)&options.includeDirs));
+    assert_that(containsPointerLocation(options.allUsedStringListOptions, &options.includeDirs));
     assert_that(options.includeDirs->string, is_equal_to_string("includeDir1"));
     assert_that(
         memoryIsBetween(&options.memory, options.includeDirs, 0, options.memory.index));

@@ -52,9 +52,9 @@ typedef enum {
 /* protected data type */
 typedef struct pointerLocationList LocationList;
 
-extern void **pointerLocationOf(LocationList *list);
+extern void *pointerLocationOf(LocationList *list);
 extern LocationList *nextPointerLocationList(LocationList *list);
-extern bool containsPointerLocation(LocationList *list, void **location);
+extern bool containsPointerLocation(LocationList *list, void *location);
 
 
 /*

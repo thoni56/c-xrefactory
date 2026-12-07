@@ -188,12 +188,15 @@ static void *optAlloc(size_t size) {
 }
 
 /* Protected type */
+/* A location is the address of a char * or a StringList * field. It is read and written only
+ * through pointerAt() and shiftPointer(), since strict aliasing forbids reading such a field
+ * as a void * */
 typedef struct pointerLocationList {
-    void **location;
+    void *location;
     struct pointerLocationList *next;
 } LocationList;
 
-void **pointerLocationOf(LocationList *list) {
+void *pointerLocationOf(LocationList *list) {
     return list->location;
 }
 
@@ -201,14 +204,14 @@ LocationList *nextPointerLocationList(LocationList *list) {
     return list->next;
 }
 
-bool containsPointerLocation(LocationList *list, void **location) {
+bool containsPointerLocation(LocationList *list, void *location) {
     for (LocationList *l = list; l != NULL; l = l->next)
         if (l->location == location)
             return true;
     return false;
 }
 
-static LocationList *concatPointerLocation(void **location, LocationList *next) {
+static LocationList *concatPointerLocation(void *location, LocationList *next) {
     LocationList *list;
     list = optAlloc(sizeof(LocationList));
     list->location = location;
@@ -219,21 +222,19 @@ static LocationList *concatPointerLocation(void **location, LocationList *next) 
 static void addStringOptionToUsedList(char **location) {
     for (LocationList *l=options.allUsedStringOptions; l!=NULL; l=l->next) {
         // reassignement, do not keep two copies
-        if (l->location == (void **)location)
+        if (l->location == (void *)location)
             return;
     }
-    options.allUsedStringOptions = concatPointerLocation((void **)location,
-                                                         options.allUsedStringOptions);
+    options.allUsedStringOptions = concatPointerLocation(location, options.allUsedStringOptions);
 }
 
 static void addStringListOptionToUsedList(StringList **location) {
     for (LocationList *l=options.allUsedStringListOptions; l!=NULL; l=l->next) {
         // reassignement, do not keep two copies
-        if (l->location == (void **)location)
+        if (l->location == (void *)location)
             return;
     }
-    options.allUsedStringListOptions = concatPointerLocation((void **)location,
-                                                             options.allUsedStringListOptions);
+    options.allUsedStringListOptions = concatPointerLocation(location, options.allUsedStringListOptions);
 }
 
 
@@ -275,10 +276,20 @@ void addToStringListOption(StringList **pointerToOption, char *string) {
         concatStringList(*pointerToOption, string);
 }
 
-static void shiftPointer(void **location, void *src, void *dst) {
-    if (location != NULL && *location != NULL) {
-        size_t offset = dst - src;
-        *location += offset;
+/* The pointer stored at location, whatever its type. memcpy() may read any object. */
+static void *pointerAt(void *location) {
+    void *pointer;
+    memcpy(&pointer, location, sizeof(pointer));
+    return pointer;
+}
+
+static void shiftPointer(void *location, void *src, void *dst) {
+    if (location == NULL)
+        return;
+    char *pointer = pointerAt(location);
+    if (pointer != NULL) {
+        pointer += (char *)dst - (char *)src;
+        memcpy(location, &pointer, sizeof(pointer));
     }
 }
 
@@ -297,11 +308,11 @@ static void shiftLocationList(LocationList *list, Options *src, Options *dst) {
 
         /* Location itself is in options structure */
         assertLocationIsInOptionsStructure(l->location, src);
-        shiftPointer((void **)&l->location, src, dst);
+        shiftPointer(&l->location, src, dst);
         assertLocationIsInOptionsStructure(l->location, dst);
 
         /* Next node, if any, is in options memory area */
-        shiftPointer((void **)&l->next, src->memory.area, dst->memory.area);
+        shiftPointer(&l->next, src->memory.area, dst->memory.area);
         assertLocationIsInMemory(l, dst);
     }
 }
@@ -309,19 +320,19 @@ static void shiftLocationList(LocationList *list, Options *src, Options *dst) {
 static void shiftStringOptions(LocationList *list, Options *src, Options *dst) {
     for (LocationList *l = list; l != NULL; l = l->next) {
         /* The string value is in options memory area */
-        assertLocationIsInMemory(*l->location, src);
+        assertLocationIsInMemory(pointerAt(l->location), src);
         shiftPointer(l->location, src->memory.area, dst->memory.area);
-        assertLocationIsInMemory(*l->location, dst);
+        assertLocationIsInMemory(pointerAt(l->location), dst);
     }
 }
 
 static void shiftStringList(StringList *list, Options *src, Options *dst) {
     for (StringList *l = list; l != NULL; l = l->next) {
         assertLocationIsInMemory(l, dst);
-        shiftPointer((void **)&l->string, src->memory.area, dst->memory.area);
+        shiftPointer(&l->string, src->memory.area, dst->memory.area);
         assertLocationIsInMemory(l->string, dst);
 
-        shiftPointer((void **)&l->next, src->memory.area, dst->memory.area);
+        shiftPointer(&l->next, src->memory.area, dst->memory.area);
         assertLocationIsInMemory(l->next, dst);
     }
 }
@@ -330,11 +341,11 @@ static void shiftStringListOptions(LocationList *list, Options *src, Options *ds
     for (LocationList *l = list; l != NULL; l = l->next) {
         assertLocationIsInOptionsStructure(l->location, dst);
 
-        assertLocationIsInMemory(*l->location, src);
-        shiftPointer((void **)l->location, src->memory.area, dst->memory.area);
-        assertLocationIsInMemory(*l->location, dst);
+        assertLocationIsInMemory(pointerAt(l->location), src);
+        shiftPointer(l->location, src->memory.area, dst->memory.area);
+        assertLocationIsInMemory(pointerAt(l->location), dst);
 
-        shiftStringList((StringList *)*l->location, src, dst);
+        shiftStringList(pointerAt(l->location), src, dst);
     }
 }
 
@@ -349,13 +360,13 @@ void deepCopyOptionsFromTo(Options *src, Options *dst) {
     memcpy(dst->memory.area, src->memory.area, dst->memory.size);
 
     /* Shift the pointer to the list of all String valued options to point to new memory area */
-    shiftPointer((void **)&dst->allUsedStringOptions, src->memory.area, dst->memory.area);
+    shiftPointer(&dst->allUsedStringOptions, src->memory.area, dst->memory.area);
     /* Now we can shift all such option fields and the linked list in the dst and dst.memory */
     shiftLocationList(dst->allUsedStringOptions, src, dst);
     shiftStringOptions(dst->allUsedStringOptions, src, dst);
 
     /* Shift the pointer to the list of all StringList valued options to point to new memory area */
-    shiftPointer((void **)&dst->allUsedStringListOptions, src->memory.area, dst->memory.area);
+    shiftPointer(&dst->allUsedStringListOptions, src->memory.area, dst->memory.area);
     /* Now we can shift that list... */
     shiftLocationList(dst->allUsedStringListOptions, src, dst);
     /* ... and the StringLists */

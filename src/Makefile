@@ -131,6 +131,10 @@ export CC = cc
 MAKEFLAGS += --no-print-directory
 
 WARNINGS = -Wall -Wno-char-subscripts -Werror -Wimplicit-fallthrough -D_FORTIFY_SOURCE=2
+# gcc warns about type-punned pointers only at level 1, and only with strict
+# aliasing on, which -O1 leaves off. Such a cast once made the -O3 build hang.
+# clang accepts both and warns about nothing.
+WARNINGS += -fstrict-aliasing -Wstrict-aliasing=1
 
 OPTIMIZATION = -O1
 

@@ -20,8 +20,9 @@ CJSON_SRC := $(PPP_DIR)/cJSON/cJSON.c
 CJSON_OBJ := $(OBJDIR)/cJSON.o
 CJSON_DEP := $(OBJDIR)/cJSON.d
 
+# cJSON is third-party code, and it passes an unsigned char ** as a char ** to strtod()
 $(CJSON_OBJ): $(CJSON_SRC) | $(OBJDIR)
-	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+	$(CC) $(CFLAGS) -Wno-strict-aliasing -MMD -MP -c $< -o $@
 
 SRCS = ${MODULES:=.c}
 OBJS = $(addprefix $(OBJDIR)/,${SRCS:.c=.o}) $(CJSON_OBJ)
