@@ -904,21 +904,17 @@ with the definition, and the extern in the header gets none. Open whether it bel
 
 After: move-takes-types
 
-### (#88) `-parse-all`, a request that parses every compilation unit the scan found and has not parsed `parse-all`
+### (#147) Investigate whether a refactoring misses a symbol with another definition in an included file `refactoring-misses-other-definition`
 
-What ADR-0024's CreateMode reduces to once the priming is a request rather than a mode.
-`test_ffmpeg` and `test_systemd` ask for it today by searching a name nobody defines and
-answering `-continue`. A refactoring only changes what has been parsed: a Delete
-Parameter on `saveReferencesToStore` left `src/cxfile.mock` behind, and the unit build
-did not compile (Mac, session `3af59d00`, 2026-09-25). No test pins that a refactoring
-reaches a mock. A Move Function of a `static` function to another module makes it extern,
-and that needs a new mock in the target's `.mock`, but only in a project with Cgreen
-mocks (`popSession()`, WSL, session `d25255b8`, 2026-11-23).
-If a user asks for it, it should say how long it will take. `src/progress.c` already
-keeps `timeZero` and a monotonic clock, and the parse loops count down, so what is
-missing is the division and a format like "4 min left". Decide the unit first: CUs are
-uneven (`avcodec.h`'s consumers against a 40-line `.c`), lines or bytes are steadier,
-and both are known before parsing starts.
+A Delete Parameter on `saveReferencesToStore` left `src/cxfile.mock` behind, and the unit
+build did not compile (Mac, session `3af59d00`, 2026-09-25). The mock is a second
+definition of the function in an included file, and that is the suspect, not the mock
+itself. It has not been seen since. It may have been transient, from before a request
+parsed everything it needs to be up to date. Start with a test: `f.c` and `f.mock` define
+`f()`, `f_tests.c` includes `f.mock`, delete a parameter of `f`. `safety-check-goal`
+starts from almost the same test.
+
+After: safety-check-goal
 
 ### (#134) Make Static `make-static`
 
@@ -926,7 +922,7 @@ Makes a function `static` when nothing outside its file refers to it, and remove
 declaration from the header. 11-planned-features → Make Static. It needs a full parse
 first, since a refactoring can miss references today, e.g. from a `.mock`.
 
-After: parse-all
+After: refactoring-misses-other-definition
 
 ### (#92) The refactoring dialog's help describes what the dialog offers `refactoring-help`
 
@@ -978,7 +974,7 @@ Incremental `cxfile.c` cleanup,
 hashtab → hashlist, split the editor module. Also "tags" in the elisp, the last of
 the old wording: two docstrings in `c-xref.el` say the search "inspects the tags".
 
-After: parse-all
+After: refactoring-misses-other-definition
 
 ### (#76) Extract the macro expansion module from `src/yylex.c` `macro-expansion-module`
 
@@ -1035,16 +1031,6 @@ decide first: relax the rule for fields only, or for typedefs and enumerators to
 with a test: one used and one unused field in a header. (WSL session a5892822, 2026-12-01)
 
 After: make-static
-
-### (#132) Completion inside Cgreen's `when(` offers the parameters of the mocked function `cgreen-when-completion`
-
-`expect(helper, when(count, ...))` is now a reference to `helper()`, so the server knows
-the function. `when()` must name a parameter of the mock, and by convention the mock and
-the real function have the same parameter names. Unify Parameter Names makes that
-convention hold. The same knowledge lets a parameter rename also edit `when()` and
-`mock()`. 11-planned-features → Names in stringized macro arguments.
-
-After: unify-parameter-names
 
 ## 6. Developer tooling
 
@@ -1451,6 +1437,33 @@ Planned row to its section, which needs anchors in `11-planned-features.adoc` an
 user manual or the README.
 
 After: customize-names
+
+## 9. Cgreen support
+
+### (#132) Completion inside Cgreen's `when(` offers the parameters of the mocked function `cgreen-when-completion`
+
+`expect(helper, when(count, ...))` is now a reference to `helper()`, so the server knows
+the function. `when()` must name a parameter of the mock, and by convention the mock and
+the real function have the same parameter names. Unify Parameter Names makes that
+convention hold. The same knowledge lets a parameter rename also edit `when()` and
+`mock()`. 11-planned-features → Names in stringized macro arguments.
+
+After: unify-parameter-names
+
+### (#148) Move Function adds a mock when a moved function becomes extern `move-adds-mock`
+
+Moving a `static` function to another module makes it extern. In a project with Cgreen
+mocks it then needs a mock in the target's `.mock`, and today the user writes it, e.g.
+`popSession()` (WSL, session `d25255b8`, 2026-11-23).
+
+After: cgreen-when-completion
+
+### (#149) Unused in Project ignores Cgreen test functions `unused-ignores-cgreen-tests`
+
+The runner calls a test function through `dlsym`, so nothing in the source uses it.
+11-planned-features → Unused Detection: Exclude Patterns.
+
+After: move-adds-mock
 
 ## Foundation
 
