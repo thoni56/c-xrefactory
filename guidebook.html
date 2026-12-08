@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.26">
-<meta name="author" content="v{VERSION} - Generated 2026-12-07">
+<meta name="author" content="v{VERSION} - Generated 2026-12-08">
 <title>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
 <style>
@@ -441,7 +441,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div id="header">
 <h1>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</h1>
 <div class="details">
-<span id="author" class="author">v{VERSION} - Generated 2026-12-07</span><br>
+<span id="author" class="author">v{VERSION} - Generated 2026-12-08</span><br>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -4285,6 +4285,11 @@ This was the last thing only the batch modes could do, i.e. <code>-create -error
 <p><strong>Changes on disk</strong> — a file changed on disk without a preload, e.g. by <code>git switch</code>,
 is seen on the next request by its content token (ADR-0036), a CU as well as a header.</p>
 </li>
+<li>
+<p><strong>Batch prime</strong> — <code>-parse-all</code> parses every compilation unit the scan found and has not
+parsed, without asking. The system tests and <code>utils/measure-corpus-parse</code> send it
+(<a href="/workspace/1/decisions/C-xrefactory#24">ADR-0024</a>).</p>
+</li>
 </ul>
 </div>
 </div>
@@ -4311,18 +4316,6 @@ is seen on the next request by its content token (ADR-0036), a CU as well as a h
  the collection caps stays truncated for as long as the session lives. A session reading
  the live table, with those caps gone, would show what is known now instead of what was
  known at the push.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Batch prime</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">An explicit request — <code>-parse-all</code> — that parses every compilation unit the scan
- found and has not parsed yet. Whatever wants a whole-project parse then asks for it:
- a user before a long session, a test fixture, a CI check. <code>test_ffmpeg</code> and
- <code>test_systemd</code> ask for it today by searching for a name nobody defines and answering
- the parse-all question with <code>-continue</code>, which is the shape of a missing request.
- CreateMode (<a href="/workspace/1/decisions/C-xrefactory#24">ADR-0024</a>) is then whatever
- remains once the request exists — a command that starts, gets the project, sends it
- and exits — a convenience for a shell rather than the primitive. That ADR&#8217;s own
- update of 2026-09-19 already narrows it this far.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Clean stale header emissions</p></td>
@@ -10583,10 +10576,9 @@ driver stops with an error.
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-A request that can ask whether to analyse many files can carry the answer, e.g.
-<code>-search=non_existant_to_force_parse_all &#8230;&#8203; -continue</code>. The server then never waits for
-one, whatever the size of the project. <code>-cancel</code> gives a fixed "no". <code>test_ffmpeg</code> and
-<code>utils/measure-corpus-parse</code> do this.
+A request that can ask whether to analyse many files, e.g. <code>-search=</code>, can carry the
+answer <code>-continue</code>. The server then never waits for one, whatever the size of the project.
+<code>-cancel</code> gives a fixed "no". To parse the whole project, send <code>-parse-all</code>. It never asks.
 </td>
 </tr>
 </table>
@@ -14563,7 +14555,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-07 12:34:16 UTC
+Last updated 2026-12-08 08:21:46 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>

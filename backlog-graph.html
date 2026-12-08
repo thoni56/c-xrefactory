@@ -19,7 +19,6 @@ flowchart BT
   classDef ready fill:#9fd4a8,stroke:#4f9a5d,color:#13261a
   classDef blocked fill:#f1c48b,stroke:#b9853f,color:#2b1d08
   classDef done fill:#c9d3cb,stroke:#8a958c,color:#1f2421
-  parse_all["§5 · 88 · `-parse-all`, a request that parses every compilation unit the scan found and has not parsed"]
   config_without_pass["§1 · 3c · A change of pass does not reload the config"]
   defines_at_parse_start["§1 · 3d · `-D` is applied when a parse starts"]
   side_effects_to_dispatcher["§1 · 3e · Opening the output file and initialising file processing move into the dispatcher"]
@@ -92,6 +91,7 @@ flowchart BT
   move_removes_extern["§5 · 102 · Move Function removes the extern from the source's header"]
   move_takes_types["§5 · 103 · Move Function takes a type that only moved code uses"]
   move_api_comment["§5 · 104 · Where an API comment goes when a function moves"]
+  refactoring_misses_other_definition["§5 · 147 · Investigate whether a refactoring misses a symbol with another definition in an included file"]
   make_static["§5 · 134 · Make Static"]
   refactoring_help["§5 · 92 · The refactoring dialog's help describes what the dialog offers"]
   browser_for_c["§5 · 82 · The browser's Symbol Pane says which symbol each line is"]
@@ -102,7 +102,6 @@ flowchart BT
   compile_commands["§5 · 30 · Read `-I` and `-D` from `compile_commands.json`"]
   unify_parameter_names["§5 · 131 · Unify Parameter Names"]
   unused_fields["§5 · 138 · Unused in Project finds a field of a struct defined in a header"]
-  cgreen_when_completion["§5 · 132 · Completion inside Cgreen's `when(` offers the parameters of the mocked function"]
   yydebug_to_log["§6 · 61 · The `-yydebug` parse trace goes to the log"]
   every_parse_all_passes["§7 · 115 · Every parse of a CU parses it once for each pass"]
   macro_per_definition["§7 · 136 · A macro is one symbol for each `#define`"]
@@ -134,6 +133,9 @@ flowchart BT
   announce["§8 · 52 · Announce"]
   windows_build["§8 · 53 · A Windows build"]
   refactoring_catalogue["§8 · 73 · Every known refactoring, with its status"]
+  cgreen_when_completion["§9 · 132 · Completion inside Cgreen's `when(` offers the parameters of the mocked function"]
+  move_adds_mock["§9 · 148 · Move Function adds a mock when a moved function becomes extern"]
+  unused_ignores_cgreen_tests["§9 · 149 · Unused in Project ignores Cgreen test functions"]
   entry_refresh["Entry refresh before every request (ADR-0020)"]
   adr_0029["ADR-0029: the project's identity is its root path"]
   adr_0030["ADR-0030: opening a project and asking about a file are separate"]
@@ -220,17 +222,17 @@ flowchart BT
   move_removes_forward_declaration -.-&gt; move_removes_extern
   move_removes_extern -.-&gt; move_takes_types
   move_takes_types -.-&gt; move_api_comment
-  parse_all -.-&gt; make_static
+  safety_check_goal -.-&gt; refactoring_misses_other_definition
+  refactoring_misses_other_definition -.-&gt; make_static
   retry_creating_request -.-&gt; refactoring_help
   refactoring_help -.-&gt; browser_for_c
   project_extent -.-&gt; local_config_fragments
-  parse_all -.-&gt; chapter_19_hygiene
+  refactoring_misses_other_definition -.-&gt; chapter_19_hygiene
   chapter_19_hygiene -.-&gt; macro_expansion_module
   macro_expansion_module -.-&gt; dump_reference_database
   local_config_fragments -.-&gt; compile_commands
   rename_keeps_alignment -.-&gt; unify_parameter_names
   make_static -.-&gt; unused_fields
-  unify_parameter_names -.-&gt; cgreen_when_completion
   dump_reference_database -.-&gt; yydebug_to_log
   index_based_sessions -.-&gt; every_parse_all_passes
   every_parse_all_passes -.-&gt; macro_per_definition
@@ -245,9 +247,11 @@ flowchart BT
   out_of_date -.-&gt; time_budget
   refactoring_catalogue -.-&gt; windows_build
   customize_names -.-&gt; refactoring_catalogue
+  unify_parameter_names -.-&gt; cgreen_when_completion
+  cgreen_when_completion -.-&gt; move_adds_mock
+  move_adds_mock -.-&gt; unused_ignores_cgreen_tests
   linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26 stroke:#333,stroke-width:2.5px
-  linkStyle 27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104 stroke:#aaa,stroke-width:1px
-  class parse_all ready
+  linkStyle 27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107 stroke:#aaa,stroke-width:1px
   class config_without_pass ready
   class defines_at_parse_start ready
   class side_effects_to_dispatcher ready
@@ -320,6 +324,7 @@ flowchart BT
   class move_removes_extern ready
   class move_takes_types ready
   class move_api_comment ready
+  class refactoring_misses_other_definition ready
   class make_static ready
   class refactoring_help ready
   class browser_for_c ready
@@ -330,7 +335,6 @@ flowchart BT
   class compile_commands ready
   class unify_parameter_names ready
   class unused_fields ready
-  class cgreen_when_completion ready
   class yydebug_to_log ready
   class every_parse_all_passes ready
   class macro_per_definition ready
@@ -362,6 +366,9 @@ flowchart BT
   class announce blocked
   class windows_build ready
   class refactoring_catalogue ready
+  class cgreen_when_completion ready
+  class move_adds_mock ready
+  class unused_ignores_cgreen_tests ready
   class entry_refresh done
   class adr_0029 done
   class adr_0030 done
