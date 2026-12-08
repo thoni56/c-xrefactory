@@ -44,6 +44,9 @@ convergence is **complete**; the mechanism lives in link:/workspace/1/documentat
   This was the last thing only the batch modes could do, i.e. `-create -errors`.
 * *Changes on disk* — a file changed on disk without a preload, e.g. by `git switch`,
   is seen on the next request by its content token (ADR-0036), a CU as well as a header.
+* *Batch prime* — `-parse-all` parses every compilation unit the scan found and has not
+  parsed, without asking. The system tests and `utils/measure-corpus-parse` send it
+  (link:/workspace/1/decisions/C-xrefactory#24[ADR-0024]).
 
 ==== Remaining
 
@@ -59,17 +62,6 @@ convergence is **complete**; the mechanism lives in link:/workspace/1/documentat
  the collection caps stays truncated for as long as the session lives. A session reading
  the live table, with those caps gone, would show what is known now instead of what was
  known at the push.
-
-|Batch prime
-|An explicit request — `-parse-all` — that parses every compilation unit the scan
- found and has not parsed yet. Whatever wants a whole-project parse then asks for it:
- a user before a long session, a test fixture, a CI check. `test_ffmpeg` and
- `test_systemd` ask for it today by searching for a name nobody defines and answering
- the parse-all question with `-continue`, which is the shape of a missing request.
- CreateMode (link:/workspace/1/decisions/C-xrefactory#24[ADR-0024]) is then whatever
- remains once the request exists — a command that starts, gets the project, sends it
- and exits — a convenience for a shell rather than the primitive. That ADR's own
- update of 2026-09-19 already narrows it this far.
 
 |Clean stale header emissions
 |Variant-B orphan fix — reparse by include structure gated on a per-CU fingerprint,
