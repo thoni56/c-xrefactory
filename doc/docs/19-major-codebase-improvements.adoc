@@ -650,6 +650,7 @@ The problems:
   The coverage of the development build distorts a profile.
   Find the part of the time that lexing takes, and the parts for preprocessing, parsing and references.
   If lexing takes 15%, a lexing cache saves 15% at most.
+  Done for git, see <<lexem-measured>>.
 . *One decoder.*
   For example `Lexem readLexem(LexemStream *)`, which returns the code, position, value, length and text.
   It goes next to the writers in `lexembuffer.c`, so that one file knows the layout.
@@ -665,6 +666,69 @@ The problems:
 
 Steps 2 and 3 are worth doing also if step 1 shows that the cache does not pay.
 They remove the kind of defect that the hang was.
+
+[[lexem-measured]]
+==== Measured, 2026-12-08
+
+On Thomas-MBP-M1, with `make prod` (`-O3`, no coverage) in a separate worktree.
+The machine was busy with Spotlight, so `stat` and `open` may be high.
+
+*Profile.* The macOS `sample` tool took 61,782 samples, 1 ms apart, of git's whole-tree parse at b51d08424.
+The rows overlap, e.g. the lexing in skipped sections is also in the first row.
+
+[cols="3,1"]
+|===
+|Where |Samples
+
+|Skipped `#ifdef` and `#ifndef` sections, `cppDeleteUntilEndElse()` from `processIfdefDirective()`
+|31%
+
+|Lexing, `buildLexemFromCharacters()`
+|26%
+
+|... of which in skipped sections
+|18%
+
+|... of which in code that is used
+|7.5%
+
+|`stat` and `fopen` of includes, from `processInclude2()`
+|16%
+
+|Adding references, `addToReferenceList()`, mostly `positionIsLessThan()`
+|11%
+
+|`log_log()` itself, while it logged nothing
+|9%
+
+|The parser, `c_yyparse()` own time
+|1.5%
+|===
+
+So a cache of lexems saves 26% at most.
+The `log_log()` row is gone since 40b2550ac. Its macros compare the level before the call.
+Two alternating pairs of runs on git went from 150 to 124 user seconds with it, a gain of 18%.
+
+*Counter.* A counter in `yylex.c` counted the includes, the includes of a file that the same CU already included,
+and the lexems that `cppDeleteUntilEndElse()` skipped.
+It put a skip in a "guard skip" when it began at an `#ifndef` of a defined macro, at the top level of a file that the CU included before.
+It lived only in the worktree, at 40b2550ac, and is not in the repo.
+
+[cols="1,2,2,2,2",options="header"]
+|===
+|Project |Includes |Again in the same CU |Lexems skipped |In guard skips
+
+|git |681,660 |489,085 (72%) |725.7 M |660.6 M (91%)
+|curl |246,918 |138,620 (56%) |237.4 M |177.0 M (75%)
+|sqlite |69,852 |36,546 (52%) |95.1 M |65.3 M (69%)
+|ffmpeg |1,078,493 |666,757 (62%) |1,040.7 M |774.4 M (74%)
+|===
+
+Most of the skipping is a header that a CU includes again, and that its include guard then skips.
+c-xref opens, lexes and skips it each time, since it knows `#pragma once` but not include guards.
+GCC and clang remember a guarded file and do not open it again while its macro is defined.
+To do the same can remove most of the 31% and much of the 16%, more than a cache of lexems.
+It also removes most of what a cache would save, since 18 of its 26 points are lexing in skipped sections.
 
 ==== Why This Cache Is Simple
 
