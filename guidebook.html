@@ -12161,7 +12161,8 @@ With <code>countLines</code>, <code>getExtraLexemInformationFor()</code> increme
 Profile the parse of git and ffmpeg from the selected C projects (Chapter 17), with an optimized build.
 The coverage of the development build distorts a profile.
 Find the part of the time that lexing takes, and the parts for preprocessing, parsing and references.
-If lexing takes 15%, a lexing cache saves 15% at most.</p>
+If lexing takes 15%, a lexing cache saves 15% at most.
+Done for git, see <a href="#lexem-measured">Measured, 2026-12-08</a>.</p>
 </li>
 <li>
 <p><strong>One decoder.</strong>
@@ -12189,7 +12190,132 @@ They remove the kind of defect that the hang was.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_why_this_cache_is_simple">19.8.3. Why This Cache Is Simple</h4>
+<h4 id="lexem-measured">19.8.3. Measured, 2026-12-08</h4>
+<div class="paragraph">
+<p>On Thomas-MBP-M1, with <code>make prod</code> (<code>-O3</code>, no coverage) in a separate worktree.
+The machine was busy with Spotlight, so <code>stat</code> and <code>open</code> may be high.</p>
+</div>
+<div class="paragraph">
+<p><strong>Profile.</strong> The macOS <code>sample</code> tool took 61,782 samples, 1 ms apart, of git&#8217;s whole-tree parse at b51d08424.
+The rows overlap, e.g. the lexing in skipped sections is also in the first row.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 75%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Where</th>
+<th class="tableblock halign-left valign-top">Samples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Skipped <code>#ifdef</code> and <code>#ifndef</code> sections, <code>cppDeleteUntilEndElse()</code> from <code>processIfdefDirective()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">31%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lexing, <code>buildLexemFromCharacters()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">26%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">&#8230;&#8203; of which in skipped sections</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">18%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">&#8230;&#8203; of which in code that is used</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">7.5%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>stat</code> and <code>fopen</code> of includes, from <code>processInclude2()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">16%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Adding references, <code>addToReferenceList()</code>, mostly <code>positionIsLessThan()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">11%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>log_log()</code> itself, while it logged nothing</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">9%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The parser, <code>c_yyparse()</code> own time</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.5%</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>So a cache of lexems saves 26% at most.
+The <code>log_log()</code> row is gone since 40b2550ac. Its macros compare the level before the call.
+Two alternating pairs of runs on git went from 150 to 124 user seconds with it, a gain of 18%.</p>
+</div>
+<div class="paragraph">
+<p><strong>Counter.</strong> A counter in <code>yylex.c</code> counted the includes, the includes of a file that the same CU already included,
+and the lexems that <code>cppDeleteUntilEndElse()</code> skipped.
+It put a skip in a "guard skip" when it began at an <code>#ifndef</code> of a defined macro, at the top level of a file that the CU included before.
+It lived only in the worktree, at 40b2550ac, and is not in the repo.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 11.1111%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2223%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Project</th>
+<th class="tableblock halign-left valign-top">Includes</th>
+<th class="tableblock halign-left valign-top">Again in the same CU</th>
+<th class="tableblock halign-left valign-top">Lexems skipped</th>
+<th class="tableblock halign-left valign-top">In guard skips</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">git</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">681,660</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">489,085 (72%)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">725.7 M</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">660.6 M (91%)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">curl</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">246,918</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">138,620 (56%)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">237.4 M</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">177.0 M (75%)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sqlite</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">69,852</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">36,546 (52%)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">95.1 M</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">65.3 M (69%)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ffmpeg</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,078,493</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">666,757 (62%)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,040.7 M</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">774.4 M (74%)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Most of the skipping is a header that a CU includes again, and that its include guard then skips.
+When measured, c-xref opened, lexed and skipped it each time, since it knew <code>#pragma once</code> but not include guards.
+GCC and clang remember a guarded file and do not open it again while its macro is defined.
+To do the same can remove most of the 31% and much of the 16%, more than a cache of lexems.
+Since b018e3d37, c-xref closes such a file right after the open, which removes the lexing and skipping.
+The open stays, since only the open follows the search for the file, <code>#include_next</code> included.
+It also removes most of what a cache would save, since 18 of its 26 points are lexing in skipped sections.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_why_this_cache_is_simple">19.8.4. Why This Cache Is Simple</h4>
 <div class="paragraph">
 <p>The lexems of a file do not depend on the state of the preprocessor.
 <code>yylex()</code> expands macros when it reads lexems, and it skips <code>#if</code> sections when it reads them.
@@ -12227,7 +12353,7 @@ When the state did not come back exactly, macros leaked from one file to the nex
 </div>
 </div>
 <div class="sect3">
-<h4 id="_notes_5">19.8.4. Notes</h4>
+<h4 id="_notes_5">19.8.5. Notes</h4>
 <div class="ulist">
 <ul>
 <li>
@@ -14725,7 +14851,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-08 14:08:14 UTC
+Last updated 2026-12-08 14:57:31 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>

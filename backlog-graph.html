@@ -53,6 +53,7 @@ flowchart BT
   newline_position["§3 · 71 · A `'\n'` lexem has the next line's number"]
   if_syntax_error_twice["§3 · 72 · A malformed `#if` is reported twice"]
   server_waits_after_client_error["§3 · 122 · A server waiting for a confirmation after the client failed"]
+  ifdef_undefined_macro_reference["§3 · 150 · An `#ifdef` of an undefined macro is no reference"]
   header_filtered_siblings["§4 · 16 · Header-filtered sibling parsing"]
   scan_angle_includes["§4 · 17 · Extend the lightweight scan to `#lt;...#gt;` includes"]
   lexing_cache["§4 · 18 · Lexing cache re-introduction"]
@@ -286,6 +287,7 @@ flowchart BT
   class newline_position ready
   class if_syntax_error_twice ready
   class server_waits_after_client_error ready
+  class ifdef_undefined_macro_reference ready
   class header_filtered_siblings ready
   class scan_angle_includes blocked
   class lexing_cache blocked
