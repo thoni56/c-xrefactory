@@ -706,58 +706,28 @@ static Symbol *findMacroSymbol(char *name) {
         return NULL;
 }
 
-/* Resolve an include path to a file number already in the file table.
- * Same resolution order as openInclude: includer's dir first, then include dirs.
- * Returns -1 if not found. */
-static int resolveIncludeFileNumber(char includeType, char *name) {
-    char normalizedName[MAX_FILE_NAME_SIZE];
-    char path[MAX_FILE_NAME_SIZE];
-
-    extractPathInto(currentFile.fileName, path);
-
-    if (includeType != '<') {
-        strcpy(normalizedName, normalizeFileName_static(name, path));
-        int fileNumber = getFileNumberFromFileName(normalizedName);
-        if (fileNumber != -1)
-            return fileNumber;
-    }
-
-    for (StringList *dir = parsingConfig.includeDirs; dir != NULL; dir = dir->next) {
-        char dirPath[MAX_FILE_NAME_SIZE];
-        strcpy(dirPath, normalizeFileName_static(dir->string, cwd));
-        int len = strlen(dirPath);
-        if (len > 0 && dirPath[len - 1] != FILE_PATH_SEPARATOR) {
-            dirPath[len] = FILE_PATH_SEPARATOR;
-            dirPath[len + 1] = '\0';
-        }
-        strcpy(normalizedName, normalizeFileName_static(name, dirPath));
-        int fileNumber = getFileNumberFromFileName(normalizedName);
-        if (fileNumber != -1)
-            return fileNumber;
-    }
-
-    return -1;
+/* #pragma once is per file, not per name: two headers can have the same name, and one
+ * header can be included with different names, e.g. "sub/x.h" and "x.h" */
+static void pragmaOnceMacroName(int fileNumber, char *name) {
+    sprintf(name, "PragmaOnce-%d", fileNumber);
 }
 
 static void processInclude2(Position includePosition, char includeType, char *includedName,
                             bool is_include_next) {
-    char tmpBuff[TMP_BUFF_SIZE];
-
-    sprintf(tmpBuff, "PragmaOnce-%s", includedName);
-    if (findMacroSymbol(tmpBuff) != NULL) {
-        /* File already included - skip content but still create the include
-         * reference so PUSH navigation works on this #include line. */
-        int fileNumber = resolveIncludeFileNumber(includeType, includedName);
-        if (fileNumber != -1)
-            addIncludeReferences(fileNumber, includePosition);
-        return;
-    }
-
     if (!openInclude(includeType, includedName, is_include_next)) {
         parsingMessageAt(includePosition, ERR_CANT_OPEN, includedName);
-    } else {
-        addIncludeReferences(currentFile.characterBuffer.fileNumber, includePosition);
+        return;
     }
+    int fileNumber = currentFile.characterBuffer.fileNumber;
+    /* The include reference also when the file is skipped, so PUSH works on this #include line */
+    addIncludeReferences(fileNumber, includePosition);
+
+    /* The check comes after the open, since only the open follows the search for the file,
+     * #include_next included. A wrapper header can #include_next a header of its own name. */
+    char macroName[TMP_BUFF_SIZE];
+    pragmaOnceMacroName(fileNumber, macroName);
+    if (findMacroSymbol(macroName) != NULL)
+        popInclude();
 }
 
 static void ungetLexem(char *lexemStart) {
@@ -1564,10 +1534,8 @@ static void processPragmaDirective(void) {
     if (lexem == IDENTIFIER && strcmp(currentInput.read, "once")==0) {
         getExtraLexemInformationFor(lexem, &currentInput.read, NULL, NULL, &position, NULL, NULL,
                                     true);
-        char *fileName = simpleFileName(getFileItemWithFileNumber(position.file)->name);
-
         char tmpBuff[TMP_BUFF_SIZE];
-        sprintf(tmpBuff, "PragmaOnce-%s", fileName);
+        pragmaOnceMacroName(position.file, tmpBuff);
         char *mname = ppmAllocc(strlen(tmpBuff)+1, sizeof(char));
         strcpy(mname, tmpBuff);
 

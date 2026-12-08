@@ -277,43 +277,57 @@ static void given_an_include_file() {
     currentInput.write = currentInput.begin + strlen(lexem_stream);
 }
 
-static void which_has_already_been_included() {
-    /* Simulate that the file was already included and has #pragma once:
-     * add PragmaOnce-<filename> macro to symbol table */
-    char *mname = ppmAllocc(strlen("PragmaOnce-already_included.h") + 1, sizeof(char));
-    strcpy(mname, "PragmaOnce-already_included.h");
+static int and_is_already_in_the_filetable(void) {
+    /* The file is already in the file table (was included earlier) */
+    always_expect(normalizeFileName_static, will_return("some/path/already_included.h"));
+    return addFileNameToFileTable("already_included.h");
+}
+
+static void which_has_pragma_once(int fileNumber) {
+    /* Simulate that the file was already read and had #pragma once: the mark is per
+     * file number, since two files can have the same name */
+    char name[100];
+    sprintf(name, "PragmaOnce-%d", fileNumber);
+    char *mname = ppmAllocc(strlen(name) + 1, sizeof(char));
+    strcpy(mname, name);
     Symbol *pragmaSymbol = ppmAlloc(sizeof(Symbol));
     *pragmaSymbol = makeMacroSymbol(mname, NO_POSITION);
     addToSymbolTable(pragmaSymbol);
 }
 
-static void and_is_already_in_the_filetable() {
-    /* The file is already in the file table (was included earlier) */
-    always_expect(normalizeFileName_static, will_return("some/path/already_included.h"));
-    addFileNameToFileTable("already_included.h");
-}
+static FILE already_included_file;
 
-static void when_encountered_again_still_creates_reference() {
+static void when_encountered_again_still_creates_reference(void) {
     /* Set up current file for path resolution */
     currentFile.fileName = "some/path/main.c";
     always_expect(extractPathInto, will_set_contents_of_parameter(dest, "some/path/", 11));
 
-    /* The key assertion: include references must still be created
-     * even though #pragma once causes the file content to be skipped */
+    /* The file is opened, since only the open follows the search for it... */
+    expect(findOrCreateAndLoadEditorBufferForFile, will_return(NULL));
+    expect(openFile, when(fileName, is_equal_to_string("some/path/already_included.h")),
+           will_return(&already_included_file));
+
+    /* ... the include references must still be created
+     * even though #pragma once causes the file content to be skipped... */
     expect(handleFoundSymbolReference, when(symbol_name, is_equal_to_string(LINK_NAME_INCLUDE_REFS)),
            times(2));
+
+    /* ... and the file is closed again without being read */
+    expect(closeCharacterBuffer);
 }
 
 Ensure(Yylex, creates_include_reference_even_when_pragma_once_skips_file) {
     Position position = (Position){1, 2, 3};
 
     given_an_include_file();
-    which_has_already_been_included();
-    and_is_already_in_the_filetable();
+    int fileNumber = and_is_already_in_the_filetable();
+    which_has_pragma_once(fileNumber);
 
     when_encountered_again_still_creates_reference();
 
     processIncludeDirective(position, false);
+
+    assert_that(includeStack.pointer, is_equal_to(0));
 }
 
 extern void swapPositions(Position *inOutPosition1, Position *inOutPosition2);
