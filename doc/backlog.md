@@ -515,6 +515,12 @@ out of `requiresProcessingInputFile()` the server stops on `log_fatal` in
 
 After: if-syntax-error-twice
 
+### (#150) An `#ifdef` of an undefined macro is no reference `ifdef-undefined-macro-reference`
+
+Rename Macro and Next miss an `#ifdef`, `#ifndef`, `defined()` or `#undef` that reads the
+macro while it is undefined. An include guard's `#ifndef` is the common case.
+`tests/test_rename_macro_in_ifdef_where_undefined/.suspended`.
+
 ## 4. Performance, in strict dependency order
 
 Roadmap → Optimization has the baseline: a cold-start PUSH on ffmpeg, measured in March

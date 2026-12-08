@@ -1,0 +1,30 @@
+Bug: Rename Macro does not reach an #ifdef that reads the macro while it is undefined
+
+source.c has `#ifdef FEATURE` on line 1 and `#define FEATURE` on line 5. Rename from
+the #define renames line 5 only, so the #ifdef keeps the old name.
+
+Cause: processIfdefDirective() and handleDefinedOp() (src/yylex.c) add a "used"
+reference only when findMacroSymbol() finds the macro defined. An undefined name has no
+symbol, and a macro after #undef has one with mbody == NULL, which also counts as not
+found. processUndefineDirective() does the same for #undef of an unknown name. It has
+been like this since the import from SourceForge (3b932e0ef).
+
+An include guard is the common case. Its #ifndef reads the macro before the #define, so
+it gets a reference only when a CU includes the header a second time. Measured on
+Thomas-MBP-M1 with a one-header project (cxref_reader -v): included once, FOO_H has only
+its #define; included twice in one CU, also the #ifndef; two CUs that include it once
+each, only the #define. Renaming a guard then gives #ifndef OLD / #define NEW, and the
+guard no longer guards.
+
+Likely fix: when the name is not a defined macro, add the reference by name anyway, with
+makeMacroSymbol(name, position), as processUndefineDirective() does for a new symbol.
+
+Decide first: system headers test many names that are never defined (__cplusplus,
+_WIN32, feature macros). A reference for each would grow the snapshot. Perhaps only for
+files in the project.
+
+The expected output was written by hand from test_rename_macro: a precheck at each
+occurrence, then a replacement at each, in offset order. FEATURE and RENAMED have the
+same length, so no offset shifts. Check it against the first passing run.
+
+Backlog: ifdef-undefined-macro-reference.
