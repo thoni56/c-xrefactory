@@ -524,8 +524,16 @@ An include guard's `#ifndef` gets its reference since b018e3d37.
 
 ## 4. Performance, in strict dependency order
 
-Roadmap → Optimization has the baseline: a cold-start PUSH on ffmpeg, measured in March
-2026 and not since.
+Roadmap → Optimization has the measurements: the cold-start PUSH and the whole-tree parse
+of ffmpeg, the parse of each selected C project, and a profile of ffmpeg's parse
+(2026-12-08).
+
+### (#151) The reference table costs in proportion to its size `reference-table-cost`
+
+A whole-tree parse of ffmpeg spends 78% of its time in `removeReferencesInFile()` and
+`addToReferenceList()`, and both grow with the table. 10-roadmap → Optimization → Measured,
+2026-12-08, and the row "Reference table: removal and lookup". Start with the count of
+references per file, which skips almost every removal walk in a first parse.
 
 ### (#16) Header-filtered sibling parsing `header-filtered-siblings`
 

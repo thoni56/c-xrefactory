@@ -327,6 +327,48 @@ the suite as `make -j` with no limit, so its total is build plus the longest tes
 everything else overlapped — an upper bound, not a measurement. Getting a series out of
 CI would mean printing elapsed time per test in `tests/Makefile`.
 
+==== Measured, 2026-12-08
+
+A whole-tree parse of ffmpeg in `tests/test_ffmpeg`, 2615 compilation units, on thoni64
+(WSL), session `1b9c4a62`. Both builds `-O2` without coverage, from no snapshot, two
+alternating runs each.
+
+[cols="3,>1,>1",options="header"]
+|===
+|c-xref at |Wall s |User s
+|`fc1a45db5`, before the two changes below |677 |661
+|`b018e3d37`, with `log_log()` (`40b2550ac`) and the include guard |612 |596
+|===
+
+That is 10% less. git on the Mac gained 18% from `log_log()` alone
+(link:/workspace/1/documentation/C-xrefactory#lexem-measured[Major Codebase Improvements]).
+A `perf` profile shows why. The two changes removed what they aimed at, but on ffmpeg that
+was a small part of the time.
+
+[cols="3,1,1",options="header"]
+|===
+|Where |Before |After
+|`removeReferencesInFile()` |46% |53%
+|`addToReferenceList()` |24% |25%
+|`referenceableItemTableIsMember()` |4.1% |4.3%
+|`log_log()` |3.1% |-
+|Lexing, `getChar()`, `buildLexemFromCharacters()` and `putIdentifierLexem()` |4.0% |2.1%
+|===
+
+A counter in a worktree, at `b018e3d37` and not in the repo, shows that both reference
+functions cost in proportion to the table:
+
+* `buildKnowledgeOfCU()` calls `removeReferencesForFile()` before each parse. It visits every
+  reference in the table. That was 386k references for the 300th CU and 2.3M for the last,
+  3.23G in all. It removed 77k, and nothing in 2551 of the 2615 calls.
+* `addToReferenceList()` inserts in a sorted list. 75.8M adds walked 7.2G list elements, 95
+  per add, from about 45 early in the parse to about 170 late. The table ends with about
+  2.3M references, so at least 97% of the adds found the reference already there. These are
+  the references in a header, which each CU that includes it adds again.
+
+So a whole-tree parse is quadratic in the size of the project. git has 592 `.c` files, which
+is probably why these functions were a smaller part of its profile. Not checked.
+
 [cols="1,3"]
 |===
 |Optimization |Description
@@ -342,6 +384,9 @@ CI would mean printing elapsed time per test in `tests/Makefile`.
 
 |**Parallel parsing**
 |Even with header-filtered sibling parsing, core API headers in large projects can fan out to hundreds of CUs (e.g. `avcodec.h` in ffmpeg is directly included by 614 CUs, `internal.h` by 1171). Parallel parsing of independent CUs could reduce wall-clock time roughly linearly with core count. The main challenges are: the global mutable state throughout the parser and symbol table (would require per-thread working sets with merge), CX memory allocation (currently a single arena), and the file table (shared, needs synchronization or partitioning). This is a significant engineering effort but may be the only way to achieve acceptable latency for navigation targets in widely-included headers.
+
+|**Reference table: removal and lookup**
+|`removeReferencesForFile()` and `addToReferenceList()` both cost in proportion to the table, so a whole-tree parse is quadratic (Measured, 2026-12-08). A count of references per file lets `removeReferencesForFile()` return at once when the count is 0. That skips almost every walk in a first parse. A list of references per file in each item makes a removal unlink one list, and an add walk only that file's references. An add is almost always a lookup of a reference that is already there, so a hash of references by position is also an option.
 |===
 
 === Known Limitations
