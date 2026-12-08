@@ -7,6 +7,9 @@ typedef enum {
 } LogLevel;
 
 
+/* log_log() below decides what a test sees, so every call reaches it */
+int log_lowest_level = LOG_DEBUG;
+
 void log_set_level(int level) {
 }
 

@@ -117,13 +117,27 @@ void log_set_lock(log_LockFn fn, void *udata) {
 }
 
 
+/* The console logs everything until it is told otherwise, as L starts */
+int log_lowest_level = LOG_DEBUG;
+
+static void update_lowest_level(void) {
+  int lowest = L.quiet ? LOG_FATAL + 1 : (int)L.level;
+  for (int i = 0; i < MAX_CALLBACKS && L.callbacks[i].fn; i++)
+    if (L.callbacks[i].level < lowest)
+      lowest = L.callbacks[i].level;
+  log_lowest_level = lowest;
+}
+
+
 void log_set_level(int level) {
   L.level = level;
+  update_lowest_level();
 }
 
 
 void log_set_quiet(bool enable) {
   L.quiet = enable;
+  update_lowest_level();
 }
 
 
@@ -131,6 +145,7 @@ int log_add_callback(log_LogFn fn, void *udata, int level) {
   for (int i = 0; i < MAX_CALLBACKS; i++) {
     if (!L.callbacks[i].fn) {
       L.callbacks[i] = (Callback) { fn, udata, level };
+      update_lowest_level();
       return 0;
     }
   }
