@@ -552,8 +552,8 @@ Waits for: header-filtered-siblings
 
 ### (#18) Lexing cache re-introduction `lexing-cache`
 
-Present in the original codebase, lost in
-restructuring.
+Cache each file's lexems, not the parser's state. Profile first, then one decoder and
+whole files lexed. 19-major-codebase-improvements → One Lexem Interface, and Whole Files Lexed.
 
 Waits for: scan-angle-includes
 

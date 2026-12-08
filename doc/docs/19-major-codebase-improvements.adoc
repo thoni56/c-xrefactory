@@ -599,3 +599,107 @@ Decide what the step is for and make it say so:
 
 The protocol generation (`c-xrefprotocol.el` from `protocol.th`) is already a
 proper rule with prerequisites and should stay as it is.
+
+=== One Lexem Interface, and Whole Files Lexed
+
+==== Problem Statement
+
+The lexer writes lexems into a buffer, and `yylex()` reads them back.
+The writing side has an interface in `lexembuffer.h`. The reading side never got one.
+A lexem is a 2-byte code, followed by data that depends on its kind:
+a string, a compacted position, 4-byte integers, or text.
+
+The current pieces:
+
+* `buildLexemFromCharacters()` (`lexer.c`) reads characters 1 KB at a time.
+  It writes lexems into the file's `LexemBuffer`, a window of `LEXEM_BUFFER_SIZE` bytes in `FileDescriptor`.
+  Before each fill, `shiftAnyRemainingLexems()` moves the unread lexems to the start of the window.
+* `yylex()` reads from `currentInput`, a `LexemStream`.
+  For a file, that stream is a copy of the window's pointers.
+  `refillCurrentInputIfExhausted()` copies `read` back into the window, lexes more, and copies the pointers out again.
+* A macro expansion gets its own `LexemStream`, complete when it is made, in `macroBodyMemory`.
+  A growing expansion buffer is a `LexemBufferDescriptor`.
+
+The problems:
+
+. *Four places know the layout of a lexem.*
+  The writers are the `put...()` functions in `lexembuffer.c`.
+  `getExtraLexemInformationFor()` in `yylex.c` decodes a lexem with seven out-parameters.
+  `skipExtraLexemInformationFor()` in `lexemstream.c` decodes the same layout again.
+  The `collate_...()` functions in `yylex.c` write lexems by hand.
+  A change to the format must change all four.
+. *Two interfaces, and the readers use one of them only.*
+  `getLexemCode(LexemBuffer *)` and `getLexemPosition(LexemBuffer *)` are used only inside `lexembuffer.c`.
+  The readers use the `char **` functions, e.g. `getLexemCodeAndAdvance()`.
+  `yylex.c` uses `currentInput.read`, `.write` and `.begin` directly 78 times.
+. *Three structs for one idea.*
+  `LexemBuffer`, `LexemStream` and `LexemBufferDescriptor` each hold a buffer and pointers into it.
+  The code copies the pointers between the first two around every refill.
+. *The window is fragile.*
+  The shift, the refill and the arithmetic of the remaining bytes are where the `-O3` hang was (35bf9e199).
+  `ungetLexem()` also needs the previous lexem to be still in the window after a refill.
+. *The decoder has side effects.*
+  With `countLines`, `getExtraLexemInformationFor()` increments `currentFile.lineNumber` and traces newlines.
+. *The buffer holds the writer's state.*
+  `backpatchPointer` is a field of `LexemBuffer`.
+
+==== Proposed Change
+
+. *Measure first.*
+  Profile the parse of git and ffmpeg from the selected C projects (Chapter 17), with an optimized build.
+  The coverage of the development build distorts a profile.
+  Find the part of the time that lexing takes, and the parts for preprocessing, parsing and references.
+  If lexing takes 15%, a lexing cache saves 15% at most.
+. *One decoder.*
+  For example `Lexem readLexem(LexemStream *)`, which returns the code, position, value, length and text.
+  It goes next to the writers in `lexembuffer.c`, so that one file knows the layout.
+  The caller counts the lines.
+  This is a refactoring only. It removes problems 1, 2 and 5.
+. *Lex whole files.*
+  The lexer writes all lexems of a file into memory that grows, and then does not change.
+  A file stream is then like a macro stream.
+  The window, the shift, the copying and the file branch of the refill go away.
+  This removes problems 3 and 4.
+. *Cache the lexems* (backlog `lexing-cache`).
+  Keep the array of each file, with its file number and modification time as the key.
+
+Steps 2 and 3 are worth doing also if step 1 shows that the cache does not pay.
+They remove the kind of defect that the hang was.
+
+==== Why This Cache Is Simple
+
+The lexems of a file do not depend on the state of the preprocessor.
+`yylex()` expands macros when it reads lexems, and it skips `#if` sections when it reads them.
+So the lexems are a function of the file's content only.
+The positions in them hold the file number, which does not change during the life of a server.
+
+The known exceptions:
+
+* An editor buffer. Its key must be its content or its version, not the modification time.
+* The completion lexem `IDENT_TO_COMPLETE`, at the cursor.
+
+Before step 4, check that `lexer.c` has no other state that changes the lexems.
+
+The cache that ADR-0012 removed was a different kind.
+It copied the lexems of the file it parsed.
+After each top-level definition, it saved a snapshot of the parser's state: the memory indexes, the current block, the `#if` stack and the counters.
+When it parsed the same file again, it compared the new lexems with the copy, byte for byte.
+At the last snapshot where the lexems matched and no included file had changed, it restored the snapshot and continued from there.
+So it skipped lexing, preprocessing and parsing of the start of the file.
+To restore a snapshot, all state must come back exactly, and this is where it was complex.
+When the state did not come back exactly, macros leaked from one file to the next.
+
+A cache of lexems holds no parser state, so it does not restore anything.
+
+==== Notes
+
+* ADR-0012 says that the old cache lexed common headers once and used them again for later files.
+  The code before 1d9320052 does not show this.
+  `cachedInputPass()` compared lexems with the copy of the same file, and the positions in those lexems hold the file number.
+  At 1d9320052, the only call was in `xref.c`, followed by `deactivateCaching()`.
+  So the 6× slowdown that ADR-0012 measured is not an estimate of what a cache of lexems gains.
+  Step 1 gives that number.
+* Memory needs a number too.
+  An array of lexems is probably several times the size of its source.
+  To keep git's OpenSSL headers for its 592 CUs is cheap. To keep all of ffmpeg's headers may not be.
+* A request that builds many siblings is the case where the cache helps, since the siblings share headers.
