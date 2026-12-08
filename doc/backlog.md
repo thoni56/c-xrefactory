@@ -627,6 +627,15 @@ When the region declares two or more locals used after it, the call site passes 
 address but no longer declares them. GitHub issue #79.
 Test: `tests/test_extract_locals_declared_in_region_used_after` (suspended).
 
+To declare them at the call site is not enough when the region takes the address of one
+of them. The function then copies the local out by value, and a pointer to it, or to
+another local of the region, points into the function's stack frame after the call. Seen
+when a test helper was extracted from `referenceableitemtable_tests.c` (WSL, session
+`1b9c4a62`, 2026-12-08): `will_return(&first.next)` and `first.next = &second`, with
+`first` and `item` copied out. Declare such a local before the call and pass it instead, as
+#86 does for an array, or refuse. A new test needs a `&local.field` stored in another local
+of the region.
+
 After: extract-typing-ladder
 
 ### (#118) Inline Output Parameter `inline-output-parameter`
