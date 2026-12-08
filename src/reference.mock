@@ -19,24 +19,6 @@ Reference makeReference(Position position, Usage usage, Reference *next) {
     return reference;
 }
 
-void fillReferenceItem(ReferenceableItem *referencesItem, char *name, int includedFileNumber, Type symType,
-                       Storage storage, Visibility visibility) {
-    referencesItem->linkName = name;
-    referencesItem->includeFileNumber = includedFileNumber;
-    referencesItem->references = NULL;
-    referencesItem->next = NULL;
-    referencesItem->type = symType;
-    referencesItem->storage = storage;
-    referencesItem->visibility = visibility;
-}
-
-ReferenceableItem makeReferenceableItem(char *name, Type type, Storage storage, Visibility visibility,
-                                        int includedFileNumber) {
-    ReferenceableItem item;
-    fillReferenceItem(&item, name, includedFileNumber, type, storage, visibility);
-    return item;
-}
-
 Reference *duplicateReferenceInCxMemory(Reference *r) {
     return (Reference *) mock(r);
 }
