@@ -20,6 +20,7 @@ ReferenceableItem makeReferenceableItem(char *name, Type type, Storage storage,
     item.includeFileNumber = includeFile;
 
     item.references = NULL;
+    item.placeOfLastAdd = NULL;
     item.next = NULL;
 
     return item;

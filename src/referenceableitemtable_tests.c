@@ -49,6 +49,59 @@ Ensure(ReferenceableItemTable, adds_a_reference_to_the_list_of_an_item) {
     addReferenceToItem(&item, position, UsageUsed);
 }
 
+/* An item with references at line 1 and at the given line in file 42, whose last add was
+ * the one at the given line. Each test runs in its own process, so file scope is safe. */
+static Reference itsFirst, itsSecond;
+static ReferenceableItem anItem;
+
+static void itemWithAnAddAtLine(int line) {
+    itsSecond = (Reference){.position = {.file = 42, .line = line, .col = 1}, .usage = UsageUsed};
+    itsFirst = (Reference){.position = {.file = 42, .line = 1, .col = 1}, .usage = UsageUsed,
+                           .next = &itsSecond};
+    anItem = (ReferenceableItem){.linkName = "alpha", .type = TypeDefault, .references = &itsFirst};
+    addToReferenceableItemTable(&anItem);
+
+    expect(addToReferenceList, when(list, is_equal_to(&anItem.references)), will_return(&itsFirst.next));
+    addReferenceToItem(&anItem, itsSecond.position, UsageUsed);
+}
+
+/* An item's references are sorted by position, and a CU mostly adds them in order, so an
+ * add starts where the previous add in the item ended, not at the head */
+Ensure(ReferenceableItemTable, starts_an_add_at_the_place_of_the_previous_add) {
+    itemWithAnAddAtLine(10);
+
+    expect(addToReferenceList, when(list, is_equal_to(&itsFirst.next)));
+    addReferenceToItem(&anItem, (Position){.file = 42, .line = 20, .col = 1}, UsageUsed);
+}
+
+/* The references before the place of the last add are all before its position, so an add
+ * before that position has to start at the head */
+Ensure(ReferenceableItemTable, starts_an_add_before_the_previous_one_at_the_head) {
+    itemWithAnAddAtLine(10);
+
+    expect(addToReferenceList, when(list, is_equal_to(&anItem.references)));
+    addReferenceToItem(&anItem, (Position){.file = 42, .line = 7, .col = 1}, UsageUsed);
+}
+
+/* A removal can unlink the reference that holds the place of the last add */
+Ensure(ReferenceableItemTable, starts_an_add_after_a_removal_at_the_head) {
+    itemWithAnAddAtLine(10);
+
+    removeReferencesForFile(42);
+
+    expect(addToReferenceList, when(list, is_equal_to(&anItem.references)));
+    addReferenceToItem(&anItem, (Position){.file = 42, .line = 20, .col = 1}, UsageUsed);
+}
+
+Ensure(ReferenceableItemTable, starts_an_add_after_removing_every_reference_at_the_head) {
+    itemWithAnAddAtLine(10);
+
+    removeAllReferencesExceptIncludes();
+
+    expect(addToReferenceList, when(list, is_equal_to(&anItem.references)));
+    addReferenceToItem(&anItem, (Position){.file = 42, .line = 20, .col = 1}, UsageUsed);
+}
+
 Ensure(ReferenceableItemTable, removes_references_from_chained_items) {
     int SOME_FILE = 42;
 

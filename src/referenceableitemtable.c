@@ -8,6 +8,7 @@
 #include "referenceableitemtable.h"
 
 #include "memory.h"               /* For XX_ALLOCC */
+#include "position.h"
 #include "reference.h"
 #include "log.h"
 
@@ -78,12 +79,23 @@ void mapOverReferenceableItemTableWithPointer(void (*fun)(ReferenceableItem *, v
     referenceableItemTableMapWithPointer(&referenceableItemTable, fun, pointer);
 }
 
+/* Every reference before the place of the last add is before its position, so an add at
+ * or after that position can start there */
+static Reference **startOfAdd(ReferenceableItem *item, Position position) {
+    Reference **place = item->placeOfLastAdd;
+    if (place != NULL && *place != NULL && !positionIsLessThan(position, (*place)->position))
+        return place;
+    return &item->references;
+}
+
 Reference **addReferenceToItem(ReferenceableItem *item, Position position, Usage usage) {
     fileMayHaveReferences[position.file] = true;
-    return addToReferenceList(&item->references, position, usage);
+    item->placeOfLastAdd = addToReferenceList(startOfAdd(item, position), position, usage);
+    return item->placeOfLastAdd;
 }
 
 static void removeReferencesInFile(ReferenceableItem *item, int fileNumber) {
+    item->placeOfLastAdd = NULL;
     Reference **refP = &(item->references);
     while (*refP != NULL) {
         if ((*refP)->position.file == fileNumber) {
@@ -120,6 +132,8 @@ void removeAllReferencesExceptIncludes(void) {
 
     for (int i = 0; i < referenceableItemTable.size; i++)
         for (ReferenceableItem *item = referenceableItemTable.tab[i]; item != NULL; item = item->next)
-            if (item->type != TypeCppInclude)
+            if (item->type != TypeCppInclude) {
                 item->references = NULL;
+                item->placeOfLastAdd = NULL;
+            }
 }

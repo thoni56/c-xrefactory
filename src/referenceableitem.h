@@ -17,6 +17,7 @@ typedef struct referenceableItem {
     Storage                   storage : STORAGES_BITS;
     Visibility                visibility : 2;     /* local/global */
     struct reference         *references;
+    struct reference        **placeOfLastAdd; /* Where the next add starts, owned by the table */
     struct referenceableItem *next; /* TODO: Link only for hashtab */
 } ReferenceableItem;
 
