@@ -64,3 +64,8 @@ void removeReferencesForFileExceptIncludes(int fileNumber) {
 void removeAllReferencesExceptIncludes(void) {
     mock();
 }
+
+Reference **addReferenceToItem(ReferenceableItem *item, Position position_arg, Usage usage) {
+    Position *position = &position_arg;
+    return (Reference **)mock(item, position, usage);
+}

@@ -625,7 +625,7 @@ static void scanFunction_ReferenceForSnapshotLoad(int size,
     int col = lastIncomingData.data[CXFI_COLUMN_INDEX];
 
     Position pos = makePosition(file, line, col);
-    addToReferenceList(&lastIncomingData.referenceableItem->references, pos, usage);
+    addReferenceToItem(lastIncomingData.referenceableItem, pos, usage);
 }
 
 static int scanInteger(CharacterBuffer *cb, int *_ch) {

@@ -9,6 +9,7 @@
 #include "cxref.mock"
 #include "commons.mock"
 #include "stackmemory.mock"
+#include "reference.mock"
 
 
 Describe(ReferenceableItemTable);
@@ -39,6 +40,15 @@ Ensure(ReferenceableItemTable, can_retrieve_item_using_index) {
     assert_that(item->linkName, is_equal_to_string(r.linkName));
 }
 
+Ensure(ReferenceableItemTable, adds_a_reference_to_the_list_of_an_item) {
+    ReferenceableItem item = {.linkName = "alpha"};
+    Position position = {.file = 42, .line = 10, .col = 1};
+
+    expect(addToReferenceList, when(list, is_equal_to(&item.references)));
+
+    addReferenceToItem(&item, position, UsageUsed);
+}
+
 Ensure(ReferenceableItemTable, removes_references_from_chained_items) {
     int SOME_FILE = 42;
 
@@ -46,17 +56,35 @@ Ensure(ReferenceableItemTable, removes_references_from_chained_items) {
     initReferenceableItemTable(1);
 
     Reference ref1 = {.position = {.file = SOME_FILE, .line = 10, .col = 1}, .usage = UsageDefined};
-    ReferenceableItem sym1 = {.linkName = "alpha", .references = &ref1};
+    Reference *pointerToRef1 = &ref1;
+    ReferenceableItem sym1 = {.linkName = "alpha"};
     addToReferenceableItemTable(&sym1);
+    expect(addToReferenceList, will_set_contents_of_parameter(list, &pointerToRef1, sizeof(Reference *)));
+    addReferenceToItem(&sym1, ref1.position, ref1.usage);
 
     Reference ref2 = {.position = {.file = SOME_FILE, .line = 20, .col = 1}, .usage = UsageDefined};
-    ReferenceableItem sym2 = {.linkName = "beta", .references = &ref2};
+    Reference *pointerToRef2 = &ref2;
+    ReferenceableItem sym2 = {.linkName = "beta"};
     addToReferenceableItemTable(&sym2);
+    expect(addToReferenceList, will_set_contents_of_parameter(list, &pointerToRef2, sizeof(Reference *)));
+    addReferenceToItem(&sym2, ref2.position, ref2.usage);
 
     removeReferencesForFile(SOME_FILE);
 
     assert_that(sym1.references, is_null);
     assert_that(sym2.references, is_null);
+}
+
+/* The removal walks the whole table, so a file that was never given a
+ * reference is not walked for. This reference is linked in directly. */
+Ensure(ReferenceableItemTable, does_not_walk_the_table_for_a_file_never_given_a_reference) {
+    Reference reference = {.position = {.file = 42, .line = 10, .col = 1}, .usage = UsageDefined};
+    ReferenceableItem item = {.linkName = "alpha", .references = &reference};
+    addToReferenceableItemTable(&item);
+
+    removeReferencesForFile(42);
+
+    assert_that(item.references, is_equal_to(&reference));
 }
 
 /* A file's include references are edges of the include graph, which only the

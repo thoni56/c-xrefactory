@@ -321,7 +321,7 @@ Reference *handleFoundSymbolReference(Symbol *symbol, Position position, Usage u
         foundMember = r;
     }
 
-    place = addToReferenceList(&foundMember->references, position, usage);
+    place = addReferenceToItem(foundMember, position, usage);
 
     if (positionsAreEqual(parsingConfig.positionOfSelectedReference, position)
         && isVisibleUsage(usage)

@@ -25,6 +25,7 @@ extern int getNextExistingReferenceableItem(int index);
 extern bool isMemberInReferenceableItemTable(ReferenceableItem *item, int *indexP, ReferenceableItem **originP);
 extern void mapOverReferenceableItemTable(void (*fun)(ReferenceableItem *));
 extern void mapOverReferenceableItemTableWithPointer(void (*fun)(ReferenceableItem *, void *), void *pointer);
+extern Reference **addReferenceToItem(ReferenceableItem *item, Position position, Usage usage);
 extern void removeReferencesForFile(int fileNumber);
 extern void removeReferencesForFileExceptIncludes(int fileNumber);
 extern void removeAllReferencesExceptIncludes(void);

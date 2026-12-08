@@ -1,5 +1,6 @@
 #include <string.h>
 
+#include "constants.h"
 #include "head.h"
 #include "referenceableitem.h"
 
@@ -7,10 +8,15 @@
 #include "referenceableitemtable.h"
 
 #include "memory.h"               /* For XX_ALLOCC */
+#include "reference.h"
 #include "log.h"
 
 
 static ReferenceableItemTable referenceableItemTable;
+
+/* A file may have references only once one was added to it. The removal walks the
+ * whole table, so it skips a file that has none, e.g. a CU in its first parse. */
+static bool fileMayHaveReferences[MAX_FILES];
 
 static bool equalReferenceableItems(ReferenceableItem *e1, ReferenceableItem *e2) {
     return e1->type==e2->type
@@ -31,6 +37,7 @@ void initReferenceableItemTable(int size) {
     // We want this in cx_memory, so can't use refTabInit() b.c it allocates in StackMemory
     referenceableItemTable.tab = cxAlloc(size*sizeof(ReferenceableItem *));
     referenceableItemTableNoAllocInit(&referenceableItemTable, size);
+    memset(fileMayHaveReferences, 0, sizeof(fileMayHaveReferences));
 }
 
 ReferenceableItem *getReferenceableItem(int index) {
@@ -71,6 +78,11 @@ void mapOverReferenceableItemTableWithPointer(void (*fun)(ReferenceableItem *, v
     referenceableItemTableMapWithPointer(&referenceableItemTable, fun, pointer);
 }
 
+Reference **addReferenceToItem(ReferenceableItem *item, Position position, Usage usage) {
+    fileMayHaveReferences[position.file] = true;
+    return addToReferenceList(&item->references, position, usage);
+}
+
 static void removeReferencesInFile(ReferenceableItem *item, int fileNumber) {
     Reference **refP = &(item->references);
     while (*refP != NULL) {
@@ -85,6 +97,8 @@ static void removeReferencesInFile(ReferenceableItem *item, int fileNumber) {
 }
 
 void removeReferencesForFile(int fileNumber) {
+    if (!fileMayHaveReferences[fileNumber])
+        return;
     log_trace("removing all references for file number %d", fileNumber);
 
     for (int i = 0; i < referenceableItemTable.size; i++)

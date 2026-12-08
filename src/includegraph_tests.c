@@ -12,6 +12,8 @@
 #include "editor.mock"
 #include "fileio.mock"
 #include "globals.mock"
+#include "misc.mock"
+#include "parsing.mock"
 
 
 Describe(IncludeGraph);
