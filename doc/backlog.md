@@ -530,9 +530,9 @@ of ffmpeg, the parse of each selected C project, and a profile of ffmpeg's parse
 
 ### (#151) The reference table costs in proportion to its size `reference-table-cost`
 
-A first parse no longer walks the table for each CU. What is left is
-`addToReferenceList()`, which walks 95 references per add on ffmpeg, almost always to find
-one that is already there. 10-roadmap → Optimization → Measured, 2026-12-08, and the row
+A first parse no longer walks the table for each CU, and an add starts at the place of the
+last add in the item. What is left are the 20.8% of the adds on ffmpeg that come before that
+place and start at the head. 10-roadmap → Optimization → Measured, 2026-12-08, and the row
 "Reference table: removal and lookup".
 
 ### (#16) Header-filtered sibling parsing `header-filtered-siblings`

@@ -374,6 +374,12 @@ sets it, and `removeReferencesForFile()` does not walk the table for a file with
 is every CU in a first parse. The same parse of ffmpeg then took 280 seconds wall time, 263
 user, and gave the same snapshot except for its timestamps. The adds are what is left.
 
+Then an add starts where the last add in the item ended, when its position is not before
+that place. The counter, run with that start simulated, gave 14.6 steps per add instead of
+95. 37% of the adds were at the very place of the last one, and 20.8% were before it and
+started at the head. The parse then took 209 seconds wall time, 192 user, again with the
+same snapshot.
+
 [cols="1,3"]
 |===
 |Optimization |Description
@@ -391,7 +397,7 @@ user, and gave the same snapshot except for its timestamps. The adds are what is
 |Even with header-filtered sibling parsing, core API headers in large projects can fan out to hundreds of CUs (e.g. `avcodec.h` in ffmpeg is directly included by 614 CUs, `internal.h` by 1171). Parallel parsing of independent CUs could reduce wall-clock time roughly linearly with core count. The main challenges are: the global mutable state throughout the parser and symbol table (would require per-thread working sets with merge), CX memory allocation (currently a single arena), and the file table (shared, needs synchronization or partitioning). This is a significant engineering effort but may be the only way to achieve acceptable latency for navigation targets in widely-included headers.
 
 |**Reference table: removal and lookup**
-|`removeReferencesForFile()` and `addToReferenceList()` both cost in proportion to the table, so a whole-tree parse is quadratic (Measured, 2026-12-08). A flag per file, set by an add, lets `removeReferencesForFile()` return at once for a file without references. That removed the walks of a first parse, see Measured, 2026-12-08. A list of references per file in each item makes a removal unlink one list, and an add walk only that file's references. An add is almost always a lookup of a reference that is already there, so a hash of references by position is also an option.
+|`removeReferencesForFile()` and `addToReferenceList()` both cost in proportion to the table, so a whole-tree parse is quadratic (Measured, 2026-12-08). A flag per file, set by an add, lets `removeReferencesForFile()` return at once for a file without references. That removed the walks of a first parse, see Measured, 2026-12-08. An add that starts at the place of the last add in the item takes most adds from 95 steps to a few, see the same section. A list of references per file in each item makes a removal unlink one list, and an add walk only that file's references, also the adds that now start at the head. An add is almost always a lookup of a reference that is already there, so a hash of references by position is also an option.
 |===
 
 === Known Limitations
