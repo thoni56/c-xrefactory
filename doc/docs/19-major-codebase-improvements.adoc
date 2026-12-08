@@ -725,9 +725,11 @@ It lived only in the worktree, at 40b2550ac, and is not in the repo.
 |===
 
 Most of the skipping is a header that a CU includes again, and that its include guard then skips.
-c-xref opens, lexes and skips it each time, since it knows `#pragma once` but not include guards.
+When measured, c-xref opened, lexed and skipped it each time, since it knew `#pragma once` but not include guards.
 GCC and clang remember a guarded file and do not open it again while its macro is defined.
 To do the same can remove most of the 31% and much of the 16%, more than a cache of lexems.
+Since b018e3d37, c-xref closes such a file right after the open, which removes the lexing and skipping.
+The open stays, since only the open follows the search for the file, `#include_next` included.
 It also removes most of what a cache would save, since 18 of its 26 points are lexing in skipped sections.
 
 ==== Why This Cache Is Simple

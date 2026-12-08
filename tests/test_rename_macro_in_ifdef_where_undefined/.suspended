@@ -9,12 +9,10 @@ symbol, and a macro after #undef has one with mbody == NULL, which also counts a
 found. processUndefineDirective() does the same for #undef of an unknown name. It has
 been like this since the import from SourceForge (3b932e0ef).
 
-An include guard is the common case. Its #ifndef reads the macro before the #define, so
-it gets a reference only when a CU includes the header a second time. Measured on
-Thomas-MBP-M1 with a one-header project (cxref_reader -v): included once, FOO_H has only
-its #define; included twice in one CU, also the #ifndef; two CUs that include it once
-each, only the #define. Renaming a guard then gives #ifndef OLD / #define NEW, and the
-guard no longer guards.
+An include guard was the common case, and is fixed since b018e3d37: the reference is made
+when the guard is recognized, at the end of the file (test_include_guard_ifndef_is_a_reference).
+What is left is any other macro that an #ifdef, #ifndef, defined() or #undef reads while it
+is undefined, e.g. a configuration macro that only some builds define.
 
 Likely fix: when the name is not a defined macro, add the reference by name anyway, with
 makeMacroSymbol(name, position), as processUndefineDirective() does for a new symbol.
