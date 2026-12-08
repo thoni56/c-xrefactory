@@ -330,6 +330,36 @@ Ensure(Yylex, creates_include_reference_even_when_pragma_once_skips_file) {
     assert_that(includeStack.pointer, is_equal_to(0));
 }
 
+extern void recordIncludeGuard(int fileNumber, char *macroName, Position position);
+
+static void with_include_guard(int fileNumber, char *macroName) {
+    recordIncludeGuard(fileNumber, macroName, NO_POSITION);
+}
+
+static MacroBody guard_macro_body;
+
+static void which_is_defined(char *macroName) {
+    Symbol *symbol = ppmAlloc(sizeof(Symbol));
+    *symbol = makeMacroSymbol(macroName, NO_POSITION);
+    symbol->mbody = &guard_macro_body;
+    addToSymbolTable(symbol);
+}
+
+Ensure(Yylex, closes_a_guarded_file_unread_when_its_guard_macro_is_defined) {
+    Position position = (Position){1, 2, 3};
+
+    given_an_include_file();
+    int fileNumber = and_is_already_in_the_filetable();
+    with_include_guard(fileNumber, "ALREADY_INCLUDED_H");
+    which_is_defined("ALREADY_INCLUDED_H");
+
+    when_encountered_again_still_creates_reference();
+
+    processIncludeDirective(position, false);
+
+    assert_that(includeStack.pointer, is_equal_to(0));
+}
+
 extern void swapPositions(Position *inOutPosition1, Position *inOutPosition2);
 
 Ensure(Yylex, can_swap_two_positions) {

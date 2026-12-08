@@ -3,6 +3,7 @@
     @other.c:1:0
     @source.c:1:0
 HEADER_H
+    @header.h:1:8
     @header.h:2:8
 main
     @source.c:5:4

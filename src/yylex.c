@@ -177,11 +177,34 @@ static bool isConstantLexem(LexemCode lexem) {
 }
 
 static bool expandMacroCall(Symbol *macroSymbol, Position macroPosition);
+static Symbol *findMacroSymbol(char *name);
+static void recordIncludeGuardOfCurrentFile(void);
 
 
 /* ************************************************************ */
 
+/* The include guards seen in this CU, by file number. A guard is only a property of
+ * the file's content, but its name lives in ppmMemory, which each CU starts over */
+typedef struct {
+    int generation;
+    char *macroName;
+} IncludeGuard;
+
+static IncludeGuard includeGuards[MAX_FILES];
+static int includeGuardGeneration = 1;
+
+static void forgetIncludeGuards(void) {
+    includeGuardGeneration++;
+}
+
+static char *includeGuardOf(int fileNumber) {
+    if (includeGuards[fileNumber].generation != includeGuardGeneration)
+        return NULL;
+    return includeGuards[fileNumber].macroName;
+}
+
 void initAllInputs(void) {
+    forgetIncludeGuards();
     mbmInit();
     includeStack.pointer=0;
     macroStackIndex=0;
@@ -512,6 +535,7 @@ void pushInclude(FILE *file, EditorBuffer *buffer, char *name, char *prepend) {
 }
 
 void popInclude(void) {
+    recordIncludeGuardOfCurrentFile();
     closeCharacterBuffer(&currentFile.characterBuffer);
     if (includeStack.pointer != 0) {
         currentFile = includeStack.stack[--includeStack.pointer];	/* buffers are copied !!!!!!, burk */
@@ -712,6 +736,39 @@ static void pragmaOnceMacroName(int fileNumber, char *name) {
     sprintf(name, "PragmaOnce-%d", fileNumber);
 }
 
+static bool isDefinedMacro(char *name) {
+    Symbol *symbol = findMacroSymbol(name);
+    return symbol != NULL && symbol->mbody != NULL;   /* mbody NULL after #undef */
+}
+
+/* The guard's #ifndef reads its macro before the #define, so it found the macro undefined
+ * and made no reference. Without one, Rename would leave the #ifndef behind. */
+protected void recordIncludeGuard(int fileNumber, char *macroName, Position position) {
+    char *name = ppmAllocc(strlen(macroName)+1, sizeof(char));
+    strcpy(name, macroName);
+    includeGuards[fileNumber] = (IncludeGuard){.generation = includeGuardGeneration, .macroName = name};
+
+    Symbol *macroSymbol = findMacroSymbol(name);
+    if (macroSymbol != NULL && macroSymbol->mbody != NULL)
+        handleFoundSymbolReference(macroSymbol, position, UsageUsed, NO_FILE_NUMBER);
+}
+
+static void recordIncludeGuardOfCurrentFile(void) {
+    if (currentFile.guardState == GUARD_CLOSED)
+        recordIncludeGuard(currentFile.characterBuffer.fileNumber, currentFile.guardMacro,
+                           currentFile.guardPosition);
+}
+
+/* An #include of a file already read, that #pragma once or its include guard keeps out */
+static bool isKeptOut(int fileNumber) {
+    char macroName[TMP_BUFF_SIZE];
+    pragmaOnceMacroName(fileNumber, macroName);
+    if (findMacroSymbol(macroName) != NULL)
+        return true;
+    char *guard = includeGuardOf(fileNumber);
+    return guard != NULL && isDefinedMacro(guard);
+}
+
 static void processInclude2(Position includePosition, char includeType, char *includedName,
                             bool is_include_next) {
     if (!openInclude(includeType, includedName, is_include_next)) {
@@ -724,9 +781,7 @@ static void processInclude2(Position includePosition, char includeType, char *in
 
     /* The check comes after the open, since only the open follows the search for the file,
      * #include_next included. A wrapper header can #include_next a header of its own name. */
-    char macroName[TMP_BUFF_SIZE];
-    pragmaOnceMacroName(fileNumber, macroName);
-    if (findMacroSymbol(macroName) != NULL)
+    if (isKeptOut(fileNumber))
         popInclude();
 }
 
@@ -1291,8 +1346,19 @@ static void processIfdefDirective(bool isIfdef) {
     getExtraLexemInformationFor(lexem, &currentInput.read, NULL, NULL, &position, NULL, NULL, true);
     lexem = checkCompletionsForId(lexem, ch, position);
 
-    if (!isIdentifierLexem(lexem))
+    bool guardCandidate = !isIfdef && currentFile.guardState == GUARD_CANDIDATE;
+    if (!isIdentifierLexem(lexem)) {
+        if (guardCandidate)
+            currentFile.guardState = GUARD_NONE;
         return;
+    }
+    if (guardCandidate) {
+        currentFile.guardMacro = ppmAllocc(strlen(ch)+1, sizeof(char));
+        strcpy(currentFile.guardMacro, ch);
+        currentFile.guardPosition = position;
+        currentFile.guardIf = currentFile.ifStack;  /* genCppIfElseReference() pushed it */
+        currentFile.guardState = GUARD_OPEN;
+    }
 
     Symbol *macroSymbol = findMacroSymbol(ch);
     bool macroDefined = macroSymbol != NULL;
@@ -1319,6 +1385,9 @@ static void processIfdefDirective(bool isIfdef) {
         }
     }
     execCppIf(deleteSrc);
+    /* Skipped to its #endif, which popped it, or stopped at an #else or #elif of it */
+    if (guardCandidate && deleteSrc)
+        currentFile.guardState = currentFile.ifStack == currentFile.guardIf ? GUARD_NONE : GUARD_CLOSED;
     return;
 endOfMacroArgument:
     assert(0);
@@ -1569,11 +1638,37 @@ endOfFile:
 /*                                 CPP                               */
 /* ***************************************************************** */
 
+/* Anything but the first #ifndef and what is inside it means the file is not guarded.
+ * The #ifndef itself is handled in processIfdefDirective(), which reads its macro. */
+static void noteDirectiveForIncludeGuard(LexemCode lexem) {
+    switch (currentFile.guardState) {
+    case GUARD_CANDIDATE:
+        if (lexem != CPP_IFNDEF)
+            currentFile.guardState = GUARD_NONE;
+        break;
+    case GUARD_OPEN:
+        if ((lexem == CPP_ELSE || lexem == CPP_ELIF) && currentFile.ifStack == currentFile.guardIf)
+            currentFile.guardState = GUARD_NONE;
+        break;
+    case GUARD_CLOSED:
+        currentFile.guardState = GUARD_NONE;
+        break;
+    case GUARD_NONE:
+        break;
+    }
+}
+
+static void noteTokenForIncludeGuard(void) {
+    if (currentFile.guardState != GUARD_OPEN)
+        currentFile.guardState = GUARD_NONE;
+}
+
 static bool processPreprocessorConstruct(LexemCode lexem) {
     Position position;
 
     getExtraLexemInformationFor(lexem, &currentInput.read, NULL, NULL, &position, NULL, NULL, true);
     log_debug("processing cpp-construct '%s' ", tokenNamesTable[lexem]);
+    noteDirectiveForIncludeGuard(lexem);
     switch (lexem) {
     case CPP_INCLUDE:
         processIncludeDirective(position, false);
@@ -1623,7 +1718,10 @@ static bool processPreprocessorConstruct(LexemCode lexem) {
     case CPP_ENDIF:
         log_debug("#endif");
         if (anyOpenIf()) {
+            bool closesGuard = currentFile.guardState == GUARD_OPEN && currentFile.ifStack == currentFile.guardIf;
             genCppIfElseReference(-1, position, UsageUsed);
+            if (closesGuard)
+                currentFile.guardState = GUARD_CLOSED;
         } else {
             parsingMessageAt(position, ERR_ST, "unmatched #endif");
         }
@@ -2740,6 +2838,7 @@ LexemCode yylex(void) {
     goto endOfFile;
 
  finish:
+    noteTokenForIncludeGuard();
     log_debug("yytext='%s'(@ index %d)", yytext, cxMemory.index);
     return lexem;
 

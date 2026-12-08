@@ -3,7 +3,16 @@
 
 #include "characterreader.h"
 #include "lexembuffer.h"
+#include "position.h"
 
+
+/* Whether all of a file is inside one #ifndef MACRO ... #endif, an include guard */
+typedef enum {
+    GUARD_CANDIDATE,            /* nothing read yet */
+    GUARD_OPEN,                 /* inside the #ifndef that came first */
+    GUARD_CLOSED,               /* its #endif is read, and nothing since */
+    GUARD_NONE                  /* something outside it, or an #else of it */
+} IncludeGuardState;
 
 typedef struct fileDescriptor {
     char *fileName ;
@@ -11,6 +20,10 @@ typedef struct fileDescriptor {
     struct cppIfStack *ifStack;   /* #if stack */
     LexemBuffer        lexemBuffer;
     CharacterBuffer    characterBuffer;
+    IncludeGuardState  guardState;
+    char              *guardMacro;    /* the macro of the #ifndef that came first */
+    Position           guardPosition; /* where that #ifndef names it */
+    struct cppIfStack *guardIf;       /* its entry on ifStack */
 } FileDescriptor;
 
 typedef struct {
