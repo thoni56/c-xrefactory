@@ -135,7 +135,6 @@ static void closeInputFile(void) {
     }
 }
 
-/* Search and push by name answer from the table; the request file is not parsed */
 /* A push looks up the symbol at the cursor in the table, once the request CU is current */
 static bool looksUpTheSymbolAtTheCursor(ServerOperation operation) {
     return operation == OP_BROWSE_PUSH;
@@ -143,8 +142,22 @@ static bool looksUpTheSymbolAtTheCursor(ServerOperation operation) {
 
 #define MAX_ITEMS_AT_THE_CURSOR 100
 
+/* Search and push by name answer from the table; the request file is not parsed */
 static bool operationParsesRequestFile(ServerOperation operation) {
     return operation != OP_SEARCH && operation != OP_BROWSE_PUSH_NAME;
+}
+
+/* The operation's own parse rebuilds the request CU, so it is stripped first */
+static bool stripsItsRequestCU(ServerOperation operation) {
+    return requiresProcessingInputFile(operation)
+        && operationParsesRequestFile(operation)
+        && !looksUpTheSymbolAtTheCursor(operation);
+}
+
+/* The operation answers from the table, so its request CU is built if out of date */
+static bool buildsItsRequestCU(ServerOperation operation) {
+    return looksUpTheSymbolAtTheCursor(operation)
+        || (!requiresProcessingInputFile(operation) && !answeredWithoutReferences(operation));
 }
 
 static void parseInputFile(void) {
@@ -362,15 +375,10 @@ static void collectGoal(BuildList *buildList, BuildList *wholeProject, bool proj
     if (projectWasOpen)
         collectOutOfDateHeldCUs(buildList, prerequisites);
 
-    if (hasInputFile && requiresProcessingInputFile(options.serverOperation)
-        && operationParsesRequestFile(options.serverOperation)
-        && !looksUpTheSymbolAtTheCursor(options.serverOperation))
+    if (hasInputFile && stripsItsRequestCU(options.serverOperation))
         collectRequestCUForStripping(buildList, prerequisites, requestFileNumber);
 
-    if (hasInputFile
-        && ((!requiresProcessingInputFile(options.serverOperation)
-             && !answeredWithoutReferences(options.serverOperation))
-            || looksUpTheSymbolAtTheCursor(options.serverOperation)))
+    if (hasInputFile && buildsItsRequestCU(options.serverOperation))
         collectRequestCUToBuild(buildList, prerequisites, requestFileNumber);
 
     /* An operation on the session's symbols: the CUs that reach the files declaring them */
