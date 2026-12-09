@@ -267,6 +267,31 @@ static void getBareName(char *name, char **start, int *len) {
     *len = _ss_ - *start;
 }
 
+static void selectReferenceableAtCursor(ReferenceableItem *foundMember, Position defaultPosition,
+                                        Usage defaultUsage, Position position, Usage usage) {
+    completionStringServed = true;
+    olstringUsage = usage;
+    assert(browsingStack.top);
+    /* Only update callerPosition during PUSH operations.  During NEXT/PREVIOUS
+     * processing CUs might be parsed during the entry refresh but should NOT
+     * update callerPosition - it should remain as set during the original
+     * PUSH. */
+    if (operationShouldUpdateCallerPosition(browsingStack.top->operation)) {
+        setCallerPosition(position);
+    }
+    if (!operationRequiresOnlyParsingNoPushing(options.serverOperation)) {
+        BrowsingMenu *menu = addReferenceableToBrowsingMenu(
+            &browsingStack.top->hkSelectedSym, foundMember, true, true, 0,
+            (SymbolRelation){.sameFile = false}, usage, defaultPosition, defaultUsage);
+        /* A definition at the cursor is the default, so it is the best fit among the
+         * definitions of the name (addReferenceToBrowsingMenu()) */
+        if (isDefinitionUsage(usage)) {
+            menu->defaultPosition = position;
+            menu->defaultUsage = usage;
+        }
+    }
+}
+
 /* ********************************************************************* */
 Reference *handleFoundSymbolReference(Symbol *symbol, Position position, Usage usage,
                                       int includedFileNumber) {
@@ -333,17 +358,6 @@ Reference *handleFoundSymbolReference(Symbol *symbol, Position position, Usage u
                 }
             }
         } else {
-            /* an on - line cxref action ?*/
-            completionStringServed = true;
-            olstringUsage = usage;
-            assert(browsingStack.top);
-            /* Only update callerPosition during PUSH operations.  During NEXT/PREVIOUS
-             * processing CUs might be parsed during the entry refresh but should NOT
-             * update callerPosition - it should remain as set during the original
-             * PUSH. */
-            if (operationShouldUpdateCallerPosition(browsingStack.top->operation)) {
-                setCallerPosition(position);
-            }
             defaultPosition = NO_POSITION;
             defaultUsage = UsageNone;
             if (symbol->type==TypeMacro && ! options.exactPositionResolve) {
@@ -353,20 +367,9 @@ Reference *handleFoundSymbolReference(Symbol *symbol, Position position, Usage u
             }
             if (defaultPosition.file!=NO_FILE_NUMBER)
                 log_debug("getting definition position of %s at line %d", symbol->name, defaultPosition.line);
-            if (! operationRequiresOnlyParsingNoPushing(options.serverOperation)) {
-                BrowsingMenu *menu = addReferenceableToBrowsingMenu(&browsingStack.top->hkSelectedSym,
-                                                                  foundMember, true, true, 0,
-                                                                  (SymbolRelation){.sameFile = false}, usage,
-                                                                  defaultPosition, defaultUsage);
-                // hack added for EncapsulateField
-                // to determine whether there is already definitions of getter/setter
-                if (isDefinitionUsage(usage)) {
-                    menu->defaultPosition = position;
-                    menu->defaultUsage = usage;
-                }
-                if (options.serverOperation == OP_GET_AVAILABLE_REFACTORINGS) {
-                    setAvailableRefactorings(symbol, visibility, usage);
-                }
+            selectReferenceableAtCursor(foundMember, defaultPosition, defaultUsage, position, usage);
+            if (options.serverOperation == OP_GET_AVAILABLE_REFACTORINGS) {
+                setAvailableRefactorings(symbol, visibility, usage);
             }
         }
     }
