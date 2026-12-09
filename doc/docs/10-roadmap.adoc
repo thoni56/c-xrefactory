@@ -380,6 +380,19 @@ that place. The counter, run with that start simulated, gave 14.6 steps per add 
 started at the head. The parse then took 209 seconds wall time, 192 user, again with the
 same snapshot.
 
+The cold-start PUSH for `AudioFIRContext` from `af_afir.c`, with `-continue`, from no
+snapshot, one run each. `-getproject` alone took about 1 second with both builds.
+
+[cols="3,>1,>1",options="header"]
+|===
+|c-xref at |Wall s |User s
+|`fc1a45db5` |614 |597
+|`06455eaf0` |193 |177
+|===
+
+Both answered with the definition, `af_afir.h:98`. The PUSH takes close to the time of a
+whole-tree parse, since there is no cap.
+
 [cols="1,3"]
 |===
 |Optimization |Description

@@ -539,7 +539,8 @@ place and start at the head. 10-roadmap → Optimization → Measured, 2026-12-0
 
 For an operation on a symbol, build
 only the CUs that reach a file declaring it: for `AudioFIRContext` from `af_afir.c` on
-ffmpeg that is 2, not the 1567 collected today. What to build is collected before the
+ffmpeg that is 2. Today a cold-start Push builds close to the whole project, 193 seconds
+(10-roadmap → Optimization → Measured, 2026-12-08). What to build is collected before the
 operation, and the symbol is known only from the cursor parse. Looking the cursor up
 in the table (`symbol-at-cursor-from-table`) gives the symbol first, the target line of
 the shape, and its reach is then the goal of a Push. `index-based-sessions` does the
