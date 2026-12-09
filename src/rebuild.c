@@ -349,7 +349,21 @@ void collectOutOfDateHeldCUs(BuildList *list, Prerequisites *prerequisites) {
  * discovery, options, checkpoint) with multi-pass support.  Saves and
  * restores REQUEST-level option fields that initOptions() inside
  * initializeFileProcessing would otherwise wipe. */
-static bool parseFileWithFullInit(char *fileName, ArgumentsVector startupOptions) {
+/* The request CU is the file the user is in, so its parse reports, as when the request
+ * parses it. The config load around it stays silent. */
+static void parseReportingIfRequestCU(char *fileName, int fileNumber) {
+    bool reports = fileNumber == requestFileNumber;
+    if (reports) {
+        resumeMessages();
+        if (currentPass == 1)
+            announceAnalysing(fileName);
+    }
+    parseToCreateReferences(fileName);
+    if (reports)
+        silenceMessages();
+}
+
+static bool parseFileWithFullInit(char *fileName, int fileNumber, ArgumentsVector startupOptions) {
     bool parsed = false;
     int savedCursorOffset = options.cursorOffset;
     int savedIndex = options.index;
@@ -364,7 +378,7 @@ static bool parseFileWithFullInit(char *fileName, ArgumentsVector startupOptions
     for (currentPass = 1; currentPass <= numberOfPasses(); currentPass++) {
         if (initializeFileProcessing(startupOptions, emptyArgs, fileName)) {
             options.cursorOffset = NO_CURSOR_OFFSET;
-            parseToCreateReferences(fileName);
+            parseReportingIfRequestCU(fileName, fileNumber);
             parsed = true;
             closeCharacterBuffer(&currentFile.characterBuffer);
             currentFile.characterBuffer.file = stdin;
@@ -394,7 +408,7 @@ static void buildKnowledgeOfCU(int fileNumber, ArgumentsVector startupOptions) {
     /* Taken before the content is read, so an edit during the parse makes the
      * knowledge out of date. */
     FileTimestamp knowledgeTime = fileTimestampNow();
-    bool parsed = parseFileWithFullInit(fileName, startupOptions);
+    bool parsed = parseFileWithFullInit(fileName, fileNumber, startupOptions);
     if (parsed)
         fileItem->knowledgeTime = knowledgeTime;
 }
