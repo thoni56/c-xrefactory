@@ -6,6 +6,7 @@
 #include "characterreader.h"
 #include "commons.h"
 #include "head.h"
+#include "id.h"
 #include "lexem.h"
 #include "parsing.h"
 
@@ -209,8 +210,7 @@ int putIdentifierLexem(LexemBuffer *lexemBuffer, CharacterBuffer *characterBuffe
         putLexemChar(lexemBuffer, ch);
         length++;
         ch = getChar(characterBuffer);
-    } while (isalpha(ch) || isdigit(ch) || ch == '_'
-             || (ch == '$' && parsingConfig.language == LANG_YACC));
+    } while (isIdentifierCharacter(ch, parsingConfig.language));
 
     /* Special handling for yacc typed references: $<type>$ or $<type>N */
     if (startsWithDollar && length == 1 && ch == '<' && parsingConfig.language == LANG_YACC) {
