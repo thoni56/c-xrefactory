@@ -342,7 +342,7 @@ Reference *handleFoundSymbolReference(Symbol *symbol, Position position, Usage u
              * update callerPosition - it should remain as set during the original
              * PUSH. */
             if (operationShouldUpdateCallerPosition(browsingStack.top->operation)) {
-                olSetCallerPosition(position);
+                setCallerPosition(position);
             }
             defaultPosition = NO_POSITION;
             defaultUsage = UsageNone;
@@ -2004,7 +2004,7 @@ BrowsingMenu *createSelectionMenu(ReferenceableItem *reference) {
 
 /* ********************************************************************** */
 
-void olSetCallerPosition(Position position) {
+void setCallerPosition(Position position) {
     assert(browsingStack.top);
     browsingStack.top->callerPosition = position;
 }

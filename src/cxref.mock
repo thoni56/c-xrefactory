@@ -61,7 +61,7 @@ void addTrivialCxReference(char *name, Type type, Storage storage, Position pos,
     mock(name, type, storage, position, usage);
 }
 
-void olSetCallerPosition(Position pos) {
+void setCallerPosition(Position pos) {
     Position *position = &pos;
     mock(position);
 }

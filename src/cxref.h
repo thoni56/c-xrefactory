@@ -42,7 +42,7 @@ extern int getFileNumberFromName(char *name);
 extern Reference *handleFoundSymbolReference(Symbol *symbol, Position position, Usage usage, int includedFileNumber);
 extern void addTrivialCxReference (char *name, Type type, Storage storage,
                                    Position position, Usage usage);
-extern void olSetCallerPosition(Position position);
+extern void setCallerPosition(Position position);
 extern int findMatchingBrowsingMenuItem(ReferenceableItem *p, SessionStackEntry *rstack,
                                         BrowsingMenu **rss, CheckIfSelectedKind checkIfSelected);
 extern BrowsingMenu *createSelectionMenu(ReferenceableItem *dd);
