@@ -7,6 +7,13 @@
 #include "filetable.h"
 
 
+Usage usageOfReferenceAt(ReferenceableItem *item, Position position) {
+    for (Reference *r = item->references; r != NULL; r = r->next)
+        if (positionsAreEqual(r->position, position))
+            return r->usage;
+    return UsageNone;
+}
+
 ReferenceableItem makeReferenceableItem(char *name, Type type, Storage storage,
                                         Visibility visibility, int includeFile) {
     ReferenceableItem item;

@@ -30,6 +30,7 @@
 #include "yylex.h"
 #include "rebuild.h"
 #include "referenceableitemtable.h"
+#include "referenceableitem.h"
 
 
 const char *operationNamesTable[] = {
@@ -408,13 +409,6 @@ static void buildAfterAsking(ArgumentsVector startupOptions, BuildList *list) {
         buildKnowledgeOfAll(list, startupOptions);
 }
 
-static Usage usageAt(ReferenceableItem *item, Position position) {
-    for (Reference *r = item->references; r != NULL; r = r->next)
-        if (positionsAreEqual(r->position, position))
-            return r->usage;
-    return UsageNone;
-}
-
 /* The symbol at the cursor from the table. Nothing there, a macro, whose #define the best
  * fit of the parse picks (#153), or a push on the file itself is left to the parse. */
 static bool selectedSymbolAtTheCursorFromTheTable(void) {
@@ -437,7 +431,7 @@ static bool selectedSymbolAtTheCursorFromTheTable(void) {
             return false;
 
     for (int i = 0; i < count; i++)
-        selectReferenceableAtCursor(items[i], NO_POSITION, UsageNone, position, usageAt(items[i], position));
+        selectReferenceableAtCursor(items[i], NO_POSITION, UsageNone, position, usageOfReferenceAt(items[i], position));
     return true;
 }
 
