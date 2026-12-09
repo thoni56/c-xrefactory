@@ -533,6 +533,14 @@ removes the references that its includers added, when it comes after them. Not c
 
 After: ifdef-undefined-macro-reference
 
+### (#154) A `$` in a C identifier, as GCC allows `gcc-dollar-in-identifiers`
+
+GCC takes `x$y` as one identifier. The lexer ends an identifier at a `$` outside a yacc
+file (`isIdentifierCharacter()`, `src/id.c`), so `x$y` gives references to `x` and `y`.
+GCC's `-fno-dollars-in-identifiers` turns it off, so it may need to be an option.
+
+After: knowledge-depends-on-order
+
 ## 4. Performance, in strict dependency order
 
 Roadmap → Optimization has the measurements: the cold-start PUSH and the whole-tree parse
