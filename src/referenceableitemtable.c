@@ -10,6 +10,7 @@
 #include "memory.h"               /* For XX_ALLOCC */
 #include "position.h"
 #include "reference.h"
+#include "usage.h"
 #include "log.h"
 
 
@@ -92,6 +93,24 @@ Reference **addReferenceToItem(ReferenceableItem *item, Position position, Usage
     fileMayHaveReferences[position.file] = true;
     item->placeOfLastAdd = addToReferenceList(startOfAdd(item, position), position, usage);
     return item->placeOfLastAdd;
+}
+
+static bool isVisibleAt(Reference *r, Position position) {
+    return positionsAreEqual(r->position, position) && isVisibleUsage(r->usage);
+}
+
+int referenceableItemsAt(Position position, ReferenceableItem *items[], int max) {
+    int count = 0;
+    for (int i = 0; i < referenceableItemTable.size; i++)
+        for (ReferenceableItem *item = referenceableItemTable.tab[i]; item != NULL; item = item->next) {
+            if (item->type == TypeCppCollate)
+                continue;
+            for (Reference *r = item->references; r != NULL; r = r->next) {
+                if (isVisibleAt(r, position) && count < max)
+                    items[count++] = item;
+            }
+        }
+    return count;
 }
 
 static void removeReferencesInFile(ReferenceableItem *item, int fileNumber) {

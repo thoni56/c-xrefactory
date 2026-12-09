@@ -140,6 +140,66 @@ Ensure(ReferenceableItemTable, does_not_walk_the_table_for_a_file_never_given_a_
     assert_that(item.references, is_equal_to(&reference));
 }
 
+/* The symbol at the cursor is looked up in the table, so its reach can be the goal */
+Ensure(ReferenceableItemTable, finds_the_item_with_a_reference_at_a_position) {
+    Reference reference = {.position = {.file = 42, .line = 10, .col = 5}, .usage = UsageUsed};
+    ReferenceableItem item = {.linkName = "alpha", .type = TypeDefault, .references = &reference};
+    addToReferenceableItemTable(&item);
+    ReferenceableItem *found[2];
+
+    int count = referenceableItemsAt(reference.position, found, 2);
+
+    assert_that(count, is_equal_to(1));
+    assert_that(found[0], is_equal_to(&item));
+}
+
+/* E.g. a field that two passes see in two structs, which a push shows both of */
+Ensure(ReferenceableItemTable, finds_every_item_with_a_reference_at_a_position) {
+    Reference firstReference = {.position = {.file = 42, .line = 10, .col = 5}, .usage = UsageUsed};
+    ReferenceableItem first = {.linkName = "a.x", .type = TypeDefault, .references = &firstReference};
+    addToReferenceableItemTable(&first);
+    Reference secondReference = {.position = {.file = 42, .line = 10, .col = 5}, .usage = UsageUsed};
+    ReferenceableItem second = {.linkName = "b.x", .type = TypeDefault, .references = &secondReference};
+    addToReferenceableItemTable(&second);
+    ReferenceableItem *found[3];
+
+    int count = referenceableItemsAt(firstReference.position, found, 3);
+
+    assert_that(count, is_equal_to(2));
+    assert_that(found[0] == &first || found[1] == &first);
+    assert_that(found[0] == &second || found[1] == &second);
+}
+
+/* The cursor is on what the user sees, as in the parse, which selects visible usages only */
+Ensure(ReferenceableItemTable, does_not_find_an_item_whose_reference_at_a_position_is_not_visible) {
+    Reference reference = {.position = {.file = 42, .line = 10, .col = 5}, .usage = UsageNone};
+    ReferenceableItem item = {.linkName = "alpha", .type = TypeDefault, .references = &reference};
+    addToReferenceableItemTable(&item);
+    ReferenceableItem *found[2];
+
+    int count = referenceableItemsAt(reference.position, found, 2);
+
+    assert_that(count, is_equal_to(0));
+}
+
+/* In MACRO(a, c) with #define MACRO(x, y) x##y, the c is both the pasted name ac and the
+ * collation item a##c, and a push on the c goes to ac */
+Ensure(ReferenceableItemTable, does_not_find_a_collation_item) {
+    Reference pastedReference = {.position = {.file = 42, .line = 10, .col = 12}, .usage = UsageUsed};
+    ReferenceableItem pasted = {.linkName = "ac", .type = TypeDefault, .references = &pastedReference};
+    addToReferenceableItemTable(&pasted);
+    Reference collationReference = {.position = {.file = 42, .line = 10, .col = 12}, .usage = UsageDefined};
+    ReferenceableItem collation = {.linkName = "a##c", .type = TypeCppCollate,
+                                   .references = &collationReference};
+    addToReferenceableItemTable(&collation);
+    ReferenceableItem *found[3];
+
+    int count = referenceableItemsAt(pastedReference.position, found, 3);
+
+    assert_that(count, is_equal_to(1));
+    assert_that(found[0], is_equal_to(&pasted));
+}
+
 /* A file's include references are edges of the include graph, which only the
  * parse gives for <...> includes */
 Ensure(ReferenceableItemTable, can_remove_the_references_of_a_file_except_its_includes) {
