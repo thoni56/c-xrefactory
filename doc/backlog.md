@@ -560,7 +560,7 @@ same for Next, Previous and Pop, and finds the files that declare a symbol. It n
 request file's closure. A CU that includes the declaring file only with `<...>` is
 then missed, also when another header brings it in today (`scan-angle-includes`).
 
-Waits for: symbol-at-cursor-from-table
+After: symbol-at-cursor-from-table
 
 ### (#17) Extend the lightweight scan to `<...>` includes `scan-angle-includes`
 
