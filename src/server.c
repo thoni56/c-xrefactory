@@ -8,6 +8,8 @@
 #include "cxfile.h"
 #include "cxref.h"
 #include "editor.h"
+#include "editorbuffer.h"
+#include "editormarker.h"
 #include "filedescriptor.h"
 #include "fileio.h"
 #include "filetable.h"
@@ -133,6 +135,13 @@ static void closeInputFile(void) {
 }
 
 /* Search and push by name answer from the table; the request file is not parsed */
+/* A push looks up the symbol at the cursor in the table, once the request CU is current */
+static bool looksUpTheSymbolAtTheCursor(ServerOperation operation) {
+    return operation == OP_BROWSE_PUSH;
+}
+
+#define MAX_ITEMS_AT_THE_CURSOR 100
+
 static bool operationParsesRequestFile(ServerOperation operation) {
     return operation != OP_SEARCH && operation != OP_BROWSE_PUSH_NAME;
 }
@@ -353,11 +362,14 @@ static void collectGoal(BuildList *buildList, BuildList *wholeProject, bool proj
         collectOutOfDateHeldCUs(buildList, prerequisites);
 
     if (hasInputFile && requiresProcessingInputFile(options.serverOperation)
-        && operationParsesRequestFile(options.serverOperation))
+        && operationParsesRequestFile(options.serverOperation)
+        && !looksUpTheSymbolAtTheCursor(options.serverOperation))
         collectRequestCUForStripping(buildList, prerequisites, requestFileNumber);
 
-    if (hasInputFile && !requiresProcessingInputFile(options.serverOperation)
-        && !answeredWithoutReferences(options.serverOperation))
+    if (hasInputFile
+        && ((!requiresProcessingInputFile(options.serverOperation)
+             && !answeredWithoutReferences(options.serverOperation))
+            || looksUpTheSymbolAtTheCursor(options.serverOperation)))
         collectRequestCUToBuild(buildList, prerequisites, requestFileNumber);
 
     /* An operation on the session's symbols: the CUs that reach the files declaring them */
@@ -396,6 +408,39 @@ static void buildAfterAsking(ArgumentsVector startupOptions, BuildList *list) {
         buildKnowledgeOfAll(list, startupOptions);
 }
 
+static Usage usageAt(ReferenceableItem *item, Position position) {
+    for (Reference *r = item->references; r != NULL; r = r->next)
+        if (positionsAreEqual(r->position, position))
+            return r->usage;
+    return UsageNone;
+}
+
+/* The symbol at the cursor from the table. Nothing there, a macro, whose #define the best
+ * fit of the parse picks (#153), or a push on the file itself is left to the parse. */
+static bool selectedSymbolAtTheCursorFromTheTable(void) {
+    if (options.cursorOffset <= 0)
+        return false;
+    EditorBuffer *buffer = findOrCreateAndLoadEditorBufferForFile(getFileItemWithFileNumber(requestFileNumber)->name);
+    if (buffer == NULL)
+        return false;
+    EditorMarker cursor = {.buffer = buffer, .offset = options.cursorOffset};
+    Position position = positionOfIdentifierAtMarker(&cursor);
+    if (position.file == NO_FILE_NUMBER)
+        return false;
+
+    ReferenceableItem *items[MAX_ITEMS_AT_THE_CURSOR];
+    int count = referenceableItemsAt(position, items, MAX_ITEMS_AT_THE_CURSOR);
+    if (count == 0)
+        return false;
+    for (int i = 0; i < count; i++)
+        if (items[i]->type == TypeMacro)
+            return false;
+
+    for (int i = 0; i < count; i++)
+        selectReferenceableAtCursor(items[i], NO_POSITION, UsageNone, position, usageAt(items[i], position));
+    return true;
+}
+
 static void parseForTheAnswer(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
                               bool hasInputFile, Prerequisites *prerequisites) {
     /* A build starts each CU from the project's options without the request's
@@ -407,7 +452,15 @@ static void parseForTheAnswer(ArgumentsVector startupOptions, ArgumentsVector re
         pushEmptySession(&browsingStack);
 
     if (requiresProcessingInputFile(options.serverOperation)) {
-        if (hasInputFile) {
+        if (hasInputFile && looksUpTheSymbolAtTheCursor(options.serverOperation)
+            && selectedSymbolAtTheCursorFromTheTable()) {
+            /* Answered from the table */
+        } else if (hasInputFile && looksUpTheSymbolAtTheCursor(options.serverOperation)) {
+            /* The build of the request CU has reported, or it was current */
+            silenceMessages();
+            processFile(startupOptions, requestOptions, prerequisites);
+            resumeMessages();
+        } else if (hasInputFile) {
             processFile(startupOptions, requestOptions, prerequisites);
         } else if (options.serverOperation != OP_SEARCH) {
             errorMessage(ERR_ST, "No input file");

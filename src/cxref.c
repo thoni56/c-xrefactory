@@ -267,7 +267,7 @@ static void getBareName(char *name, char **start, int *len) {
     *len = _ss_ - *start;
 }
 
-static void selectReferenceableAtCursor(ReferenceableItem *foundMember, Position defaultPosition,
+void selectReferenceableAtCursor(ReferenceableItem *foundMember, Position defaultPosition,
                                         Usage defaultUsage, Position position, Usage usage) {
     completionStringServed = true;
     olstringUsage = usage;

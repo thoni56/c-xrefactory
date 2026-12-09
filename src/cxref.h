@@ -40,6 +40,8 @@ extern int collectDeclaringFiles(SessionStackEntry *session, int fileNumbers[], 
 extern void popReferenceOnly(void);
 extern int getFileNumberFromName(char *name);
 extern Reference *handleFoundSymbolReference(Symbol *symbol, Position position, Usage usage, int includedFileNumber);
+extern void selectReferenceableAtCursor(ReferenceableItem *foundMember, Position defaultPosition,
+                                        Usage defaultUsage, Position position, Usage usage);
 extern void addTrivialCxReference (char *name, Type type, Storage storage,
                                    Position position, Usage usage);
 extern void setCallerPosition(Position position);

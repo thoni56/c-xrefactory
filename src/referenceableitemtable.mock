@@ -65,6 +65,11 @@ void removeAllReferencesExceptIncludes(void) {
     mock();
 }
 
+int referenceableItemsAt(Position position_arg, ReferenceableItem *items[], int max) {
+    Position *position = &position_arg;
+    return (int)mock(position, items, max);
+}
+
 Reference **addReferenceToItem(ReferenceableItem *item, Position position_arg, Usage usage) {
     Position *position = &position_arg;
     return (Reference **)mock(item, position, usage);

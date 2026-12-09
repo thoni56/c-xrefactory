@@ -50,6 +50,13 @@ Reference *addNewCxReference(Symbol *symbol, Position *pos, Usage usage_arg, int
     return (Reference *) mock(symbol, pos, usage, includedFileNumber);
 }
 
+void selectReferenceableAtCursor(ReferenceableItem *foundMember, Position defaultPosition_arg,
+                                 Usage defaultUsage, Position position_arg, Usage usage) {
+    Position *defaultPosition = &defaultPosition_arg;
+    Position *position = &position_arg;
+    mock(foundMember, defaultPosition, defaultUsage, position, usage);
+}
+
 Reference *handleFoundSymbolReference(Symbol *symbol, Position pos, Usage usage, int includedFileNumber) {
     char *symbol_name = symbol->name; /* "meta" parameter to be able to access field */
     Position *position = &pos;

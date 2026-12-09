@@ -70,3 +70,8 @@ Position makePositionFromEditorMarker(EditorMarker *marker) {
     Position *position = (Position *)mock(marker);
     return *position;
 }
+
+Position positionOfIdentifierAtMarker(EditorMarker *marker) {
+    Position *position = (Position *)mock(marker);
+    return *position;
+}

@@ -4,7 +4,7 @@ include ../Makefile.server
 #
 # Given a.c and b.c both include h.h, and a.c is held in an editor with edited content
 # When shared is pushed on in b.c twice, with nothing changed in between
-# Then the first push analyses a.c, and the second analyses nothing
+# Then the first push analyses b.c and a.c, and the second analyses nothing
 
 $(TEST): .c-xrefrc
 	@rm -rf .c-xref

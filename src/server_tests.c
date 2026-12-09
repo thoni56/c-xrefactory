@@ -19,6 +19,7 @@
 #include "editor.mock"
 #include "editorbuffer.mock"
 #include "editorbuffertable.mock"
+#include "editormarker.mock"
 #include "filedescriptor.mock"
 #include "fileio.mock"
 #include "filetable.mock"
@@ -187,7 +188,23 @@ Ensure(Server, search_does_not_strip_its_request_file) {
     callServer(args, args);
 }
 
-Ensure(Server, push_collects_its_request_file_for_stripping) {
+/* A push that parses its request file for the answer has it stripped first */
+Ensure(Server, push_that_parses_for_its_answer_collects_its_request_file_for_stripping) {
+    FileItem fileItem = {.name = "a.c"};
+    setRequestFileArgument(42);
+    options.serverOperation = OP_BROWSE_PUSH_ONLY;
+
+    cgreen_mocks_are(loose_mocks);
+    always_expect(getFileItemWithFileNumber, will_return(&fileItem));
+    expectAProjectToBeFound();
+    expect(collectRequestCUForStripping, when(requestFileNumber, is_equal_to(42)));
+
+    ArgumentsVector args = {.argc = 0, .argv = NULL};
+    callServer(args, args);
+}
+
+/* A push looks up the symbol at the cursor in the table, so its request CU is built */
+Ensure(Server, push_puts_its_request_file_on_the_build_list) {
     FileItem fileItem = {.name = "a.c"};
     setRequestFileArgument(42);
     options.serverOperation = OP_BROWSE_PUSH;
@@ -195,7 +212,8 @@ Ensure(Server, push_collects_its_request_file_for_stripping) {
     cgreen_mocks_are(loose_mocks);
     always_expect(getFileItemWithFileNumber, will_return(&fileItem));
     expectAProjectToBeFound();
-    expect(collectRequestCUForStripping, when(requestFileNumber, is_equal_to(42)));
+    never_expect(collectRequestCUForStripping);
+    expect(collectRequestCUToBuild, when(requestFileNumber, is_equal_to(42)));
 
     ArgumentsVector args = {.argc = 0, .argv = NULL};
     callServer(args, args);

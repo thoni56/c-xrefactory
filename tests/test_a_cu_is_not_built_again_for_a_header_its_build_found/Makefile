@@ -6,7 +6,7 @@ include ../Makefile.server
 #   does not follow
 # When shared is pushed on in b.c, which builds a.c, whose parse reads p.h
 # And shared is pushed on again, with nothing changed in between
-# Then the first push analyses a.c, and the second analyses nothing, since p.h is what
+# Then the first push analyses b.c and a.c, and the second analyses nothing, since p.h is what
 #   the build read
 
 $(TEST): .c-xrefrc

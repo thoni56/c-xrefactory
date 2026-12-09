@@ -349,20 +349,6 @@ void collectOutOfDateHeldCUs(BuildList *list, Prerequisites *prerequisites) {
  * discovery, options, checkpoint) with multi-pass support.  Saves and
  * restores REQUEST-level option fields that initOptions() inside
  * initializeFileProcessing would otherwise wipe. */
-/* The request CU is the file the user is in, so its parse reports, as when the request
- * parses it. The config load around it stays silent. */
-static void parseReportingIfRequestCU(char *fileName, int fileNumber) {
-    bool reports = fileNumber == requestFileNumber;
-    if (reports) {
-        resumeMessages();
-        if (currentPass == 1)
-            announceAnalysing(fileName);
-    }
-    parseToCreateReferences(fileName);
-    if (reports)
-        silenceMessages();
-}
-
 static bool parseFileWithFullInit(char *fileName, int fileNumber, ArgumentsVector startupOptions) {
     bool parsed = false;
     int savedCursorOffset = options.cursorOffset;
@@ -374,18 +360,25 @@ static bool parseFileWithFullInit(char *fileName, int fileNumber, ArgumentsVecto
     char *savedDumpSelection = options.dumpSelection != NULL ? strdup(options.dumpSelection) : NULL;
 
     ArgumentsVector emptyArgs = {.argc = 0, .argv = NULL};
-    silenceMessages();
+    /* The request CU is the file the user is in, so its build reports, the config load
+     * included, as the request's own parse did */
+    bool reports = fileNumber == requestFileNumber;
+    if (!reports)
+        silenceMessages();
     for (currentPass = 1; currentPass <= numberOfPasses(); currentPass++) {
         if (initializeFileProcessing(startupOptions, emptyArgs, fileName)) {
             options.cursorOffset = NO_CURSOR_OFFSET;
-            parseReportingIfRequestCU(fileName, fileNumber);
+            if (reports && currentPass == 1)
+                announceAnalysing(fileName);
+            parseToCreateReferences(fileName);
             parsed = true;
             closeCharacterBuffer(&currentFile.characterBuffer);
             currentFile.characterBuffer.file = stdin;
         }
         currentFile.characterBuffer.isAtEOF = false;
     }
-    resumeMessages();
+    if (!reports)
+        resumeMessages();
 
     options.cursorOffset = savedCursorOffset;
     options.index = savedIndex;

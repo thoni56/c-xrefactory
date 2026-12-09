@@ -4,7 +4,7 @@ include ../Makefile.server
 #
 # Given 300 CUs that, like main.c, include h.h, none of them parsed
 # When shared is pushed on in main.c twice
-# Then the first push analyses all 300 files, and the second nothing
+# Then the first push analyses all 300 files and main.c, and the second nothing
 
 SIBLINGS = $(shell seq -w 1 300)
 
