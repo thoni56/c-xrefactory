@@ -528,13 +528,6 @@ Roadmap → Optimization has the measurements: the cold-start PUSH and the whole
 of ffmpeg, the parse of each selected C project, and a profile of ffmpeg's parse
 (2026-12-08).
 
-### (#151) The reference table costs in proportion to its size `reference-table-cost`
-
-A first parse no longer walks the table for each CU, and an add starts at the place of the
-last add in the item. What is left are the 20.8% of the adds on ffmpeg that come before that
-place and start at the head. 10-roadmap → Optimization → Measured, 2026-12-08, and the row
-"Reference table: removal and lookup".
-
 ### (#16) Header-filtered sibling parsing `header-filtered-siblings`
 
 For an operation on a symbol, build
@@ -580,6 +573,17 @@ Last, and only if the three above leave `avcodec.h` (614 CUs) or
 and a shared file table are the obstacles.
 
 Waits for: lexing-cache
+
+### (#151) A list of references per file in each item `reference-table-cost`
+
+An add that comes before the place of the last add in the item walks from the head. A list
+per file in each item makes it walk the files and then one file's references. On ffmpeg a
+counter gave 624M steps from the head, which this makes 118M. All adds walk 966M steps,
+probably about 20 s of a 200 s parse. It needs 574k (item, file) nodes, about 14 MB.
+A removal would then unlink one list (thoni64 (WSL), session `1b9c4a62`, 2026-12-09).
+10-roadmap → Optimization, the row "Reference table: removal and lookup".
+
+After: parallel-parsing
 
 ## 5. Features, by readiness
 
