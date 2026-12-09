@@ -136,6 +136,22 @@ Ensure(Rebuild, a_built_cu_knows_it_was_built_from_what_it_had_when_the_parse_st
     assert_false(fileTimestampIsLessThan(parseStart, fileItem.knowledgeTime));
 }
 
+Ensure(Rebuild, the_progress_of_a_build_of_one_cu_says_one_file) {
+    FileItem fileItem = {.name = "test.c"};
+    expectAFileOnDisk(&fileItem);
+    expectAParseWithOptionalSideEffect("test.c", NULL);
+    always_expect(numberOfPasses, will_return(1));
+    expect(initProgress, when(heading, is_equal_to_string("Analysing 1 file...")));
+    always_expect(writeProgressInformation);
+    always_expect(finishProgress);
+
+    options.cxrefProtocol = true;
+    BuildList *list = buildListOf(42);
+    buildKnowledgeOfAll(list, startupOptions);
+    freeBuildList(list);
+    options.cxrefProtocol = false;
+}
+
 Ensure(Rebuild, a_cu_that_did_not_parse_has_no_knowledge) {
     FileItem fileItem = {.name = "test.c"};
     expectAFileOnDisk(&fileItem);

@@ -60,10 +60,11 @@ bool addToBuildList(BuildList *list, int fileNumber) {
 static void setupProgress(BuildList *list) {
     char heading[128];
     int totalFound = list->count + list->skippedCapped;
+    char *files = totalFound == 1 ? "file" : "files";
     if (list->skippedCapped > 0)
-        snprintf(heading, sizeof(heading), "Analysing %d of %d files...", list->count, totalFound);
+        snprintf(heading, sizeof(heading), "Analysing %d of %d %s...", list->count, totalFound, files);
     else
-        snprintf(heading, sizeof(heading), "Analysing %d files...", list->count);
+        snprintf(heading, sizeof(heading), "Analysing %d %s...", list->count, files);
     initProgress(heading);
 }
 
