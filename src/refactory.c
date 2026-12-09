@@ -17,6 +17,7 @@
 #include "head.h"
 #include "list.h"
 #include "log.h"
+#include "id.h"
 #include "misc.h"
 #include "move_function.h"
 #include "options.h"
@@ -169,12 +170,13 @@ static char *getIdentifierOnMarker_static(EditorMarker *marker) {
     textMin = buffer->allocation.text;
     textMax = buffer->allocation.text + buffer->allocation.bufferSize;
     // move to the beginning of identifier
-    for (; start >= textMin && (isalpha(*start) || isdigit(*start) || *start == '_' || *start == '$'); start--)
+    Language language = getLanguageFor(buffer->fileName);
+    for (; start >= textMin && isIdentifierCharacter(*start, language); start--)
         ;
     for (start++; start < textMax && isdigit(*start); start++)
         ;
     // now get it
-    for (end = start; end < textMax && (isalpha(*end) || isdigit(*end) || *end == '_' || *end == '$'); end++)
+    for (end = start; end < textMax && isIdentifierCharacter(*end, language); end++)
         ;
     int length = end - start;
     assert(length < TMP_STRING_SIZE - 1);
