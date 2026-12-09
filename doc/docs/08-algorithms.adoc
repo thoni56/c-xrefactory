@@ -73,7 +73,8 @@ The table has a CU's local variables and parameters only if it was parsed in thi
 So a lookup that finds nothing parses the request CU, e.g. on a local after a restart.
 That is the cursor parse "only where it is needed".
 
-Today every request on the symbol at the cursor uses the request file as a stand-in, e.g. Push and Rename, since the symbol is known only after the cursor parse.
+Today every request on the symbol at the cursor uses the request file as a stand-in, e.g. Push and Rename, since the symbol is known only after the build.
+A Push looks it up in the table then, and the other requests parse the request file for it.
 Every symbol visible in the request file is declared in it or in a header it includes, so the reach of the request file contains the reach of the symbol.
 The removal is not limited to the goal, so a changed file outside it has its references missing until a request needs them.
 That is safe because the CUs reaching it are out of date, and the next goal that contains them builds them.
@@ -183,8 +184,8 @@ One row for each target: can the server find it before the goal, and do the requ
 |Next and Previous. Not Pop and Re-push, which do not refresh yet (`index-based-sessions`)
 
 |A symbol at the cursor
-|No, it needs the lookup in the request CU (`symbol-at-cursor-from-table`)
-|No, the cursor parse finds it, after the build
+|Yes, a lookup in the table, once the request CU is current (`referenceableItemsAt()`)
+|No, a Push looks it up after the build, and the other requests parse the request file for it (`header-filtered-siblings`)
 
 |The request CU
 |Yes, the CU of the file the request names
@@ -261,7 +262,9 @@ It gives every symbol at the position, also from the other CUs that include a he
 A collation item, e.g. `a##c`, is not counted (`test_push_on_a_pasted_argument_goes_to_the_pasted_name`).
 Not for a local after a restart, which the snapshot does not keep, so the request CU is parsed (`test_push_on_a_local_after_a_restart`).
 Not yet for a macro use, since the table does not know which `#define` it expanded (`macro-use-from-table`)
-|No, the request file is parsed for the cursor every time (`symbol-at-cursor-from-table`)
+|A Push, when the request CU is current or the Push built it (`test_a_push_on_a_current_cu_does_not_parse_it`).
+For nothing at the cursor or a macro it parses the request file, silently, since the build has reported.
+The other requests parse the request file for the cursor every time (`symbol-at-cursor-from-table`)
 
 |A name in a macro body
 |Yes, the CUs that expand it are current after the build
@@ -387,7 +390,7 @@ Then the references of the changed files (`removeReferencesOfChangedFiles()`).
 
 |`collectGoal()`
 |Held CUs that are out of date, in a project that was open already (`collectOutOfDateHeldCUs()`).
-The request CU, if it is out of date (`collectRequestCUForStripping()`, `collectRequestCUToBuild()`). The first does not build it, since the operation parses it.
+The request CU, if it is out of date (`collectRequestCUForStripping()`, `collectRequestCUToBuild()`). The first does not build it, since the operation parses it. A Push has it built, since it looks up the symbol at the cursor in the table.
 Next and Previous: the CUs that reach the files declaring the session's symbols (`collectCUsReachingSymbolsOf()`).
 Any other operation, unless it is on a name: the CUs that reach the request file (`collectSiblingCUs()`).
 An operation on a name: every other CU that is out of date, on a list of its own (`collectOutOfDateCUsNotIn()`).
@@ -421,7 +424,7 @@ A step on more than one line does more than its name says, and is where to look 
 * `scanIncludesOfChangedFiles()` is discover and scan in one, since a config change, which is found with the changed files, also discovers.
 * `markAllCompilationUnitsStale()` is part of the removal, as a changed CU loses its knowledge time when its references are removed. It goes with `out-of-date`. "Stale" is the word from before ADR-0035.
 * `collectOutOfDateHeldCUs()` widens the goal by the held files, which the goal line does not name, and only in a project that was open already (`held-cus-on-first-request`).
-* `collectRequestCUForStripping()` does not collect, and `stripRequestCU()` is a second removal, beside the remove line, for the cursor parse (`symbol-at-cursor-from-table`).
+* `collectRequestCUForStripping()` does not collect, and `stripRequestCU()` is a second removal, beside the remove line, for the cursor parse of the operations other than Push (`symbol-at-cursor-from-table`).
 * An operation on a name builds two lists (`whole-project-goal`).
   First `buildList`, without a question. It has the held CUs that are out of date.
   Then `wholeProject`, the other CUs that are out of date.
