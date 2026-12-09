@@ -417,30 +417,28 @@ static void buildAfterAsking(ArgumentsVector startupOptions, BuildList *list) {
         buildKnowledgeOfAll(list, startupOptions);
 }
 
-/* The symbol at the cursor from the table. Nothing there, a macro, whose #define the best
- * fit of the parse picks (#153), or a push on the file itself is left to the parse. */
-static bool selectedSymbolAtTheCursorFromTheTable(void) {
+/* The position of the identifier at the cursor, NO_POSITION if there is none, e.g. a push
+ * on the file itself */
+static Position positionOfTheCursor(void) {
     if (options.cursorOffset <= 0)
-        return false;
+        return NO_POSITION;
     EditorBuffer *buffer = findOrCreateAndLoadEditorBufferForFile(getFileItemWithFileNumber(requestFileNumber)->name);
     if (buffer == NULL)
-        return false;
+        return NO_POSITION;
     EditorMarker cursor = {.buffer = buffer, .offset = options.cursorOffset};
-    Position position = positionOfIdentifierAtMarker(&cursor);
-    if (position.file == NO_FILE_NUMBER)
-        return false;
+    return positionOfIdentifierAtMarker(&cursor);
+}
 
-    ReferenceableItem *items[MAX_ITEMS_AT_THE_CURSOR];
-    int count = referenceableItemsAt(position, items, MAX_ITEMS_AT_THE_CURSOR);
-    if (count == 0)
-        return false;
+static bool anyIsAMacro(ReferenceableItem *items[], int count) {
     for (int i = 0; i < count; i++)
         if (items[i]->type == TypeMacro)
-            return false;
+            return true;
+    return false;
+}
 
+static void selectTheItemsAt(Position position, ReferenceableItem *items[], int count) {
     for (int i = 0; i < count; i++)
         selectReferenceableAtCursor(items[i], NO_POSITION, UsageNone, position, usageOfReferenceAt(items[i], position));
-    return true;
 }
 
 /* The build of the request CU has reported, or it was current */
@@ -449,6 +447,22 @@ static void parseSilentlyForTheSymbolAtTheCursor(ArgumentsVector startupOptions,
     silenceMessages();
     processFile(startupOptions, requestOptions, prerequisites);
     resumeMessages();
+}
+
+/* The symbol at the cursor from the table. Nothing there, or a macro, whose #define the best
+ * fit of the parse picks (#153), is left to the parse. */
+static void selectTheSymbolAtTheCursor(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
+                                       Prerequisites *prerequisites) {
+    ReferenceableItem *items[MAX_ITEMS_AT_THE_CURSOR];
+    int count = 0;
+    Position position = positionOfTheCursor();
+    if (position.file != NO_FILE_NUMBER)
+        count = referenceableItemsAt(position, items, MAX_ITEMS_AT_THE_CURSOR);
+
+    if (count == 0 || anyIsAMacro(items, count))
+        parseSilentlyForTheSymbolAtTheCursor(startupOptions, requestOptions, prerequisites);
+    else
+        selectTheItemsAt(position, items, count);
 }
 
 static void parseForTheAnswer(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
@@ -463,8 +477,7 @@ static void parseForTheAnswer(ArgumentsVector startupOptions, ArgumentsVector re
 
     if (requiresProcessingInputFile(options.serverOperation)) {
         if (hasInputFile && looksUpTheSymbolAtTheCursor(options.serverOperation)) {
-            if (!selectedSymbolAtTheCursorFromTheTable())
-                parseSilentlyForTheSymbolAtTheCursor(startupOptions, requestOptions, prerequisites);
+            selectTheSymbolAtTheCursor(startupOptions, requestOptions, prerequisites);
         } else if (hasInputFile) {
             processFile(startupOptions, requestOptions, prerequisites);
         } else if (options.serverOperation != OP_SEARCH) {
