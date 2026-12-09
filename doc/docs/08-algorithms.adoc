@@ -260,7 +260,7 @@ One row for each kind of answer: can it come from the table, and does it?
 It gives every symbol at the position, also from the other CUs that include a header (`test_push_where_two_passes_see_two_fields_shows_both`).
 A collation item, e.g. `a##c`, is not counted (`test_push_on_a_pasted_argument_goes_to_the_pasted_name`).
 Not for a local after a restart, which the snapshot does not keep, so the request CU is parsed (`test_push_on_a_local_after_a_restart`).
-Not yet for a macro use, since the table does not know which `#define` it expanded (`macro-per-definition`)
+Not yet for a macro use, since the table does not know which `#define` it expanded (`macro-use-from-table`)
 |No, the request file is parsed for the cursor every time (`symbol-at-cursor-from-table`)
 
 |A name in a macro body

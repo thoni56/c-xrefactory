@@ -552,7 +552,7 @@ same for Next, Previous and Pop, and finds the files that declare a symbol. It n
 request file's closure. A CU that includes the declaring file only with `<...>` is
 then missed, also when another header brings it in today (`scan-angle-includes`).
 
-After: symbol-at-cursor-from-table
+Waits for: symbol-at-cursor-from-table
 
 ### (#17) Extend the lightweight scan to `<...>` includes `scan-angle-includes`
 
@@ -1117,8 +1117,9 @@ A push, browsing or for a refactoring, parses the request file only to find what
 the cursor (`cxref.c:328`), although the refresh has just built its references. The
 LSP looks it up by position (`lsp_adapter.c:43`), and so do `##` symbols
 (`refactory.c:482`). The lookup has to give the set of referenceables at the position,
-visible usages only, with the caller position. A macro use gets its `#define` from the
-table once `macro-per-definition` is done, so the best fit is not rebuilt here.
+visible usages only, with the caller position. The symbol is known before the goal, so
+its reach can be the goal (`header-filtered-siblings`). A macro use still parses the
+request CU, since the best fit (`cxref.c:347`) picks its `#define` (`macro-use-from-table`).
 Several symbols at one position are all given, e.g. a field that two passes see in two
 structs (`tests/test_push_where_two_passes_see_two_fields_shows_both`). For a header
 that two CUs include with different `-D`, the lookup gives everything the table has at
@@ -1155,8 +1156,16 @@ A parse that needs only a point, e.g. the bounds, also selects the symbol at the
 cursor, into the refactoring's browsing entry, since `needsReferenceAtCursor()`
 decides both.
 
-Waits for: macro-per-definition
 After: every-parse-all-passes
+
+### (#153) A macro use gets its `#define` from the table `macro-use-from-table`
+
+With one symbol for each `#define`, a lookup at a macro use finds the `#define` it
+expanded. The request CU is then not parsed for a macro use, and the best fit
+(`cxref.c:347`) goes. Until then the reach of a macro use is the CUs that reach any
+`#define` of the name, which is more than needed but safe.
+
+Waits for: macro-per-definition, symbol-at-cursor-from-table
 
 ### (#137) Investigate why Unused in Project parses the request file `unused-in-project-parses`
 
