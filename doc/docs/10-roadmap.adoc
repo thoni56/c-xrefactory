@@ -393,6 +393,35 @@ snapshot, one run each. `-getproject` alone took about 1 second with both builds
 Both answered with the definition, `af_afir.h:98`. The PUSH takes close to the time of a
 whole-tree parse, since there is no cap.
 
+==== Measured, 2026-12-09
+
+The same whole-tree parse of ffmpeg, with c-xref at `06455eaf0`, on thoni64 (WSL), session
+`1b9c4a62`. A `perf` profile of one run, 202 seconds wall time, 185 user:
+
+[cols="3,>1",options="header"]
+|===
+|Where |Share
+|`addToReferenceList()` |30%
+|`referenceableItemTableIsMember()` |12%
+|`removeReferencesInFile()` |5.6%
+|Parser, lexer and macros |about 25%
+|`symbolTableIsMember()`, `strcmp()` and `hashFun()` |about 7%
+|Writing the snapshot |about 3%
+|===
+
+So the reference table is still about half of the parse.
+
+* *The adds.* 94% of the samples in `addToReferenceList()` are on the load of the next
+  reference, i.e. cache misses. A counter, in a worktree and not in the repo, gave 966M
+  steps for 75.8M adds. 624M of them were in walks from the head. With a list per file in
+  each item, those walks would be 118M steps. That needs 574k (item, file) nodes, about
+  14 MB.
+* *The lookup.* The item table has 65536 buckets, `MAX_REFS_HASHTABLE_ENTRIES`, for 360k
+  items. With 2^20 buckets the parse took 160 to 175 seconds wall time, against 173 to 188,
+  about 8% less, for 8 MB more. The knowledge was the same, item by item.
+* *The removals.* A CU that another CU includes, e.g. `aacsbr_template.c`, has references
+  before its own build. So its removal walks the table. That was 64 of 2615 builds.
+
 [cols="1,3"]
 |===
 |Optimization |Description
@@ -410,7 +439,7 @@ whole-tree parse, since there is no cap.
 |Even with header-filtered sibling parsing, core API headers in large projects can fan out to hundreds of CUs (e.g. `avcodec.h` in ffmpeg is directly included by 614 CUs, `internal.h` by 1171). Parallel parsing of independent CUs could reduce wall-clock time roughly linearly with core count. The main challenges are: the global mutable state throughout the parser and symbol table (would require per-thread working sets with merge), CX memory allocation (currently a single arena), and the file table (shared, needs synchronization or partitioning). This is a significant engineering effort but may be the only way to achieve acceptable latency for navigation targets in widely-included headers.
 
 |**Reference table: removal and lookup**
-|`removeReferencesForFile()` and `addToReferenceList()` both cost in proportion to the table, so a whole-tree parse is quadratic (Measured, 2026-12-08). A flag per file, set by an add, lets `removeReferencesForFile()` return at once for a file without references. That removed the walks of a first parse, see Measured, 2026-12-08. An add that starts at the place of the last add in the item takes most adds from 95 steps to a few, see the same section. A list of references per file in each item makes a removal unlink one list, and an add walk only that file's references, also the adds that now start at the head. An add is almost always a lookup of a reference that is already there, so a hash of references by position is also an option.
+|`removeReferencesForFile()` and `addToReferenceList()` both cost in proportion to the table, so a whole-tree parse is quadratic (Measured, 2026-12-08). A flag per file, set by an add, lets `removeReferencesForFile()` return at once for a file without references. That removed the walks of a first parse, see Measured, 2026-12-08. An add that starts at the place of the last add in the item takes most adds from 95 steps to a few, see the same section. A list of references per file in each item makes a removal unlink one list, and an add walk only that file's references, also the adds that now start at the head. On ffmpeg that is probably 15% or more of a whole-tree parse (Measured, 2026-12-09). An add is almost always a lookup of a reference that is already there, so a hash of references by position is also an option. The item table has a fixed size. A table that doubles when it has about 2 items per bucket would take about 8% from the same parse. It is in cxMemory, which never frees, so a growing table should use `calloc()` and `free()`. cxMemory was needed while a flush or a growth of it could move or drop the knowledge. Both went in May 2026.
 |===
 
 === Known Limitations

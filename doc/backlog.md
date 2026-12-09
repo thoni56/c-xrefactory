@@ -522,11 +522,22 @@ macro while it is undefined, e.g. a configuration macro that only some builds de
 An include guard's `#ifndef` gets its reference since b018e3d37.
 `tests/test_rename_macro_in_ifdef_where_undefined/.suspended`.
 
+### (#152) Investigate why the knowledge depends on where the project is `knowledge-depends-on-order`
+
+A whole-tree parse of ffmpeg in two copies gave different references in 6145 items, with
+the same c-xref. Examples are in `aacsbr_template.c`, a CU that `aacsbr.c` and
+`aacsbr_fixed.c` also include. A file number is the slot of its full path in the file
+table, so the copies build the CUs in different orders. Probably, the template's own build
+removes the references that its includers added, when it comes after them. Not checked
+(thoni64 (WSL), session `1b9c4a62`, 2026-12-09).
+
+After: ifdef-undefined-macro-reference
+
 ## 4. Performance, in strict dependency order
 
 Roadmap → Optimization has the measurements: the cold-start PUSH and the whole-tree parse
-of ffmpeg, the parse of each selected C project, and a profile of ffmpeg's parse
-(2026-12-08).
+of ffmpeg, the parse of each selected C project, and profiles of ffmpeg's parse
+(2026-12-08 and 2026-12-09).
 
 ### (#16) Header-filtered sibling parsing `header-filtered-siblings`
 
@@ -573,17 +584,6 @@ Last, and only if the three above leave `avcodec.h` (614 CUs) or
 and a shared file table are the obstacles.
 
 Waits for: lexing-cache
-
-### (#151) A list of references per file in each item `reference-table-cost`
-
-An add that comes before the place of the last add in the item walks from the head. A list
-per file in each item makes it walk the files and then one file's references. On ffmpeg a
-counter gave 624M steps from the head, which this makes 118M. All adds walk 966M steps,
-probably about 20 s of a 200 s parse. It needs 574k (item, file) nodes, about 14 MB.
-A removal would then unlink one list (thoni64 (WSL), session `1b9c4a62`, 2026-12-09).
-10-roadmap → Optimization, the row "Reference table: removal and lookup".
-
-After: parallel-parsing
 
 ## 5. Features, by readiness
 
