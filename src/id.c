@@ -1,5 +1,6 @@
 #include "id.h"
 
+#include <ctype.h>
 #include <stdio.h>
 
 
@@ -17,4 +18,8 @@ IdList makeIdList(Id id, IdList *next) {
     l.id = id;
     l.next = next;
     return l;
+}
+
+bool isIdentifierCharacter(int ch, Language language) {
+    return isalnum(ch) || ch == '_' || (ch == '$' && language == LANG_YACC);
 }

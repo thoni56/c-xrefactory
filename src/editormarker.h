@@ -33,6 +33,7 @@ extern EditorMarkerList *newEditorMarkerList(EditorMarker *marker, Usage usage, 
 extern EditorMarker *newEditorMarker(EditorBuffer *buffer, unsigned offset);
 extern EditorMarker *newEditorMarkerForPosition(Position position);
 extern Position makePositionFromEditorMarker(EditorMarker *marker);
+extern Position positionOfIdentifierAtMarker(EditorMarker *marker);
 
 extern EditorRegionList *newEditorRegionList(EditorMarker *begin, EditorMarker *end, EditorRegionList *next);
 

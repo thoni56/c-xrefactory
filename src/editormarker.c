@@ -6,6 +6,7 @@
 
 #include "commons.h"
 #include "filetable.h"
+#include "id.h"
 #include "list.h"
 #include "log.h"
 #include "misc.h"
@@ -88,6 +89,19 @@ Position makePositionFromEditorMarker(EditorMarker *marker) {
     };
 
     return position;
+}
+
+/* As the parse gives it: the position of the identifier's first character */
+Position positionOfIdentifierAtMarker(EditorMarker *marker) {
+    char *text = marker->buffer->allocation.text;
+    Language language = getLanguageFor(marker->buffer->fileName);
+    if (marker->offset >= marker->buffer->allocation.bufferSize
+        || !isIdentifierCharacter(text[marker->offset], language))
+        return NO_POSITION;
+    EditorMarker start = *marker;
+    while (start.offset > 0 && isIdentifierCharacter(text[start.offset - 1], language))
+        start.offset--;
+    return makePositionFromEditorMarker(&start);
 }
 
 EditorRegionList *newEditorRegionList(EditorMarker *begin, EditorMarker *end, EditorRegionList *next) {
