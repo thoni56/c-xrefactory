@@ -555,7 +555,8 @@ ffmpeg that is 2. Today a cold-start Push builds close to the whole project, 193
 (10-roadmap → Optimization → Measured, 2026-12-08). What to build is collected before the
 operation, and the symbol is known only from the cursor parse. Looking the cursor up
 in the table (`symbol-at-cursor-from-table`) gives the symbol first, the target line of
-the shape, and its reach is then the goal of a Push. `index-based-sessions` does the
+the shape, and its reach is then the goal of a Push. A Push comes first. Another
+operation on a symbol follows once `symbol-at-cursor-from-table` gives it the lookup. `index-based-sessions` does the
 same for Next, Previous and Pop, and finds the files that declare a symbol. It narrows what `request-target` widens: the reach of the symbol, not of the
 request file's closure. A CU that includes the declaring file only with `<...>` is
 then missed, also when another header brings it in today (`scan-angle-includes`).
