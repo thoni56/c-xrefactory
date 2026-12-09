@@ -674,6 +674,16 @@ last paragraph.
 
 After: inline-output-parameter
 
+### (#155) The parameter refactorings wrap a line that becomes too long `parameter-refactorings-wrap`
+
+Move Parameter exchanges the text in the signature and in each call, so a line that gets
+longer stays on one line, e.g. a signature of 133 characters in `src/cxref.c`. Extract
+Function writes its new head wrapped, and the client indents it (`<indent>`). Add Parameter
+probably works as Move Parameter, not checked. Whether to wrap by `.clang-format` or by
+`fill-column` is to decide (thoni64 (WSL), session `1b9c4a62`, 2026-12-09).
+
+After: output-parameter-to-return
+
 ### (#121) Extract Function lets a region out by `return <constant>;` `extract-guard-return`
 
 The first
