@@ -1137,45 +1137,21 @@ After: every-parse-all-passes
 
 ### (#113) The symbol at the cursor is looked up in the table, not parsed for `symbol-at-cursor-from-table`
 
-A push, browsing or for a refactoring, parses the request file only to find what is at
-the cursor (`cxref.c:328`), although the refresh has just built its references. The
-LSP looks it up by position (`lsp_adapter.c:43`), and so do `##` symbols
-(`refactory.c:482`). The lookup has to give the set of referenceables at the position,
-visible usages only, with the caller position. The symbol is known before the goal, so
-its reach can be the goal (`header-filtered-siblings`). A macro use still parses the
-request CU, since the best fit (`cxref.c:347`) picks its `#define` (`macro-use-from-table`).
-Several symbols at one position are all given, e.g. a field that two passes see in two
-structs (`tests/test_push_where_two_passes_see_two_fields_shows_both`). For a header
-that two CUs include with different `-D`, the lookup gives everything the table has at
-the position, not only what the request CU sees, as for a macro body (ADR-0027) (WSL,
-session `a5892822`, 2026-11-30).
+A Push looks up the symbol at the cursor in the table (`selectTheSymbolAtTheCursor()`,
+`referenceableItemsAt()`). The other operations with a cursor still parse the request file to
+find it, e.g. Push Only, Push and Call Macro, Available Refactorings and the refactorings.
+They can use the same lookup, when the request CU is current.
 The lookup alone does not serve Available Refactorings. It needs to know whether the
 symbol is a function (`symbol->typeModifier` in `setAvailableRefactorings()`), and the
 table does not keep that. Either the table gets it, or Available Refactorings keeps the
 parse of the request CU, as Completion and Extract do. That is to decide.
 A new refactoring that is offered only for some symbols adds to this. It needs a fact
 about the symbol, and the table must keep it, or the parse stays.
-For `##`, in `MACRO(a, c)` with `#define MACRO(x, y) x##y`, the reference to the pasted
-`ac` is at the `c`, the last pasted token, and it is the same symbol as a declared `ac`.
-So Next from `ac` lands on the `c`, which is good enough. A Push on the pasted name from
-`MACRO` is not possible, which is left as it is. A Push on `MACRO` is a goto to the
-`#define`. The `c` also has the collation item `a##c`, so the table has two referenceables
-there. A Push on the `c` is a goto to `ac`, so the lookup must not count `a##c`, as
-`test_push_on_a_pasted_argument_goes_to_the_pasted_name` pins (WSL, session `a5892822`,
-2026-11-30).
-This is the target line of the shape: the request CU is made current, then the symbol
-is looked up, so that its reach is the goal. Locals are in the table only after a parse
-in this server run, since the snapshot skips `VisibilityLocal` (`cxfile.c:355`). So a
-lookup that finds nothing parses the request CU, as `test_push_on_a_local_after_a_restart`
-pins (WSL, session `d25255b8`, 2026-11-24).
-Today the lexer finds the cursor during the parse (`lexer.c:448`), so every operation
-with a cursor parses the request file, also when its knowledge is current, as ADR-0032
-says it should not. Completion and Extract still need the parse, their target is the
-request CU. In a macro body the CUs that expand it are current after the build, so their
-references can come from the table (`lexing-cache`). A refactoring parses the request
-file into the session `parseForTheAnswer()` pushes for `OP_REFACTORY`, which a rename
-does not read; it parses the buffer again in `pushReferences()` (WSL, session
-`d25255b8`, 2026-11-23).
+Today the lexer finds the cursor during the parse (`lexer.c:448`), so these operations
+parse the request file also when its knowledge is current, as ADR-0032 says they should not.
+A refactoring parses the request file into the session `parseForTheAnswer()` pushes for
+`OP_REFACTORY`, which a rename does not read; it parses the buffer again in
+`pushReferences()` (WSL, session `d25255b8`, 2026-11-23).
 A parse that needs only a point, e.g. the bounds, also selects the symbol at the
 cursor, into the refactoring's browsing entry, since `needsReferenceAtCursor()`
 decides both.
