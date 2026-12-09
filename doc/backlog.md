@@ -620,6 +620,12 @@ Each step starts from a red test.
    expression no longer parses.
    A region of statements that assigns a `bool` used after it already gives a `bool`
    function, e.g. `okToAnalyse()` in `src/server.c` (WSL session d25255b8, 2026-11-22).
+   Until then, a region that is part of an expression should be refused with a message
+   that says so. Today the parser recovers from the syntax error, and the result depends on
+   what follows. In `referenceableItemsAt()`, Extract on the first two operands of
+   `a && b && count < max` gave "jump to unknown label 'referenceableItemsAt.count'", since
+   `&& count` after the end marker parses as GCC's `&&label` (thoni64 (WSL), session
+   `1b9c4a62`, 2026-12-09).
 4. Deduce the type of the expression. `prettyPrintType()` (`src/misc.c`) can print it.
 5. Extract an Expression as a Function. Today that gives a void function and a
    statement call, and `isInExpression` (`src/extract.c`) is read but never set.
