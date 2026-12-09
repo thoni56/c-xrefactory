@@ -441,6 +441,14 @@ static bool selectedSymbolAtTheCursorFromTheTable(void) {
     return true;
 }
 
+/* The build of the request CU has reported, or it was current */
+static void parseSilentlyForTheSymbolAtTheCursor(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
+                                                 Prerequisites *prerequisites) {
+    silenceMessages();
+    processFile(startupOptions, requestOptions, prerequisites);
+    resumeMessages();
+}
+
 static void parseForTheAnswer(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
                               bool hasInputFile, Prerequisites *prerequisites) {
     /* A build starts each CU from the project's options without the request's
@@ -452,14 +460,9 @@ static void parseForTheAnswer(ArgumentsVector startupOptions, ArgumentsVector re
         pushEmptySession(&browsingStack);
 
     if (requiresProcessingInputFile(options.serverOperation)) {
-        if (hasInputFile && looksUpTheSymbolAtTheCursor(options.serverOperation)
-            && selectedSymbolAtTheCursorFromTheTable()) {
-            /* Answered from the table */
-        } else if (hasInputFile && looksUpTheSymbolAtTheCursor(options.serverOperation)) {
-            /* The build of the request CU has reported, or it was current */
-            silenceMessages();
-            processFile(startupOptions, requestOptions, prerequisites);
-            resumeMessages();
+        if (hasInputFile && looksUpTheSymbolAtTheCursor(options.serverOperation)) {
+            if (!selectedSymbolAtTheCursorFromTheTable())
+                parseSilentlyForTheSymbolAtTheCursor(startupOptions, requestOptions, prerequisites);
         } else if (hasInputFile) {
             processFile(startupOptions, requestOptions, prerequisites);
         } else if (options.serverOperation != OP_SEARCH) {
