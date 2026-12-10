@@ -164,9 +164,7 @@ whether a project was found.
 Pinned by three suspended tests: `test_server_refuse_project_switch`,
 `test_getproject_listed_dir_outside_root`, `test_getproject_pruned_file`. The
 membership query must stop registering its file first, which also unsuspends
-`test_getproject_unknown_cu_under_include_path`. While there: a config listing `.`
-walks the root twice, since `.` normalizes with a trailing slash and the skip in
-`scanProjectStructure()` compares unnormalized strings.
+`test_getproject_unknown_cu_under_include_path`.
 
 Waits for: adr-0031
 
