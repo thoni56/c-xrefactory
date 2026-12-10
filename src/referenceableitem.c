@@ -14,6 +14,24 @@ Usage usageOfReferenceAt(ReferenceableItem *item, Position position) {
     return UsageNone;
 }
 
+static bool isAlreadyIn(int fileNumbers[], int fileCount, int fileNumber) {
+    for (int i = 0; i < fileCount; i++)
+        if (fileNumbers[i] == fileNumber)
+            return true;
+    return false;
+}
+
+/* The files where the items are defined or declared, each once */
+int collectDeclaringFilesOf(ReferenceableItem *items[], int count, int fileNumbers[], int maxFiles) {
+    int fileCount = 0;
+    for (int i = 0; i < count; i++)
+        for (Reference *r = items[i]->references; r != NULL; r = r->next)
+            if (isDefinitionOrDeclarationUsage(r->usage) && fileCount < maxFiles
+                && !isAlreadyIn(fileNumbers, fileCount, r->position.file))
+                fileNumbers[fileCount++] = r->position.file;
+    return fileCount;
+}
+
 ReferenceableItem makeReferenceableItem(char *name, Type type, Storage storage,
                                         Visibility visibility, int includeFile) {
     ReferenceableItem item;
