@@ -791,7 +791,10 @@ After: parameter-pass
 A declaration with an initializer, on a line of its own, is inlined, and Emacs offers it on
 a local. It refuses a variable that is assigned again or whose address is taken, and puts
 parentheses around an initializer with an operator or a cast. Left: a cursor on a use,
-and a declaration that shares its line. Perhaps parentheses only where a use needs them. 11-planned-features → Inline Variable.
+and a declaration that shares its line. Perhaps parentheses only where a use needs them,
+e.g. not where the use is the whole condition of an `if`: `if (looksUp)` became
+`if ((hasInputFile && looksUpTheSymbolAtTheCursor(...)))` in `callServer()` (thoni64 (WSL),
+session `1b9c4a62`, 2026-12-10). 11-planned-features → Inline Variable.
 
 After: extract-guard-return
 
