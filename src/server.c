@@ -451,15 +451,20 @@ static void parseSilentlyForTheSymbolAtTheCursor(ArgumentsVector startupOptions,
     resumeMessages();
 }
 
+static int itemsAt(Position position, ReferenceableItem *items[]) {
+    int count = 0;
+    if (position.file != NO_FILE_NUMBER)
+        count = referenceableItemsAt(position, items, MAX_ITEMS_AT_THE_CURSOR);
+    return count;
+}
+
 /* The symbol at the cursor from the table. Nothing there, or a macro, whose #define the best
  * fit of the parse picks (#153), is left to the parse. */
 static void selectTheSymbolAtTheCursor(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
                                        Prerequisites *prerequisites) {
     ReferenceableItem *items[MAX_ITEMS_AT_THE_CURSOR];
-    int count = 0;
     Position position = positionOfTheCursor();
-    if (position.file != NO_FILE_NUMBER)
-        count = referenceableItemsAt(position, items, MAX_ITEMS_AT_THE_CURSOR);
+    int count = itemsAt(position, items);
 
     if (count == 0 || anyIsAMacro(items, count))
         parseSilentlyForTheSymbolAtTheCursor(startupOptions, requestOptions, prerequisites);
@@ -480,10 +485,8 @@ static void buildTheReachOfTheSymbolAtTheCursor(ArgumentsVector startupOptions, 
                                                 Prerequisites *prerequisites) {
     restoreRequestOptions(requestOptions);
     ReferenceableItem *items[MAX_ITEMS_AT_THE_CURSOR];
-    int count = 0;
     Position position = positionOfTheCursor();
-    if (position.file != NO_FILE_NUMBER)
-        count = referenceableItemsAt(position, items, MAX_ITEMS_AT_THE_CURSOR);
+    int count = itemsAt(position, items);
 
     BuildList *reach = newBuildList(MAX_FILES);
     if (count == 0 || anyIsAMacro(items, count)) {
