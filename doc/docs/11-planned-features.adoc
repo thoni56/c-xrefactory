@@ -261,6 +261,32 @@ It is a small annoyance today. It becomes the normal first contact with a new pr
 
 Keep the dialog and re-send the original request once the config is written, rather than unwinding. The request's dispatch data is still in hand at that point, so this should not need new plumbing — worth confirming before committing to it.
 
+=== Open a Known Project for a File that Finds None
+
+**Status**: Planned
+
+==== Background
+
+A project is found by searching upward from the file of the first request (ADR-0005).
+A directory the config lists outside the root, or an `-I` directory, is part of the project or visible to it (ADR-0031).
+But nothing in such a directory points back at the config that lists it.
+So a file there cannot open its project, and ADR-0031 says the client must open it from a file under the root, or from the root.
+
+Browsing into such a file works, since a server for the project is already running and answers that the file is its own or visible.
+The case is the first request, e.g. a file under a listed directory opened directly after Emacs starts.
+Today the client then asks "No project covers <file>, create new project?", which offers a second project inside the first one's extent.
+
+==== Proposed Behaviour
+
+The client remembers the root of every project it opens, between sessions.
+When no project covers a file, the client first asks which known project to open for it, with the known roots to choose from.
+Creating a new project stays as a choice, and the current directory is the default for typing a root.
+The open uses `-openproject` with the root (ADR-0031), and the membership question then says whether the file is own, visible or outside.
+An outside answer says so, and the file gets no project.
+
+Whether to use the client's own list or `project.el`'s known projects is not decided.
+With one known project whose config lists the file's directory, the question could be skipped, but only the server reads configs today.
+
 === Diagnostics Buffer
 
 **Status**: Partly done
