@@ -219,11 +219,10 @@ What a request costs is not part of it, that is Optimization.
  so it may be a gap or not.
 
 |The target before the goal
-|A request on the symbol at the cursor uses the reach of the request file as a stand-in,
- since the symbol is found only after the build, by a lookup for a Push and by the cursor
- parse for the others. With the symbol
- looked up first, its reach is the goal (the target line of the shape). Backlog
- `symbol-at-cursor-from-table`, `header-filtered-siblings` for a Push, and
+|A Push looks up the symbol after the request CU is built, and its reach is the rest of
+ the goal (the target line of the shape). The other requests on the symbol at the cursor
+ use the reach of the request file as a stand-in, since they find the symbol by the cursor
+ parse. Backlog `symbol-at-cursor-from-table` and `header-filtered-siblings` for them, and
  `index-based-sessions` for Next, Previous and Pop.
 
 |Steps on more than one line
@@ -424,12 +423,29 @@ So the reference table is still about half of the parse.
 * *The removals.* A CU that another CU includes, e.g. `aacsbr_template.c`, has references
   before its own build. So its removal walks the table. That was 64 of 2615 builds.
 
+==== Measured, 2026-12-10
+
+The cold-start PUSH for `AudioFIRContext` from `af_afir.c`, as on 2026-12-08, with c-xref
+at `e5144d420`, `-O2`, on thoni64 (WSL), session `1b9c4a62`, one run. A Push now builds
+the request CU and then the reach of the symbol (`header-filtered-siblings`).
+
+[cols="3,>1,>1",options="header"]
+|===
+|c-xref at |Wall s |User s
+|`06455eaf0` |193 |177
+|`e5144d420` |1.05 |0.51
+|===
+
+It built `libavfilter/af_afir.c`, and then the two CUs that include `af_afir.h`,
+`libavfilter/x86/af_afir_init.c` and `tests/checkasm/af_afir.c`. The PUSH took 247 ms of
+it. It answered with the definition, `af_afir.h:98`, as before.
+
 [cols="1,3"]
 |===
 |Optimization |Description
 
 |**Header-filtered sibling parsing**
-|Entry refresh link:/workspace/1/documentation/C-xrefactory#entry-refresh-pass-3[Pass 3] currently parses all CUs sharing _any_ header with the request file. On large projects this pulls in a large fraction of all CUs (e.g. on ffmpeg, navigating `AudioFIRContext` from `af_afir.c` triggers 2481 sibling CUs because of widely-shared utility headers). When the operation is navigation, only CUs sharing the header that _defines the navigated symbol_ are relevant. Filtering to that header reduces the scope dramatically: `AudioFIRContext` is defined in `af_afir.h`, which only 3 CUs include — so 2481 → 2 sibling CUs to parse. Challenge: Pass 3 runs during sync (before dispatch), but the symbol is only known during the operation. The solution must bridge this gap — e.g. by triggering targeted sibling parsing from the operation after the symbol's defining header is identified. Measured cold-start PUSH on ffmpeg `af_afir.c`: scan 2.7s, Pass 3 round 1 19s, Pass 3 round 2 19s (from `<...>` includes discovered by full parse), total 42s. Parsing dominates — the scan is not the bottleneck. Worst case: core API headers like `avcodec.h` (614 CUs) or `internal.h` (1171 CUs) — parallel parsing may be needed for these.
+|A Push builds the request CU, and then only the CUs that reach a file declaring the symbol at the cursor. On ffmpeg, `AudioFIRContext` from `af_afir.c` is 3 CUs instead of close to the whole project, and a cold-start PUSH takes about a second (Measured, 2026-12-10). The other operations on a symbol still build the siblings of the request file, i.e. every CU that shares any header with it. They follow when they look the symbol up in the table (`symbol-at-cursor-from-table`). Worst case: core API headers like `avcodec.h` (614 CUs) or `internal.h` (1171 CUs). Parallel parsing may be needed for these.
 
 |**Extend scan to capture `<...>` includes**
 |The lightweight scan currently only matches `#include "..."`. Projects like ffmpeg use angle-bracket includes for internal headers (with `-I` paths), so the scan misses roughly half the include structure. Extending to `<...>` requires header-filtered sibling parsing first — without that filter, ubiquitous system headers (`string.h`, `stdlib.h`) would cause Pass 3 to pull in nearly every CU in the project. Also needs care to avoid recursively scanning system headers outside the project tree.
@@ -462,9 +478,9 @@ link:/workspace/1/documentation/C-xrefactory#entry-refresh[Algorithms] (Entry Re
  `<...>` siblings
 |Extending the scan to `<...>` includes (see Optimization)
 
-|Pass 3 parses too many siblings — all CUs sharing _any_ header, not just the symbol's
- defining header
-|Header-filtered sibling parsing (see Optimization)
+|A request on a symbol, other than a Push, builds too many siblings, i.e. all CUs sharing
+ _any_ header with the request file
+|Header-filtered sibling parsing for those requests (see Optimization)
 
 |Stale sessions after POP — only the top session is refreshed
 |Index-based sessions (see Convergence → Remaining)

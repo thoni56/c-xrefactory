@@ -549,21 +549,17 @@ of ffmpeg, the parse of each selected C project, and profiles of ffmpeg's parse
 
 ### (#16) Header-filtered sibling parsing `header-filtered-siblings`
 
-For an operation on a symbol, build
-only the CUs that reach a file declaring it: for `AudioFIRContext` from `af_afir.c` on
-ffmpeg that is 2. Today a cold-start Push builds close to the whole project, 193 seconds
-(10-roadmap → Optimization → Measured, 2026-12-08). What to build is collected before the
-operation. For a Push the symbol is looked up in the table, but only after the goal is built. Looking the cursor up
-in the table (`symbol-at-cursor-from-table`) gives the symbol first, the target line of
-the shape, and its reach is then the goal of a Push. A Push comes first. Another
-operation on a symbol follows once `symbol-at-cursor-from-table` gives it the lookup. `index-based-sessions` does the
-same for Next, Previous and Pop, and finds the files that declare a symbol. It narrows what `request-target` widens: the reach of the symbol, not of the
-request file's closure. A CU that includes the declaring file only with `<...>` is
-then missed, also when another header brings it in today (`scan-angle-includes`).
+A Push builds the request CU, and then only the CUs that reach a file declaring the
+symbol at the cursor (`buildTheReachOfTheSymbolAtTheCursor()`). A cold-start Push on
+ffmpeg went from 193 seconds to about 1 (10-roadmap → Optimization → Measured,
+2026-12-10). The other operations on a symbol still build the siblings of the request
+file. Each follows once `symbol-at-cursor-from-table` gives it the lookup.
+`index-based-sessions` does the same for Next, Previous and Pop. A CU that includes the
+declaring file only with `<...>` is missed, also when another header brings it in
+(`scan-angle-includes`).
 A cold Push shows two progress runs, one for the request CU and one for the reach
 (`test_analysing_ends_with_done`). One run whose total grows when the reach is known is
-probably the better look, like the time left for an install. That is decided after the
-measurement.
+probably the better look, like the time left for an install. That is still to decide.
 
 After: symbol-at-cursor-from-table
 

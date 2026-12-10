@@ -73,8 +73,8 @@ The table has a CU's local variables and parameters only if it was parsed in thi
 So a lookup that finds nothing parses the request CU, e.g. on a local after a restart.
 That is the cursor parse "only where it is needed".
 
-Today every request on the symbol at the cursor uses the request file as a stand-in, e.g. Push and Rename, since the symbol is known only after the build.
-A Push looks it up in the table then, and the other requests parse the request file for it.
+A Push does that: it builds the request CU, looks up the symbol, and then builds the CUs that reach the files declaring it (`buildTheReachOfTheSymbolAtTheCursor()`).
+The other requests on the symbol at the cursor, e.g. Rename, use the request file as a stand-in, since they find the symbol only by the cursor parse.
 Every symbol visible in the request file is declared in it or in a header it includes, so the reach of the request file contains the reach of the symbol.
 The removal is not limited to the goal, so a changed file outside it has its references missing until a request needs them.
 That is safe because the CUs reaching it are out of date, and the next goal that contains them builds them.
@@ -185,7 +185,7 @@ One row for each target: can the server find it before the goal, and do the requ
 
 |A symbol at the cursor
 |Yes, a lookup in the table, once the request CU is current (`referenceableItemsAt()`)
-|No, a Push looks it up after the build, and the other requests parse the request file for it (`header-filtered-siblings`)
+|A Push, after the request CU is built. The other requests parse the request file for it (`symbol-at-cursor-from-table`)
 
 |The request CU
 |Yes, the CU of the file the request names
@@ -214,7 +214,7 @@ One row for each target: can the server find its reach, and does `collectGoal()`
 
 |A symbol at the cursor
 |Yes, `collectCUsReaching()`, once the symbol is known
-|No, Push and the refactorings of a symbol get the reach of the request file as a stand-in (`header-filtered-siblings`)
+|A Push. The refactorings of a symbol get the reach of the request file as a stand-in (`header-filtered-siblings`)
 
 |The request CU
 |Yes, the CU itself
