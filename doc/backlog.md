@@ -1331,6 +1331,8 @@ gives a message saying that no compilation unit includes the file. Includers tha
 are current are parsed only for the cursor, and need a bound.
 `test_push_in_header_no_cu_includes` comes off suspension.
 
+After: header-filtered-siblings
+
 ### (#40) A time budget instead of the count `time-budget`
 
 The count where
@@ -1522,11 +1524,9 @@ After: move-adds-mock
 What the open items rest on, so that a `Waits for:` can name it. Not a record of what
 was done.
 
-- **Entry refresh before every request (ADR-0020)** `entry-refresh`
 - **ADR-0029: the project's identity is its root path** `adr-0029`
 - **ADR-0030: opening a project and asking about a file are separate** `adr-0030`
 - **ADR-0031: what files a project consists of** `adr-0031`
-- **ADR-0032: knowledge is rebuilt like `make` rebuilds targets** `adr-0032`
 - **ADR-0035: a file's references are removed when its content changes** `adr-0035`
 ## Open questions that would reorder this
 
