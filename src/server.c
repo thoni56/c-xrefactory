@@ -483,6 +483,14 @@ static void restoreRequestOptions(ArgumentsVector requestOptions) {
     processOptions(requestOptions, NULL);
 }
 
+static void collectCUsReachingItems(BuildList *reach, Prerequisites *prerequisites, ReferenceableItem *items[],
+                                    int count) {
+    int *declaringFiles = malloc(MAX_FILES * sizeof(int));
+    int fileCount = collectDeclaringFilesOf(items, count, declaringFiles, MAX_FILES);
+    collectCUsReaching(reach, prerequisites, declaringFiles, fileCount);
+    free(declaringFiles);
+}
+
 /* The CUs that reach the files declaring the symbols at the cursor. A failed lookup keeps
  * the siblings, since the parse of the request CU decides (failed-lookup-reach) */
 static void buildTheReachOfTheSymbolAtTheCursor(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
@@ -497,10 +505,7 @@ static void buildTheReachOfTheSymbolAtTheCursor(ArgumentsVector startupOptions, 
         if (projectContextInitialized)
             collectSiblingCUs(reach, prerequisites, requestFileNumber);
     } else {
-        int *declaringFiles = malloc(MAX_FILES * sizeof(int));
-        int fileCount = collectDeclaringFilesOf(items, count, declaringFiles, MAX_FILES);
-        collectCUsReaching(reach, prerequisites, declaringFiles, fileCount);
-        free(declaringFiles);
+        collectCUsReachingItems(reach, prerequisites, items, count);
     }
     buildKnowledgeOfAll(reach, startupOptions);
     freeBuildList(reach);
