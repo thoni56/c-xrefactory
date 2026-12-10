@@ -491,16 +491,15 @@ static void collectCUsReachingItems(BuildList *reach, Prerequisites *prerequisit
     free(declaringFiles);
 }
 
-/* After the request CU is built, the table has every symbol in it but the locals of a CU
- * from the snapshot. So nothing found in a CU is a local, or no symbol, and the parse of
- * the request CU is the whole answer (failed-lookup-reach) */
-static bool foundNothingInACU(int count) {
-    return count == 0 && isCompilationUnit(getFileItemWithFileNumber(requestFileNumber)->name);
+/* Only a CU is built as the request CU, so in a header nothing may be known yet, and its
+ * includers are what the answer needs. In a CU, nothing found is a local after a restart,
+ * or no symbol, and the parse of the request CU is the answer */
+static bool requestIsAHeader(void) {
+    return !isCompilationUnit(getFileItemWithFileNumber(requestFileNumber)->name);
 }
 
-/* The CUs that reach the files declaring the symbols at the cursor. A failed lookup keeps
- * the siblings for a macro or a header, since the parse of the request CU decides
- * (failed-lookup-reach) */
+/* The CUs that reach the files declaring the symbols at the cursor, a macro's #defines too.
+ * When nothing is found, a header keeps its includers */
 static void buildTheReachOfTheSymbolAtTheCursor(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
                                                 Prerequisites *prerequisites) {
     restoreRequestOptions(requestOptions);
@@ -509,12 +508,10 @@ static void buildTheReachOfTheSymbolAtTheCursor(ArgumentsVector startupOptions, 
     int count = itemsAt(position, items);
 
     BuildList *reach = newBuildList(MAX_FILES);
-    if (lookupFailed(items, count)) {
-        if (projectContextInitialized && !foundNothingInACU(count))
-            collectSiblingCUs(reach, prerequisites, requestFileNumber);
-    } else {
+    if (count > 0)
         collectCUsReachingItems(reach, prerequisites, items, count);
-    }
+    else if (projectContextInitialized && requestIsAHeader())
+        collectSiblingCUs(reach, prerequisites, requestFileNumber);
     buildKnowledgeOfAll(reach, startupOptions);
     freeBuildList(reach);
 }

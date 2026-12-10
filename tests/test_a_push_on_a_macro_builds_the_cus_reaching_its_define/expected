@@ -1,0 +1,5 @@
+Request OP_GET_PROJECT answered
+Built 'CURDIR/a.c'
+Built 'CURDIR/b.c'
+Request OP_BROWSE_PUSH answered
+<position-lc line=1 col=8 len=<n>>CURDIR/config.h
