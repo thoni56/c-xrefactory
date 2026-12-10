@@ -2,7 +2,7 @@
 #
 # `next` in node.h is a field of a struct of its own in each of 130 CUs, so the menu
 # has 130 referents (ADR-0027), the same as for two. The second push finds the CUs
-# current, so only the macro path parses them.
+# current, and answers from the table.
 
 include ../Makefile.server
 
