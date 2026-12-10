@@ -539,10 +539,11 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <li><a href="#_introduce_parameter_object">11.18. Introduce Parameter Object</a></li>
 <li><a href="#_extract_function_with_jumps_out_of_the_region">11.19. Extract Function with Jumps out of the Region</a></li>
 <li><a href="#_inline_output_parameter">11.20. Inline Output Parameter</a></li>
-<li><a href="#_finish_extract_variable">11.21. Finish Extract Variable</a></li>
-<li><a href="#_inline_variable">11.22. Inline Variable</a></li>
-<li><a href="#_name_and_define_constant">11.23. Name and Define Constant</a></li>
-<li><a href="#_background_work">11.24. Background Work</a></li>
+<li><a href="#_extract_function_passes_an_element_not_its_array">11.21. Extract Function Passes an Element, not its Array</a></li>
+<li><a href="#_finish_extract_variable">11.22. Finish Extract Variable</a></li>
+<li><a href="#_inline_variable">11.23. Inline Variable</a></li>
+<li><a href="#_name_and_define_constant">11.24. Name and Define Constant</a></li>
+<li><a href="#_background_work">11.25. Background Work</a></li>
 </ul>
 </li>
 <li><a href="#refactoring-catalogue">12. Refactoring Catalogue</a>
@@ -6461,12 +6462,35 @@ Done one at a time, the local is set but never read in between, and <code>-Werro
 </div>
 </div>
 <div class="sect2">
-<h3 id="_finish_extract_variable">11.21. Finish Extract Variable</h3>
+<h3 id="_extract_function_passes_an_element_not_its_array">11.21. Extract Function Passes an Element, not its Array</h3>
+<div class="paragraph">
+<p><strong>Status</strong>: Not implemented.</p>
+</div>
+<div class="sect3">
+<h4 id="_background_15">11.21.1. Background</h4>
+<div class="paragraph">
+<p>When a region uses only an element of an array, e.g. <code>items[i]</code>, Extract Function passes the array and the index, <code>(ReferenceableItem *items[], &#8230;&#8203;, int i)</code>.
+The new function then works on one item, but its parameters say it works on many.
+Changing it by hand means a new parameter type, the body and every call.
+Seen when <code>addDeclaringFilesOf()</code> was extracted from <code>collectDeclaringFilesOf()</code> in <code>src/referenceableitem.c</code> (2026-12-10).</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_proposed_behaviour_11">11.21.2. Proposed Behaviour</h4>
+<div class="paragraph">
+<p>When the region uses an array only as <code>a[i]</code>, with the same <code>i</code>, and does not use <code>i</code> on its own, Extract Function passes the element, <code>ReferenceableItem *item</code>, and the call passes <code>items[i]</code>.
+A region that changes <code>a[i]</code> gets the element&#8217;s address instead, as for any local the region changes.
+Whether to ask, or to always do it when the rule holds, is not decided.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_finish_extract_variable">11.22. Finish Extract Variable</h3>
 <div class="paragraph">
 <p><strong>Status</strong>: Partially implemented.</p>
 </div>
 <div class="sect3">
-<h4 id="_background_15">11.21.1. Background</h4>
+<h4 id="_background_16">11.22.1. Background</h4>
 <div class="paragraph">
 <p><strong>Extract Variable</strong> replaces the marked expression with a new variable and declares it, initialized to the expression.
 The declaration is always suggested as <code>int</code>, since the type of the expression is not known (<code>generateNewVariableDeclaration()</code> in <code>extract.c</code>).
@@ -6481,7 +6505,7 @@ The case was <code>handle_invalid_request()</code> and <code>handle_method_not_f
 </div>
 </div>
 <div class="sect3">
-<h4 id="_proposed_behaviour_11">11.21.2. Proposed Behaviour</h4>
+<h4 id="_proposed_behaviour_12">11.22.2. Proposed Behaviour</h4>
 <div class="paragraph">
 <p>The declaration gets the type of the expression, and goes in before the statement that held it.
 This is the same type that <strong>Extract an Expression as a Function</strong> needs, so the two probably share it.</p>
@@ -6489,7 +6513,7 @@ This is the same type that <strong>Extract an Expression as a Function</strong> 
 </div>
 </div>
 <div class="sect2">
-<h3 id="_inline_variable">11.22. Inline Variable</h3>
+<h3 id="_inline_variable">11.23. Inline Variable</h3>
 <div class="paragraph">
 <p><strong>Status</strong>: Partially implemented.
 A declaration with an initializer, on a line of its own, is inlined.
@@ -6497,13 +6521,13 @@ It refuses a variable that is assigned again, or whose address is taken.
 An initializer with an operator gets parentheses, also where the use does not need them.</p>
 </div>
 <div class="sect3">
-<h4 id="_background_16">11.22.1. Background</h4>
+<h4 id="_background_17">11.23.1. Background</h4>
 <div class="paragraph">
 <p>The generalization above ended with inlining the extracted variables again at the first call site, by hand.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_proposed_behaviour_12">11.22.2. Proposed Behaviour</h4>
+<h4 id="_proposed_behaviour_13">11.23.2. Proposed Behaviour</h4>
 <div class="paragraph">
 <p>With the cursor on a local that is assigned once, <strong>Inline Variable</strong> replaces each use with its initializer and removes the declaration.
 It should refuse if the variable is assigned again, or if its address is taken.
@@ -6512,19 +6536,19 @@ An initializer with side effects, or one that reads something changed between th
 </div>
 </div>
 <div class="sect2">
-<h3 id="_name_and_define_constant">11.23. Name and Define Constant</h3>
+<h3 id="_name_and_define_constant">11.24. Name and Define Constant</h3>
 <div class="paragraph">
 <p><strong>Status</strong>: Not implemented.</p>
 </div>
 <div class="sect3">
-<h4 id="_background_17">11.23.1. Background</h4>
+<h4 id="_background_18">11.24.1. Background</h4>
 <div class="paragraph">
 <p>A literal that means something, e.g. an exit code the protocol prescribes, is better as a name.
 Today that is a <code>#define</code>, or an enum member, written by hand and then a search for the other occurrences.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_proposed_behaviour_13">11.23.2. Proposed Behaviour</h4>
+<h4 id="_proposed_behaviour_14">11.24.2. Proposed Behaviour</h4>
 <div class="paragraph">
 <p>With the cursor on a literal, <strong>Name and Define Constant</strong> asks for a name, defines it, and replaces the literal with the name.
 Other occurrences of the same literal could be offered, but only the user can tell which of them mean the same thing.
@@ -6534,12 +6558,12 @@ Where the definition goes, i.e. in the file or in a header, and as a <code>#defi
 </div>
 </div>
 <div class="sect2">
-<h3 id="_background_work">11.24. Background Work</h3>
+<h3 id="_background_work">11.25. Background Work</h3>
 <div class="paragraph">
 <p><strong>Status</strong>: Possible. Waits for the sweep (ADR-0033, <code>sweep</code> in <code>doc/backlog.md</code>).</p>
 </div>
 <div class="sect3">
-<h4 id="_background_18">11.24.1. Background</h4>
+<h4 id="_background_19">11.25.1. Background</h4>
 <div class="paragraph">
 <p>The server only works when a request arrives, and then the user waits.
 Out-of-date knowledge outside every request&#8217;s goal is never brought up to date, and on a large project the first request carries the whole initialization.
@@ -6547,7 +6571,7 @@ With the sweep, bringing knowledge up to date a part at a time is safe, since ea
 </div>
 </div>
 <div class="sect3">
-<h4 id="_proposed_behaviour_14">11.24.2. Proposed Behaviour</h4>
+<h4 id="_proposed_behaviour_15">11.25.2. Proposed Behaviour</h4>
 <div class="paragraph">
 <p>When no request is waiting, the server does one unit of work, e.g. builds the knowledge of one out-of-date CU, and then checks for a request again.
 Answers fill in while you work, and a cold start answers what it knows at once.
@@ -6555,7 +6579,7 @@ Other candidates are the sweep itself, saving the snapshot, and checking the cha
 </div>
 </div>
 <div class="sect3">
-<h4 id="_design_6">11.24.3. Design</h4>
+<h4 id="_design_6">11.25.3. Design</h4>
 <div class="paragraph">
 <p>The server has no threads and blocks in <code>readOptionsFromPipe()</code> until the next request.
 With all its global state, threads are not an option, so the work would be cooperative: wait for input with a timeout, and work when it expires.
@@ -11170,7 +11194,7 @@ setup.</p>
 <div class="sect2">
 <h3 id="_incremental_cxfile_c_cleanup">19.1. Incremental <code>cxfile.c</code> Cleanup</h3>
 <div class="sect3">
-<h4 id="_background_19">19.1.1. Background</h4>
+<h4 id="_background_20">19.1.1. Background</h4>
 <div class="paragraph">
 <p>The <code>cxfile</code> module was designed when the <code>.cx</code> files on disk were the reference database. Operations like "show all references to symbol X" or "find unused symbols" were table-driven scans over the disk format — hash the symbol name, stream the right partition, apply a per-operation filter. This was efficient for the batch cross-referencer that <code>c-xrefactory</code> evolved from, where the workflow was <code>c-xref -create</code> → <code>c-xref -update</code> → query the on-disk database.</p>
 </div>
@@ -15147,7 +15171,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-10 16:18:45 UTC
+Last updated 2026-12-10 17:36:42 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
