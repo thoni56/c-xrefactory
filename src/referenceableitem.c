@@ -21,14 +21,20 @@ static bool isAlreadyIn(int fileNumbers[], int fileCount, int fileNumber) {
     return false;
 }
 
+/* Adds the files where the item is defined or declared, if not there already */
+int addDeclaringFilesOf(ReferenceableItem *item, int fileNumbers[], int fileCount, int maxFiles) {
+    for (Reference *r = item->references; r != NULL; r = r->next)
+        if (isDefinitionOrDeclarationUsage(r->usage) && fileCount < maxFiles
+            && !isAlreadyIn(fileNumbers, fileCount, r->position.file))
+            fileNumbers[fileCount++] = r->position.file;
+    return fileCount;
+}
+
 /* The files where the items are defined or declared, each once */
 int collectDeclaringFilesOf(ReferenceableItem *items[], int count, int fileNumbers[], int maxFiles) {
     int fileCount = 0;
     for (int i = 0; i < count; i++)
-        for (Reference *r = items[i]->references; r != NULL; r = r->next)
-            if (isDefinitionOrDeclarationUsage(r->usage) && fileCount < maxFiles
-                && !isAlreadyIn(fileNumbers, fileCount, r->position.file))
-                fileNumbers[fileCount++] = r->position.file;
+        fileCount = addDeclaringFilesOf(items[i], fileNumbers, fileCount, maxFiles);
     return fileCount;
 }
 

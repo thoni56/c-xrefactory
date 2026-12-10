@@ -25,6 +25,7 @@ typedef struct referenceableItem {
 extern ReferenceableItem makeReferenceableItem(char *name, Type type, Storage storage,
                                                Visibility visibility, int includedFileNumber);
 extern Usage usageOfReferenceAt(ReferenceableItem *item, Position position);
+extern int addDeclaringFilesOf(ReferenceableItem *item, int fileNumbers[], int fileCount, int maxFiles);
 extern int collectDeclaringFilesOf(ReferenceableItem *items[], int count, int fileNumbers[], int maxFiles);
 
 #endif
