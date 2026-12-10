@@ -12,7 +12,9 @@ down. Those lines say where to start instead of pointing, and should shrink to a
 once the work gets a chapter, a test or a `.suspended` note.
 
 A planned feature gets an item only once it has a place in the order. Until then
-`11-planned-features.adoc` is the list. A suspected bug is an investigation, and its title
+`11-planned-features.adoc` is the list. A GitHub issue is a home too, and its item links to
+it, e.g. [GitHub issue #78](https://github.com/thoni56/c-xrefactory/issues/78). An issue gets an item only once it has a
+place in the order. Until then the issue list is the list. A suspected bug is an investigation, and its title
 says so. A red test makes it a bug, and a disproved one is deleted.
 
 Ordering principle: first the one item that gates the most rows, then the chains that unblock, then bugs and
@@ -643,7 +645,7 @@ Each step starts from a red test.
    the declaration in the wrong place for some statements" in `20-known-bugs.adoc`.
 2. Keep `volatile`, `restrict` and `_Atomic`, and the qualifiers on a pointer (`char *const`).
    The grammar maps them to QualifierNone (`src/c_parser.y`).
-3. Extract Predicate, a `bool`. It needs a marker for an expression, since
+3. Extract Predicate, a `bool`, a case of step 5. It needs a marker for an expression, since
    `putRegionMarker()` (`src/lexer.c`) wraps the region in braces and a marked
    expression no longer parses.
    A region of statements that assigns a `bool` used after it already gives a `bool`
@@ -657,13 +659,14 @@ Each step starts from a red test.
 4. Deduce the type of the expression. `prettyPrintType()` (`src/misc.c`) can print it.
 5. Extract an Expression as a Function. Today that gives a void function and a
    statement call, and `isInExpression` (`src/extract.c`) is read but never set.
+   [GitHub issue #28](https://github.com/thoni56/c-xrefactory/issues/28).
 
 After: extract-array-used-after
 
 ### (#96) Extract Function declares the locals it returns through out parameters `extract-out-locals-declared`
 
 When the region declares two or more locals used after it, the call site passes them by
-address but no longer declares them. GitHub issue #79.
+address but no longer declares them. [GitHub issue #79](https://github.com/thoni56/c-xrefactory/issues/79).
 Test: `tests/test_extract_locals_declared_in_region_used_after` (suspended).
 
 To declare them at the call site is not enough when the region takes the address of one
@@ -676,6 +679,14 @@ when a test helper was extracted from `referenceableitemtable_tests.c` (WSL, ses
 of the region.
 
 After: extract-typing-ladder
+
+### (#157) Extract Function offers to replace the other copies of the region `extract-replaces-duplicates`
+
+The other copies of an extracted region are left as they were. In one session the second
+copy was replaced by hand twice, for `itemsAt()` and `lookupFailed()` in `src/server.c`
+(thoni64 (WSL), session `1b9c4a62`, 2026-12-10). [GitHub issue #78](https://github.com/thoni56/c-xrefactory/issues/78).
+
+After: extract-out-locals-declared
 
 ### (#118) Inline Output Parameter `inline-output-parameter`
 
