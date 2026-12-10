@@ -770,6 +770,23 @@ Done one at a time, the local is set but never read in between, and `-Werror` st
 
 Turning a single in/out parameter into the return value is the natural next step, and could be a refactoring of its own.
 
+=== Extract Function Passes an Element, not its Array
+
+**Status**: Not implemented.
+
+==== Background
+
+When a region uses only an element of an array, e.g. `items[i]`, Extract Function passes the array and the index, `(ReferenceableItem *items[], ..., int i)`.
+The new function then works on one item, but its parameters say it works on many.
+Changing it by hand means a new parameter type, the body and every call.
+Seen when `addDeclaringFilesOf()` was extracted from `collectDeclaringFilesOf()` in `src/referenceableitem.c` (2026-12-10).
+
+==== Proposed Behaviour
+
+When the region uses an array only as `a[i]`, with the same `i`, and does not use `i` on its own, Extract Function passes the element, `ReferenceableItem *item`, and the call passes `items[i]`.
+A region that changes `a[i]` gets the element's address instead, as for any local the region changes.
+Whether to ask, or to always do it when the rule holds, is not decided.
+
 === Finish Extract Variable
 
 **Status**: Partially implemented.
