@@ -37,3 +37,9 @@ debug: $(PREPARE)
 		sudo gdb -pid $$cxref_pid -ex 'br internalCheckFail' $(GDB_COMMANDS) ; \
 	}
 endif
+
+# What each request built: the CUs it built, sorted, then the line of the request.
+# A test of a goal observes this, not progress lines or how the goal was collected.
+# The CXREF line in commands.input needs -info -log=log.
+BUILT_PER_REQUEST = grep -oE "Built '[^']*'|Request [A-Z_]+ answered" log | sed -e "s+$(CURDIR)+CURDIR+g" \
+	| awk '/^Request/ { close("LC_ALL=C sort"); print; fflush(); next } { print | "LC_ALL=C sort" }'

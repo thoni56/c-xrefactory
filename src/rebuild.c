@@ -403,8 +403,11 @@ static void buildKnowledgeOfCU(int fileNumber, ArgumentsVector startupOptions) {
      * knowledge out of date. */
     FileTimestamp knowledgeTime = fileTimestampNow();
     bool parsed = parseFileWithFullInit(fileName, fileNumber, startupOptions);
-    if (parsed)
+    if (parsed) {
         fileItem->knowledgeTime = knowledgeTime;
+        /* What a request built, for the tests of goals (BUILT_PER_REQUEST in tests/Makefile.server) */
+        log_info("Built '%s'", fileName);
+    }
 }
 
 void buildKnowledgeOfAll(BuildList *list, ArgumentsVector startupOptions) {
