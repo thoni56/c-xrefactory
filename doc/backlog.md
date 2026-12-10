@@ -799,22 +799,21 @@ session `1b9c4a62`, 2026-12-10). 11-planned-features → Inline Variable.
 
 After: extract-guard-return
 
-### (#126) The client re-indents the lines a Rename or a parameter refactoring changed `reindent-after-refactoring`
+### (#158) Move Parameter keeps the separators where they are `move-parameter-keeps-separators`
 
-The server sends the text of a refactoring, and the client formats it. After Extract the
-client runs `indent-region` over the new function and its call. After a Rename, Move
-Parameter or Add Parameter it does not. So a renamed function keeps its continuation lines
-aligned to the old name, e.g. every function Extract names. And a parameter list that Move
-Parameter rewrites becomes one line, also when it was wrapped, e.g. 124 characters for
-`collectCUsReachingItems()` in `src/server.c`. The fix is to run `indent-region` over the
-changed lines after those refactorings too. With lsp-mode, `indent-region` formats by the
-language server, so clangd wraps and aligns by `.clang-format`. Without it the alignment is
-right, and a long line stays long. The server sends an extracted head as one line
-(`tests/test_extract_function_with_a_long_parameter_list`) (thoni64 (WSL), session
-`1b9c4a62`, 2026-12-10).
+Move Parameter deletes the parameter and inserts it at its new place
+(`moveParameter()`, `src/refactory.c`). Deleting the last parameter takes the separator
+before it, so a wrapped list becomes one line, e.g. 124 characters for
+`collectCUsReachingItems()` in `src/server.c` (thoni64 (WSL), session `1b9c4a62`,
+2026-12-10). The arguments should move and the separators stay, so a comma and newline
+after the 3rd stays after the 3rd. A pure function that rearranges the arguments from their
+boundaries can be unit tested. The boundaries have to come from the parser, since a comma
+can be inside parentheses or a macro. Today a parse gives the boundaries of one argument,
+and a move parses three times at each site. The parser could record every argument's
+boundaries in one parse, for Add and Delete Parameter too. Then each site gets one
+replacement, the old list for the new.
 
 After: inline-variable
-
 ### (#97) Rename in code that does not parse leaves occurrences behind `rename-partial-in-broken-code`
 
 With the cursor on a declaration the parser still saw, only that occurrence is renamed,
@@ -1104,7 +1103,7 @@ Gives a parameter one name in every declaration and definition of its function: 
 header, a forward declaration, the definition and a mock. Today each is a symbol of its
 own, and Rename changes only one. 11-planned-features → Unify Parameter Names.
 
-After: reindent-after-refactoring
+After: move-parameter-keeps-separators
 
 ### (#138) Unused in Project finds a field of a struct defined in a header `unused-fields`
 
