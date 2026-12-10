@@ -560,6 +560,10 @@ operation on a symbol follows once `symbol-at-cursor-from-table` gives it the lo
 same for Next, Previous and Pop, and finds the files that declare a symbol. It narrows what `request-target` widens: the reach of the symbol, not of the
 request file's closure. A CU that includes the declaring file only with `<...>` is
 then missed, also when another header brings it in today (`scan-angle-includes`).
+A cold Push shows two progress runs, one for the request CU and one for the reach
+(`test_analysing_ends_with_done`). One run whose total grows when the reach is known is
+probably the better look, like the time left for an install. That is decided after the
+measurement.
 
 After: symbol-at-cursor-from-table
 
