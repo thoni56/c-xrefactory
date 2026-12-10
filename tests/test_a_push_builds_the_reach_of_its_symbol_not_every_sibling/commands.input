@@ -1,0 +1,6 @@
+CXREF -server -info -log=log
+-getproject CURDIR/main.c
+<sync>
+-browse-push -cursor=62 CURDIR/main.c
+<sync>
+<exit>

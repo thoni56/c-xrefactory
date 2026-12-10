@@ -387,9 +387,11 @@ static void collectGoal(BuildList *buildList, BuildList *wholeProject, bool proj
             collectCUsReachingSymbolsOf(buildList, prerequisites, browsingStack.top);
     }
     /* Sibling CUs that share headers with the request file but are out of date,
-     * e.g. on a cold start */
+     * e.g. on a cold start. A push builds the reach of its symbol instead, after the
+     * request CU (buildTheReachOfTheSymbolAtTheCursor()) */
     else if (projectContextInitialized && hasInputFile && !answeredWithoutReferences(options.serverOperation)
-        && !needsWholeProjectParsed(options.serverOperation))
+        && !needsWholeProjectParsed(options.serverOperation)
+        && !looksUpTheSymbolAtTheCursor(options.serverOperation))
         collectSiblingCUs(buildList, prerequisites, requestFileNumber);
 
     /* An operation on a name: every other CU that is out of date, built after asking */
@@ -472,6 +474,31 @@ static void restoreRequestOptions(ArgumentsVector requestOptions) {
     processOptions(requestOptions, NULL);
 }
 
+/* The CUs that reach the files declaring the symbols at the cursor. A failed lookup keeps
+ * the siblings, since the parse of the request CU decides (failed-lookup-reach) */
+static void buildTheReachOfTheSymbolAtTheCursor(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
+                                                Prerequisites *prerequisites) {
+    restoreRequestOptions(requestOptions);
+    ReferenceableItem *items[MAX_ITEMS_AT_THE_CURSOR];
+    int count = 0;
+    Position position = positionOfTheCursor();
+    if (position.file != NO_FILE_NUMBER)
+        count = referenceableItemsAt(position, items, MAX_ITEMS_AT_THE_CURSOR);
+
+    BuildList *reach = newBuildList(MAX_FILES);
+    if (count == 0 || anyIsAMacro(items, count)) {
+        if (projectContextInitialized)
+            collectSiblingCUs(reach, prerequisites, requestFileNumber);
+    } else {
+        int *declaringFiles = malloc(MAX_FILES * sizeof(int));
+        int fileCount = collectDeclaringFilesOf(items, count, declaringFiles, MAX_FILES);
+        collectCUsReaching(reach, prerequisites, declaringFiles, fileCount);
+        free(declaringFiles);
+    }
+    buildKnowledgeOfAll(reach, startupOptions);
+    freeBuildList(reach);
+}
+
 static void parseForTheAnswer(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
                               bool hasInputFile, Prerequisites *prerequisites) {
     restoreRequestOptions(requestOptions);
@@ -496,6 +523,8 @@ void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) 
 
     bool projectWasOpen = projectContextInitialized;
     bool hasInputFile = prepareInputFileForRequest();
+    /* Decided before a build, which leaves the project's options */
+    bool looksUp = hasInputFile && looksUpTheSymbolAtTheCursor(options.serverOperation);
 
     /* SETUP */
     if (hasInputFile && !setUpProjectIfNew(startupOptions, requestOptions)) {
@@ -523,6 +552,10 @@ void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) 
     /* BUILD */
     buildKnowledgeOfAll(buildList, startupOptions);
     buildAfterAsking(startupOptions, wholeProject);
+
+    /* REACH: a push builds the reach of the symbol it finds in the request CU */
+    if (looksUp)
+        buildTheReachOfTheSymbolAtTheCursor(startupOptions, requestOptions, prerequisites);
 
     /* ANSWER */
     parseForTheAnswer(startupOptions, requestOptions, hasInputFile, prerequisites);
