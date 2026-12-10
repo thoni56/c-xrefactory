@@ -463,7 +463,7 @@ static bool lookupFailed(ReferenceableItem *items[], int count) {
 }
 
 /* The symbol at the cursor from the table. Nothing there, or a macro, whose #define the best
- * fit of the parse picks (#153), is left to the parse. */
+ * fit of the parse picks, is left to the parse. */
 static void selectTheSymbolAtTheCursor(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
                                        Prerequisites *prerequisites) {
     ReferenceableItem *items[MAX_ITEMS_AT_THE_CURSOR];

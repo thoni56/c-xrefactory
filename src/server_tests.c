@@ -220,7 +220,7 @@ Ensure(Server, push_puts_its_request_file_on_the_build_list) {
 }
 
 /* Next parses nothing itself, so a request file left out of date would keep a header it
- * includes left behind (#91) */
+ * includes left behind */
 Ensure(Server, next_puts_its_request_file_on_the_build_list) {
     FileItem fileItem = {.name = "a.c"};
     setRequestFileArgument(42);

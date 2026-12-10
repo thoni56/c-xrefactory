@@ -77,7 +77,7 @@ void collectRequestCUForStripping(BuildList *list, Prerequisites *prerequisites,
     }
 }
 
-/* An operation that parses nothing has its request built like any other CU (#91) */
+/* An operation that parses nothing has its request built like any other CU */
 void collectRequestCUToBuild(BuildList *list, Prerequisites *prerequisites, int requestFileNumber) {
     if (isCompilationUnit(getFileItemWithFileNumber(requestFileNumber)->name)
         && knowledgeIsOutOfDate(prerequisites, requestFileNumber))

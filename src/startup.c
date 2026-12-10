@@ -475,7 +475,7 @@ static void loadProjectSettings(ArgumentsVector startupOptions, ArgumentsVector 
 
     /* Read again, still without a pass, for the config's operands */
     StringList *configOperands = NULL;
-    /* The first read has reported what is wrong with the config. Reading it once is #3's. */
+    /* The first read has reported what is wrong with the config */
     silenceMessages();
     getAndProcessProjectConfig(projectConfigFileName, &configOperands);
     resumeMessages();
