@@ -3,7 +3,7 @@ sudo apt-get install -y ca-certificates
 sudo update-ca-certificates
 lcov --version
 gcov --version
-wget https://github.com/cgreen-devs/cgreen/releases/download/1.6.5/cgreen-1.6.5-x86_64-linux.deb
+wget -q https://github.com/cgreen-devs/cgreen/releases/download/1.6.5/cgreen-1.6.5-x86_64-linux.deb
 sudo dpkg -i ./cgreen-1.6.5-x86_64-linux.deb
 cgreen-runner --version
 gem install coveralls-lcov
