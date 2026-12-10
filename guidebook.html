@@ -1885,8 +1885,8 @@ So a lookup that finds nothing parses the request CU, e.g. on a local after a re
 That is the cursor parse "only where it is needed".</p>
 </div>
 <div class="paragraph">
-<p>Today every request on the symbol at the cursor uses the request file as a stand-in, e.g. Push and Rename, since the symbol is known only after the build.
-A Push looks it up in the table then, and the other requests parse the request file for it.
+<p>A Push does that: it builds the request CU, looks up the symbol, and then builds the CUs that reach the files declaring it (<code>buildTheReachOfTheSymbolAtTheCursor()</code>).
+The other requests on the symbol at the cursor, e.g. Rename, use the request file as a stand-in, since they find the symbol only by the cursor parse.
 Every symbol visible in the request file is declared in it or in a header it includes, so the reach of the request file contains the reach of the symbol.
 The removal is not limited to the goal, so a changed file outside it has its references missing until a request needs them.
 That is safe because the CUs reaching it are out of date, and the next goal that contains them builds them.
@@ -2076,7 +2076,7 @@ A line is done when both say yes in every row, or the row says why the line does
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A symbol at the cursor</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Yes, a lookup in the table, once the request CU is current (<code>referenceableItemsAt()</code>)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">No, a Push looks it up after the build, and the other requests parse the request file for it (<code>header-filtered-siblings</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A Push, after the request CU is built. The other requests parse the request file for it (<code>symbol-at-cursor-from-table</code>)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The request CU</p></td>
@@ -2123,7 +2123,7 @@ A line is done when both say yes in every row, or the row says why the line does
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A symbol at the cursor</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Yes, <code>collectCUsReaching()</code>, once the symbol is known</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">No, Push and the refactorings of a symbol get the reach of the request file as a stand-in (<code>header-filtered-siblings</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A Push. The refactorings of a symbol get the reach of the request file as a stand-in (<code>header-filtered-siblings</code>)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The request CU</p></td>
@@ -4598,11 +4598,10 @@ scan, e.g. the request file.</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The target before the goal</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A request on the symbol at the cursor uses the reach of the request file as a stand-in,
- since the symbol is found only after the build, by a lookup for a Push and by the cursor
- parse for the others. With the symbol
- looked up first, its reach is the goal (the target line of the shape). Backlog
- <code>symbol-at-cursor-from-table</code>, <code>header-filtered-siblings</code> for a Push, and
+<td class="tableblock halign-left valign-top"><p class="tableblock">A Push looks up the symbol after the request CU is built, and its reach is the rest of
+ the goal (the target line of the shape). The other requests on the symbol at the cursor
+ use the reach of the request file as a stand-in, since they find the symbol by the cursor
+ parse. Backlog <code>symbol-at-cursor-from-table</code> and <code>header-filtered-siblings</code> for them, and
  <code>index-based-sessions</code> for Next, Previous and Pop.</p></td>
 </tr>
 <tr>
@@ -5118,6 +5117,45 @@ before its own build. So its removal walks the table. That was 64 of 2615 builds
 </li>
 </ul>
 </div>
+</div>
+<div class="sect3">
+<h4 id="_measured_2026_12_10">10.5.6. Measured, 2026-12-10</h4>
+<div class="paragraph">
+<p>The cold-start PUSH for <code>AudioFIRContext</code> from <code>af_afir.c</code>, as on 2026-12-08, with c-xref
+at <code>e5144d420</code>, <code>-O2</code>, on thoni64 (WSL), session <code>1b9c4a62</code>, one run. A Push now builds
+the request CU and then the reach of the symbol (<code>header-filtered-siblings</code>).</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 60%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">c-xref at</th>
+<th class="tableblock halign-right valign-top">Wall s</th>
+<th class="tableblock halign-right valign-top">User s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>06455eaf0</code></p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">193</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">177</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>e5144d420</code></p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">1.05</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">0.51</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>It built <code>libavfilter/af_afir.c</code>, and then the two CUs that include <code>af_afir.h</code>,
+<code>libavfilter/x86/af_afir_init.c</code> and <code>tests/checkasm/af_afir.c</code>. The PUSH took 247 ms of
+it. It answered with the definition, <code>af_afir.h:98</code>, as before.</p>
+</div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
 <col style="width: 25%;">
@@ -5132,7 +5170,7 @@ before its own build. So its removal walks the table. That was 64 of 2615 builds
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Header-filtered sibling parsing</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Entry refresh <a href="/workspace/1/documentation/C-xrefactory#entry-refresh-pass-3">Pass 3</a> currently parses all CUs sharing <em>any</em> header with the request file. On large projects this pulls in a large fraction of all CUs (e.g. on ffmpeg, navigating <code>AudioFIRContext</code> from <code>af_afir.c</code> triggers 2481 sibling CUs because of widely-shared utility headers). When the operation is navigation, only CUs sharing the header that <em>defines the navigated symbol</em> are relevant. Filtering to that header reduces the scope dramatically: <code>AudioFIRContext</code> is defined in <code>af_afir.h</code>, which only 3 CUs include — so 2481 → 2 sibling CUs to parse. Challenge: Pass 3 runs during sync (before dispatch), but the symbol is only known during the operation. The solution must bridge this gap — e.g. by triggering targeted sibling parsing from the operation after the symbol&#8217;s defining header is identified. Measured cold-start PUSH on ffmpeg <code>af_afir.c</code>: scan 2.7s, Pass 3 round 1 19s, Pass 3 round 2 19s (from <code>&lt;&#8230;&#8203;&gt;</code> includes discovered by full parse), total 42s. Parsing dominates — the scan is not the bottleneck. Worst case: core API headers like <code>avcodec.h</code> (614 CUs) or <code>internal.h</code> (1171 CUs) — parallel parsing may be needed for these.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A Push builds the request CU, and then only the CUs that reach a file declaring the symbol at the cursor. On ffmpeg, <code>AudioFIRContext</code> from <code>af_afir.c</code> is 3 CUs instead of close to the whole project, and a cold-start PUSH takes about a second (Measured, 2026-12-10). The other operations on a symbol still build the siblings of the request file, i.e. every CU that shares any header with it. They follow when they look the symbol up in the table (<code>symbol-at-cursor-from-table</code>). Worst case: core API headers like <code>avcodec.h</code> (614 CUs) or <code>internal.h</code> (1171 CUs). Parallel parsing may be needed for these.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Extend scan to capture <code>&lt;&#8230;&#8203;&gt;</code> includes</strong></p></td>
@@ -5184,9 +5222,9 @@ practical impact or dissolves with planned work. Mechanics are in
 <td class="tableblock halign-left valign-top"><p class="tableblock">Extending the scan to <code>&lt;&#8230;&#8203;&gt;</code> includes (see Optimization)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Pass 3 parses too many siblings — all CUs sharing <em>any</em> header, not just the symbol&#8217;s
- defining header</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Header-filtered sibling parsing (see Optimization)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A request on a symbol, other than a Push, builds too many siblings, i.e. all CUs sharing
+ <em>any</em> header with the request file</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Header-filtered sibling parsing for those requests (see Optimization)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Stale sessions after POP — only the top session is refreshed</p></td>
@@ -10814,7 +10852,37 @@ answer <code>-continue</code>. The server then never waits for one, whatever the
 </div>
 </div>
 <div class="sect3">
-<h4 id="_creating_more_edit_server_tests">17.6.6. Creating More Edit Server Tests</h4>
+<h4 id="_what_a_request_built">17.6.6. What a request built</h4>
+<div class="paragraph">
+<p>A test of what a request builds observes the CUs it built, not how. Progress lines and
+log lines such as <code>Building 2 CU(s)</code> change when the work is split or collected
+differently, also when the same CUs are built.</p>
+</div>
+<div class="paragraph">
+<p><code>BUILT_PER_REQUEST</code> in <code>Makefile.server</code> gives, for each request, the CUs it built,
+sorted, and then a line for the request:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>Request OP_GET_PROJECT answered
+Built 'CURDIR/a.c'
+Built 'CURDIR/b.c'
+Request OP_BROWSE_PUSH answered
+Request OP_BROWSE_PUSH answered</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>It reads the log, so the <code>CXREF</code> line in <code>commands.input</code> needs <code>-info -log=log</code>. The
+<code>Built</code> line comes from <code>buildKnowledgeOfCU()</code>, for a CU that parsed.</p>
+</div>
+<div class="paragraph">
+<p>Where the answer can show that a CU was built, let the answer show it. E.g. put the
+definition in that CU, so a Push goes there only if it was built. The channel is for what
+the answer cannot show, i.e. that a CU was not built.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_creating_more_edit_server_tests">17.6.7. Creating More Edit Server Tests</h4>
 <div class="paragraph">
 <p>You can relatively easy re-create a sequence of interactions by using Emacs with all the
 latest source using <code>utils/emacs-devel</code>.</p>
@@ -10877,7 +10945,7 @@ a rename of.
 </div>
 </div>
 <div class="sect3">
-<h4 id="_parallel_runs">17.6.7. Parallel runs</h4>
+<h4 id="_parallel_runs">17.6.8. Parallel runs</h4>
 <div class="paragraph">
 <p>The system tests run in parallel. The watchers use <code>-j$(JOBS)</code>. Until 2026-09-25 <code>make ci</code>,
 and so Travis, used an unbounded <code>-j</code>. Since <code>137421da</code> it uses <code>-j$(JOBS)</code> too, as an
@@ -10949,7 +11017,7 @@ tests whose server answered nothing after startup in a <code>-j8</code> run on 2
 </div>
 </div>
 <div class="sect3">
-<h4 id="_client_tests">17.6.8. Client tests</h4>
+<h4 id="_client_tests">17.6.9. Client tests</h4>
 <div class="paragraph">
 <p>The Emacs client has ERT tests in <code>editors/emacs/tests/*-tests.el</code>, run by
 <code>make -C editors/emacs test</code> and from <code>src&#8217;s `test</code> target. <code>make -C editors/emacs check</code>
@@ -15079,7 +15147,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-10 06:23:23 UTC
+Last updated 2026-12-10 16:18:45 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>

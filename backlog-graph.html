@@ -66,9 +66,9 @@ flowchart BT
   extract_array_used_after["§5 · 86 · Extract Function passes an array declared in the region and used after it"]
   extract_typing_ladder["§5 · 95 · Extract gets its types right, in this sequence"]
   extract_out_locals_declared["§5 · 96 · Extract Function declares the locals it returns through out parameters"]
+  extract_replaces_duplicates["§5 · 157 · Extract Function offers to replace the other copies of the region"]
   inline_output_parameter["§5 · 118 · Inline Output Parameter"]
   output_parameter_to_return["§5 · 119 · Turn an output parameter into the return value"]
-  parameter_refactorings_wrap["§5 · 155 · The parameter refactorings wrap a line that becomes too long"]
   extract_guard_return["§5 · 121 · Extract Function lets a region out by `return #lt;constant#gt;;`"]
   extract_after_parse["§5 · 140 · Extract runs after the parse, as a query"]
   refactoring_guard["§5 · 144 · The parameter refactorings and Inline Variable refuse a conditional in their region, in a project with passes"]
@@ -77,7 +77,7 @@ flowchart BT
   parameter_pass["§5 · 142 · Parameter refactorings parse each place with no pass options"]
   rename_pass_agreement["§5 · 143 · Rename edits a place that another pass sees as another symbol"]
   inline_variable["§5 · 123 · Inline Variable"]
-  rename_keeps_alignment["§5 · 126 · Rename Symbol leaves the lines aligned to the old name"]
+  reindent_after_refactoring["§5 · 126 · The client re-indents the lines a Rename or a parameter refactoring changed"]
   rename_partial_in_broken_code["§5 · 97 · Rename in code that does not parse leaves occurrences behind"]
   remove_references_stopgap["§5 · 20 · Take the client's #quot;Remove References and Restart Server#quot; back out"]
   index_based_sessions["§5 · 22 · Index-based sessions"]
@@ -207,9 +207,9 @@ flowchart BT
   move_includes -.-&gt; move_to_new_module
   extract_array_used_after -.-&gt; extract_typing_ladder
   extract_typing_ladder -.-&gt; extract_out_locals_declared
+  extract_out_locals_declared -.-&gt; extract_replaces_duplicates
   extract_out_locals_declared -.-&gt; inline_output_parameter
   inline_output_parameter -.-&gt; output_parameter_to_return
-  output_parameter_to_return -.-&gt; parameter_refactorings_wrap
   output_parameter_to_return -.-&gt; extract_guard_return
   extract_guard_return -.-&gt; extract_after_parse
   extract_after_parse -.-&gt; refactoring_guard
@@ -218,7 +218,7 @@ flowchart BT
   refactoring_pass -.-&gt; parameter_pass
   parameter_pass -.-&gt; rename_pass_agreement
   extract_guard_return -.-&gt; inline_variable
-  inline_variable -.-&gt; rename_keeps_alignment
+  inline_variable -.-&gt; reindent_after_refactoring
   session_symbol_reach -.-&gt; index_based_sessions
   refactoring_own_stack -.-&gt; browser_menu_selection
   rename_partial_in_broken_code -.-&gt; refactorings_leave_sessions
@@ -242,7 +242,7 @@ flowchart BT
   chapter_19_hygiene -.-&gt; macro_expansion_module
   macro_expansion_module -.-&gt; dump_reference_database
   local_config_fragments -.-&gt; compile_commands
-  rename_keeps_alignment -.-&gt; unify_parameter_names
+  reindent_after_refactoring -.-&gt; unify_parameter_names
   make_static -.-&gt; unused_fields
   dump_reference_database -.-&gt; yydebug_to_log
   index_based_sessions -.-&gt; every_parse_all_passes
@@ -310,9 +310,9 @@ flowchart BT
   class extract_array_used_after ready
   class extract_typing_ladder ready
   class extract_out_locals_declared ready
+  class extract_replaces_duplicates ready
   class inline_output_parameter ready
   class output_parameter_to_return ready
-  class parameter_refactorings_wrap ready
   class extract_guard_return ready
   class extract_after_parse ready
   class refactoring_guard ready
@@ -321,7 +321,7 @@ flowchart BT
   class parameter_pass ready
   class rename_pass_agreement ready
   class inline_variable ready
-  class rename_keeps_alignment ready
+  class reindent_after_refactoring ready
   class rename_partial_in_broken_code ready
   class remove_references_stopgap ready
   class index_based_sessions ready
