@@ -19,11 +19,11 @@ flowchart BT
   classDef ready fill:#9fd4a8,stroke:#4f9a5d,color:#13261a
   classDef blocked fill:#f1c48b,stroke:#b9853f,color:#2b1d08
   classDef done fill:#c9d3cb,stroke:#8a958c,color:#1f2421
-  first_item["§0 · 1 · First item"]
-  second_item["§1 · 2 · Second item"]
-  rung_a["§2 · 3a · The first rung"]
-  rung_b["§2 · 3b · The second rung"]
-  odd_title["§3 · 4 · Take out #quot;Remove#quot; for `#lt;...#gt;` includes"]
+  first_item["§0 · #1 · First item"]
+  second_item["§1 · #2 · Second item"]
+  rung_a["§2 · #3a · The first rung"]
+  rung_b["§2 · #3b · The second rung"]
+  odd_title["§3 · #4 · Take out #quot;Remove#quot; for `#lt;...#gt;` includes"]
   groundwork["The groundwork"]
   groundwork --&gt; first_item
   first_item --&gt; second_item

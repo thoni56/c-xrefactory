@@ -94,7 +94,7 @@ def node_lines(work, foundation):
     # related items together
     lines = []
     for item in work:
-        text = f"§{item['section']} · {item['number']} · {item['title']}"
+        text = f"§{item['section']} · #{item['number']} · {item['title']}"
         lines.append(f"  {node_id(item['slug'])}[{label(text)}]")
     for done in foundation:
         lines.append(f"  {node_id(done['slug'])}[{label(done['title'])}]")
