@@ -2441,9 +2441,8 @@ Returned with the index after the end tag, as (TEXT . INDEX)."
                  (abbreviate-file-name locked-project))
          t dispatch-data)
         (progn
-          ;; Kill the server process to release the lock
-          ;; TODO: send -exit first so server can save snapshot
-          (c-xref-kill-xref-process nil)
+          ;; Stop the server to release the lock, it saves its snapshot when it exits
+          (c-xref-stop-server)
           ;; Signal that we should retry - caller should handle this
           (error "Server restarted, please retry operation.")
           )
