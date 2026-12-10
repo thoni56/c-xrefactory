@@ -38,6 +38,9 @@ run with the tests, fails if a name is unknown.
 Session / Project / Request,
 one owner each, and a pure `parseCommandLine()`. `doc/docs/19-major-codebase-improvements.adoc` §17.3.
 The roadmap's Setup Ladder says it gates the rows below it.
+Setup reads the config twice: once with messages, and once more, silenced and still
+without a pass, for its operands (`src/startup.c`, before `getAndProcessProjectConfig()`).
+With the options partitioned, one read should do.
 
 #### c. A change of pass does not reload the config `config-without-pass`
 
