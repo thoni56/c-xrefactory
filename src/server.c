@@ -458,6 +458,10 @@ static int itemsAt(Position position, ReferenceableItem *items[]) {
     return count;
 }
 
+static bool lookupFailed(ReferenceableItem *items[], int count) {
+    return count == 0 || anyIsAMacro(items, count);
+}
+
 /* The symbol at the cursor from the table. Nothing there, or a macro, whose #define the best
  * fit of the parse picks (#153), is left to the parse. */
 static void selectTheSymbolAtTheCursor(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
@@ -466,7 +470,7 @@ static void selectTheSymbolAtTheCursor(ArgumentsVector startupOptions, Arguments
     Position position = positionOfTheCursor();
     int count = itemsAt(position, items);
 
-    if (count == 0 || anyIsAMacro(items, count))
+    if (lookupFailed(items, count))
         parseSilentlyForTheSymbolAtTheCursor(startupOptions, requestOptions, prerequisites);
     else
         selectTheItemsAt(position, items, count);
@@ -489,7 +493,7 @@ static void buildTheReachOfTheSymbolAtTheCursor(ArgumentsVector startupOptions, 
     int count = itemsAt(position, items);
 
     BuildList *reach = newBuildList(MAX_FILES);
-    if (count == 0 || anyIsAMacro(items, count)) {
+    if (lookupFailed(items, count)) {
         if (projectContextInitialized)
             collectSiblingCUs(reach, prerequisites, requestFileNumber);
     } else {
