@@ -1329,7 +1329,9 @@ After: whole-project-goal
 Never on its own (ADR-0032, amended 2026-10-11), as for a macro body. No includer
 gives a message saying that no compilation unit includes the file. Includers that
 are current are parsed only for the cursor, and need a bound.
-`test_push_in_header_no_cu_includes` comes off suspension.
+`test_push_in_header_no_cu_includes` comes off suspension. Its header keeps the references
+of the CU that no longer includes it, e.g. `header.h:1` in a reference list, which is
+`variant-b` (thoni64 (WSL), session `1b9c4a62`, 2026-12-10).
 
 After: header-filtered-siblings
 
@@ -1377,7 +1379,9 @@ it but not by it, e.g. one that stops defining `FEATURE` (ADR-0035). Nothing abo
 changed, so nothing removes them. In `src/` what differs between includers is mostly
 macro expansions (`doc/freshness-after-adr-0035.md`). Generations are one
 option, and would need an ADR. `test_preprocess_edit_removes_ifdef_define` stays
-suspended, and its `.suspended` still names ADR-0033's sweep.
+suspended. A CU that stops including a header leaves its references there the same way,
+which is what `request-through-includers` finds after its message (thoni64 (WSL), session
+`1b9c4a62`, 2026-12-10). Measure how often it happens on the selected C projects first.
 
 Waits for: adr-0035
 
