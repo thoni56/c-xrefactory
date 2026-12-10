@@ -1,6 +1,7 @@
-'CURDIR/a.c' is out of date: there is no knowledge of it
-'CURDIR/b.c' is out of date: there is no knowledge of it
-Siblings: 2 to build, 0 skipped (current)
-Building 2 CU(s)
-Siblings: 0 to build, 1 skipped (current)
-Siblings: 0 to build, 1 skipped (current)
+Request OP_GET_PROJECT answered
+Built 'CURDIR/a.c'
+Built 'CURDIR/b.c'
+Request OP_BROWSE_PUSH answered
+Request OP_BROWSE_POP answered
+Request OP_GET_PROJECT answered
+Request OP_BROWSE_PUSH answered

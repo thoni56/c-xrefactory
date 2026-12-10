@@ -7,16 +7,11 @@
 
 include ../Makefile.server
 
-# Which CU is asked first follows file numbers, i.e. path hashes, so the lines of
-# each request, which ends with its Siblings line, are sorted. Why a CU is out of
-# date depends on timing within the coarse clock's gap, so only which one is.
-SORT_EACH_REQUEST = awk '/^Siblings:/ { close("LC_ALL=C sort"); print; fflush(); next } { print | "LC_ALL=C sort" }'
-
 $(TEST): .c-xrefrc
 	@rm -rf output output.tmp server-buffer log
 	@touch -t 200001010000 a.c b.c outer.h inner.h
 	-@$(SERVER_DRIVER) commands.input $(EXTRA) > /dev/null
-	@grep -o "Siblings: .*\|'[^']*' is out of date" log | $(NORMALIZE) | $(SORT_EACH_REQUEST) > output
+	@$(BUILT_PER_REQUEST) > output
 	$(VERIFY)
 
 trace: EXTRA = --extra '-debug -log=trace'

@@ -1,7 +1,8 @@
-'CURDIR/a.c' is out of date
-'CURDIR/b.c' is out of date
-Siblings: 2 to build, 0 skipped (current)
-'CURDIR/a.c' is out of date
-'CURDIR/b.c' is out of date
-Siblings: 2 to build, 0 skipped (current)
-Siblings: 0 to build, 1 skipped (current)
+Request OP_GET_PROJECT answered
+Built 'CURDIR/a.c'
+Built 'CURDIR/b.c'
+Request OP_BROWSE_PUSH answered
+Built 'CURDIR/a.c'
+Built 'CURDIR/b.c'
+Request OP_BROWSE_PUSH answered
+Request OP_BROWSE_PUSH answered

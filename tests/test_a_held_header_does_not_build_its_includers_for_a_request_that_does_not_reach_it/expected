@@ -1,4 +1,5 @@
-'CURDIR/a.c' is out of date: there is no knowledge of it
-Siblings: 1 to build, 0 skipped (current)
-'CURDIR/z.c' is out of date: there is no knowledge of it
-Siblings: 1 to build, 0 skipped (current)
+Request OP_GET_PROJECT answered
+Built 'CURDIR/a.c'
+Request OP_BROWSE_PUSH answered
+Built 'CURDIR/z.c'
+Request OP_BROWSE_PUSH answered

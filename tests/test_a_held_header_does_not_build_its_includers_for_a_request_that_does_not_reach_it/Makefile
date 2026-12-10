@@ -12,7 +12,7 @@ $(TEST): .c-xrefrc
 	@rm -rf output output.tmp server-buffer log .c-xref
 	@touch -t 200001010000 a.c z.c h.h
 	-@$(SERVER_DRIVER) commands.input $(EXTRA) > /dev/null
-	@grep -o "Siblings: .*\|'[^']*' is out of date.*" log | $(NORMALIZE) > output
+	@$(BUILT_PER_REQUEST) > output
 	$(VERIFY)
 
 trace: EXTRA = --extra '-debug -log=trace'

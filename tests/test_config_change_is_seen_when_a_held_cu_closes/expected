@@ -1,3 +1,8 @@
-Building 2 CU(s)
 Config file '.c-xrefrc' changed, reloading project settings
-Building 2 CU(s)
+Request OP_GET_PROJECT answered
+Built 'CURDIR/a.c'
+Built 'CURDIR/b.c'
+Request OP_BROWSE_PUSH answered
+Built 'CURDIR/a.c'
+Built 'CURDIR/b.c'
+Request OP_BROWSE_PUSH answered

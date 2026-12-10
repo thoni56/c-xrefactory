@@ -1,3 +1,5 @@
--browse-push -cursor=39 CURDIR/b.c
-<progress>Analysing 2 files... 1 remaining</progress>
--browse-push -cursor=39 CURDIR/b.c
+Request OP_GET_PROJECT answered
+Built 'CURDIR/a.c'
+Built 'CURDIR/b.c'
+Request OP_BROWSE_PUSH answered
+Request OP_BROWSE_PUSH answered

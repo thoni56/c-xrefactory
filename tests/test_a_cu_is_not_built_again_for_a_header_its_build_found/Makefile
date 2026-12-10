@@ -6,13 +6,13 @@ include ../Makefile.server
 #   does not follow
 # When shared is pushed on in b.c, which builds a.c, whose parse reads p.h
 # And shared is pushed on again, with nothing changed in between
-# Then the first push analyses b.c and a.c, and the second analyses nothing, since p.h is what
+# Then the first push builds b.c and a.c, and the second builds nothing, since p.h is what
 #   the build read
 
 $(TEST): .c-xrefrc
-	@rm -rf .c-xref
-	@-$(SERVER_DRIVER) commands.input --show-progress --extra=-progress-unthrottled $(EXTRA) > output.tmp 2>&1
-	@grep -E "^-browse-push|<progress>" output.tmp | sed "s+$(CURDIR)+CURDIR+g" | awk '/<progress>/ { if (!inProgress) print; inProgress = 1; next } { inProgress = 0; print }' > output
+	@rm -rf .c-xref log
+	@-$(SERVER_DRIVER) commands.input $(EXTRA) > output.tmp 2>&1
+	@$(BUILT_PER_REQUEST) > output
 	$(VERIFY)
 
 trace: EXTRA = --extra '-debug -log=trace'

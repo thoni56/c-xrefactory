@@ -1,4 +1,4 @@
-CXREF -server
+CXREF -server -info -log=log
 -getproject CURDIR/b.c
 <sync>
 -browse-push -cursor=39 CURDIR/b.c
