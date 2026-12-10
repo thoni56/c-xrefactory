@@ -567,20 +567,18 @@ After: symbol-at-cursor-from-table
 
 ### (#156) A failed lookup at the cursor gets the goal its reason needs `failed-lookup-reach`
 
-When the lookup in the table fails, a Push keeps the sibling goal and parses the request CU
-silently (`header-filtered-siblings`). The siblings are needed only for a macro. Each reason
-for a failed lookup needs its own goal:
+When the lookup in the table fails in a CU, a Push builds no sibling, and the parse of the
+request CU is the answer (`foundNothingInACU()`, `src/server.c`). For a macro or a header it
+still builds the siblings:
 
-- No identifier at the cursor, e.g. cursor 0 or whitespace. The answer is "no symbol", so
-  nothing needs to be built.
-- A local after a restart. The snapshot has no locals, so a current request CU is not in
-  the table with them. A local is in one CU, so the parse of the request CU is the whole goal.
 - A macro. The lookup finds the macro item, and its definition references are every
   `#define` of the name. The goal is the CUs that reach those files (`collectCUsReaching()`).
   The parse of the request CU then picks the `#define` until `macro-use-from-table`.
+- A header. Only a CU is built as the request CU, so on a cold start nothing in a header
+  is in the table. Its includers are the siblings, and they are what the answer needs.
 
-The macro first, since it saves the most. Each reason needs its own test (WSL, session
-`1b9c4a62`, 2026-12-09).
+The macro needs a test where a CU shares another header with the request file and must
+not be built (WSL, session `1b9c4a62`, 2026-12-10).
 
 After: header-filtered-siblings
 
