@@ -1179,7 +1179,7 @@ expanded. The request CU is then not parsed for a macro use, and the best fit
 (`cxref.c:347`) goes. Until then the reach of a macro use is the CUs that reach any
 `#define` of the name, which is more than needed but safe.
 
-Waits for: macro-per-definition, symbol-at-cursor-from-table
+Waits for: macro-per-definition
 
 ### (#137) Investigate why Unused in Project parses the request file `unused-in-project-parses`
 
@@ -1228,16 +1228,16 @@ After: refactoring-session-kinds
 
 ### (#107) The macro path parses CUs that are current `cap-is-a-question`
 
-For a cursor in a macro body, `collectCompilationUnitsExpandingTheMacro()` parses up to
-`MAX_CUS_TO_REPARSE` of the CUs that can expand it on every push. They are the request
-file's includers, so the build has made them current and the answer comes from the
-table: `test_every_cu_expanding_a_macro_is_parsed` gets 130 referents from 128 parses,
-786 ms on a warm push (WSL, session `d25255b8`). Skipping the loop for current CUs is
-probably enough (`symbol-at-cursor-from-table`).
-A datapoint: a cold avcodec push builds 2515 CUs and the first next 34 more, all `.c` files and
-many included by another `.c`, with the same answer (WSL, session `d25255b8`, f32fbc69).
+For a cursor in a macro body, the parse of the request file goes on to parse up to
+`MAX_CUS_TO_REPARSE` of the CUs that can expand the macro
+(`collectCompilationUnitsExpandingTheMacro()`), also when they are current. A Push no
+longer gets there, since it finds the items at the cursor in the table:
+`test_every_cu_expanding_a_macro_is_parsed` has no macro parse in either push (thoni64
+(WSL), session `1b9c4a62`, 2026-12-10). The operations that still parse at the cursor
+still do (`symbol-at-cursor-from-table`). Skipping the loop for current CUs is probably
+enough for them.
 
-Waits for: adr-0035
+After: symbol-at-cursor-from-table
 
 ### (#35) A CU's prerequisites `cu-prerequisites`
 
@@ -1333,6 +1333,17 @@ are current are parsed only for the cursor, and need a bound.
 
 After: header-filtered-siblings
 
+### (#159) Investigate: more items at the cursor than `MAX_ITEMS_AT_THE_CURSOR` `items-at-cursor-cap`
+
+`itemsAt()` (`src/server.c`) gets at most 100 items at a position. In
+`test_every_cu_expanding_a_macro_is_parsed` 130 CUs each have their own `next` at one
+position in a macro body, and the reach counts 100 ("Reach: 0 to build, 100 skipped").
+The menu still shows 130, since the answer fills it by name. So the selection and the
+reach probably miss 30, and a changed CU among them would not be built by a Push. Not
+seen as a wrong answer yet: a test first (thoni64 (WSL), session `1b9c4a62`, 2026-12-10).
+
+After: request-through-includers
+
 ### (#40) A time budget instead of the count `time-budget`
 
 The count where
@@ -1365,8 +1376,9 @@ Waits for: adr-0035
 ### (#45) What removal costs `removal-cost`
 
 `removeReferenceableItemsForFile()`
-walks the whole table, and runs before every CU build and once per changed file, so a
-request that sees many files change at once, e.g. after a `git checkout`, walks it
+walks the whole table for a file that has references, before its build and once when it
+changes. A file without references returns at once, which is every CU in a first parse.
+So a request that sees many files change at once, e.g. after a `git checkout`, walks it
 many times: 128 CUs on ffmpeg is 128 walks over 1.24 million references. One walk
 for a set of files would do. A removed reference is also only unlinked, never freed
 (`cxAlloc`), so every build leaves its CU's old references behind as dead memory.
