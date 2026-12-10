@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.26">
-<meta name="author" content="v{VERSION} - Generated 2026-12-08">
+<meta name="author" content="v{VERSION} - Generated 2026-12-10">
 <title>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
 <style>
@@ -441,7 +441,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div id="header">
 <h1>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</h1>
 <div class="details">
-<span id="author" class="author">v{VERSION} - Generated 2026-12-08</span><br>
+<span id="author" class="author">v{VERSION} - Generated 2026-12-10</span><br>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -1885,7 +1885,8 @@ So a lookup that finds nothing parses the request CU, e.g. on a local after a re
 That is the cursor parse "only where it is needed".</p>
 </div>
 <div class="paragraph">
-<p>Today every request on the symbol at the cursor uses the request file as a stand-in, e.g. Push and Rename, since the symbol is known only after the cursor parse.
+<p>Today every request on the symbol at the cursor uses the request file as a stand-in, e.g. Push and Rename, since the symbol is known only after the build.
+A Push looks it up in the table then, and the other requests parse the request file for it.
 Every symbol visible in the request file is declared in it or in a header it includes, so the reach of the request file contains the reach of the symbol.
 The removal is not limited to the goal, so a changed file outside it has its references missing until a request needs them.
 That is safe because the CUs reaching it are out of date, and the next goal that contains them builds them.
@@ -2074,8 +2075,8 @@ A line is done when both say yes in every row, or the row says why the line does
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A symbol at the cursor</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">No, it needs the lookup in the request CU (<code>symbol-at-cursor-from-table</code>)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">No, the cursor parse finds it, after the build</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Yes, a lookup in the table, once the request CU is current (<code>referenceableItemsAt()</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No, a Push looks it up after the build, and the other requests parse the request file for it (<code>header-filtered-siblings</code>)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The request CU</p></td>
@@ -2202,8 +2203,10 @@ A line is done when both say yes in every row, or the row says why the line does
 It gives every symbol at the position, also from the other CUs that include a header (<code>test_push_where_two_passes_see_two_fields_shows_both</code>).
 A collation item, e.g. <code>a##c</code>, is not counted (<code>test_push_on_a_pasted_argument_goes_to_the_pasted_name</code>).
 Not for a local after a restart, which the snapshot does not keep, so the request CU is parsed (<code>test_push_on_a_local_after_a_restart</code>).
-Not yet for a macro use, since the table does not know which <code>#define</code> it expanded (<code>macro-per-definition</code>)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">No, the request file is parsed for the cursor every time (<code>symbol-at-cursor-from-table</code>)</p></td>
+Not yet for a macro use, since the table does not know which <code>#define</code> it expanded (<code>macro-use-from-table</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A Push, when the request CU is current or the Push built it (<code>test_a_push_on_a_current_cu_does_not_parse_it</code>).
+For nothing at the cursor or a macro it parses the request file, silently, since the build has reported.
+The other requests parse the request file for the cursor every time (<code>symbol-at-cursor-from-table</code>)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A name in a macro body</p></td>
@@ -2378,7 +2381,7 @@ Then the references of the changed files (<code>removeReferencesOfChangedFiles()
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>collectGoal()</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Held CUs that are out of date, in a project that was open already (<code>collectOutOfDateHeldCUs()</code>).
-The request CU, if it is out of date (<code>collectRequestCUForStripping()</code>, <code>collectRequestCUToBuild()</code>). The first does not build it, since the operation parses it.
+The request CU, if it is out of date (<code>collectRequestCUForStripping()</code>, <code>collectRequestCUToBuild()</code>). The first does not build it, since the operation parses it. A Push has it built, since it looks up the symbol at the cursor in the table.
 Next and Previous: the CUs that reach the files declaring the session&#8217;s symbols (<code>collectCUsReachingSymbolsOf()</code>).
 Any other operation, unless it is on a name: the CUs that reach the request file (<code>collectSiblingCUs()</code>).
 An operation on a name: every other CU that is out of date, on a list of its own (<code>collectOutOfDateCUsNotIn()</code>).</p></td>
@@ -2430,7 +2433,7 @@ Parses the request file once for each pass, for the cursor, and in a macro body 
 <p><code>collectOutOfDateHeldCUs()</code> widens the goal by the held files, which the goal line does not name, and only in a project that was open already (<code>held-cus-on-first-request</code>).</p>
 </li>
 <li>
-<p><code>collectRequestCUForStripping()</code> does not collect, and <code>stripRequestCU()</code> is a second removal, beside the remove line, for the cursor parse (<code>symbol-at-cursor-from-table</code>).</p>
+<p><code>collectRequestCUForStripping()</code> does not collect, and <code>stripRequestCU()</code> is a second removal, beside the remove line, for the cursor parse of the operations other than Push (<code>symbol-at-cursor-from-table</code>).</p>
 </li>
 <li>
 <p>An operation on a name builds two lists (<code>whole-project-goal</code>).
@@ -4596,9 +4599,11 @@ scan, e.g. the request file.</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The target before the goal</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A request on the symbol at the cursor uses the reach of the request file as a stand-in,
- since the symbol is found only by the cursor parse, after the build. With the symbol
+ since the symbol is found only after the build, by a lookup for a Push and by the cursor
+ parse for the others. With the symbol
  looked up first, its reach is the goal (the target line of the shape). Backlog
- <code>symbol-at-cursor-from-table</code>, and <code>index-based-sessions</code> for Next, Previous and Pop.</p></td>
+ <code>symbol-at-cursor-from-table</code>, <code>header-filtered-siblings</code> for a Push, and
+ <code>index-based-sessions</code> for Next, Previous and Pop.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Steps on more than one line</p></td>
@@ -4894,6 +4899,225 @@ the suite as <code>make -j</code> with no limit, so its total is build plus the 
 everything else overlapped — an upper bound, not a measurement. Getting a series out of
 CI would mean printing elapsed time per test in <code>tests/Makefile</code>.</p>
 </div>
+</div>
+<div class="sect3">
+<h4 id="_measured_2026_12_08">10.5.4. Measured, 2026-12-08</h4>
+<div class="paragraph">
+<p>A whole-tree parse of ffmpeg in <code>tests/test_ffmpeg</code>, 2615 compilation units, on thoni64
+(WSL), session <code>1b9c4a62</code>. Both builds <code>-O2</code> without coverage, from no snapshot, two
+alternating runs each.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 60%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">c-xref at</th>
+<th class="tableblock halign-right valign-top">Wall s</th>
+<th class="tableblock halign-right valign-top">User s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fc1a45db5</code>, before the two changes below</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">677</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">661</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>b018e3d37</code>, with <code>log_log()</code> (<code>40b2550ac</code>) and the include guard</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">612</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">596</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>That is 10% less. git on the Mac gained 18% from <code>log_log()</code> alone
+(<a href="/workspace/1/documentation/C-xrefactory#lexem-measured">Major Codebase Improvements</a>).
+A <code>perf</code> profile shows why. The two changes removed what they aimed at, but on ffmpeg that
+was a small part of the time.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 60%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Where</th>
+<th class="tableblock halign-left valign-top">Before</th>
+<th class="tableblock halign-left valign-top">After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>removeReferencesInFile()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">46%</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">53%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>addToReferenceList()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">24%</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">25%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>referenceableItemTableIsMember()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.1%</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.3%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>log_log()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3.1%</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lexing, <code>getChar()</code>, <code>buildLexemFromCharacters()</code> and <code>putIdentifierLexem()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.0%</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.1%</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A counter in a worktree, at <code>b018e3d37</code> and not in the repo, shows that both reference
+functions cost in proportion to the table:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>buildKnowledgeOfCU()</code> calls <code>removeReferencesForFile()</code> before each parse. It visits every
+reference in the table. That was 386k references for the 300th CU and 2.3M for the last,
+3.23G in all. It removed 77k, and nothing in 2551 of the 2615 calls.</p>
+</li>
+<li>
+<p><code>addToReferenceList()</code> inserts in a sorted list. 75.8M adds walked 7.2G list elements, 95
+per add, from about 45 early in the parse to about 170 late. The table ends with about
+2.3M references, so at least 97% of the adds found the reference already there. These are
+the references in a header, which each CU that includes it adds again.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>So a whole-tree parse is quadratic in the size of the project. git has 592 <code>.c</code> files, which
+is probably why these functions were a smaller part of its profile. Not checked.</p>
+</div>
+<div class="paragraph">
+<p>Since then a file has a flag that says that it may have references. <code>addReferenceToItem()</code>
+sets it, and <code>removeReferencesForFile()</code> does not walk the table for a file without it. That
+is every CU in a first parse. The same parse of ffmpeg then took 280 seconds wall time, 263
+user, and gave the same snapshot except for its timestamps. The adds are what is left.</p>
+</div>
+<div class="paragraph">
+<p>Then an add starts where the last add in the item ended, when its position is not before
+that place. The counter, run with that start simulated, gave 14.6 steps per add instead of
+95. 37% of the adds were at the very place of the last one, and 20.8% were before it and
+started at the head. The parse then took 209 seconds wall time, 192 user, again with the
+same snapshot.</p>
+</div>
+<div class="paragraph">
+<p>The cold-start PUSH for <code>AudioFIRContext</code> from <code>af_afir.c</code>, with <code>-continue</code>, from no
+snapshot, one run each. <code>-getproject</code> alone took about 1 second with both builds.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 60%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">c-xref at</th>
+<th class="tableblock halign-right valign-top">Wall s</th>
+<th class="tableblock halign-right valign-top">User s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fc1a45db5</code></p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">614</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">597</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>06455eaf0</code></p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">193</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">177</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Both answered with the definition, <code>af_afir.h:98</code>. The PUSH takes close to the time of a
+whole-tree parse, since there is no cap.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_measured_2026_12_09">10.5.5. Measured, 2026-12-09</h4>
+<div class="paragraph">
+<p>The same whole-tree parse of ffmpeg, with c-xref at <code>06455eaf0</code>, on thoni64 (WSL), session
+<code>1b9c4a62</code>. A <code>perf</code> profile of one run, 202 seconds wall time, 185 user:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 75%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Where</th>
+<th class="tableblock halign-right valign-top">Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>addToReferenceList()</code></p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">30%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>referenceableItemTableIsMember()</code></p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">12%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>removeReferencesInFile()</code></p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">5.6%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Parser, lexer and macros</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">about 25%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>symbolTableIsMember()</code>, <code>strcmp()</code> and <code>hashFun()</code></p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">about 7%</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Writing the snapshot</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">about 3%</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>So the reference table is still about half of the parse.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>The adds.</strong> 94% of the samples in <code>addToReferenceList()</code> are on the load of the next
+reference, i.e. cache misses. A counter, in a worktree and not in the repo, gave 966M
+steps for 75.8M adds. 624M of them were in walks from the head. With a list per file in
+each item, those walks would be 118M steps. That needs 574k (item, file) nodes, about
+14 MB.</p>
+</li>
+<li>
+<p><strong>The lookup.</strong> The item table has 65536 buckets, <code>MAX_REFS_HASHTABLE_ENTRIES</code>, for 360k
+items. With 2^20 buckets the parse took 160 to 175 seconds wall time, against 173 to 188,
+about 8% less, for 8 MB more. The knowledge was the same, item by item.</p>
+</li>
+<li>
+<p><strong>The removals.</strong> A CU that another CU includes, e.g. <code>aacsbr_template.c</code>, has references
+before its own build. So its removal walks the table. That was 64 of 2615 builds.</p>
+</li>
+</ul>
+</div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
 <col style="width: 25%;">
@@ -4921,6 +5145,10 @@ CI would mean printing elapsed time per test in <code>tests/Makefile</code>.</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Parallel parsing</strong></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Even with header-filtered sibling parsing, core API headers in large projects can fan out to hundreds of CUs (e.g. <code>avcodec.h</code> in ffmpeg is directly included by 614 CUs, <code>internal.h</code> by 1171). Parallel parsing of independent CUs could reduce wall-clock time roughly linearly with core count. The main challenges are: the global mutable state throughout the parser and symbol table (would require per-thread working sets with merge), CX memory allocation (currently a single arena), and the file table (shared, needs synchronization or partitioning). This is a significant engineering effort but may be the only way to achieve acceptable latency for navigation targets in widely-included headers.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Reference table: removal and lookup</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>removeReferencesForFile()</code> and <code>addToReferenceList()</code> both cost in proportion to the table, so a whole-tree parse is quadratic (Measured, 2026-12-08). A flag per file, set by an add, lets <code>removeReferencesForFile()</code> return at once for a file without references. That removed the walks of a first parse, see Measured, 2026-12-08. An add that starts at the place of the last add in the item takes most adds from 95 steps to a few, see the same section. A list of references per file in each item makes a removal unlink one list, and an add walk only that file&#8217;s references, also the adds that now start at the head. On ffmpeg that is probably 15% or more of a whole-tree parse (Measured, 2026-12-09). An add is almost always a lookup of a reference that is already there, so a hash of references by position is also an option. The item table has a fixed size. A table that doubles when it has about 2 items per bucket would take about 8% from the same parse. It is in cxMemory, which never frees, so a growing table should use <code>calloc()</code> and <code>free()</code>. cxMemory was needed while a flush or a growth of it could move or drop the knowledge. Both went in May 2026.</p></td>
 </tr>
 </tbody>
 </table>
@@ -5528,8 +5756,8 @@ A server&#8217;s stdout and stderr cannot be used either, since they are the syn
 <p>In the server, a message about the code goes through <code>parsingMessage()</code>, which gives the position of the lexem the parser got last.
 The lexer and the preprocessor are ahead of the parser, so they use <code>parsingMessageAt()</code> with a position of their own, e.g. that of the <code>#include</code>.
 They send nothing unless the server was started with <code>-errors</code>, which the client does, and nothing in the parses that only refresh other files.
-So what is reported is what the request&#8217;s own parse found.
-A unit that is only reparsed to refresh it keeps its old group until it is parsed for a request again.
+So what is reported is what a parse of the request file found, either the request&#8217;s own parse or a build of the request CU, e.g. in a Next after an edit.
+A unit that is only reparsed to refresh it keeps its old group until it is parsed for a request in it again.
 <code>warningMessage()</code> and <code>errorMessage()</code> stay for what an operation itself has to say, and those are modal.</p>
 </div>
 </div>
@@ -14851,7 +15079,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-08 14:57:31 UTC
+Last updated 2026-12-10 06:23:23 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>

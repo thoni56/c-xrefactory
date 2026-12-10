@@ -54,7 +54,10 @@ flowchart BT
   if_syntax_error_twice["§3 · 72 · A malformed `#if` is reported twice"]
   server_waits_after_client_error["§3 · 122 · A server waiting for a confirmation after the client failed"]
   ifdef_undefined_macro_reference["§3 · 150 · An `#ifdef` of an undefined macro is no reference"]
+  knowledge_depends_on_order["§3 · 152 · Investigate why the knowledge depends on where the project is"]
+  gcc_dollar_in_identifiers["§3 · 154 · A `$` in a C identifier, as GCC allows"]
   header_filtered_siblings["§4 · 16 · Header-filtered sibling parsing"]
+  failed_lookup_reach["§4 · 156 · A failed lookup at the cursor gets the goal its reason needs"]
   scan_angle_includes["§4 · 17 · Extend the lightweight scan to `#lt;...#gt;` includes"]
   lexing_cache["§4 · 18 · Lexing cache re-introduction"]
   parallel_parsing["§4 · 19 · Parallel parsing"]
@@ -65,6 +68,7 @@ flowchart BT
   extract_out_locals_declared["§5 · 96 · Extract Function declares the locals it returns through out parameters"]
   inline_output_parameter["§5 · 118 · Inline Output Parameter"]
   output_parameter_to_return["§5 · 119 · Turn an output parameter into the return value"]
+  parameter_refactorings_wrap["§5 · 155 · The parameter refactorings wrap a line that becomes too long"]
   extract_guard_return["§5 · 121 · Extract Function lets a region out by `return #lt;constant#gt;;`"]
   extract_after_parse["§5 · 140 · Extract runs after the parse, as a query"]
   refactoring_guard["§5 · 144 · The parameter refactorings and Inline Variable refuse a conditional in their region, in a project with passes"]
@@ -107,6 +111,7 @@ flowchart BT
   every_parse_all_passes["§7 · 115 · Every parse of a CU parses it once for each pass"]
   macro_per_definition["§7 · 136 · A macro is one symbol for each `#define`"]
   symbol_at_cursor_from_table["§7 · 113 · The symbol at the cursor is looked up in the table, not parsed for"]
+  macro_use_from_table["§7 · 153 · A macro use gets its `#define` from the table"]
   unused_in_project_parses["§7 · 137 · Investigate why Unused in Project parses the request file"]
   safety_check_goal["§7 · 139 · Investigate why a rename flags the mock as a conflict"]
   refactoring_session_kinds["§7 · 116 · The refactorings' push operations are session kinds"]
@@ -154,7 +159,8 @@ flowchart BT
   scan_angle_includes --&gt; lexing_cache
   lexing_cache --&gt; parallel_parsing
   adr_0035 --&gt; remove_references_stopgap
-  macro_per_definition --&gt; symbol_at_cursor_from_table
+  macro_per_definition --&gt; macro_use_from_table
+  symbol_at_cursor_from_table --&gt; macro_use_from_table
   adr_0035 --&gt; cap_is_a_question
   index_based_sessions --&gt; held_cus_on_first_request
   held_cus_on_first_request --&gt; whole_project_goal
@@ -194,12 +200,16 @@ flowchart BT
   include_bracket_from_macro -.-&gt; newline_position
   newline_position -.-&gt; if_syntax_error_twice
   if_syntax_error_twice -.-&gt; server_waits_after_client_error
+  ifdef_undefined_macro_reference -.-&gt; knowledge_depends_on_order
+  knowledge_depends_on_order -.-&gt; gcc_dollar_in_identifiers
   symbol_at_cursor_from_table -.-&gt; header_filtered_siblings
+  header_filtered_siblings -.-&gt; failed_lookup_reach
   move_includes -.-&gt; move_to_new_module
   extract_array_used_after -.-&gt; extract_typing_ladder
   extract_typing_ladder -.-&gt; extract_out_locals_declared
   extract_out_locals_declared -.-&gt; inline_output_parameter
   inline_output_parameter -.-&gt; output_parameter_to_return
+  output_parameter_to_return -.-&gt; parameter_refactorings_wrap
   output_parameter_to_return -.-&gt; extract_guard_return
   extract_guard_return -.-&gt; extract_after_parse
   extract_after_parse -.-&gt; refactoring_guard
@@ -251,8 +261,8 @@ flowchart BT
   unify_parameter_names -.-&gt; cgreen_when_completion
   cgreen_when_completion -.-&gt; move_adds_mock
   move_adds_mock -.-&gt; unused_ignores_cgreen_tests
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26 stroke:#333,stroke-width:2.5px
-  linkStyle 27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107 stroke:#aaa,stroke-width:1px
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27 stroke:#333,stroke-width:2.5px
+  linkStyle 28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112 stroke:#aaa,stroke-width:1px
   class config_without_pass ready
   class defines_at_parse_start ready
   class side_effects_to_dispatcher ready
@@ -288,7 +298,10 @@ flowchart BT
   class if_syntax_error_twice ready
   class server_waits_after_client_error ready
   class ifdef_undefined_macro_reference ready
+  class knowledge_depends_on_order ready
+  class gcc_dollar_in_identifiers ready
   class header_filtered_siblings ready
+  class failed_lookup_reach ready
   class scan_angle_includes blocked
   class lexing_cache blocked
   class parallel_parsing blocked
@@ -299,6 +312,7 @@ flowchart BT
   class extract_out_locals_declared ready
   class inline_output_parameter ready
   class output_parameter_to_return ready
+  class parameter_refactorings_wrap ready
   class extract_guard_return ready
   class extract_after_parse ready
   class refactoring_guard ready
@@ -340,7 +354,8 @@ flowchart BT
   class yydebug_to_log ready
   class every_parse_all_passes ready
   class macro_per_definition ready
-  class symbol_at_cursor_from_table blocked
+  class symbol_at_cursor_from_table ready
+  class macro_use_from_table blocked
   class unused_in_project_parses ready
   class safety_check_goal ready
   class refactoring_session_kinds ready
