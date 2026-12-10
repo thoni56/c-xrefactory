@@ -44,8 +44,6 @@ void reloadProjectConfig(ArgumentsVector startupOptions, ArgumentsVector request
     mock();
 }
 
-static ProjectConfig mockProjectConfig = {0};
-
 ProjectConfig *getProjectConfig(void) {
-    return &mockProjectConfig;
+    return (ProjectConfig *)mock();
 }

@@ -181,7 +181,7 @@ Ensure(Server, a_listed_directory_under_the_root_is_not_walked_again) {
     cgreen_mocks_are(loose_mocks);
     always_expect(getFileItemWithFileNumber, will_return(&fileItem));
     expectAProjectToBeFound();
-    mockProjectConfig.sourceDirs = newStringList("/project/sub", NULL);
+    foundProjectConfig.sourceDirs = newStringList("/project/sub", NULL);
     always_expect(isDirectory, will_return(true));
     always_expect(scanProjectForFilesAndIncludes, when(projectDir, is_equal_to_string("/project")));
 
