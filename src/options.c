@@ -58,7 +58,6 @@ Options presetOptions = {
     .cFilesSuffixes = "c:C",
 #endif
     .fileNamesCaseSensitive = true,
-    .tabulator = 4,
 
     /* --- REQUEST --- */
     .serverOperation = OP_NONE,
@@ -990,7 +989,6 @@ static bool processEOption(int *argi, ArgumentsVector args) {
     else if (strncmp(args.argv[i], "-encoding=", 10)==0) {
         char tmpString[TMP_BUFF_SIZE];
         sprintf(tmpString, "'-encoding' is not supported anymore, files are expected to be 'utf-8'.");
-        formatOutputLine(tmpString, ERROR_MESSAGE_STARTING_OFFSET);
         warningMessage(ERR_ST, tmpString);
     }
     else

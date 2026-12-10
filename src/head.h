@@ -54,10 +54,6 @@ typedef enum language {
 
 /* *************************************************************** */
 
-#define ERROR_MESSAGE_STARTING_OFFSET 10
-
-/* ********************************************************************** */
-
 #define TYPE_STR_RESERVE   100  /* reserve when sprinting type name */
 
 #define MAXIMAL_INT             ((int) (((unsigned) -2)>>1))

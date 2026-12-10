@@ -19,8 +19,7 @@ end-of-options
 <goto>
  <position-off off=81 len=<n>>CURDIR/source.c</position-off>
 </goto>
-<error len=<n>>This 'ab' is made by token pasting (a##b). There is no text here to
-change.
+<error len=<n>>This 'ab' is made by token pasting (a##b). There is no text here to change.
 </error>
 -exit
 end-of-options

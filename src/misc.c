@@ -622,35 +622,6 @@ bool fileNameHasOneOfSuffixes(char *fname, char *suffs) {
 
 /* ************************************************************* */
 
-void formatOutputLine(char *line, int startingColumn) {
-    int pos, n;
-    char *nlp, *p;
-
-    pos = startingColumn; nlp=NULL;
-    assert(options.tabulator>1);
-    p = line;
-    for (;;) {
-        while (pos<options.lineLength || nlp==NULL) {
-            if (*p == 0)
-                return;
-            if (*p == ' ')
-                nlp = p;
-            if (*p == '\t') {
-                nlp = p;
-                n = options.tabulator-(pos-1)%options.tabulator-1;
-                pos += n;
-            } else {
-                pos++;
-            }
-            p++;
-        }
-        *nlp = '\n';
-        p = nlp+1;
-        nlp=NULL;
-        pos = 0;
-    }
-}
-
 bool isCompilationUnit(char *fileName) {
     return fileNameHasOneOfSuffixes(fileName, options.cFilesSuffixes)
         || compareFileNames(getFileSuffix(fileName), ".y") == 0;

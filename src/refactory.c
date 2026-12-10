@@ -109,7 +109,6 @@ static void beInteractive(void) {
 static void displayResolutionDialog(char *message, int messageType) {
     char buf[TMP_BUFF_SIZE];
     strcpy(buf, message);
-    formatOutputLine(buf, ERROR_MESSAGE_STARTING_OFFSET);
     ppcDisplaySelection(buf, messageType);
     beInteractive();
 }
@@ -488,7 +487,6 @@ static Result precheckThatSymbolRefsCorresponds(char *oldName, EditorMarkerList 
                 sprintf(tmpBuff, "This reference does not point to '%s' (found '%s'). "
                                  "The stored position may be stale - try re-saving the file.", oldName, id);
             }
-            formatOutputLine(tmpBuff, ERROR_MESSAGE_STARTING_OFFSET);
             errorMessage(ERR_ST, tmpBuff);
             return RESULT_ERR;
         }
@@ -613,7 +611,6 @@ static void multipleReferencesInSamePlaceMessage(Reference *r) {
     ppcGotoPosition(r->position);
     sprintf(tmpBuff, "The reference at this place refers to multiple symbols. The refactoring will probably "
                      "damage your program. Do you really want to continue?");
-    formatOutputLine(tmpBuff, ERROR_MESSAGE_STARTING_OFFSET);
     ppcAskConfirmation(tmpBuff);
 }
 
@@ -1021,7 +1018,6 @@ static Result validateReferencePointsToFunction(EditorMarker *marker, char *func
         char tmpBuff[TMP_BUFF_SIZE];
         ppcGotoMarker(marker);
         sprintf(tmpBuff, "This reference is not pointing to the function name.");
-        formatOutputLine(tmpBuff, ERROR_MESSAGE_STARTING_OFFSET);
         errorMessage(ERR_ST, tmpBuff);
         return RESULT_ERR;
     }
@@ -1036,7 +1032,6 @@ static Result getParameterPosition(EditorMarker *point, char *functionOrMacroNam
         char tmpBuff[TMP_BUFF_SIZE];
         ppcGotoMarker(point);
         sprintf(tmpBuff, "This reference is not pointing to the function name.");
-        formatOutputLine(tmpBuff, ERROR_MESSAGE_STARTING_OFFSET);
         errorMessage(ERR_ST, tmpBuff);
         return RESULT_ERR;
     }
@@ -1058,7 +1053,6 @@ static Result getParameterPosition(EditorMarker *point, char *functionOrMacroNam
         char tmpBuff[TMP_BUFF_SIZE];
         ppcGotoMarker(point);
         sprintf(tmpBuff, "Something went wrong analysing this parameter, can't get reasonable parameter limits.");
-        formatOutputLine(tmpBuff, ERROR_MESSAGE_STARTING_OFFSET);
         errorMessage(ERR_ST, tmpBuff);
         result = RESULT_ERR;
     }
@@ -1115,7 +1109,6 @@ static int addStringAsParameter(EditorMarker *point, EditorMarker *endMarkerOrMa
             ppcGotoMarker(point);
             sprintf(tmpBuff,
                     "Something went wrong here, probably different parameter coordinates at different cpp passes.");
-            formatOutputLine(tmpBuff, ERROR_MESSAGE_STARTING_OFFSET);
             FATAL_ERROR(ERR_INTERNAL, tmpBuff, EXIT_FAILURE);
             assert(0);
         }

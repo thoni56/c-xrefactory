@@ -90,7 +90,6 @@ typedef struct options {
     char *cxFileLocation;                       /* PROJECT */
     char *cFilesSuffixes;                       /* PROJECT */
     bool fileNamesCaseSensitive;                /* PROJECT */
-    int tabulator;                              /* PROJECT */
 
     /* --- REQUEST: Piped from editor client, per-request --- */
     ServerOperation serverOperation;            /* REQUEST */
