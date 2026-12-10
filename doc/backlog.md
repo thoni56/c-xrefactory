@@ -565,23 +565,6 @@ probably the better look, like the time left for an install. That is still to de
 
 After: symbol-at-cursor-from-table
 
-### (#156) A failed lookup at the cursor gets the goal its reason needs `failed-lookup-reach`
-
-When the lookup in the table fails in a CU, a Push builds no sibling, and the parse of the
-request CU is the answer (`foundNothingInACU()`, `src/server.c`). For a macro or a header it
-still builds the siblings:
-
-- A macro. The lookup finds the macro item, and its definition references are every
-  `#define` of the name. The goal is the CUs that reach those files (`collectCUsReaching()`).
-  The parse of the request CU then picks the `#define` until `macro-use-from-table`.
-- A header. Only a CU is built as the request CU, so on a cold start nothing in a header
-  is in the table. Its includers are the siblings, and they are what the answer needs.
-
-The macro needs a test where a CU shares another header with the request file and must
-not be built (WSL, session `1b9c4a62`, 2026-12-10).
-
-After: header-filtered-siblings
-
 ### (#17) Extend the lightweight scan to `<...>` includes `scan-angle-includes`
 
 Blocked on header-filtered
