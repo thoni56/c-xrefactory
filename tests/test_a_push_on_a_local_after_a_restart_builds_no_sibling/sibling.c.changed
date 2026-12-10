@@ -1,0 +1,3 @@
+#include "shared.h"
+int shared;
+int g(void) { return shared + 1; }

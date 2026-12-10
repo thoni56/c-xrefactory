@@ -491,8 +491,16 @@ static void collectCUsReachingItems(BuildList *reach, Prerequisites *prerequisit
     free(declaringFiles);
 }
 
+/* After the request CU is built, the table has every symbol in it but the locals of a CU
+ * from the snapshot. So nothing found in a CU is a local, or no symbol, and the parse of
+ * the request CU is the whole answer (failed-lookup-reach) */
+static bool foundNothingInACU(int count) {
+    return count == 0 && isCompilationUnit(getFileItemWithFileNumber(requestFileNumber)->name);
+}
+
 /* The CUs that reach the files declaring the symbols at the cursor. A failed lookup keeps
- * the siblings, since the parse of the request CU decides (failed-lookup-reach) */
+ * the siblings for a macro or a header, since the parse of the request CU decides
+ * (failed-lookup-reach) */
 static void buildTheReachOfTheSymbolAtTheCursor(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
                                                 Prerequisites *prerequisites) {
     restoreRequestOptions(requestOptions);
@@ -502,7 +510,7 @@ static void buildTheReachOfTheSymbolAtTheCursor(ArgumentsVector startupOptions, 
 
     BuildList *reach = newBuildList(MAX_FILES);
     if (lookupFailed(items, count)) {
-        if (projectContextInitialized)
+        if (projectContextInitialized && !foundNothingInACU(count))
             collectSiblingCUs(reach, prerequisites, requestFileNumber);
     } else {
         collectCUsReachingItems(reach, prerequisites, items, count);
