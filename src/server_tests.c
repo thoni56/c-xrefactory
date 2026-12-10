@@ -172,6 +172,23 @@ static void expectAProjectToBeFound(void) {
     always_expect(getProjectConfig, will_return(&foundProjectConfig));
 }
 
+/* The root's walk covers a listed directory under the root already */
+Ensure(Server, a_listed_directory_under_the_root_is_not_walked_again) {
+    FileItem fileItem = {.name = "/project/a.c"};
+    setRequestFileArgument(42);
+    options.serverOperation = OP_BROWSE_PUSH;
+
+    cgreen_mocks_are(loose_mocks);
+    always_expect(getFileItemWithFileNumber, will_return(&fileItem));
+    expectAProjectToBeFound();
+    mockProjectConfig.sourceDirs = newStringList("/project/sub", NULL);
+    always_expect(isDirectory, will_return(true));
+    always_expect(scanProjectForFilesAndIncludes, when(projectDir, is_equal_to_string("/project")));
+
+    ArgumentsVector args = {.argc = 0, .argv = NULL};
+    callServer(args, args);
+}
+
 /* Search answers from the table, so a stripped request file would lose its references
  * for good */
 Ensure(Server, search_does_not_strip_its_request_file) {
