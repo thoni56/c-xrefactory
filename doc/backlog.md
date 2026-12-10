@@ -166,8 +166,7 @@ Pinned by three suspended tests: `test_server_refuse_project_switch`,
 membership query must stop registering its file first, which also unsuspends
 `test_getproject_unknown_cu_under_include_path`. While there: a config listing `.`
 walks the root twice, since `.` normalizes with a trailing slash and the skip in
-`scanProjectStructure()` compares unnormalized strings; and the client's mismatch
-switch kills the server without `-exit`, losing everything since the last snapshot.
+`scanProjectStructure()` compares unnormalized strings.
 
 Waits for: adr-0031
 
