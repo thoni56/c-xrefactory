@@ -8,12 +8,14 @@
 #keys { position: fixed; bottom: 8px; left: 8px; padding: 4px 8px; font: bold 13px/1.5 sans-serif; color: rgba(0, 0, 0, 0.333); background: rgba(255, 255, 255, 0.8); }
 #keys:hover { color: rgba(0, 0, 0, 0.8); }
 g.node.match rect, g.node.match polygon, g.node.match path { stroke: #e8590c !important; stroke-width: 3px !important; }
-g.node.current rect, g.node.current polygon, g.node.current path { stroke-width: 6px !important; }</style>
+g.node.current rect, g.node.current polygon, g.node.current path { stroke-width: 6px !important; }
+#tip { position: fixed; display: none; max-width: 35em; padding: 6px 10px; font: 14px/1.4 sans-serif; white-space: pre-line; color: #222; background: #fffbe6; border: 1px solid #c9b458; box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2); pointer-events: none; z-index: 10; }</style>
 <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.2/dist/svg-pan-zoom.min.js"></script>
 </head>
 <body>
 <div id="find" hidden><input id="search" placeholder="Search"> <span id="count"></span></div>
 <div id="keys">+ − zoom<br>← ↑ → ↓ or 4 5 6 2 pan, Shift further<br>0 fit<br>/ search</div>
+<div id="tip"></div>
 <pre class="mermaid">
 flowchart BT
   classDef ready fill:#9fd4a8,stroke:#4f9a5d,color:#13261a
@@ -36,12 +38,36 @@ flowchart BT
   class odd_title ready
   class groundwork done
 </pre>
+<script id="texts" type="application/json">{"1": "Something to check, on two lines.\n\nA second paragraph.", "2": "Rests on the first.", "3a": "Below.", "3b": "Above.", "4": "Quotes and brackets."}</script>
 <script type="module">
 import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs';
 import elkLayouts from 'https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.2.3/dist/mermaid-layout-elk.esm.min.mjs';
 mermaid.registerLayoutLoaders(elkLayouts);
 mermaid.initialize({ startOnLoad: false, layout: 'elk', flowchart: { useMaxWidth: false } });
 await mermaid.run();
+// Each item's text in the backlog shows beside the mouse over its node, which is found by the
+// number in its label. The box is the page's own, since a browser's tooltip cannot be styled
+const texts = JSON.parse(document.getElementById('texts').textContent);
+const tip = document.getElementById('tip');
+function place(e) {
+  const gap = 16;
+  const x = e.clientX + gap + tip.offsetWidth > window.innerWidth ? e.clientX - gap - tip.offsetWidth : e.clientX + gap;
+  const y = e.clientY + gap + tip.offsetHeight > window.innerHeight ? window.innerHeight - tip.offsetHeight : e.clientY + gap;
+  tip.style.left = Math.max(0, x) + 'px';
+  tip.style.top = Math.max(0, y) + 'px';
+}
+document.querySelectorAll('pre.mermaid g.node').forEach(node => {
+  const m = node.textContent.match(/ · #(\d+[a-z]?) · /);
+  if (m && texts[m[1]]) {
+    node.addEventListener('mouseenter', e => {
+      tip.textContent = texts[m[1]];
+      tip.style.display = 'block';
+      place(e);
+    });
+    node.addEventListener('mousemove', place);
+    node.addEventListener('mouseleave', () => tip.style.display = 'none');
+  }
+});
 // Drag to pan and scroll to zoom, as in mermaid.live, over the whole window
 const svg = document.querySelector('pre.mermaid svg');
 svg.removeAttribute('width');

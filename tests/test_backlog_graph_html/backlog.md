@@ -4,7 +4,10 @@
 
 ### (#1) First item `first-item`
 
-Something to check.
+Something to check,
+on two lines.
+
+A second paragraph.
 
 Waits for: groundwork
 

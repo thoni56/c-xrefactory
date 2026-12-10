@@ -11,6 +11,7 @@
 #        After: first-item
 
 import html
+import json
 import re
 import sys
 
@@ -36,7 +37,7 @@ def label(text):
 
 def new_item(number, slug, title, section):
     return {'number': number, 'slug': slug, 'title': title, 'section': section,
-            'waits': [], 'after': [], 'parts': []}
+            'waits': [], 'after': [], 'parts': [], 'lines': []}
 
 
 def read_backlog(lines):
@@ -44,8 +45,11 @@ def read_backlog(lines):
     items = {}
     foundation = []
     current = None
+    texting = None
     in_foundation = False
     for line in lines:
+        if line.startswith('#'):
+            texting = None      # Any heading ends an item's text, also a section's
         m = SECTION.match(line)
         if m:
             sections.append({'id': f"section_{m.group(1)}", 'number': m.group(1),
@@ -63,6 +67,7 @@ def read_backlog(lines):
         if m:
             current = new_item(m.group(1), m.group(3), m.group(2), sections[-1]['number'])
             parent = current
+            texting = current
             items[current['slug']] = current
             sections[-1]['items'].append(current)
             continue
@@ -70,6 +75,7 @@ def read_backlog(lines):
         if m:
             current = new_item(parent['number'] + m.group(1), m.group(3), m.group(2),
                                parent['section'])
+            texting = current
             items[current['slug']] = current
             parent['parts'].append(current)
             continue
@@ -80,7 +86,16 @@ def read_backlog(lines):
         m = AFTER.match(line)
         if m and current is not None:
             current['after'] += [s.strip() for s in m.group(1).split(',')]
+            continue
+        if texting is not None:
+            texting['lines'].append(line)
     return sections, items, foundation
+
+
+def text_of(item):
+    # The lines of a paragraph are joined, so a tooltip wraps where the browser wants
+    paragraphs = ' '.join(line.strip() if line.strip() else '\n' for line in item['lines'])
+    return '\n\n'.join(p.strip() for p in paragraphs.split('\n') if p.strip())
 
 
 HEADER = ["flowchart BT",
@@ -143,6 +158,14 @@ def graph_of(text):
     return '\n'.join(draw(sections, items, foundation))
 
 
+def texts_of(text):
+    # Each drawn item's text, by its number, for its tooltip. "</" would end the script
+    sections, items, foundation = read_backlog(text.split('\n'))
+    texts = {item['number']: text_of(item) for item in items.values()
+             if not item['parts'] and text_of(item)}
+    return json.dumps(texts, ensure_ascii=False).replace('</', '<\\/')
+
+
 PAGE = '''<!doctype html>
 <html>
 <head>
@@ -153,21 +176,47 @@ PAGE = '''<!doctype html>
 #keys {{ position: fixed; bottom: 8px; left: 8px; padding: 4px 8px; font: bold 13px/1.5 sans-serif; color: rgba(0, 0, 0, 0.333); background: rgba(255, 255, 255, 0.8); }}
 #keys:hover {{ color: rgba(0, 0, 0, 0.8); }}
 g.node.match rect, g.node.match polygon, g.node.match path {{ stroke: #e8590c !important; stroke-width: 3px !important; }}
-g.node.current rect, g.node.current polygon, g.node.current path {{ stroke-width: 6px !important; }}</style>
+g.node.current rect, g.node.current polygon, g.node.current path {{ stroke-width: 6px !important; }}
+#tip {{ position: fixed; display: none; max-width: 35em; padding: 6px 10px; font: 14px/1.4 sans-serif; white-space: pre-line; color: #222; background: #fffbe6; border: 1px solid #c9b458; box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2); pointer-events: none; z-index: 10; }}</style>
 <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.2/dist/svg-pan-zoom.min.js"></script>
 </head>
 <body>
 <div id="find" hidden><input id="search" placeholder="Search"> <span id="count"></span></div>
 <div id="keys">+ − zoom<br>← ↑ → ↓ or 4 5 6 2 pan, Shift further<br>0 fit<br>/ search</div>
+<div id="tip"></div>
 <pre class="mermaid">
 {graph}
 </pre>
+<script id="texts" type="application/json">{texts}</script>
 <script type="module">
 import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs';
 import elkLayouts from 'https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.2.3/dist/mermaid-layout-elk.esm.min.mjs';
 mermaid.registerLayoutLoaders(elkLayouts);
 mermaid.initialize({{ startOnLoad: false, layout: 'elk', flowchart: {{ useMaxWidth: false }} }});
 await mermaid.run();
+// Each item's text in the backlog shows beside the mouse over its node, which is found by the
+// number in its label. The box is the page's own, since a browser's tooltip cannot be styled
+const texts = JSON.parse(document.getElementById('texts').textContent);
+const tip = document.getElementById('tip');
+function place(e) {{
+  const gap = 16;
+  const x = e.clientX + gap + tip.offsetWidth > window.innerWidth ? e.clientX - gap - tip.offsetWidth : e.clientX + gap;
+  const y = e.clientY + gap + tip.offsetHeight > window.innerHeight ? window.innerHeight - tip.offsetHeight : e.clientY + gap;
+  tip.style.left = Math.max(0, x) + 'px';
+  tip.style.top = Math.max(0, y) + 'px';
+}}
+document.querySelectorAll('pre.mermaid g.node').forEach(node => {{
+  const m = node.textContent.match(/ · #(\\d+[a-z]?) · /);
+  if (m && texts[m[1]]) {{
+    node.addEventListener('mouseenter', e => {{
+      tip.textContent = texts[m[1]];
+      tip.style.display = 'block';
+      place(e);
+    }});
+    node.addEventListener('mousemove', place);
+    node.addEventListener('mouseleave', () => tip.style.display = 'none');
+  }}
+}});
 // Drag to pan and scroll to zoom, as in mermaid.live, over the whole window
 const svg = document.querySelector('pre.mermaid svg');
 svg.removeAttribute('width');
@@ -245,7 +294,7 @@ document.addEventListener('keydown', e => {{
 
 def page_of(text):
     # Mermaid reads the text of the element, so the escaping is undone before it draws
-    return PAGE.format(graph=html.escape(graph_of(text), quote=False))
+    return PAGE.format(graph=html.escape(graph_of(text), quote=False), texts=texts_of(text))
 
 
 def loops_in(items):
