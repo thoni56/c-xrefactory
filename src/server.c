@@ -465,12 +465,16 @@ static void selectTheSymbolAtTheCursor(ArgumentsVector startupOptions, Arguments
         selectTheItemsAt(position, items, count);
 }
 
-static void parseForTheAnswer(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
-                              bool hasInputFile, Prerequisites *prerequisites) {
+static void restoreRequestOptions(ArgumentsVector requestOptions) {
     /* A build starts each CU from the project's options without the request's
      * (initializeFileProcessing()), so the request gets its own back */
     deepCopyOptionsFromTo(&savedOptions, &options);
     processOptions(requestOptions, NULL);
+}
+
+static void parseForTheAnswer(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
+                              bool hasInputFile, Prerequisites *prerequisites) {
+    restoreRequestOptions(requestOptions);
 
     if (opensBrowsingSession(options.serverOperation))
         pushEmptySession(&browsingStack);
