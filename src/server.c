@@ -523,8 +523,6 @@ void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) 
 
     bool projectWasOpen = projectContextInitialized;
     bool hasInputFile = prepareInputFileForRequest();
-    /* Decided before a build, which leaves the project's options */
-    bool looksUp = hasInputFile && looksUpTheSymbolAtTheCursor(options.serverOperation);
 
     /* SETUP */
     if (hasInputFile && !setUpProjectIfNew(startupOptions, requestOptions)) {
@@ -554,7 +552,7 @@ void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) 
     buildAfterAsking(startupOptions, wholeProject);
 
     /* REACH: a push builds the reach of the symbol it finds in the request CU */
-    if (looksUp)
+    if (hasInputFile && looksUpTheSymbolAtTheCursor(options.serverOperation))
         buildTheReachOfTheSymbolAtTheCursor(startupOptions, requestOptions, prerequisites);
 
     /* ANSWER */
