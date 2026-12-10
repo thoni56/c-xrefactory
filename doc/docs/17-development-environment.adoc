@@ -312,6 +312,30 @@ NOTE: A request that can ask whether to analyse many files, e.g. `-search=`, can
 answer `-continue`. The server then never waits for one, whatever the size of the project.
 `-cancel` gives a fixed "no". To parse the whole project, send `-parse-all`. It never asks.
 
+==== What a request built
+
+A test of what a request builds observes the CUs it built, not how. Progress lines and
+log lines such as `Building 2 CU(s)` change when the work is split or collected
+differently, also when the same CUs are built.
+
+`BUILT_PER_REQUEST` in `Makefile.server` gives, for each request, the CUs it built,
+sorted, and then a line for the request:
+
+----
+Request OP_GET_PROJECT answered
+Built 'CURDIR/a.c'
+Built 'CURDIR/b.c'
+Request OP_BROWSE_PUSH answered
+Request OP_BROWSE_PUSH answered
+----
+
+It reads the log, so the `CXREF` line in `commands.input` needs `-info -log=log`. The
+`Built` line comes from `buildKnowledgeOfCU()`, for a CU that parsed.
+
+Where the answer can show that a CU was built, let the answer show it. E.g. put the
+definition in that CU, so a Push goes there only if it was built. The channel is for what
+the answer cannot show, i.e. that a CU was not built.
+
 ==== Creating More Edit Server Tests
 
 You can relatively easy re-create a sequence of interactions by using Emacs with all the
