@@ -705,16 +705,6 @@ last paragraph.
 
 After: inline-output-parameter
 
-### (#155) The parameter refactorings wrap a line that becomes too long `parameter-refactorings-wrap`
-
-Move Parameter exchanges the text in the signature and in each call, so a line that gets
-longer stays on one line, e.g. a signature of 133 characters in `src/cxref.c`. Extract
-Function writes its new head wrapped, and the client indents it (`<indent>`). Add Parameter
-probably works as Move Parameter, not checked. Whether to wrap by `.clang-format` or by
-`fill-column` is to decide (thoni64 (WSL), session `1b9c4a62`, 2026-12-09).
-
-After: output-parameter-to-return
-
 ### (#121) Extract Function lets a region out by `return <constant>;` `extract-guard-return`
 
 The first
@@ -809,12 +799,19 @@ session `1b9c4a62`, 2026-12-10). 11-planned-features → Inline Variable.
 
 After: extract-guard-return
 
-### (#126) Rename Symbol leaves the lines aligned to the old name `rename-keeps-alignment`
+### (#126) The client re-indents the lines a Rename or a parameter refactoring changed `reindent-after-refactoring`
 
-Renaming a function whose signature goes over several lines leaves the continuation
-lines aligned to the old name. Extract Function ends with a Rename from its generated
-name, so every extracted function with a long parameter list gets it, e.g.
-`parseForTheAnswer()` in `src/server.c` (WSL session d25255b8, 2026-11-22).
+The server sends the text of a refactoring, and the client formats it. After Extract the
+client runs `indent-region` over the new function and its call. After a Rename, Move
+Parameter or Add Parameter it does not. So a renamed function keeps its continuation lines
+aligned to the old name, e.g. every function Extract names. And a parameter list that Move
+Parameter rewrites becomes one line, also when it was wrapped, e.g. 124 characters for
+`collectCUsReachingItems()` in `src/server.c`. The fix is to run `indent-region` over the
+changed lines after those refactorings too. With lsp-mode, `indent-region` formats by the
+language server, so clangd wraps and aligns by `.clang-format`. Without it the alignment is
+right, and a long line stays long. The server sends an extracted head as one line
+(`tests/test_extract_function_with_a_long_parameter_list`) (thoni64 (WSL), session
+`1b9c4a62`, 2026-12-10).
 
 After: inline-variable
 
@@ -1107,7 +1104,7 @@ Gives a parameter one name in every declaration and definition of its function: 
 header, a forward declaration, the definition and a mock. Today each is a symbol of its
 own, and Rename changes only one. 11-planned-features → Unify Parameter Names.
 
-After: rename-keeps-alignment
+After: reindent-after-refactoring
 
 ### (#138) Unused in Project finds a field of a struct defined in a header `unused-fields`
 
