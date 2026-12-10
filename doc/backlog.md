@@ -1341,6 +1341,14 @@ position in a macro body, and the reach counts 100 ("Reach: 0 to build, 100 skip
 The menu still shows 130, since the answer fills it by name. So the selection and the
 reach probably miss 30, and a changed CU among them would not be built by a Push. Not
 seen as a wrong answer yet: a test first (thoni64 (WSL), session `1b9c4a62`, 2026-12-10).
+In the selected C projects, more than 100 items at one position in a project's own files
+come only from macros that paste together function names. Each generated function has its
+reference at the pasted token in the macro body. ffmpeg has 16 such positions, up to 866
+items in `libavcodec/bit_depth_template.c`, and redis 2, up to 248 in jemalloc's `ctl.c`.
+The other 11 have at most 66, e.g. tmux's `KEYC_` constants. Collation items are not
+counted, since `itemsAt()` skips them. The system headers have up to 444, e.g. `math.h`'s
+`__MATHCALL` (snapshots of a whole-tree parse with c-xref at `e5144d420`, same session).
+A list that grows, or a count before the array, would remove the cap.
 
 After: request-through-includers
 
