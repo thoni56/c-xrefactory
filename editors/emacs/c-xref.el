@@ -2803,8 +2803,21 @@ Special hotkeys available:
     (c-xref-make-buffer-writable)
     (delete-char slen)
     (insert with)
+    (c-xref-reindent-continuation-lines)
     i
     ))
+
+(defun c-xref-reindent-continuation-lines ()
+  "Re-indent the lines that continue this one inside a `(' open at its end.
+They are aligned to something on this line, which a replacement may have moved."
+  (save-excursion
+    (let ((open (nth 1 (syntax-ppss (line-end-position)))))
+      (when (and open (eq (char-after open) ?\())
+        (let ((close (ignore-errors (scan-lists open 1 0))))
+          (when close
+            (let ((inhibit-message t))
+              (indent-region (line-beginning-position 2)
+                             (save-excursion (goto-char close) (line-end-position))))))))))
 
 (defun c-xref-server-dispatch-refactoring-cut-block (ss i len _dispatch-data)
   (let ((blen))
