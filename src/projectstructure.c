@@ -10,7 +10,6 @@
 #include "filetable.h"
 #include "log.h"
 #include "misc.h"
-#include "options.h"
 #include "stringlist.h"
 
 #define SCAN_BUFFER_SIZE 4096
@@ -142,14 +141,14 @@ static bool isInList(const char *name, StringList *list) {
 }
 
 /* The root's walk covers a directory under it */
-static bool isUnderTheRoot(char *dir) {
-    size_t length = strlen(options.detectedProjectRoot);
-    return strncmp(dir, options.detectedProjectRoot, length) == 0
+static bool isUnderTheRoot(char *dir, char *root) {
+    size_t length = strlen(root);
+    return strncmp(dir, root, length) == 0
         && (dir[length] == '\0' || dir[length] == FILE_PATH_SEPARATOR);
 }
 
-bool isAnOwnListedDirectory(StringList *dir) {
-    return isDirectory(dir->string) && !isUnderTheRoot(dir->string);
+bool isAnOwnListedDirectory(char *dir, char *root) {
+    return isDirectory(dir) && !isUnderTheRoot(dir, root);
 }
 
 /* Recursively walk a directory tree, one level at a time via the fileio

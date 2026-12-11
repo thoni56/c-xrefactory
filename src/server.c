@@ -255,7 +255,7 @@ static void scanProjectStructure() {
         scanProjectForFilesAndIncludes(options.detectedProjectRoot, options.includeDirs, prunePaths);
     /* Also scan extra source directories from the project config */
     for (StringList *dir = getProjectConfig()->sourceDirs; dir != NULL; dir = dir->next) {
-        if (isAnOwnListedDirectory(dir)) {
+        if (isAnOwnListedDirectory(dir->string, options.detectedProjectRoot)) {
             StringList *extraCUs =
                 scanProjectForFilesAndIncludes(dir->string, options.includeDirs, prunePaths);
             /* Prepend to discoveredCUs */
