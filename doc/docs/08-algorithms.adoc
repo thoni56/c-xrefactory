@@ -39,6 +39,8 @@ A step that belongs to none of them is a workaround, usually for the removal.
 
 *Changed* is found once, and the scan and the removal both use it.
 It is about a file's content, the held buffer when there is one, and is not a CU's knowledge time, which is the build's.
+The knowledge of a file holds its content and its number, since some link names have the number in their text.
+A change of either is a change of the file.
 The scan and the removal each compare it with a stamp of their own.
 The scan's is per session, since the edges are not in the snapshot, so in a new session every known file is scanned and nothing is removed.
 The removal's change time is in the snapshot.
@@ -113,7 +115,7 @@ A directed parse answers one question about one buffer.
 It runs each time an answer needs it, once for each pass.
 
 A fact that many answers parse for belongs in the table.
-For example, Available Refactorings parses the request file to know if the symbol is a function (`symbol-at-cursor-from-table`).
+For example, Available Refactorings parses the request CU, as a build, to know if the symbol is a function (`symbol-at-cursor-from-table`).
 Each fact that goes into the table removes a parse.
 The Answer table in <<where-each-line-stands>> shows which answers can come from the table, and which do.
 
@@ -123,7 +125,7 @@ That is still the answer line, since it reads the knowledge the steps above brou
 The safety check after a rename reads references in the files the rename edited.
 So it builds the CUs that are out of date first, i.e. the build line again for those files.
 
-The design aims at two rules: a build never answers, and a directed parse never builds.
+The design aims at two rules: a build never answers, and a directed parse never writes to the table.
 Neither rule holds today.
 
 * *A build answers.* The operations that find a symbol at the cursor parse the request CU with the cursor set, e.g. Push Only, Rename and Available Refactorings, and a Push whose lookup finds nothing.
@@ -133,8 +135,6 @@ So the selection is a side effect of a build (`build-selects-at-cursor`).
 * *A directed parse writes to the table.* `handleFoundSymbolReference()` adds the references of every parse to the table, as for a build.
 Only `PARSE_TO_EXTRACT` skips the files other than the buffer it parses.
 Extract and Move Function read the table after their directed parse, so they probably need that write (`directed-parse-writes-table`).
-The remove line probably makes the write harmless.
-A buffer that is not what was built is changed, so its references are removed before the next build that reads them.
 
 [[where-each-line-stands]]
 ==== Where Each Line Stands

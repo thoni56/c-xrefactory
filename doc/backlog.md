@@ -1215,10 +1215,14 @@ After: symbol-at-cursor-from-table
 directed parse, e.g. `PARSE_TO_GET_FUNCTION_BOUNDS`. Only `PARSE_TO_EXTRACT` skips the
 files other than the buffer it parses. Extract (`spliceShadowCallback()`) and Move Function
 (`findStaticsUsed()`) read the table after their directed parse, so they probably depend on
-the write. The remove line probably makes the write harmless, since a buffer that is not
-what was built is changed. Not verified: a parse with other options than the build, e.g.
-another pass, could add references that no build would. To decide: a scratch table for a
-directed parse, or a written rule that it may write. Then a unit test in `cxref_tests.c`
+the write. The remove line does not remove what it writes: the entry refresh sets the seen
+token before the parse (`rebuild.c`), and the parse sets one only where none is
+(`recordFirstSeenToken()`), so the next request sees no change. The write is harmless if it
+adds what a build would add. Not verified: a parse with other options than the build,
+e.g. another pass, could add references that no build would. A directed parse that stops
+early adds only part of a CU's references, and an add of a reference that is there may not
+be idempotent. To decide: a scratch table for a directed parse, or a written rule that it
+may write. Then a unit test in `cxref_tests.c`
 pins the rule. 08-algorithms → What an Answer Reads (Mac (Thomas-MBP-M1), session
 `f5b5c93a`, 2026-12-11).
 
