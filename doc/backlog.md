@@ -1209,22 +1209,31 @@ When both are done, the cursor branch in `handleFoundSymbolReference()` and
 Waits for: snapshot-keeps-locals, macro-use-from-table
 After: symbol-at-cursor-from-table
 
-### (#161) Investigate: a directed parse writes to the table `directed-parse-writes-table`
+### (#161) A directed parse is the request CU's build `directed-parse-writes-table`
 
 `handleFoundSymbolReference()` adds the references of every parse to the table, also of a
 directed parse, e.g. `PARSE_TO_GET_FUNCTION_BOUNDS`. Only `PARSE_TO_EXTRACT` skips the
-files other than the buffer it parses. Extract (`spliceShadowCallback()`) and Move Function
-(`findStaticsUsed()`) read the table after their directed parse, so they probably depend on
-the write. The remove line does not remove what it writes: the entry refresh sets the seen
-token before the parse (`rebuild.c`), and the parse sets one only where none is
-(`recordFirstSeenToken()`), so the next request sees no change. The write is harmless if it
-adds what a build would add. Not verified: a parse with other options than the build,
-e.g. another pass, could add references that no build would. A directed parse that stops
-early adds only part of a CU's references, and an add of a reference that is there may not
-be idempotent. To decide: a scratch table for a directed parse, or a written rule that it
-may write. Then a unit test in `cxref_tests.c`
-pins the rule. 08-algorithms → What an Answer Reads (Mac (Thomas-MBP-M1), session
-`f5b5c93a`, 2026-12-11).
+files other than the buffer it parses.
+
+For an operation that parses its request file and does not look up the symbol at the
+cursor (`stripsItsRequestCU()`, `src/server.c`), that write is the build of the request
+CU. `collectRequestCUForStripping()` (`src/rebuild.c`) marks the request CU as built and
+removes its references, and the operation's own parse writes them again. So a directed
+parse that stops early, or reads only a part of the buffer, leaves a CU that is current
+with a part of its references. Extract and Move Function are such operations, and most
+refactorings probably too.
+
+In the shape the goal builds the request CU for every operation, as it does for Push
+(`buildsItsRequestCU()`). Then a directed parse only adds what is there, and it need not
+write at all. So the first step is to build the request CU in the goal for these
+operations, one operation at a time, as #16 did for Push. When none strips,
+`stripsItsRequestCU()` and `collectRequestCUForStripping()` go, and a directed parse stops
+writing to the table. Extract (`spliceShadowCallback()`) and Move Function
+(`findStaticsUsed()`) read the table after their directed parse, so check that they get
+what they read from the build. 08-algorithms → What an Answer Reads (Mac
+(Thomas-MBP-M1), session `f5b5c93a`, 2026-12-11).
+
+After: symbol-at-cursor-from-table
 
 ### (#162) Investigate: a header deleted while no server runs keeps its references `deleted-header-keeps-references`
 
