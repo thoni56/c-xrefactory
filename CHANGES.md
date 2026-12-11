@@ -1,3 +1,19 @@
+# Version 1.12.0
+
+- New refactoring: Inline Variable replaces each use of a local with its initializer and removes the declaration. It adds parentheses where needed, and refuses, with a reason, a variable that is assigned again, whose address is taken, or that is declared with others
+- Push is much faster in a large project: it looks up the symbol in what is already known, and analyses only the files that can reach it. A first Push in ffmpeg takes about a second instead of minutes
+- Analysing a project is about twice as fast, and up to four times for ffmpeg
+- A header with `#pragma once` is read once also when it is included through a directory, e.g. `"sub/x.h"`
+- Rename of an include guard also renames its `#ifndef`
+- After a rename or a parameter refactoring, the lines that continue the changed line inside parentheses are re-indented
+- Errors and questions wrap long messages between words
+- A Rename with conflicts shows only the conflicting references, and a Rename without conflicts leaves the browser as it was
+- Searching needs no file, asks before analysing many files, and every sibling is analysed in one request
+- `typeof()`, `offsetof()` and a stringized identifier, e.g. the function in a Cgreen `expect()`, keep their references
+- Deleting the only parameter leaves `(void)`, and a moved function gets a blank line before and after it
+- A server that dies closes its browser and search results, and a project switch stops the server cleanly
+- Many fixes in keeping the references up to date, e.g. after a change of the configuration or a restart
+
 # Version 1.11.1
 
 - Fewer files are analysed again after a round of analysing, and starting the server is as fast as before 1.11.0
