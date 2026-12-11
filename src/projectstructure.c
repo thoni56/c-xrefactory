@@ -140,7 +140,7 @@ static bool isInList(const char *name, StringList *list) {
     return false;
 }
 
-static bool isUnderDirectory(const char *path, const char *dir) {
+bool isUnderDirectory(const char *path, const char *dir) {
     size_t length = strlen(dir);
     return strncmp(path, dir, length) == 0
         && (path[length] == '\0' || path[length] == FILE_PATH_SEPARATOR);

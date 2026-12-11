@@ -2,6 +2,10 @@
 #include "projectstructure.h"
 #include <cgreen/mocks.h>
 
+bool isUnderDirectory(const char *fileName, const char *dir) {
+    return (bool)mock(fileName, dir);
+}
+
 bool isAnOwnListedDirectory(char *dir, char *root) {
     return (bool)mock(dir, root);
 }

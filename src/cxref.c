@@ -56,10 +56,6 @@ static unsigned menuFilterLevels[MAX_MENU_FILTER_LEVEL] = {
 
 #define RENAME_FILTER_LEVEL (FILE_MATCH_RELATED | NAME_MATCH_APPLICABLE)
 
-static bool isUnderDirectory(char *fileName, char *dir) {
-    int len = strlen(dir);
-    return strncmp(fileName, dir, len) == 0 && (fileName[len] == '/' || fileName[len] == '\0');
-}
 
 /* Single-project policy: the server locks to the first project discovered.
  * lockedProject, its root path, lives in globals.c. */
