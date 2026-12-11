@@ -2785,6 +2785,11 @@ Special hotkeys available:
     i
     ))
 
+(defvar c-xref-places-to-reindent nil
+  "Markers at the replacements of the answer being dispatched.
+Their lines are re-indented after the whole answer, since the server computed
+the offsets of the later replacements without the re-indent.")
+
 (defun c-xref-server-dispatch-replacement (ss i len dispatch-data)
   (let ((_tlen) (str) (with) (slen) (rcc))
     (setq i (c-xref-server-dispatch-parse-string-value ss i len dispatch-data))
@@ -2802,9 +2807,19 @@ Special hotkeys available:
     (c-xref-make-buffer-writable)
     (delete-char slen)
     (insert with)
-    (c-xref-reindent-continuation-lines)
+    (push (point-marker) c-xref-places-to-reindent)
     i
     ))
+
+(defun c-xref-reindent-replaced-places ()
+  "Re-indent the lines continuing each line in `c-xref-places-to-reindent'."
+  (dolist (place c-xref-places-to-reindent)
+    (when (buffer-live-p (marker-buffer place))
+      (with-current-buffer (marker-buffer place)
+        (save-excursion
+          (goto-char place)
+          (c-xref-reindent-continuation-lines))))
+    (set-marker place nil)))
 
 (defun c-xref-reindent-continuation-lines ()
   "Re-indent the lines that continue this one inside a `(' open at its end.
@@ -3281,7 +3296,7 @@ They are aligned to something on this line, which a replacement may have moved."
 
 
 (defun c-xref-server-dispatch (ss i len dispatch-data)
-  (let ((_x) (j))
+  (let ((_x) (j) (c-xref-places-to-reindent nil))
     (setq j 0)
     (if c-xref-debug-mode (message "[%s] dispatching: %s" (format-time-string "%T.%3N") ss))
     (setq i (c-xref-server-dispatch-skip-blank ss i len))
@@ -3395,6 +3410,7 @@ They are aligned to something on this line, which a replacement may have moved."
        )
       (setq i (c-xref-server-dispatch-skip-blank ss i len))
       )
+    (c-xref-reindent-replaced-places)
     (setq c-xref-diagnostics-count (c-xref-diagnostics-count-messages))
     (force-mode-line-update t)
     (+ i j)
