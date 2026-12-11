@@ -20,7 +20,8 @@ This section is the shape, where each of its lines stands today, and how a reque
 [source]
 ----
 discover = walk the project for its files                     (first request, config change)
-changed  = the files whose content is not the same as when last seen (ADR-0036)
+changed  = the files whose content is not the same as when last seen (ADR-0036),
+           and the files the snapshot load gave another number (ADR-0038)
 scan     = rescan the changed files' includes, giving the include graph
 remove   = the references of the changed files, and of the files including them (ADR-0035)
 target   = what the request is about; a symbol at the cursor is found in the
@@ -677,8 +678,8 @@ progress bar" on cold start.
 
 After scanning, `markMissingFilesAsDeleted()` iterates the file table and marks entries
 whose files no longer exist on disk. This handles the case where a user deletes a source
-file between sessions. Marked files have their references purged via
-`removeReferenceableItemsForFile()` so that navigation doesn't point to deleted files.
+file between sessions. `markFileAsDeleted()` removes the references of a marked file
+with `removeReferencesForFile()`, so that navigation does not point to deleted files.
 
 Only CUs are checked (they are glob-discoverable). Header files are not checked because
 they might legitimately be absent if they're generated or live outside the project tree.

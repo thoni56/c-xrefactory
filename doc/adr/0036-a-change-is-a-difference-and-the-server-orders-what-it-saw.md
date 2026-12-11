@@ -11,6 +11,9 @@ Accepted (2026-11-11)
 Refines [ADR-0032](0032-knowledge-is-rebuilt-like-make-rebuilds-targets.md) and
 [ADR-0035](0035-a-files-references-are-removed-when-its-content-changes.md)
 
+Refined by [ADR-0038](0038-the-snapshot-keeps-the-locals-and-a-renumbered-file-has-changed.md):
+a renumbered file has changed
+
 ## Deciders
 
 Thomas Nilefalk (maintainer)
@@ -25,7 +28,9 @@ Used beside those of ADR-0032 and ADR-0035.
 - **Seen token**: the content token recorded when the server last looked at the file.
 - **Changed** (of a file): its content token is not the same as its seen token. Having
   none is a token of its own, so a file that vanished, or that the server has not seen
-  before, has changed, and one that is still missing has not.
+  before, has changed, and one that is still missing has not. A file that the snapshot
+  load gives another number has changed too
+  ([ADR-0038](0038-the-snapshot-keeps-the-locals-and-a-renumbered-file-has-changed.md)).
 - **Noticed** (of a change): when the server found a file changed, by its own clock.
 
 ## Where it fits
