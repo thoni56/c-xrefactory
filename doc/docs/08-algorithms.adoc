@@ -8,6 +8,9 @@ to describe essential algorithms used by _c-xrefactory_.
 
 Every request brings the knowledge its answer reads up to date before it answers.
 This is the entry refresh, the steps of the shape from _discover_ to _build_, at the top of `callServer()`, before the operation dispatches.
+So a request has two halves.
+The first half, from _discover_ to _build_, keeps the table current. It is the same for every request, except for the goal.
+The second half, the answer, is the operation's own. It reads the table, and it can read more where the table does not hold what it needs (<<what-an-answer-reads>>).
 See link:/workspace/1/documentation/C-xrefactory#principles[Principles] for why this is necessary.
 This section is the shape, where each of its lines stands today, and how a request follows it.
 
@@ -25,17 +28,13 @@ target   = what the request is about; a symbol at the cursor is found in the
 goal     = reach(target): the request CU, the request file,       (policy)
            a symbol, or the whole project
 build    = the out-of-date CUs in the goal, ask above the budget (one predicate)
-answer (a cursor parse only where it is needed)
+answer   = the table, and what the table does not hold:            (the operation's)
+           a directed parse of one buffer, or a read of its text
 ----
 
 Each step of the request should belong to one of these lines.
 The changed files are a fact about each file's content, the goal is policy, and the build is the one predicate.
 A step that belongs to none of them is a workaround, usually for the removal.
-
-For some operations *answer* is more than a lookup.
-A refactoring performs before it answers: it analyses the flow, makes the edits, and the edits are the answer.
-That is still the answer line, since it reads the knowledge the steps above brought up to date.
-A parse it needs for a part of the work, e.g. the region to extract, is a direct parse of that buffer, once for each pass. The safety check after a rename reads references in the files the rename edited, so it builds the compilation units that are out of date first, i.e. the build line again for those files.
 
 *Changed* is found once, and the scan and the removal both use it.
 It is about a file's content, the held buffer when there is one, and is not a CU's knowledge time, which is the build's.
@@ -71,7 +70,7 @@ The request CU is made current first, i.e. the goal and build lines with the req
 Then the symbol is looked up in the table at the cursor position (`symbol-at-cursor-from-table`).
 The table has a CU's local variables and parameters only if it was parsed in this server run, since the snapshot does not keep them.
 So a lookup that finds nothing parses the request CU, e.g. on a local after a restart.
-That is the cursor parse "only where it is needed".
+That is the cursor parse. Today it is a build that also selects the symbol at the cursor (<<what-an-answer-reads>>).
 
 A Push does that: it builds the request CU, looks up the symbol, and then builds the CUs that reach the files declaring it (`buildTheReachOfTheSymbolAtTheCursor()`).
 The other requests on the symbol at the cursor, e.g. Rename, use the request file as a stand-in, since they find the symbol only by the cursor parse.
@@ -81,6 +80,62 @@ That is safe because the CUs reaching it are out of date, and the next goal that
 A goal that is smaller than what the answer reads gives an answer that is incomplete without that being known (`request-target`).
 The shape was first written down on the Mac, session `4839a129`, with the removal last, as a sweep.
 
+[[what-an-answer-reads]]
+==== What an Answer Reads
+
+The lines from _discover_ to _build_ keep the table current.
+The answer reads the table, and it can read two other sources for what the table does not hold.
+
+[cols="2,3,1,4",options="header"]
+|===
+|Source |What it gives |Kept |Examples
+
+|The table
+|References and symbols
+|Yes
+|Push, Search, Unused in Project, the references of a rename
+
+|A directed parse
+|The structure at one position of one buffer, e.g. the bounds of a function or the flow through a region
+|No
+|`PARSE_TO_GET_FUNCTION_BOUNDS`, `PARSE_TO_GET_DECLARATION`, `PARSE_TO_VALIDATE_MOVE_TARGET`, `PARSE_TO_EXTRACT`, `PARSE_TO_TRACK_PARAMETERS`, `PARSE_TO_COMPLETE`
+
+|A read of the text
+|The text of a buffer, without the parser
+|No
+|Organize Includes (`collectIncludes()`), the identifier at the cursor (`positionOfIdentifierAtMarker()`)
+|===
+
+`ParserOperation` tells the two kinds of parse apart.
+`PARSE_TO_CREATE_REFERENCES` is a build. Every other value is a directed parse.
+A directed parse answers one question about one buffer.
+It runs each time an answer needs it, once for each pass.
+
+A fact that many answers parse for belongs in the table.
+For example, Available Refactorings parses the request file to know if the symbol is a function (`symbol-at-cursor-from-table`).
+Each fact that goes into the table removes a parse.
+The Answer table in <<where-each-line-stands>> shows which answers can come from the table, and which do.
+
+For some operations the answer is more than a lookup.
+A refactoring analyses the flow, makes the edits, and the edits are the answer.
+That is still the answer line, since it reads the knowledge the steps above brought up to date.
+The safety check after a rename reads references in the files the rename edited.
+So it builds the CUs that are out of date first, i.e. the build line again for those files.
+
+The design aims at two rules: a build never answers, and a directed parse never builds.
+Neither rule holds today.
+
+* *A build answers.* The operations that find a symbol at the cursor parse the request CU with the cursor set, e.g. Push Only, Rename and Available Refactorings, and a Push whose lookup finds nothing.
+That parse is a `PARSE_TO_CREATE_REFERENCES`, i.e. a build.
+During it the lexer finds the cursor, and `handleFoundSymbolReference()` selects the symbol there.
+So the selection is a side effect of a build (`build-selects-at-cursor`).
+* *A directed parse writes to the table.* `handleFoundSymbolReference()` adds the references of every parse to the table, as for a build.
+Only `PARSE_TO_EXTRACT` skips the files other than the buffer it parses.
+Extract and Move Function read the table after their directed parse, so they probably need that write (`directed-parse-writes-table`).
+The remove line probably makes the write harmless.
+A buffer that is not what was built is changed, so its references are removed before the next build that reads them.
+
+[[where-each-line-stands]]
 ==== Where Each Line Stands
 
 One table for each line of the shape.

@@ -1178,6 +1178,64 @@ expanded. The request CU is then not parsed for a macro use, and the best fit
 
 Waits for: macro-per-definition
 
+### (#163) The snapshot keeps the locals `snapshot-keeps-locals`
+
+ADR-0038, in two steps:
+1. In the load, a file whose number is not the one in the snapshot has changed. Its seen
+   token is set to a token that no content has, at the mapping in
+   `scanFunction_ReadFileName()` (`src/cxfile.c`). The tokens use 31 bits, so the 32nd is
+   free for it. First, since a local's link name has the file number in it.
+2. `writeReferenceableItem()` writes the locals too. Then
+   `test_push_on_a_local_after_a_restart` should find the local in the table, without a
+   parse.
+Beside it, not needed: the snapshot loaded before the request file gets its number, which
+removes the most common cause of a renumbering (Mac (Thomas-MBP-M1), session `f5b5c93a`,
+2026-12-11).
+
+### (#160) The selection at the cursor is a side effect of the build `build-selects-at-cursor`
+
+The operations that find a symbol at the cursor parse the request CU with the cursor set,
+and a Push does so when its lookup finds nothing. That parse is a
+`PARSE_TO_CREATE_REFERENCES`, i.e. a build, and `handleFoundSymbolReference()` selects the
+symbol at the cursor during it. The aim is that a build never answers: the target line is
+always the lookup in the table, and a parse only builds. 08-algorithms → What an Answer
+Reads.
+Two cases make the lookup fail in a current CU:
+- A local after a restart. The snapshot does not keep locals, so the knowledge is missing.
+  ADR-0038 decides that the snapshot keeps them (`snapshot-keeps-locals`).
+- A macro use, whose `#define` the table does not know. That is `macro-use-from-table`.
+When both are done, the cursor branch in `handleFoundSymbolReference()` and
+`stripRequestCU()` can go (Mac (Thomas-MBP-M1), session `f5b5c93a`, 2026-12-11).
+
+Waits for: snapshot-keeps-locals, macro-use-from-table
+After: symbol-at-cursor-from-table
+
+### (#161) Investigate: a directed parse writes to the table `directed-parse-writes-table`
+
+`handleFoundSymbolReference()` adds the references of every parse to the table, also of a
+directed parse, e.g. `PARSE_TO_GET_FUNCTION_BOUNDS`. Only `PARSE_TO_EXTRACT` skips the
+files other than the buffer it parses. Extract (`spliceShadowCallback()`) and Move Function
+(`findStaticsUsed()`) read the table after their directed parse, so they probably depend on
+the write. The remove line probably makes the write harmless, since a buffer that is not
+what was built is changed. Not verified: a parse with other options than the build, e.g.
+another pass, could add references that no build would. To decide: a scratch table for a
+directed parse, or a written rule that it may write. Then a unit test in `cxref_tests.c`
+pins the rule. 08-algorithms → What an Answer Reads (Mac (Thomas-MBP-M1), session
+`f5b5c93a`, 2026-12-11).
+
+### (#162) Investigate: a header deleted while no server runs keeps its references `deleted-header-keeps-references`
+
+`markMissingFilesAsDeleted()` (`src/projectstructure.c`) marks only a CU that discovery did
+not find. 08-algorithms → Deletion Detection gives the reason: a header can be absent
+because it is generated, or outside the project tree. ADR-0036 covers the header anyway: a
+file that vanished has changed, since `contentTokenOf()` gives the missing token, which is
+not the seen token. `test_a_deleted_header_leaves_no_references` shows it within a session.
+Left: a header deleted, or an extra `-I` or source directory moved, while no server runs.
+The seen token comes from the snapshot, so the same rule should hold. A test across a
+restart first. When it passes, a move of the project or of an extra directory heals by
+itself, as a delete and a create (ADR-0038) (Mac (Thomas-MBP-M1), session `f5b5c93a`,
+2026-12-11).
+
 ### (#137) Investigate why Unused in Project parses the request file `unused-in-project-parses`
 
 Unused in Project answers from the whole table (`answerPushGlobalUnusedSymbolsAction()`),
