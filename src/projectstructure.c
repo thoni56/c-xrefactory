@@ -140,15 +140,23 @@ static bool isInList(const char *name, StringList *list) {
     return false;
 }
 
-/* The root's walk covers a directory under it */
-static bool isUnderTheRoot(char *dir, char *root) {
-    size_t length = strlen(root);
-    return strncmp(dir, root, length) == 0
-        && (dir[length] == '\0' || dir[length] == FILE_PATH_SEPARATOR);
+static bool isUnderDirectory(const char *path, const char *dir) {
+    size_t length = strlen(dir);
+    return strncmp(path, dir, length) == 0
+        && (path[length] == '\0' || path[length] == FILE_PATH_SEPARATOR);
 }
 
+/* The root's walk covers a directory under it */
 bool isAnOwnListedDirectory(char *dir, char *root) {
-    return isDirectory(dir) && !isUnderTheRoot(dir, root);
+    return isDirectory(dir) && !isUnderDirectory(dir, root);
+}
+
+/* A pruned path, or anything under it */
+bool isPruned(const char *path, StringList *prunePaths) {
+    for (StringList *p = prunePaths; p != NULL; p = p->next)
+        if (isUnderDirectory(path, p->string))
+            return true;
+    return false;
 }
 
 /* Recursively walk a directory tree, one level at a time via the fileio
@@ -161,7 +169,7 @@ static void walkForCompilationUnits(const char *dir, StringList *includeDirs,
                                     StringList **discoveredCUs, StringList **worklist) {
     StringList *entries = listFilesInDirectory(dir);
     for (StringList *e = entries; e != NULL; e = e->next) {
-        if (isInList(e->string, prunePaths))
+        if (isPruned(e->string, prunePaths))
             continue;                       /* pruned: don't descend, don't consider */
         if (isDirectory(e->string)) {
             walkForCompilationUnits(e->string, includeDirs, prunePaths, discoveredCUs, worklist);

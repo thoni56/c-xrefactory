@@ -6,6 +6,10 @@ bool isAnOwnListedDirectory(char *dir, char *root) {
     return (bool)mock(dir, root);
 }
 
+bool isPruned(const char *path, StringList *prunePaths) {
+    return (bool)mock(path, prunePaths);
+}
+
 StringList *scanProjectForFilesAndIncludes(const char *projectDir, StringList *includeDirs, StringList *prunePaths) {
     return (StringList *)mock(projectDir, includeDirs);
 }
