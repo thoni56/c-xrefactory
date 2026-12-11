@@ -152,11 +152,20 @@ bool isAnOwnListedDirectory(char *dir, char *root) {
 }
 
 /* A pruned path, or anything under it */
-bool isPruned(const char *path, StringList *prunePaths) {
+static bool isPruned(const char *path, StringList *prunePaths) {
     for (StringList *p = prunePaths; p != NULL; p = p->next)
         if (isUnderDirectory(path, p->string))
             return true;
     return false;
+}
+
+/* The project's own files are those under its root, or under a directory its config
+ * lists, and not pruned (ADR-0031) */
+bool isAnOwnFile(char *path, char *root, StringList *listedDirs, StringList *prunePaths) {
+    bool own = isUnderDirectory(path, root);
+    for (StringList *dir = listedDirs; dir != NULL && !own; dir = dir->next)
+        own = isAnOwnListedDirectory(dir->string, root) && isUnderDirectory(path, dir->string);
+    return own && !isPruned(path, prunePaths);
 }
 
 /* Recursively walk a directory tree, one level at a time via the fileio
