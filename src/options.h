@@ -97,6 +97,7 @@ typedef struct options {
     char *pushName;                             /* REQUEST */
     char *browsedName;                          /* REQUEST */
     char *variableToGet;                        /* REQUEST */
+    char *membershipFile;                       /* REQUEST, the file -get-membership asks about */
     char *dumpSelection;                        /* REQUEST, e.g. "knowledge" for -dump=knowledge */
     char *searchString;                         /* REQUEST */
     SearchKind searchKind;                      /* REQUEST */

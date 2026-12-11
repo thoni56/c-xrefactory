@@ -31,6 +31,7 @@
     ENUM(OP_FILTER)                                     \
     ENUM(OP_GET_AVAILABLE_REFACTORINGS)                 \
     ENUM(OP_GET_ENV_VALUE)                              \
+    ENUM(OP_GET_MEMBERSHIP)                             \
     ENUM(OP_INTERNAL_LIST)                              \
     ENUM(OP_INTERNAL_PUSH_FOR_ARGUMENT_MANIPULATION)    \
     ENUM(OP_INTERNAL_PUSH_FOR_USAGE_CHECK)              \

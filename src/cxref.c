@@ -1659,6 +1659,14 @@ static void handleProject() {
     }
 }
 
+/* The project's own files are those under its root (ADR-0031) */
+static void answerMembership(void) {
+    if (isUnderDirectory(options.membershipFile, lockedProject))
+        ppcGenRecord(PPC_MEMBERSHIP, "own");
+    else
+        ppcGenRecord(PPC_MEMBERSHIP, "outside");
+}
+
 void answerEditorAction(void) {
     ENTER();
     assert(outputFile);
@@ -1696,6 +1704,10 @@ void answerEditorAction(void) {
 
     case OP_GET_ENV_VALUE:
         getEnvValue();
+        break;
+
+    case OP_GET_MEMBERSHIP:
+        answerMembership();
         break;
 
     case OP_DUMP:

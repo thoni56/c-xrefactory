@@ -96,6 +96,7 @@ static bool requiresProcessingInputFile(ServerOperation operation) {
 static bool answeredWithoutReferences(ServerOperation operation) {
     return operation == OP_GET_PROJECT
         || operation == OP_GET_ENV_VALUE
+        || operation == OP_GET_MEMBERSHIP
         || operation == OP_DUMP;     /* shows the table as it is, refreshing would change it */
 }
 
