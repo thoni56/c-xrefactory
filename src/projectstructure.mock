@@ -2,6 +2,10 @@
 #include "projectstructure.h"
 #include <cgreen/mocks.h>
 
+bool isAnOwnListedDirectory(StringList *dir) {
+    return (bool)mock(dir);
+}
+
 StringList *scanProjectForFilesAndIncludes(const char *projectDir, StringList *includeDirs, StringList *prunePaths) {
     return (StringList *)mock(projectDir, includeDirs);
 }

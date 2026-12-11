@@ -14,6 +14,7 @@
 #include "fileio.mock"
 #include "filetable.mock"
 #include "misc.mock"
+#include "options.mock"
 #include "yylex.mock"
 
 
@@ -508,6 +509,21 @@ Ensure(ProjectStructure, lightweight_scan_resolves_include_via_includeDirs_when_
     given_header_without_includes("/project/lib/util.h");
 
     scanProjectForFilesAndIncludes("/project", includeDirs, NULL);
+}
+
+/* The root's walk covers a listed directory under the root already */
+Ensure(ProjectStructure, a_listed_directory_under_the_root_is_not_an_own_listed_directory) {
+    options.detectedProjectRoot = "/project";
+    always_expect(isDirectory, will_return(true));
+
+    assert_that(isAnOwnListedDirectory(newStringList("/project/sub", NULL)), is_false);
+}
+
+Ensure(ProjectStructure, a_listed_directory_beside_the_root_is_an_own_listed_directory) {
+    options.detectedProjectRoot = "/project";
+    always_expect(isDirectory, will_return(true));
+
+    assert_that(isAnOwnListedDirectory(newStringList("/lib", NULL)), is_true);
 }
 
 /* Return value tests */

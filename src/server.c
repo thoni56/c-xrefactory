@@ -249,20 +249,13 @@ static void processFile(ArgumentsVector startupOptions, ArgumentsVector requestO
 }
 
 
-/* The root's walk covers a directory under it */
-static bool isUnderTheRoot(char *dir) {
-    size_t length = strlen(options.detectedProjectRoot);
-    return strncmp(dir, options.detectedProjectRoot, length) == 0
-        && (dir[length] == '\0' || dir[length] == FILE_PATH_SEPARATOR);
-}
-
 static void scanProjectStructure() {
     StringList *prunePaths = resolvePrunePaths();
     StringList *discoveredCUs =
         scanProjectForFilesAndIncludes(options.detectedProjectRoot, options.includeDirs, prunePaths);
     /* Also scan extra source directories from the project config */
     for (StringList *dir = getProjectConfig()->sourceDirs; dir != NULL; dir = dir->next) {
-        if (isDirectory(dir->string) && !isUnderTheRoot(dir->string)) {
+        if (isAnOwnListedDirectory(dir)) {
             StringList *extraCUs =
                 scanProjectForFilesAndIncludes(dir->string, options.includeDirs, prunePaths);
             /* Prepend to discoveredCUs */
