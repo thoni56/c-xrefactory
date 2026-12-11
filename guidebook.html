@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.26">
-<meta name="author" content="v{VERSION} - Generated 2026-12-10">
+<meta name="author" content="v{VERSION} - Generated 2026-12-11">
 <title>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
 <style>
@@ -441,7 +441,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div id="header">
 <h1>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</h1>
 <div class="details">
-<span id="author" class="author">v{VERSION} - Generated 2026-12-10</span><br>
+<span id="author" class="author">v{VERSION} - Generated 2026-12-11</span><br>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -1804,6 +1804,9 @@ to describe essential algorithms used by <em>c-xrefactory</em>.</p>
 <div class="paragraph">
 <p>Every request brings the knowledge its answer reads up to date before it answers.
 This is the entry refresh, the steps of the shape from <em>discover</em> to <em>build</em>, at the top of <code>callServer()</code>, before the operation dispatches.
+So a request has two halves.
+The first half, from <em>discover</em> to <em>build</em>, keeps the table current. It is the same for every request, except for the goal.
+The second half, the answer, is the operation&#8217;s own. It reads the table, and it can read more where the table does not hold what it needs (<a href="#what-an-answer-reads">What an Answer Reads</a>).
 See <a href="/workspace/1/documentation/C-xrefactory#principles">Principles</a> for why this is necessary.
 This section is the shape, where each of its lines stands today, and how a request follows it.</p>
 </div>
@@ -1812,7 +1815,8 @@ This section is the shape, where each of its lines stands today, and how a reque
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-none hljs">discover = walk the project for its files                     (first request, config change)
-changed  = the files whose content is not the same as when last seen (ADR-0036)
+changed  = the files whose content is not the same as when last seen (ADR-0036),
+           and the files the snapshot load gave another number (ADR-0038)
 scan     = rescan the changed files' includes, giving the include graph
 remove   = the references of the changed files, and of the files including them (ADR-0035)
 target   = what the request is about; a symbol at the cursor is found in the
@@ -1820,19 +1824,14 @@ target   = what the request is about; a symbol at the cursor is found in the
 goal     = reach(target): the request CU, the request file,       (policy)
            a symbol, or the whole project
 build    = the out-of-date CUs in the goal, ask above the budget (one predicate)
-answer (a cursor parse only where it is needed)</code></pre>
+answer   = the table, and what the table does not hold:            (the operation's)
+           a directed parse of one buffer, or a read of its text</code></pre>
 </div>
 </div>
 <div class="paragraph">
 <p>Each step of the request should belong to one of these lines.
 The changed files are a fact about each file&#8217;s content, the goal is policy, and the build is the one predicate.
 A step that belongs to none of them is a workaround, usually for the removal.</p>
-</div>
-<div class="paragraph">
-<p>For some operations <strong>answer</strong> is more than a lookup.
-A refactoring performs before it answers: it analyses the flow, makes the edits, and the edits are the answer.
-That is still the answer line, since it reads the knowledge the steps above brought up to date.
-A parse it needs for a part of the work, e.g. the region to extract, is a direct parse of that buffer, once for each pass. The safety check after a rename reads references in the files the rename edited, so it builds the compilation units that are out of date first, i.e. the build line again for those files.</p>
 </div>
 <div class="paragraph">
 <p><strong>Changed</strong> is found once, and the scan and the removal both use it.
@@ -1884,7 +1883,7 @@ The request CU is made current first, i.e. the goal and build lines with the req
 Then the symbol is looked up in the table at the cursor position (<code>symbol-at-cursor-from-table</code>).
 The table has a CU&#8217;s local variables and parameters only if it was parsed in this server run, since the snapshot does not keep them.
 So a lookup that finds nothing parses the request CU, e.g. on a local after a restart.
-That is the cursor parse "only where it is needed".</p>
+That is the cursor parse. Today it is a build that also selects the symbol at the cursor (<a href="#what-an-answer-reads">What an Answer Reads</a>).</p>
 </div>
 <div class="paragraph">
 <p>A Push does that: it builds the request CU, looks up the symbol, and then builds the CUs that reach the files declaring it (<code>buildTheReachOfTheSymbolAtTheCursor()</code>).
@@ -1897,7 +1896,90 @@ The shape was first written down on the Mac, session <code>4839a129</code>, with
 </div>
 </div>
 <div class="sect3">
-<h4 id="_where_each_line_stands">8.1.2. Where Each Line Stands</h4>
+<h4 id="what-an-answer-reads">8.1.2. What an Answer Reads</h4>
+<div class="paragraph">
+<p>The lines from <em>discover</em> to <em>build</em> keep the table current.
+The answer reads the table, and it can read two other sources for what the table does not hold.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 30%;">
+<col style="width: 10%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Source</th>
+<th class="tableblock halign-left valign-top">What it gives</th>
+<th class="tableblock halign-left valign-top">Kept</th>
+<th class="tableblock halign-left valign-top">Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The table</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">References and symbols</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Push, Search, Unused in Project, the references of a rename</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A directed parse</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The structure at one position of one buffer, e.g. the bounds of a function or the flow through a region</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>PARSE_TO_GET_FUNCTION_BOUNDS</code>, <code>PARSE_TO_GET_DECLARATION</code>, <code>PARSE_TO_VALIDATE_MOVE_TARGET</code>, <code>PARSE_TO_EXTRACT</code>, <code>PARSE_TO_TRACK_PARAMETERS</code>, <code>PARSE_TO_COMPLETE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A read of the text</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The text of a buffer, without the parser</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Organize Includes (<code>collectIncludes()</code>), the identifier at the cursor (<code>positionOfIdentifierAtMarker()</code>)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><code>ParserOperation</code> tells the two kinds of parse apart.
+<code>PARSE_TO_CREATE_REFERENCES</code> is a build. Every other value is a directed parse.
+A directed parse answers one question about one buffer.
+It runs each time an answer needs it, once for each pass.</p>
+</div>
+<div class="paragraph">
+<p>A fact that many answers parse for belongs in the table.
+For example, Available Refactorings parses the request file to know if the symbol is a function (<code>symbol-at-cursor-from-table</code>).
+Each fact that goes into the table removes a parse.
+The Answer table in <a href="#where-each-line-stands">Where Each Line Stands</a> shows which answers can come from the table, and which do.</p>
+</div>
+<div class="paragraph">
+<p>For some operations the answer is more than a lookup.
+A refactoring analyses the flow, makes the edits, and the edits are the answer.
+That is still the answer line, since it reads the knowledge the steps above brought up to date.
+The safety check after a rename reads references in the files the rename edited.
+So it builds the CUs that are out of date first, i.e. the build line again for those files.</p>
+</div>
+<div class="paragraph">
+<p>The design aims at two rules: a build never answers, and a directed parse never builds.
+Neither rule holds today.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>A build answers.</strong> The operations that find a symbol at the cursor parse the request CU with the cursor set, e.g. Push Only, Rename and Available Refactorings, and a Push whose lookup finds nothing.
+That parse is a <code>PARSE_TO_CREATE_REFERENCES</code>, i.e. a build.
+During it the lexer finds the cursor, and <code>handleFoundSymbolReference()</code> selects the symbol there.
+So the selection is a side effect of a build (<code>build-selects-at-cursor</code>).</p>
+</li>
+<li>
+<p><strong>A directed parse writes to the table.</strong> <code>handleFoundSymbolReference()</code> adds the references of every parse to the table, as for a build.
+Only <code>PARSE_TO_EXTRACT</code> skips the files other than the buffer it parses.
+Extract and Move Function read the table after their directed parse, so they probably need that write (<code>directed-parse-writes-table</code>).
+The remove line probably makes the write harmless.
+A buffer that is not what was built is changed, so its references are removed before the next build that reads them.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="where-each-line-stands">8.1.3. Where Each Line Stands</h4>
 <div class="paragraph">
 <p>One table for each line of the shape.
 The first column asks if the server has what the line needs, the second if the requests use it.
@@ -2255,7 +2337,7 @@ The other requests parse the request file for the cursor every time (<code>symbo
 </div>
 </div>
 <div class="sect3">
-<h4 id="freshness-is-make">8.1.3. Freshness Is Make, for the Goal</h4>
+<h4 id="freshness-is-make">8.1.4. Freshness Is Make, for the Goal</h4>
 <div class="paragraph">
 <p>ADR-0032 and ADR-0035 make the entry refresh work like Make. The terms map like this:</p>
 </div>
@@ -2330,7 +2412,7 @@ But the predicate itself does not read the config (<code>out-of-date</code>).</p
 </div>
 </div>
 <div class="sect3">
-<h4 id="_a_request_step_by_step">8.1.4. A Request, Step by Step</h4>
+<h4 id="_a_request_step_by_step">8.1.5. A Request, Step by Step</h4>
 <div class="paragraph">
 <p>What <code>callServer()</code> does with every request today, in order, with the line of the shape each step belongs to.
 The first column is what <code>callServer()</code> calls, the second what that does and calls in turn.
@@ -2453,7 +2535,7 @@ The question counts only <code>wholeProject</code>.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_what_the_server_knows_about_a_file">8.1.5. What the Server Knows About a File</h4>
+<h4 id="_what_the_server_knows_about_a_file">8.1.6. What the Server Knows About a File</h4>
 <div class="paragraph">
 <p>Knowing a file is several facts, kept in different places, and a change has to reach each of them.</p>
 </div>
@@ -2721,8 +2803,8 @@ progress bar" on cold start.</p>
 <div class="paragraph">
 <p>After scanning, <code>markMissingFilesAsDeleted()</code> iterates the file table and marks entries
 whose files no longer exist on disk. This handles the case where a user deletes a source
-file between sessions. Marked files have their references purged via
-<code>removeReferenceableItemsForFile()</code> so that navigation doesn&#8217;t point to deleted files.</p>
+file between sessions. <code>markFileAsDeleted()</code> removes the references of a marked file
+with <code>removeReferencesForFile()</code>, so that navigation does not point to deleted files.</p>
 </div>
 <div class="paragraph">
 <p>Only CUs are checked (they are glob-discoverable). Header files are not checked because
@@ -15206,7 +15288,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-10 20:21:08 UTC
+Last updated 2026-12-11 12:02:33 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
