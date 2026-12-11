@@ -1,0 +1,14 @@
+CXREF -server -o server-buffer
+-getproject CURDIR/project/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR/project</set-info>
+-get-membership CURDIR/lib/lib.c
+end-of-options
+
+<sync>
+<membership len=<n>>own</membership>
+-exit
+end-of-options
+

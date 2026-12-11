@@ -26,6 +26,7 @@
 #include "parsing.h"
 #include "position.h"
 #include "ppc.h"
+#include "projectstructure.h"
 #include "protocol.h"
 #include "refactorings.h"
 #include "refactory.h"
@@ -34,6 +35,7 @@
 #include "search.h"
 #include "server.h"
 #include "session.h"
+#include "startup.h"
 #include "storage.h"
 #include "symbol.h"
 #include "timestamp.h"
@@ -1659,12 +1661,13 @@ static void handleProject() {
     }
 }
 
-/* The project's own files are those under its root (ADR-0031) */
+/* The project's own files are those under its root, or under a directory its config
+ * lists (ADR-0031) */
 static void answerMembership(void) {
-    if (isUnderDirectory(options.membershipFile, lockedProject))
-        ppcGenRecord(PPC_MEMBERSHIP, "own");
-    else
-        ppcGenRecord(PPC_MEMBERSHIP, "outside");
+    bool own = isUnderDirectory(options.membershipFile, lockedProject);
+    for (StringList *dir = getProjectConfig()->sourceDirs; dir != NULL && !own; dir = dir->next)
+        own = isAnOwnListedDirectory(dir) && isUnderDirectory(options.membershipFile, dir->string);
+    ppcGenRecord(PPC_MEMBERSHIP, own ? "own" : "outside");
 }
 
 void answerEditorAction(void) {
