@@ -1,0 +1,6 @@
+CXREF -server -info -log=log
+-getproject CURDIR/COLLIDING
+<sync>
+-parse-all CURDIR/COLLIDING -p CURDIR
+<sync>
+<exit>

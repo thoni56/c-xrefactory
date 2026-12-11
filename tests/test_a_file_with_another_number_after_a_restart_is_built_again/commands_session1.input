@@ -1,0 +1,6 @@
+CXREF -server -info -log=log1
+-getproject CURDIR/first.c
+<sync>
+-parse-all CURDIR/first.c -p CURDIR
+<sync>
+<exit>

@@ -16,6 +16,7 @@ typedef struct {
 
 extern ContentToken makeContentToken(FileTimestamp modificationTime, long size);
 extern ContentToken missingContentToken(void);
+extern ContentToken unknownContentToken(void);
 extern ContentToken contentTokenOf(char *path);
 extern bool contentTokensAreSame(ContentToken a, ContentToken b);
 extern bool contentTokenIsMissing(ContentToken token);

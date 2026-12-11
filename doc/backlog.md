@@ -1181,10 +1181,9 @@ Waits for: macro-per-definition
 ### (#163) The snapshot keeps the locals `snapshot-keeps-locals`
 
 ADR-0038, in two steps:
-1. In the load, a file whose number is not the one in the snapshot has changed. Its seen
-   token is set to a token that no content has, at the mapping in
-   `scanFunction_ReadFileName()` (`src/cxfile.c`). The tokens use 31 bits, so the 32nd is
-   free for it. First, since a local's link name has the file number in it.
+1. Done: in the load, a file whose number is not the one in the snapshot has changed. Its
+   seen token is `unknownContentToken()`, which no content has
+   (`test_a_file_with_another_number_after_a_restart_is_built_again`).
 2. `writeReferenceableItem()` writes the locals too. Then
    `test_push_on_a_local_after_a_restart` should find the local in the table, without a
    parse.

@@ -543,6 +543,10 @@ static void scanFunction_ReadFileName(int fileNameLength,
         if (contentTokenIsMissing(fileItem->seenToken))
             fileItem->seenToken=seenToken;
     }
+    /* A file that the load gives another number has changed, since the number is also in
+     * the text of a local's link name (ADR-0038) */
+    if (fileNumber != lastIncomingFileNumber)
+        fileItem->seenToken = unknownContentToken();
     fileNumberMapping[lastIncomingFileNumber]=fileNumber;
     log_trace("%d: '%s' scanned: added as %d", lastIncomingFileNumber, fileName, fileNumber);
 }

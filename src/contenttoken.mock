@@ -13,6 +13,11 @@ ContentToken missingContentToken(void) {
     return *token;
 }
 
+ContentToken unknownContentToken(void) {
+    ContentToken *token = (ContentToken *)mock();
+    return *token;
+}
+
 ContentToken contentTokenOf(char *path) {
     ContentToken *token = (ContentToken *)mock(path);
     return *token;

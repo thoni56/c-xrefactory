@@ -37,6 +37,12 @@ ContentToken missingContentToken(void) {
     return (ContentToken){.hash = MISSING_HASH};
 }
 
+/* No content has it, a missing file neither, so every file is changed against it. A
+ * content token has 31 bits, so this one is never in the snapshot either */
+ContentToken unknownContentToken(void) {
+    return (ContentToken){.hash = 0x80000000u};
+}
+
 ContentToken contentTokenOf(char *path) {
     struct stat st;
     if (fileStatus(path, &st) != 0)
