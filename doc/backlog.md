@@ -166,6 +166,14 @@ Pinned by three suspended tests: `test_server_refuse_project_switch`,
 membership query must stop registering its file first, which also unsuspends
 `test_getproject_unknown_cu_under_include_path`.
 
+The membership is answered by a new query request, and `-getproject` is left to bind
+(ADR-0030). *Own* goes first, it is what discovery walks. Open: which *visible*.
+ADR-0031 says included by an own file; ADR-0030 and the natural reading of `-I` say
+every file under an `-I` directory, borrowed into the project. It depends on whether
+switching stays an offer on *outside*, or becomes explicit, e.g. a Project → Switch that
+asks for the root and sends `-openproject`. Only
+`test_getproject_unknown_cu_under_include_path` depends on it (WSL, 2026-12-11).
+
 Waits for: adr-0031
 
 ## 2. After XrefMode
