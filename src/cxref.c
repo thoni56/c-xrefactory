@@ -1662,11 +1662,14 @@ static void handleProject() {
 }
 
 /* The project's own files are those under its root, or under a directory its config
- * lists (ADR-0031) */
+ * lists, and not pruned (ADR-0031) */
 static void answerMembership(void) {
     bool own = isUnderDirectory(options.membershipFile, lockedProject);
     for (StringList *dir = getProjectConfig()->sourceDirs; dir != NULL && !own; dir = dir->next)
         own = isAnOwnListedDirectory(dir->string, lockedProject) && isUnderDirectory(options.membershipFile, dir->string);
+    StringList *prunePaths = resolvePrunePaths();
+    own = own && !isPruned(options.membershipFile, prunePaths);
+    freeStringList(prunePaths);
     ppcGenRecord(PPC_MEMBERSHIP, own ? "own" : "outside");
 }
 
