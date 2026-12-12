@@ -1256,6 +1256,19 @@ restart first. When it passes, a move of the project or of an extra directory he
 itself, as a delete and a create (ADR-0038) (Mac (Thomas-MBP-M1), session `f5b5c93a`,
 2026-12-11).
 
+### (#164) Tests read file names from the snapshot without their length `snapshot-name-length`
+
+A file record ends with `<strlen+1>:<name>` and no separator. In a single-file `.c-xref/db`
+the first symbol record follows the last file record, so that line ends `source.cs`. c-xref
+reads the name by its length. `utils/cxref_db.py` (`file_name_in()`) and `cxref_extract` do
+too, since `31efa231`. 86 test Makefiles grep `.c-xref/db` instead, e.g.
+`test_options_prune` filters with `\.c($|[^-])`, and `test_scan_skips_nested_config` trims
+after `.c`. Options: a reader in `utils/` that lists the file names, for the tests to use; or
+the writer ends a file record with a newline (a format change). Which test greps depend on
+the `s` is not known (WSL, 2026-12-12).
+
+After: project-extent
+
 ### (#137) Investigate why Unused in Project parses the request file `unused-in-project-parses`
 
 Unused in Project answers from the whole table (`answerPushGlobalUnusedSymbolsAction()`),
