@@ -187,9 +187,10 @@ A project consists of its root tree and the directories its config lists, minus 
 the header search path. A file an own file includes, directly or through other headers,
 is *visible*. Anything else is *outside*, and the answer says whether a project was
 found for it, which is what decides if a switch is offered. A nested `.c-xrefrc` is an
-implicit `-prune`. The root path is the project's id everywhere; a config's section
-header means nothing, and a second one ends what is read, with a warning.
-`-openproject` takes a file or a directory under the root.
+implicit `-prune`, unless its directory is explicitly listed. The root path is the
+project's id everywhere; a config's section header means nothing, and a second one ends
+what is read, with a warning.  `-openproject` takes a file or a directory under the
+root.
 
 *Amended 2026-11-02:* a section header is reported wherever it is, and the rest of the
 config is read.
