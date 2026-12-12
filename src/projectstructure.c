@@ -175,9 +175,7 @@ static bool isUnderNestedConfig(const char *path, const char *root) {
         *separator = '\0';
         if (strcmp(dir, root) == 0 || !isUnderDirectory(dir, root))
             return false;
-        char config[MAX_FILE_NAME_SIZE + 16];
-        snprintf(config, sizeof(config), "%s%c.c-xrefrc", dir, FILE_PATH_SEPARATOR);
-        if (fileExists(config))
+        if (hasConfigFile(dir))
             return true;
     }
     return false;
