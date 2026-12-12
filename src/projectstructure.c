@@ -154,7 +154,7 @@ static bool hasConfigFile(const char *dir) {
 }
 
 /* The root's walk covers a directory under it, unless it has a config of its own */
-bool isAnOwnListedDirectory(char *dir, char *root) {
+bool needsAWalkOfItsOwn(char *dir, char *root) {
     return isDirectory(dir) && (!isUnderDirectory(dir, root) || hasConfigFile(dir));
 }
 

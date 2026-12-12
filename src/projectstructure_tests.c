@@ -516,13 +516,13 @@ Ensure(ProjectStructure, a_listed_directory_under_the_root_is_not_an_own_listed_
     expect(fileExists, when(fullPath, is_equal_to_string("/project/sub/.c-xrefrc")),
            will_return(false));
 
-    assert_that(isAnOwnListedDirectory("/project/sub", "/project"), is_false);
+    assert_that(needsAWalkOfItsOwn("/project/sub", "/project"), is_false);
 }
 
 Ensure(ProjectStructure, a_listed_directory_beside_the_root_is_an_own_listed_directory) {
     always_expect(isDirectory, will_return(true));
 
-    assert_that(isAnOwnListedDirectory("/lib", "/project"), is_true);
+    assert_that(needsAWalkOfItsOwn("/lib", "/project"), is_true);
 }
 
 /* Return value tests */

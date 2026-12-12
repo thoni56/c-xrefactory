@@ -7,7 +7,7 @@ extern StringList *scanProjectForFilesAndIncludes(const char *projectDir, String
 extern void markMissingFilesAsDeleted(StringList *discoveredFiles);
 extern void rescanChangedFiles(StringList *includeDirs);
 extern bool isUnderDirectory(const char *path, const char *dir);
-extern bool isAnOwnListedDirectory(char *dir, char *root);
+extern bool needsAWalkOfItsOwn(char *dir, char *root);
 extern bool isAnOwnFile(char *path, char *root, StringList *listedDirs, StringList *prunePaths);
 
 #endif

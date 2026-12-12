@@ -6,7 +6,7 @@ bool isUnderDirectory(const char *fileName, const char *dir) {
     return (bool)mock(fileName, dir);
 }
 
-bool isAnOwnListedDirectory(char *dir, char *root) {
+bool needsAWalkOfItsOwn(char *dir, char *root) {
     return (bool)mock(dir, root);
 }
 
