@@ -1269,6 +1269,15 @@ the `s` is not known (WSL, 2026-12-12).
 
 After: project-extent
 
+### (#165) Investigate: completion does not offer a static function `completion-misses-static`
+
+Completing `hasCo` in `src/projectstructure.c` offered nothing, where `hasConfigFile()` is a
+static function in the same file. It was new, and only in the edited buffer. Not known yet:
+whether completion misses statics, or a symbol the table does not have yet. A test first: a
+static function in a file, and completion of its prefix in the same file (WSL, 2026-12-12).
+
+After: snapshot-name-length
+
 ### (#137) Investigate why Unused in Project parses the request file `unused-in-project-parses`
 
 Unused in Project answers from the whole table (`answerPushGlobalUnusedSymbolsAction()`),
@@ -1291,6 +1300,10 @@ The mock is no CU, and the `*_tests.c` that include it are not held, so its refe
 not come back. The answer reads the mock, but the goal lacks its CUs. Start with a test:
 `f.c` and `f.mock` define `f()`, `f_tests.c` includes only `f.mock`, rename `f`. 08-algorithms
 → The Shape It Converges To → Goal (WSL, session `a5892822`, 2026-12-01).
+It does not happen every time. Renaming `isAnOwnListedDirectory()` in
+`src/projectstructure.c` flagged `src/projectstructure.mock` once, where earlier renames in
+the same file did not. `server_tests.c` and `cxref_tests.c` include the mock. Which of them
+the server held is not known (WSL, 2026-12-12).
 
 After: unused-in-project-parses
 
