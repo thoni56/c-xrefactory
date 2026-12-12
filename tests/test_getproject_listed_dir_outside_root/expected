@@ -3,12 +3,12 @@ CXREF -server -o server-buffer
 end-of-options
 
 <sync>
-<set-info len=<n>>project</set-info>
+<set-info len=<n>>CURDIR/project</set-info>
 -getproject CURDIR/lib/libfile.c
 end-of-options
 
 <sync>
-<set-info len=<n>>project</set-info>
+<set-info len=<n>>CURDIR/project</set-info>
 -exit
 end-of-options
 
