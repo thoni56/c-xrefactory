@@ -146,9 +146,16 @@ bool isUnderDirectory(const char *path, const char *dir) {
         && (path[length] == '\0' || path[length] == FILE_PATH_SEPARATOR);
 }
 
-/* The root's walk covers a directory under it */
+/* A directory with a config of its own is another project's root */
+static bool hasConfigFile(const char *dir) {
+    char config[MAX_FILE_NAME_SIZE + 16];
+    snprintf(config, sizeof(config), "%s%c.c-xrefrc", dir, FILE_PATH_SEPARATOR);
+    return fileExists(config);
+}
+
+/* The root's walk covers a directory under it, unless it has a config of its own */
 bool isAnOwnListedDirectory(char *dir, char *root) {
-    return isDirectory(dir) && !isUnderDirectory(dir, root);
+    return isDirectory(dir) && (!isUnderDirectory(dir, root) || hasConfigFile(dir));
 }
 
 /* A pruned path, or anything under it */
@@ -157,13 +164,6 @@ static bool isPruned(const char *path, StringList *prunePaths) {
         if (isUnderDirectory(path, p->string))
             return true;
     return false;
-}
-
-/* A directory with a config of its own is another project's root */
-static bool hasConfigFile(const char *dir) {
-    char config[MAX_FILE_NAME_SIZE + 16];
-    snprintf(config, sizeof(config), "%s%c.c-xrefrc", dir, FILE_PATH_SEPARATOR);
-    return fileExists(config);
 }
 
 /* A directory between the root and the path has a config of its own, i.e. another project */

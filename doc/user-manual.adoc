@@ -94,6 +94,16 @@ Excluding subtrees:: `-prune` keeps a directory subtree out of the scan.
 NOTE: The path is anchored to the project root, not matched by name.
 `-prune build` skips `<root>/build` but not a nested `src/build`.
 
+Subprojects:: A subdirectory with a `.c-xrefrc` of its own is another project.
+  It is left out of the scan, as if it was pruned.
+  To make it part of this project anyway, e.g. a library checked out inside it, list it as a source directory:
++
+[source]
+----
+[my-project]
+  libs/checked-out-library
+----
+
 TIP: Paths in `.c-xrefrc` are resolved relative to the config file's directory, so the configuration is portable and can be checked into version control.
 
 === When Something Does Not Parse

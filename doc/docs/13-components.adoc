@@ -143,7 +143,7 @@ Files enter the file table through three mechanisms:
 
 **Editor preloads**. When the editor sends `-preload <file> <tmpfile>`, the file enters the file table via the editor buffer mechanism. Files created during a session — new source files the user opens — are discovered this way without any explicit rescan.
 
-**Project directory glob** (`scanProjectForFilesAndIncludes()` → `listFilesInDirectory()`). At startup, after project context initialization, the server walks the project root recursively, filtering by known source suffixes (`.c`, `.y`, etc.) and honoring `-prune` paths (applied in `listFilesInDirectory` against the project-root-relative `-prune` entries). This discovers all compilation units in the project directory without requiring a prior `-create` invocation.
+**Project directory glob** (`scanProjectForFilesAndIncludes()` → `listFilesInDirectory()`). At startup, after project context initialization, the server walks the project root recursively, filtering by known source suffixes (`.c`, `.y`, etc.) and honoring `-prune` paths (applied in `walkForCompilationUnits()` against the project-root-relative `-prune` entries). It does not descend into a subdirectory with a `.c-xrefrc` of its own, since that is another project's root, unless the config lists that directory. This discovers all compilation units in the project directory without requiring a prior `-create` invocation.
 
 The three mechanisms are complementary: the disk database provides historical knowledge, preloads provide real-time updates during the session, and the project directory glob provides a fresh scan of what actually exists on disk at startup.
 

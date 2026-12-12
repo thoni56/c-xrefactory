@@ -513,6 +513,8 @@ Ensure(ProjectStructure, lightweight_scan_resolves_include_via_includeDirs_when_
 /* The root's walk covers a listed directory under the root already */
 Ensure(ProjectStructure, a_listed_directory_under_the_root_is_not_an_own_listed_directory) {
     always_expect(isDirectory, will_return(true));
+    expect(fileExists, when(fullPath, is_equal_to_string("/project/sub/.c-xrefrc")),
+           will_return(false));
 
     assert_that(isAnOwnListedDirectory("/project/sub", "/project"), is_false);
 }
