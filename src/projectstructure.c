@@ -181,7 +181,7 @@ static bool isUnderNestedConfig(const char *path, const char *root) {
 bool isAnOwnFile(char *path, char *root, StringList *listedDirs, StringList *prunePaths) {
     bool own = isUnderDirectory(path, root) && !isUnderNestedConfig(path, root);
     for (StringList *dir = listedDirs; dir != NULL && !own; dir = dir->next)
-        own = isAnOwnListedDirectory(dir->string, root) && isUnderDirectory(path, dir->string);
+        own = strcmp(dir->string, root) != 0 && isUnderDirectory(path, dir->string);
     return own && !isPruned(path, prunePaths);
 }
 
