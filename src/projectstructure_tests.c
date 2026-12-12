@@ -586,6 +586,8 @@ Ensure(ProjectStructure, lightweight_scan_prunes_directories) {
     given_is_directory("/project/header.h",   false);
     given_is_directory("/project/readme.txt", false);
     /* no isDirectory for /project/pruned: prune-check fires before classification */
+    expect(fileExists, when(fullPath, is_equal_to_string("/project/sub/.c-xrefrc")),
+           will_return(false));
 
     given_cu_without_includes("/project/main.c");
     given_cu_without_includes("/project/sub/util.c");

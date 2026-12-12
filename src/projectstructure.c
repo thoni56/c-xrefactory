@@ -159,6 +159,13 @@ static bool isPruned(const char *path, StringList *prunePaths) {
     return false;
 }
 
+/* A directory with a config of its own is another project's root */
+static bool hasConfigFile(const char *dir) {
+    char config[MAX_FILE_NAME_SIZE + 16];
+    snprintf(config, sizeof(config), "%s%c.c-xrefrc", dir, FILE_PATH_SEPARATOR);
+    return fileExists(config);
+}
+
 /* A directory between the root and the path has a config of its own, i.e. another project */
 static bool isUnderNestedConfig(const char *path, const char *root) {
     char dir[MAX_FILE_NAME_SIZE];
@@ -198,7 +205,8 @@ static void walkForCompilationUnits(const char *dir, StringList *includeDirs,
         if (isPruned(e->string, prunePaths))
             continue;                       /* pruned: don't descend, don't consider */
         if (isDirectory(e->string)) {
-            walkForCompilationUnits(e->string, includeDirs, prunePaths, discoveredCUs, worklist);
+            if (!hasConfigFile(e->string))
+                walkForCompilationUnits(e->string, includeDirs, prunePaths, discoveredCUs, worklist);
         } else if (isCompilationUnit(e->string)) {
             int cuFileNumber = addFileNameToFileTable(e->string);
             *discoveredCUs = newStringList(e->string, *discoveredCUs);
