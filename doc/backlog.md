@@ -174,6 +174,20 @@ switching stays an offer on *outside*, or becomes explicit, e.g. a Project → S
 asks for the root and sends `-openproject`. Only
 `test_getproject_unknown_cu_under_include_path` depends on it (WSL, 2026-12-11).
 
+`-get-membership` answers *own* and *outside*, nested configs included. ADR-0031 lets an
+*outside* answer say whether discovery finds another project, so that the client can offer a
+switch. That is left out until the switching is decided. Other tools do not switch, from
+memory and not checked:
+- clangd searches upward from each file for `compile_commands.json` and serves several
+  databases at once. A file in none of them gets fallback flags.
+- LSP leaves the roots to the client (`workspaceFolders`, `didChangeWorkspaceFolders`).
+- Eglot starts one server per project, found by `project.el`, without a prompt.
+- lsp-mode asks once to import a new root, remembers the answer, and adds the root to the
+  same session.
+One server per root, as in Eglot, needs no hint from the server: the client finds the root
+by the same upward search. An explicit switch, as in lsp-mode, needs none either
+(WSL, 2026-12-12).
+
 Waits for: adr-0031
 
 ## 2. After XrefMode
