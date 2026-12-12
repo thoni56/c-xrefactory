@@ -159,10 +159,27 @@ static bool isPruned(const char *path, StringList *prunePaths) {
     return false;
 }
 
+/* A directory between the root and the path has a config of its own, i.e. another project */
+static bool isUnderNestedConfig(const char *path, const char *root) {
+    char dir[MAX_FILE_NAME_SIZE];
+    snprintf(dir, sizeof(dir), "%s", path);
+    for (char *separator = strrchr(dir, FILE_PATH_SEPARATOR); separator != NULL;
+         separator = strrchr(dir, FILE_PATH_SEPARATOR)) {
+        *separator = '\0';
+        if (strcmp(dir, root) == 0 || !isUnderDirectory(dir, root))
+            return false;
+        char config[MAX_FILE_NAME_SIZE + 16];
+        snprintf(config, sizeof(config), "%s%c.c-xrefrc", dir, FILE_PATH_SEPARATOR);
+        if (fileExists(config))
+            return true;
+    }
+    return false;
+}
+
 /* The project's own files are those under its root, or under a directory its config
  * lists, and not pruned (ADR-0031) */
 bool isAnOwnFile(char *path, char *root, StringList *listedDirs, StringList *prunePaths) {
-    bool own = isUnderDirectory(path, root);
+    bool own = isUnderDirectory(path, root) && !isUnderNestedConfig(path, root);
     for (StringList *dir = listedDirs; dir != NULL && !own; dir = dir->next)
         own = isAnOwnListedDirectory(dir->string, root) && isUnderDirectory(path, dir->string);
     return own && !isPruned(path, prunePaths);
