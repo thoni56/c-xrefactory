@@ -218,6 +218,8 @@ def unpack_symbols(lines):
         if line != "":
             segments = line.split('\t')
             classification = segments[0]
+            # The first symbol line starts with the symbols' index marker
+            (s, classification) = read_marker('s', classification)
             (t, classification) = read_marker('t', classification)
             (d, classification) = read_marker('d', classification)
             if legacy_format :

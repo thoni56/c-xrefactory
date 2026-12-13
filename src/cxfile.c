@@ -289,11 +289,11 @@ static void writeStringRecord(int tag, char *string, char *prefix) {
 /* Here we do the actual writing of the symbol */
 static void writeSymbolItem(void) {
     /* First the symbol info, if not done already */
-    writeOptionalCompactRecord(CXFI_SYMBOL_INDEX, 0, "");
+    writeOptionalCompactRecord(CXFI_SYMBOL_INDEX, 0, "\n");
 
     /* Then the reference info */
     ReferenceableItem *r = lastOutgoingData.referenceableItem;
-    writeOptionalCompactRecord(CXFI_SYMBOL_TYPE, r->type, "\n"); /* Why newline in the middle of all this? */
+    writeOptionalCompactRecord(CXFI_SYMBOL_TYPE, r->type, "");
     writeOptionalCompactRecord(CXFI_INCLUDEFILENUMBER, r->includeFileNumber, ""); /* TODO - not used, but are actually include file refence */
     writeOptionalCompactRecord(CXFI_STORAGE, r->storage, "");
     lastOutgoingData.symbolIsWritten = true;

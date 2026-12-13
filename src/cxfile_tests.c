@@ -78,3 +78,42 @@ Ensure(CxFile, can_check_references_for_referenceable_in_search) {
 
     searchSymbolCheckReference(&item, &reference);
 }
+
+static void (*writeFileItem)(FileItem *, int);
+static FileItem fileItemToWrite;
+static void writeTheFileItem(void *unused) {
+    writeFileItem(&fileItemToWrite, 1);
+}
+
+static void (*writeItem)(ReferenceableItem *);
+static ReferenceableItem itemToWrite;
+static void writeTheItem(void *unused) {
+    writeItem(&itemToWrite);
+}
+
+Ensure(CxFile, ends_the_line_of_the_last_file_name_before_the_symbols) {
+    char *bytes = NULL;
+    size_t size = 0;
+    FILE *snapshot = open_memstream(&bytes, &size);
+
+    fileItemToWrite = (FileItem){.name = "/project/source.c"};
+    Reference reference = makeReference(makePosition(1, 2, 3), UsageDefined, NULL);
+    itemToWrite = makeReferenceableItem("symbol", TypeInt, StorageExtern, VisibilityGlobal, NO_FILE_NUMBER);
+    itemToWrite.references = &reference;
+
+    expect(recursivelyDeleteDirectory);
+    expect(recursivelyCreateFileDirIfNotExists);
+    expect(openFile, will_return(snapshot));
+    expect(mapOverFileTableWithIndex, will_capture_parameter(fun, writeFileItem),
+           with_side_effect(writeTheFileItem, NULL));
+    expect(mapOverReferenceableItemTable, will_capture_parameter(fun, writeItem),
+           with_side_effect(writeTheItem, NULL));
+    expect(getFileItemWithFileNumber, will_return(&fileItemToWrite));
+    expect(closeFile);
+
+    saveReferencesToStore("/project/.c-xref/db");
+    fclose(snapshot);
+
+    assert_that(bytes, contains_string("/project/source.c\n"));
+    free(bytes);
+}
