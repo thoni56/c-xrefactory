@@ -1,0 +1,17 @@
+CXREF -server -o server-buffer
+-getproject CURDIR/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-completion CURDIR/source.c -cursor=139
+end-of-options
+
+<sync>
+<goto>
+ <position-lc line=7 col=12 len=<n>>CURDIR/source.c</position-lc>
+</goto>
+<single-completion len=<n>>hasConfigFile(</single-completion>
+-exit
+end-of-options
+

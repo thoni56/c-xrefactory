@@ -1,0 +1,6 @@
+CXREF -server
+-getproject CURDIR/source.c
+<sync>
+-completion CURDIR/source.c -cursor=139
+<sync>
+<exit>

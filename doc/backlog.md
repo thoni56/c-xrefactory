@@ -1270,12 +1270,16 @@ restart first. When it passes, a move of the project or of an extra directory he
 itself, as a delete and a create (ADR-0038) (Mac (Thomas-MBP-M1), session `f5b5c93a`,
 2026-12-11).
 
-### (#165) Investigate: completion does not offer a static function `completion-misses-static`
+### (#165) `_Generic` is parsed `generic-selection`
 
-Completing `hasCo` in `src/projectstructure.c` offered nothing, where `hasConfigFile()` is a
-static function in the same file. It was new, and only in the edited buffer. Not known yet:
-whether completion misses statics, or a symbol the table does not have yet. A test first: a
-static function in a file, and completion of its prefix in the same file (WSL, 2026-12-12).
+`_Generic` is neither a keyword (`src/init.c`) nor in the grammar, so it parses as an
+identifier and its associations are syntax errors. Only parsing is needed, not branch
+selection: a keyword and a generic-selection rule, as `test_parsing_generics/.suspended`
+describes. glibc's C23 `<string.h>` makes `strrchr()`, `strchr()`, `memchr()` and their
+relatives a `_Generic`, so it now appears in every file that calls them. In the third part
+of a `for` it also breaks completion inside an expression in the loop's body
+(`test_completion_in_a_loop_with_generic`). Both tests should go green with the fix
+(WSL, 2026-12-13).
 
 After: project-extent
 
