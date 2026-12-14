@@ -562,6 +562,15 @@ Today `_Generic` is neither a keyword nor defined away, so it parses as an ident
 every association is a syntax error. Error recovery keeps some references by chance but
 loses others, such as the `default:` branch and a typedef used as an association type.
 
+The code does not have to use `_Generic` itself. With C23, glibc's `<string.h>` makes
+`strchr()`, `strrchr()`, `memchr()` and their relatives macros that expand to a
+`_Generic`. So the syntax error comes in every file that calls them, and the user never
+sees its cause.
+
+A syntax error can also lose more than the construct itself. With a `_Generic` in the
+third part of a `for`, completion does not work in an expression in the loop's body
+(`test_completion_in_a_loop_with_generic`).
+
 ==== Design
 
 Parse every association and record the references in all of them. Do *not* select the

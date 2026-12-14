@@ -1272,14 +1272,9 @@ itself, as a delete and a create (ADR-0038) (Mac (Thomas-MBP-M1), session `f5b5c
 
 ### (#165) `_Generic` is parsed `generic-selection`
 
-`_Generic` is neither a keyword (`src/init.c`) nor in the grammar, so it parses as an
-identifier and its associations are syntax errors. Only parsing is needed, not branch
-selection: a keyword and a generic-selection rule, as `test_parsing_generics/.suspended`
-describes. glibc's C23 `<string.h>` makes `strrchr()`, `strchr()`, `memchr()` and their
-relatives a `_Generic`, so it now appears in every file that calls them. In the third part
-of a `for` it also breaks completion inside an expression in the loop's body
-(`test_completion_in_a_loop_with_generic`). Both tests should go green with the fix
-(WSL, 2026-12-13).
+The design is in 11-planned-features → C11 `_Generic`. `test_parsing_generics` and
+`test_completion_in_a_loop_with_generic` are suspended for it, and should both go green
+with the grammar rule.
 
 After: project-extent
 
