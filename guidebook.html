@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.26">
-<meta name="author" content="v{VERSION} - Generated 2026-12-11">
+<meta name="author" content="v{VERSION} - Generated 2026-12-14">
 <title>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
 <style>
@@ -441,7 +441,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div id="header">
 <h1>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</h1>
 <div class="details">
-<span id="author" class="author">v{VERSION} - Generated 2026-12-11</span><br>
+<span id="author" class="author">v{VERSION} - Generated 2026-12-14</span><br>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -1836,6 +1836,8 @@ A step that belongs to none of them is a workaround, usually for the removal.</p
 <div class="paragraph">
 <p><strong>Changed</strong> is found once, and the scan and the removal both use it.
 It is about a file&#8217;s content, the held buffer when there is one, and is not a CU&#8217;s knowledge time, which is the build&#8217;s.
+The knowledge of a file holds its content and its number, since some link names have the number in their text.
+A change of either is a change of the file.
 The scan and the removal each compare it with a stamp of their own.
 The scan&#8217;s is per session, since the edges are not in the snapshot, so in a new session every known file is scanned and nothing is removed.
 The removal&#8217;s change time is in the snapshot.
@@ -1945,7 +1947,7 @@ It runs each time an answer needs it, once for each pass.</p>
 </div>
 <div class="paragraph">
 <p>A fact that many answers parse for belongs in the table.
-For example, Available Refactorings parses the request file to know if the symbol is a function (<code>symbol-at-cursor-from-table</code>).
+For example, Available Refactorings parses the request CU, as a build, to know if the symbol is a function (<code>symbol-at-cursor-from-table</code>).
 Each fact that goes into the table removes a parse.
 The Answer table in <a href="#where-each-line-stands">Where Each Line Stands</a> shows which answers can come from the table, and which do.</p>
 </div>
@@ -1957,7 +1959,7 @@ The safety check after a rename reads references in the files the rename edited.
 So it builds the CUs that are out of date first, i.e. the build line again for those files.</p>
 </div>
 <div class="paragraph">
-<p>The design aims at two rules: a build never answers, and a directed parse never builds.
+<p>The design aims at two rules: a build never answers, and a directed parse never writes to the table.
 Neither rule holds today.</p>
 </div>
 <div class="ulist">
@@ -1971,9 +1973,7 @@ So the selection is a side effect of a build (<code>build-selects-at-cursor</cod
 <li>
 <p><strong>A directed parse writes to the table.</strong> <code>handleFoundSymbolReference()</code> adds the references of every parse to the table, as for a build.
 Only <code>PARSE_TO_EXTRACT</code> skips the files other than the buffer it parses.
-Extract and Move Function read the table after their directed parse, so they probably need that write (<code>directed-parse-writes-table</code>).
-The remove line probably makes the write harmless.
-A buffer that is not what was built is changed, so its references are removed before the next build that reads them.</p>
+Extract and Move Function read the table after their directed parse, so they probably need that write (<code>directed-parse-writes-table</code>).</p>
 </li>
 </ul>
 </div>
@@ -6270,6 +6270,12 @@ pick one of several functions, as in <code>&lt;tgmath.h&gt;</code>:</p>
 every association is a syntax error. Error recovery keeps some references by chance but
 loses others, such as the <code>default:</code> branch and a typedef used as an association type.</p>
 </div>
+<div class="paragraph">
+<p>The code does not have to use <code>_Generic</code> itself. With C23, glibc&#8217;s <code>&lt;string.h&gt;</code> makes
+<code>strchr()</code>, <code>strrchr()</code>, <code>memchr()</code> and their relatives macros that expand to a
+<code>_Generic</code>. So the syntax error comes in every file that calls them, and the user never
+sees its cause.</p>
+</div>
 </div>
 <div class="sect3">
 <h4 id="_design_5">11.14.2. Design</h4>
@@ -7537,7 +7543,7 @@ void callParser(int fileNumber, Language language);</code></pre>
 <p><strong>Editor preloads</strong>. When the editor sends <code>-preload &lt;file&gt; &lt;tmpfile&gt;</code>, the file enters the file table via the editor buffer mechanism. Files created during a session — new source files the user opens — are discovered this way without any explicit rescan.</p>
 </div>
 <div class="paragraph">
-<p><strong>Project directory glob</strong> (<code>scanProjectForFilesAndIncludes()</code> → <code>listFilesInDirectory()</code>). At startup, after project context initialization, the server walks the project root recursively, filtering by known source suffixes (<code>.c</code>, <code>.y</code>, etc.) and honoring <code>-prune</code> paths (applied in <code>listFilesInDirectory</code> against the project-root-relative <code>-prune</code> entries). This discovers all compilation units in the project directory without requiring a prior <code>-create</code> invocation.</p>
+<p><strong>Project directory glob</strong> (<code>scanProjectForFilesAndIncludes()</code> → <code>listFilesInDirectory()</code>). At startup, after project context initialization, the server walks the project root recursively, filtering by known source suffixes (<code>.c</code>, <code>.y</code>, etc.) and honoring <code>-prune</code> paths (applied in <code>walkForCompilationUnits()</code> against the project-root-relative <code>-prune</code> entries). It does not descend into a subdirectory with a <code>.c-xrefrc</code> of its own, since that is another project&#8217;s root, unless the config lists that directory. This discovers all compilation units in the project directory without requiring a prior <code>-create</code> invocation.</p>
 </div>
 <div class="paragraph">
 <p>The three mechanisms are complementary: the disk database provides historical knowledge, preloads provide real-time updates during the session, and the project directory glob provides a fresh scan of what actually exists on disk at startup.</p>
@@ -15288,7 +15294,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-11 12:11:21 UTC
+Last updated 2026-12-14 13:48:28 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
