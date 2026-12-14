@@ -1604,8 +1604,13 @@ tries to delete C-xrefactory windows first.
 
 (defun c-xref-entry-point-make-initialisations ()
   (c-xref-entry-point-make-initialisations-no-project-required)
-  ;; hack in order to permit asking for version without src project
-  (setq c-xref-active-project (c-xref-lock-project-for-file (buffer-file-name)))
+  (unless (c-xref-project-is-open-p)
+    (let ((root (locate-dominating-file (buffer-file-name) ".c-xrefrc")))
+      (setq c-xref-active-project
+            (if root
+                (c-xref-open-project (directory-file-name (expand-file-name root)))
+              ;; No project above the file: the server offers to create one
+              (c-xref-lock-project-for-file (buffer-file-name))))))
   )
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -2008,6 +2013,26 @@ has to do this before the user's next request reaches it.
     (c-xref-send-data-to-running-process (format "-getproject \"%s\"%s" file (cdr preloads)) proc)
     (c-xref-wait-until-task-sync proc (car preloads))
     (c-xref-server-read-answer-file-and-dispatch c-xref-global-dispatch-data (car preloads))
+    (cdr (assoc 'info c-xref-global-dispatch-data))))
+
+(defvar c-xref-project-opened-on nil
+  "The server process the project was opened on.")
+
+(defun c-xref-project-is-open-p ()
+  "Whether the running server has the project open."
+  (and c-xref-server-process
+       (process-live-p (car c-xref-server-process))
+       (eq c-xref-project-opened-on (car c-xref-server-process))))
+
+(defun c-xref-open-project (root)
+  "Open the project at ROOT on the server.
+Return the root as the server says it."
+  (let ((proc 'c-xref-server-process))
+    (setq c-xref-global-dispatch-data (c-xref-get-basic-server-dispatch-data proc))
+    (c-xref-send-data-to-running-process (format "-openproject \"%s\"" root) proc)
+    (setq c-xref-project-opened-on (car c-xref-server-process))
+    (c-xref-wait-until-task-sync proc nil)
+    (c-xref-server-read-answer-file-and-dispatch c-xref-global-dispatch-data nil)
     (cdr (assoc 'info c-xref-global-dispatch-data))))
 
 (defun c-xref-get-env (name)
