@@ -1608,6 +1608,26 @@ static void printSearchResults(void) {
         ppcEnd(PPC_SYMBOL_LIST);
 }
 
+static void lockProject(void) {
+    applyConventionBasedDatabasePath();
+    /* Lock to this project. Its id is its root path (ADR-0029), and
+     * discovery cannot find a config without a root. */
+    lockedProject = strdup(options.detectedProjectRoot);
+    log_debug("Server locked to project: %s", lockedProject);
+    reportUnsupportedOptions();
+    ppcGenRecord(PPC_SET_INFO, lockedProject);
+    /* Persist the lock across requests: sync into savedOptions so
+     * cxFileLocation survives the next request's options reset,
+     * and mark project context initialized so server.c's
+     * next-request init gate doesn't re-detect a different
+     * project root from a file in another tree. Snapshot is
+     * already loaded by server.c's initializeProjectContext
+     * path that ran earlier in this request - don't load again
+     * (tripwire snapshotLoadComplete forbids it). */
+    deepCopyOptionsFromTo(&options, &savedOptions);
+    markProjectContextInitialized();
+}
+
 static void handleProject() {
     if (options.project != NULL) {
         ppcGenRecord(PPC_SET_INFO, options.project);
@@ -1634,23 +1654,7 @@ static void handleProject() {
                 if (projectConfigFileName[0] == 0) {
                     ppcGenRecord(PPC_NO_PROJECT, fileName);
                 } else {
-                    applyConventionBasedDatabasePath();
-                    /* Lock to this project. Its id is its root path (ADR-0029), and
-                     * discovery cannot find a config without a root. */
-                    lockedProject = strdup(options.detectedProjectRoot);
-                    log_debug("Server locked to project: %s", lockedProject);
-                    reportUnsupportedOptions();
-                    ppcGenRecord(PPC_SET_INFO, lockedProject);
-                    /* Persist the lock across requests: sync into savedOptions so
-                     * cxFileLocation survives the next request's options reset,
-                     * and mark project context initialized so server.c's
-                     * next-request init gate doesn't re-detect a different
-                     * project root from a file in another tree. Snapshot is
-                     * already loaded by server.c's initializeProjectContext
-                     * path that ran earlier in this request - don't load again
-                     * (tripwire snapshotLoadComplete forbids it). */
-                    deepCopyOptionsFromTo(&options, &savedOptions);
-                    markProjectContextInitialized();
+                    lockProject();
                 }
             }
         }

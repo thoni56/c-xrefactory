@@ -288,12 +288,11 @@ static int countCompilationUnits(void) {
     return count;
 }
 
-static bool setUpProjectIfNew(ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
+static bool setUpProjectIfNew(char *fileName, ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
     if (projectContextInitialized)
         return true;
 
-    bool initialized = initializeProjectContext(getFileItemWithFileNumber(requestFileNumber)->name,
-                                                startupOptions, requestOptions);
+    bool initialized = initializeProjectContext(fileName, startupOptions, requestOptions);
     if (!initialized) {
         /* No project configuration found - c-xrefactory cannot operate.
          * OP_GET_PROJECT answers that itself; other operations need an
@@ -543,7 +542,7 @@ void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) 
     bool hasInputFile = prepareInputFileForRequest();
 
     /* SETUP */
-    if (hasInputFile && !setUpProjectIfNew(startupOptions, requestOptions)) {
+    if (hasInputFile && !setUpProjectIfNew(getFileItemWithFileNumber(requestFileNumber)->name, startupOptions, requestOptions)) {
         LEAVE();
         return;
     }
