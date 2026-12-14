@@ -714,6 +714,14 @@ in `src/server.c`, extracted from `callServer()`, whose failure did `goto done`
 
 After: output-parameter-to-return
 
+### (#166) Extract Function writes `(void)` for a function without parameters `extract-void-parameters`
+
+An extracted function with no parameters gets `()` in its head, where C before C23 wants
+`(void)`. `generateNewFunctionHead()` in `src/extract.c` closes an empty list with `)`
+only. The call keeps `()`. Seen on `lockProject()` (WSL, session `1b9c4a62`, 2026-12-14).
+
+After: extract-guard-return
+
 ### (#140) Extract runs after the parse, as a query `extract-after-parse`
 
 `actionsBeforeAfterExternalDefinition()` in `src/extract.c` calls `makeExtraction()` in the
