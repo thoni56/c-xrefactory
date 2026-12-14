@@ -535,6 +535,15 @@ static void parseForTheAnswer(ArgumentsVector startupOptions, ArgumentsVector re
     }
 }
 
+/* The path a request sets the project up from: the directory an open names, or the request's file */
+static char *pathToSetUpFrom(bool hasInputFile) {
+    if (options.serverOperation == OP_OPEN_PROJECT)
+        return options.projectToOpen;
+    if (hasInputFile)
+        return getFileItemWithFileNumber(requestFileNumber)->name;
+    return NULL;
+}
+
 void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
 
     ENTER();
@@ -543,12 +552,8 @@ void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) 
     bool hasInputFile = prepareInputFileForRequest();
 
     /* SETUP */
-    if (options.serverOperation == OP_OPEN_PROJECT) {
-        if (!setUpProjectIfNew(options.projectToOpen, startupOptions, requestOptions)) {
-            LEAVE();
-            return;
-        }
-    } else if (hasInputFile && !setUpProjectIfNew(getFileItemWithFileNumber(requestFileNumber)->name, startupOptions, requestOptions)) {
+    char *setUpFrom = pathToSetUpFrom(hasInputFile);
+    if (setUpFrom != NULL && !setUpProjectIfNew(setUpFrom, startupOptions, requestOptions)) {
         LEAVE();
         return;
     }
