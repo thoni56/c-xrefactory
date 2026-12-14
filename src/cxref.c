@@ -1662,6 +1662,10 @@ static void handleProject() {
     }
 }
 
+static bool isOwn(char *fileName, StringList *prunePaths) {
+    return isAnOwnFile(fileName, lockedProject, getProjectConfig()->sourceDirs, prunePaths);
+}
+
 /* A file is visible when an own file includes it, directly or through other files */
 static bool isIncludedByAnOwnFile(char *fileName, StringList *prunePaths) {
     int fileNumber = getFileNumberFromFileName(fileName);
@@ -1673,8 +1677,7 @@ static bool isIncludedByAnOwnFile(char *fileName, StringList *prunePaths) {
     int includerCount = collectIncluderClosure(graph, fileNumber, includers, MAX_FILES);
     bool included = false;
     for (int i = 0; i < includerCount && i < MAX_FILES && !included; i++)
-        included = isAnOwnFile(getFileItemWithFileNumber(includers[i])->name, lockedProject,
-                               getProjectConfig()->sourceDirs, prunePaths);
+        included = isOwn(getFileItemWithFileNumber(includers[i])->name, prunePaths);
     free(includers);
     freeIncludeGraph(graph);
     return included;
@@ -1683,7 +1686,7 @@ static bool isIncludedByAnOwnFile(char *fileName, StringList *prunePaths) {
 static void answerMembership(void) {
     StringList *prunePaths = resolvePrunePaths();
     char *membership = "outside";
-    if (isAnOwnFile(options.membershipFile, lockedProject, getProjectConfig()->sourceDirs, prunePaths))
+    if (isOwn(options.membershipFile, prunePaths))
         membership = "own";
     else if (isIncludedByAnOwnFile(options.membershipFile, prunePaths))
         membership = "visible";
