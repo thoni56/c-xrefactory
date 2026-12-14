@@ -171,9 +171,9 @@ The membership is answered by a new query request, and `-getproject` is left to 
 an own file, as ADR-0031 says. Only `test_getproject_unknown_cu_under_include_path`
 depends on it.
 
-`-get-membership` answers *own* and *outside*, nested configs included. Switching is
+`-get-membership` answers *own*, *visible* and *outside*, nested configs included. Switching is
 explicit, with the prompt on an *outside* file kept as a shortcut (ADR-0031, amended
-2026-12-14). Left, besides *visible*: Project → Switch with the recent roots, and the
+2026-12-14). Left: Project → Switch with the recent roots, and the
 prompt (`c-xref-server-dispatch-project-mismatch`) asks `-get-membership`, finds the root
 by itself, does the request again after a switch, and remembers a no for that root.
 
