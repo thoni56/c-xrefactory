@@ -186,7 +186,7 @@ static void addYaccSymbolReference(Id *name, int usage);
 %type <ast_expressionType> multiplicative_expr additive_expr shift_expr
 %type <ast_expressionType> relational_expr equality_expr and_expr exclusive_or_expr
 %type <ast_expressionType> inclusive_or_expr logical_and_expr logical_or_expr
-%type <ast_expressionType> conditional_expr assignment_expr expr maybe_expr
+%type <ast_expressionType> conditional_expr assignment_expr expr maybe_expr for_maybe_expr
 
 %type <ast_position> STRING_LITERAL '(' ',' ')' '{' '}' ';' compound_statement
 
@@ -1669,6 +1669,12 @@ for1maybe_expr
     : maybe_expr            {completionTypeForForStatement=$1.data;}
     ;
 
+/* An error in the second or third part of a for is recovered there, not in the first */
+for_maybe_expr
+    : maybe_expr            { $$.data = $1.data; }
+    | error                 { $$.data.typeModifier = NULL; $$.data.reference = NULL; }
+    ;
+
 optional_semicolon
     : ';'
     |
@@ -1701,8 +1707,8 @@ iteration_statement
     }
 
     | FOR '(' for1maybe_expr ';'
-            /*5*/ _nlabel_  maybe_expr ';'  /*8*/_ngoto_
-            /*9*/ _nlabel_  maybe_expr ')' /*12*/ _nfork_
+            /*5*/ _nlabel_  for_maybe_expr ';'  /*8*/_ngoto_
+            /*9*/ _nlabel_  for_maybe_expr ')' /*12*/ _nfork_
         { /*13*/
             generateInternalLabelReference($5.data, UsageUsed);
             generateInternalLabelReference($8.data, UsageDefined);
@@ -1720,8 +1726,8 @@ iteration_statement
         }
 
     | FOR '(' init_declarations ';'
-            /*5*/ _nlabel_  maybe_expr ';'  /*8*/_ngoto_
-            /*9*/ _nlabel_  maybe_expr ')' /*12*/ _nfork_
+            /*5*/ _nlabel_  for_maybe_expr ';'  /*8*/_ngoto_
+            /*9*/ _nlabel_  for_maybe_expr ')' /*12*/ _nfork_
         { /*13*/
             generateInternalLabelReference($5.data, UsageUsed);
             generateInternalLabelReference($8.data, UsageDefined);
@@ -1739,9 +1745,9 @@ iteration_statement
         }
 
     | FOR '(' for1maybe_expr ';' COMPLETE_FOR_STATEMENT1
-    | FOR '(' for1maybe_expr ';' _nlabel_  maybe_expr ';' COMPLETE_FOR_STATEMENT2
+    | FOR '(' for1maybe_expr ';' _nlabel_  for_maybe_expr ';' COMPLETE_FOR_STATEMENT2
     | FOR '(' init_declarations ';' COMPLETE_FOR_STATEMENT1
-    | FOR '(' init_declarations ';' _nlabel_  maybe_expr ';' COMPLETE_FOR_STATEMENT2
+    | FOR '(' init_declarations ';' _nlabel_  for_maybe_expr ';' COMPLETE_FOR_STATEMENT2
     ;
 
 jump_statement

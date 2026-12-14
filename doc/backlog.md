@@ -1272,9 +1272,8 @@ itself, as a delete and a create (ADR-0038) (Mac (Thomas-MBP-M1), session `f5b5c
 
 ### (#165) `_Generic` is parsed `generic-selection`
 
-The design is in 11-planned-features → C11 `_Generic`. `test_parsing_generics` and
-`test_completion_in_a_loop_with_generic` are suspended for it, and should both go green
-with the grammar rule.
+The design is in 11-planned-features → C11 `_Generic`. `test_parsing_generics` is
+suspended for it, and should go green with the grammar rule.
 
 After: project-extent
 

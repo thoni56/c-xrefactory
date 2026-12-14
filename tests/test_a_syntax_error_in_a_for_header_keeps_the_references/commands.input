@@ -1,0 +1,22 @@
+CXREF -server
+-getproject CURDIR/source.c
+<sync>
+-browse-push -cursor=55 CURDIR/source.c
+<sync>
+-browse-next -cursor=55 CURDIR/source.c
+<sync>
+-browse-next -cursor=55 CURDIR/source.c
+<sync>
+-browse-next -cursor=55 CURDIR/source.c
+<sync>
+-browse-next -cursor=55 CURDIR/source.c
+<sync>
+-browse-next -cursor=55 CURDIR/source.c
+<sync>
+-browse-next -cursor=55 CURDIR/source.c
+<sync>
+-browse-next -cursor=55 CURDIR/source.c
+<sync>
+-browse-next -cursor=55 CURDIR/source.c
+<sync>
+<exit>
