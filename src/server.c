@@ -97,6 +97,7 @@ static bool answeredWithoutReferences(ServerOperation operation) {
     return operation == OP_GET_PROJECT
         || operation == OP_GET_ENV_VALUE
         || operation == OP_GET_MEMBERSHIP
+        || operation == OP_OPEN_PROJECT
         || operation == OP_DUMP;     /* shows the table as it is, refreshing would change it */
 }
 
@@ -542,7 +543,12 @@ void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) 
     bool hasInputFile = prepareInputFileForRequest();
 
     /* SETUP */
-    if (hasInputFile && !setUpProjectIfNew(getFileItemWithFileNumber(requestFileNumber)->name, startupOptions, requestOptions)) {
+    if (options.serverOperation == OP_OPEN_PROJECT) {
+        if (!setUpProjectIfNew(options.projectToOpen, startupOptions, requestOptions)) {
+            LEAVE();
+            return;
+        }
+    } else if (hasInputFile && !setUpProjectIfNew(getFileItemWithFileNumber(requestFileNumber)->name, startupOptions, requestOptions)) {
         LEAVE();
         return;
     }

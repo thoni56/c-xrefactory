@@ -1675,7 +1675,7 @@ void answerEditorAction(void) {
     /* Single-project policy: require project lock before any operation except getproject.
        A request with -p is also allowed - the client sends the project with each request. */
     if (lockedProject == NULL && options.project == NULL &&
-        options.serverOperation != OP_GET_PROJECT) {
+        options.serverOperation != OP_GET_PROJECT && options.serverOperation != OP_OPEN_PROJECT) {
         FATAL_ERROR(ERR_ST, "Server operation without locked project - client must call -getproject first",
                     EXIT_FAILURE);
     }
@@ -1707,6 +1707,9 @@ void answerEditorAction(void) {
         getEnvValue();
         break;
 
+    case OP_OPEN_PROJECT:
+        lockProject();
+        break;
     case OP_GET_MEMBERSHIP:
         answerMembership();
         break;

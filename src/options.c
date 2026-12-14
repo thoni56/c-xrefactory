@@ -66,6 +66,7 @@ Options presetOptions = {
     .browsedName = NULL,
     .variableToGet = "",
     .membershipFile = "",
+    .projectToOpen = "",
     .dumpSelection = "",
     .searchString = "",
     .searchKind = SEARCH_FULL,
@@ -1146,6 +1147,11 @@ static bool processOOption(int *argi, ArgumentsVector args) {
     else if (strcmp(args.argv[i], "-o")==0) {
         ensureNextArgumentIsAFileName(&i, args);
         options.outputFileName = allocateStringForOption(&options.outputFileName, args.argv[i]);
+    }
+    else if (strcmp(args.argv[i], "-openproject")==0) {
+        ensureThereIsAnotherArgument(&i, args);
+        options.projectToOpen = allocateStringForOption(&options.projectToOpen, args.argv[i]);
+        options.serverOperation = OP_OPEN_PROJECT;
     }
     else return false;
     *argi = i;

@@ -1,0 +1,4 @@
+CXREF -server
+-openproject CURDIR/project
+<sync>
+<exit>
