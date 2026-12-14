@@ -1,6 +1,8 @@
 #ifndef PROJECTSTRUCTURE_H_INCLUDED
 #define PROJECTSTRUCTURE_H_INCLUDED
 
+#include <stdbool.h>
+
 #include "stringlist.h"
 
 extern StringList *scanProjectForFilesAndIncludes(const char *projectDir, StringList *includeDirs, StringList *prunePaths);
