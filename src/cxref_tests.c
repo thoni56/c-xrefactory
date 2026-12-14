@@ -20,6 +20,7 @@
 #include "fileio.mock"
 #include "filetable.mock"
 #include "globals.mock"
+#include "includegraph.mock"
 #include "lexer.mock"
 #include "match.mock"
 #include "misc.mock"

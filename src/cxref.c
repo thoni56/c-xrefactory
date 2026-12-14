@@ -17,6 +17,7 @@
 #include "filetable.h"
 #include "globals.h"
 #include "head.h"
+#include "includegraph.h"
 #include "list.h"
 #include "log.h"
 #include "match.h"
@@ -1661,11 +1662,33 @@ static void handleProject() {
     }
 }
 
+/* A file is visible when an own file includes it, directly or through other files */
+static bool isIncludedByAnOwnFile(char *fileName, StringList *prunePaths) {
+    int fileNumber = getFileNumberFromFileName(fileName);
+    if (fileNumber == -1)
+        return false;
+
+    IncludeGraph *graph = buildIncludeGraph();
+    int *includers = malloc(MAX_FILES * sizeof(int));
+    int includerCount = collectIncluderClosure(graph, fileNumber, includers, MAX_FILES);
+    bool included = false;
+    for (int i = 0; i < includerCount && i < MAX_FILES && !included; i++)
+        included = isAnOwnFile(getFileItemWithFileNumber(includers[i])->name, lockedProject,
+                               getProjectConfig()->sourceDirs, prunePaths);
+    free(includers);
+    freeIncludeGraph(graph);
+    return included;
+}
+
 static void answerMembership(void) {
     StringList *prunePaths = resolvePrunePaths();
-    bool own = isAnOwnFile(options.membershipFile, lockedProject, getProjectConfig()->sourceDirs, prunePaths);
+    char *membership = "outside";
+    if (isAnOwnFile(options.membershipFile, lockedProject, getProjectConfig()->sourceDirs, prunePaths))
+        membership = "own";
+    else if (isIncludedByAnOwnFile(options.membershipFile, prunePaths))
+        membership = "visible";
     freeStringList(prunePaths);
-    ppcGenRecord(PPC_MEMBERSHIP, own ? "own" : "outside");
+    ppcGenRecord(PPC_MEMBERSHIP, membership);
 }
 
 void answerEditorAction(void) {

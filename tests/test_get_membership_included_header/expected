@@ -1,0 +1,14 @@
+CXREF -server -o server-buffer
+-openproject CURDIR/project
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR/project</set-info>
+-get-membership CURDIR/external/external.h
+end-of-options
+
+<sync>
+<membership len=<n>>visible</membership>
+-exit
+end-of-options
+
