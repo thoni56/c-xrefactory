@@ -9,6 +9,9 @@ Accepted (2026-10-02)
 Amended (2026-11-02): every section header is reported, and the rest of the config is
 read, see below.
 
+Amended (2026-12-14): an *outside* answer no longer says whether a project was found. The
+client looks for the project itself, and a switch can also be asked for, see below.
+
 Settles the open outcome of [ADR-0005](0005-automatically-find-config-files.md)
 Corrects and builds on [ADR-0029](0029-project-identity-is-the-root-path.md)
 Defines own, visible and outside for [ADR-0030](0030-opening-a-project-and-asking-about-a-file-are-separate.md)
@@ -195,6 +198,14 @@ root.
 *Amended 2026-11-02:* a section header is reported wherever it is, and the rest of the
 config is read.
 
+*Amended 2026-12-14:* switching is explicit. The user switches from Project → Switch,
+which asks for the root and offers the recent ones. The prompt on an *outside* file
+stays, as a shortcut to the same switch. An *outside* answer is only *outside*. The
+client looks upward from the file for the nearest `.c-xrefrc`, the same rule as
+discovery. It offers a switch when that finds another root than the open one, and says
+the file is in no project otherwise. A switch stops the server and opens the new root.
+*Visible* stays as above, a file included by an own file.
+
 For this repository that means: the root is the repository, `tests` is pruned
 explicitly (the generated configs in the test directories would do it only after the
 tests have run), and a third-party tree outside the root would be listed as a directory.
@@ -249,6 +260,9 @@ tests have run), and a third-party tree outside the root would be listed as a di
   under another name.
 - **Visible as "directly included by an own file".** Simpler, but a header included only
   through another header would fall out, and the transitive walk exists already.
+- **One server per root**, as Eglot does it (amendment of 2026-12-14). Needs no switch at
+  all, but the client has to run and choose between several servers. An explicit switch
+  is simpler, and a detour into another project costs only a snapshot load each way.
 
 ## Origin
 
@@ -265,3 +279,6 @@ follows the config's path rule.
 
 The amendment of 2026-11-02 comes from WSL, session `d25255b8`, when the last code that
 looked for a section name was removed.
+
+The amendment of 2026-12-14 comes from WSL, session `1b9c4a62`. With an explicit switch,
+the client can find the root by itself, so the server's hint was not needed.

@@ -159,34 +159,23 @@ Waits for: setup-into-openproject
 #### e. What a project consists of `project-extent`
 
 ADR-0031 (accepted 2026-10-02). One definition of
-*own* for scan and membership, *visible* through the include graph, *outside* saying
-whether a project was found.
+*own* for scan and membership, *visible* through the include graph, *outside* for the
+rest.
 Pinned by three suspended tests: `test_server_refuse_project_switch`,
 `test_getproject_listed_dir_outside_root`, `test_getproject_pruned_file`. The
 membership query must stop registering its file first, which also unsuspends
 `test_getproject_unknown_cu_under_include_path`.
 
 The membership is answered by a new query request, and `-getproject` is left to bind
-(ADR-0030). *Own* goes first, it is what discovery walks. Open: which *visible*.
-ADR-0031 says included by an own file; ADR-0030 and the natural reading of `-I` say
-every file under an `-I` directory, borrowed into the project. It depends on whether
-switching stays an offer on *outside*, or becomes explicit, e.g. a Project → Switch that
-asks for the root and sends `-openproject`. Only
-`test_getproject_unknown_cu_under_include_path` depends on it (WSL, 2026-12-11).
+(ADR-0030). *Own* goes first, it is what discovery walks. *Visible* is a file included by
+an own file, as ADR-0031 says. Only `test_getproject_unknown_cu_under_include_path`
+depends on it.
 
-`-get-membership` answers *own* and *outside*, nested configs included. ADR-0031 lets an
-*outside* answer say whether discovery finds another project, so that the client can offer a
-switch. That is left out until the switching is decided. Other tools do not switch, from
-memory and not checked:
-- clangd searches upward from each file for `compile_commands.json` and serves several
-  databases at once. A file in none of them gets fallback flags.
-- LSP leaves the roots to the client (`workspaceFolders`, `didChangeWorkspaceFolders`).
-- Eglot starts one server per project, found by `project.el`, without a prompt.
-- lsp-mode asks once to import a new root, remembers the answer, and adds the root to the
-  same session.
-One server per root, as in Eglot, needs no hint from the server: the client finds the root
-by the same upward search. An explicit switch, as in lsp-mode, needs none either
-(WSL, 2026-12-12).
+`-get-membership` answers *own* and *outside*, nested configs included. Switching is
+explicit, with the prompt on an *outside* file kept as a shortcut (ADR-0031, amended
+2026-12-14). Left, besides *visible*: Project → Switch with the recent roots, and the
+prompt (`c-xref-server-dispatch-project-mismatch`) asks `-get-membership`, finds the root
+by itself, does the request again after a switch, and remembers a no for that root.
 
 Waits for: adr-0031
 
