@@ -43,6 +43,14 @@ The path of the file is investigated upwards until a `.c-xrefrc` (C-xrefactory p
 If no config file could be found, you'll be prompted to create a project.
 Project > Show Active shows the active project.
 
+C-xrefactory works with one project at a time.
+A file that the project includes, e.g. a header from an `-I` directory, works too.
+
+If you do an operation in a file of another project, you'll be asked if you want to switch to it.
+Switching restarts the server with the other project.
+If you answer no, you won't be asked again for that project.
+Project > Switch to the Project of This File switches anyway.
+
 If the references seem off, use Project > Remove References and Restart Server.
 It removes the project's saved references, and the following operations analyse what they need again.
 
