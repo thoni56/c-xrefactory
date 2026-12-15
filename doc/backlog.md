@@ -161,21 +161,20 @@ Waits for: setup-into-openproject
 ADR-0031 (accepted 2026-10-02). One definition of
 *own* for scan and membership, *visible* through the include graph, *outside* for the
 rest.
-Pinned by three suspended tests: `test_server_refuse_project_switch`,
-`test_getproject_listed_dir_outside_root`, `test_getproject_pruned_file`. The
-membership query must stop registering its file first, which also unsuspends
-`test_getproject_unknown_cu_under_include_path`.
 
-The membership is answered by a new query request, and `-getproject` is left to bind
-(ADR-0030). *Own* goes first, it is what discovery walks. *Visible* is a file included by
-an own file, as ADR-0031 says. Only `test_getproject_unknown_cu_under_include_path`
-depends on it.
+`-get-membership` answers *own*, *visible* and *outside*, nested configs included. The
+client opens the project with `-openproject`, asks each buffer's membership, and offers a
+switch for an *outside* file (ADR-0031, amended 2026-12-14).
 
-`-get-membership` answers *own*, *visible* and *outside*, nested configs included. Switching is
-explicit, with the prompt on an *outside* file kept as a shortcut (ADR-0031, amended
-2026-12-14). Left: Project → Switch with the recent roots, and the
-prompt (`c-xref-server-dispatch-project-mismatch`) asks `-get-membership`, finds the root
-by itself, does the request again after a switch, and remembers a no for that root.
+Left, with the goal of removing `-getproject` and `-p`:
+- Project → Switch with the recent roots.
+- The client offers to create a project itself, for a file with no `.c-xrefrc` above it.
+  Then it sends no `-getproject` (`doc/docs/14-protocol.adoc`, Requests).
+- `-getproject`, `handleProject()` and `c-xref-server-dispatch-project-mismatch` go. The
+  four suspended `-getproject` tests are rewritten for `-get-membership` or removed:
+  `test_server_refuse_project_switch`, `test_getproject_listed_dir_outside_root`,
+  `test_getproject_pruned_file` and `test_getproject_unknown_cu_under_include_path`.
+- The client stops sending `-p` (`client-stops-p`).
 
 Waits for: adr-0031
 
