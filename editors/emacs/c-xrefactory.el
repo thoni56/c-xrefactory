@@ -471,7 +471,7 @@ faces and highlighting in buffers created by C-xrefactory.
         (roots (seq-take (seq-filter #'c-xref-project-root-p c-xref-recent-project-roots) 10)))
     (dolist (root (reverse roots))
       (define-key map (vector (intern root))
-        (cons (format "%s (%s)" (file-name-nondirectory root) (abbreviate-file-name root))
+        (cons (abbreviate-file-name root)
               (lambda () (interactive) (c-xref-project-switch root)))))
     map))
 

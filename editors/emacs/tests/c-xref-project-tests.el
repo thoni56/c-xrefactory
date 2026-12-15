@@ -330,10 +330,7 @@ REQUESTS is a list of functions, each called before the next request."
          (c-xref-recent-project-roots (cons gone roots)))
     (unwind-protect
         (should (equal (mapcar #'cadr (cdr (c-xref-recent-projects-menu nil)))
-                       (mapcar (lambda (root)
-                                 (format "%s (%s)" (file-name-nondirectory root)
-                                         (abbreviate-file-name root)))
-                               (seq-take roots 10))))
+                       (mapcar #'abbreviate-file-name (seq-take roots 10))))
       (dolist (root roots) (delete-directory root t))
       (delete-directory gone t))))
 
