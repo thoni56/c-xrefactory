@@ -4528,14 +4528,8 @@ with it the defines it leaked into the project the server was opened on (<code>c
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Partition <code>options</code> by lifetime</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Session, Project and Request with one owner each, and a pure <code>parseCommandLine()</code> that
- opens no files and flips no flags. Chapter 19.3. It gates the three rows below, so it
+ opens no files and flips no flags. Chapter 19.3. It gates the two rows below, so it
  comes first even though it reads last.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The client stops sending <code>-p</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>c-xref-send-data-to-process-and-dispatch</code> (<code>editors/emacs/c-xref.el:1925</code>) appends <code>-p</code>
- to every request, so the project is re-named on each one and the tier can never freeze.
- The server tests that still pass <code>-p</code> convert to <code>-getproject</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Project setup moves into the future <code>-openproject</code></p></td>
@@ -8500,10 +8494,7 @@ standard input and ended by <code>end-of-options</code> and an empty line. It ty
 <p><code>-cursor=&lt;offset&gt;</code> and possibly <code>-mark=&lt;offset&gt;</code>,</p>
 </li>
 <li>
-<p>the file the request is about,</p>
-</li>
-<li>
-<p><code>-p &lt;project&gt;</code>.</p>
+<p>the file the request is about.</p>
 </li>
 </ul>
 </div>
@@ -10316,7 +10307,7 @@ something like (from the read_xrefs test case):</p>
 </div>
 <div class="literalblock">
 <div class="content">
-<pre>-encoding=european -browse-push -urldirect  "-preload" "&lt;file&gt;" "-mark=0" "-cursor=6" "&lt;file&gt;" -p "&lt;project&gt;"
+<pre>-encoding=european -browse-push -urldirect  "-preload" "&lt;file&gt;" "-mark=0" "-cursor=6" "&lt;file&gt;"
 end-of-options</pre>
 </div>
 </div>
@@ -15303,7 +15294,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-15 13:21:00 UTC
+Last updated 2026-12-15 19:17:50 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
