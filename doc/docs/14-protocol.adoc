@@ -40,12 +40,17 @@ the client between requests.
 
 === Requests
 
-* `-getproject <file>` is sent before each operation that needs a project. The first one
-  binds the server to the project the file belongs to; later ones only answer whether the
-  file is in it. link:/workspace/1/decisions/C-xrefactory#30[ADR-0030] decides to split
-  the two.
+* `-openproject <root>` opens the project. The Emacs client sends it once for each server,
+  with the directory of the nearest `.c-xrefrc` above the file. Every other request needs
+  an open project (link:/workspace/1/decisions/C-xrefactory#30[ADR-0030]).
+* `-get-membership <file>` answers whether a file is own, visible or outside the project
+  (link:/workspace/1/decisions/C-xrefactory#31[ADR-0031]). The client asks once for each
+  buffer. For an outside file it offers to switch to the project above the file, or stops
+  the request.
+* `-getproject <file>` is left from before. The client sends it only when no `.c-xrefrc`
+  is above the file, and the server then offers to create a project.
 * The operations: browsing, searching, completion, refactorings and so on. Browsing
-  continuations (next, previous, pop) are sent without a `-getproject` first.
+  continuations (next, previous, pop) are sent without asking for the membership first.
 * Some operations ask the user something halfway, and continue with a request of their
   own, e.g. `-continuerefactoring`.
 * The question whether to analyse many files, `<wait-confirmation>`, waits for a bare
@@ -109,7 +114,8 @@ for a refactoring, without the editor having said so.
 === Invariants
 
 P1. Every request sends a `-preload` for every modified buffer that visits a file.
-    This includes `-getproject`, `-about`, Pop and the completion and menu requests.
+    This includes `-about`, Pop and the completion and menu requests. `-openproject` and
+    `-get-membership` send none.
     _Client._ Pinned by `editors/emacs/tests/c-xref-preload-tests.el`.
 
 P2. A held file that a request does not send is released.
@@ -122,9 +128,7 @@ P3. A held file has changed when its tmp file's token has changed.
 
 P4. Opening a project carries no `-preload`. It starts from the disk and the snapshot,
     and the first request after it sends what the editor holds.
-    _Both._ Not true today: until the open is a request of its own (ADR-0030), the first
-    `-getproject` opens the project and carries the preloads. The server reads them before
-    it is bound, with the same result.
+    _Both._ The Emacs client sends `-openproject` without one.
 
 P5. The server says something only in the answer to a request.
     _Server._ Whatever it finds out between requests has nowhere to go (ADR-0030).
