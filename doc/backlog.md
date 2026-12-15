@@ -874,6 +874,15 @@ Nobody has checked that a Pop after them goes back to the push. A test like
 
 After: rename-partial-in-broken-code
 
+### (#167) After a rename, the pushed session of the symbol finds nothing `rename-updates-pushed-session`
+
+Seen in daily use: push a symbol, rename it, and Next or Previous on that session answers that
+there is no symbol, or similar. The session still names the old symbol. The renamed symbol
+should take its place in the session, so that browsing goes on (WSL, session `1b9c4a62`,
+2026-12-15). Not reproduced in a test yet.
+
+After: index-based-sessions
+
 ### (#117) After a refused or undone refactoring, a later one edited the wrong places `refused-rename-references`
 
 Seen in daily use: a rename of `popReferenceOnly()` to the existing `popSession`, refused or
