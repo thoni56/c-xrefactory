@@ -103,16 +103,6 @@ After: typed-request-pilot
 Each small once the partition lands
 (`doc/docs/10-roadmap.adoc`, Convergence: The Setup Ladder → Remaining):
 
-#### b. After `-p`, one config file `client-stops-p`
-
-Without `-p`, `initializeFileProcessing()` (`src/startup.c`) can drop its "or a
-different project" condition and its discovery branch, keeping only the locked one.
-`previousProjectConfigurationFile` is then only the project's config file. It can move
-into `ProjectConfig` (`project-config-constructor`) as a field, beside `lockedProject`,
-where its name does not clash with the locals called `projectConfigFileName`.
-
-After: project-extent
-
 #### c. Project setup moves into the future `-openproject` `setup-into-openproject`
 
 Discovery, config read, compiler
