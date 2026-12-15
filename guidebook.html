@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.26">
-<meta name="author" content="v{VERSION} - Generated 2026-12-14">
+<meta name="author" content="v{VERSION} - Generated 2026-12-15">
 <title>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
 <style>
@@ -441,7 +441,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div id="header">
 <h1>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</h1>
 <div class="details">
-<span id="author" class="author">v{VERSION} - Generated 2026-12-14</span><br>
+<span id="author" class="author">v{VERSION} - Generated 2026-12-15</span><br>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -8528,14 +8528,24 @@ the client between requests.</p>
 <div class="ulist">
 <ul>
 <li>
-<p><code>-getproject &lt;file&gt;</code> is sent before each operation that needs a project. The first one
-binds the server to the project the file belongs to; later ones only answer whether the
-file is in it. <a href="/workspace/1/decisions/C-xrefactory#30">ADR-0030</a> decides to split
-the two.</p>
+<p><code>-openproject &lt;root&gt;</code> opens the project. The Emacs client sends it once for each server,
+with the directory of the nearest <code>.c-xrefrc</code> above the file. Every other request needs
+an open project (<a href="/workspace/1/decisions/C-xrefactory#30">ADR-0030</a>).</p>
 </li>
 <li>
-<p>The operations: browsing, searching, completion, refactorings and so on. Browsing
-continuations (next, previous, pop) are sent without a <code>-getproject</code> first.</p>
+<p><code>-get-membership &lt;file&gt;</code> answers whether a file is own, visible or outside the project
+(<a href="/workspace/1/decisions/C-xrefactory#31">ADR-0031</a>). The client asks once for each
+buffer. For an outside file it offers to switch to the project above the file, or stops
+the request.</p>
+</li>
+<li>
+<p><code>-getproject &lt;file&gt;</code> is sent only when no <code>.c-xrefrc</code> is above the file. The server then
+offers to create a project.</p>
+</li>
+<li>
+<p>The operations: browsing, searching, completion, refactorings and so on. Next, previous,
+pop and re-push go on from a browsing session the server already holds. They are sent
+without asking for the membership, and so is <code>-about</code>.</p>
 </li>
 <li>
 <p>Some operations ask the user something halfway, and continue with a request of their
@@ -8631,7 +8641,8 @@ for a refactoring, without the editor having said so.</p>
 <h3 id="_invariants">14.4. Invariants</h3>
 <div class="paragraph">
 <p>P1. Every request sends a <code>-preload</code> for every modified buffer that visits a file.
-    This includes <code>-getproject</code>, <code>-about</code>, Pop and the completion and menu requests.
+    This includes <code>-about</code>, Pop and the completion and menu requests. <code>-openproject</code> and
+    <code>-get-membership</code> send none.
     <em>Client.</em> Pinned by <code>editors/emacs/tests/c-xref-preload-tests.el</code>.</p>
 </div>
 <div class="paragraph">
@@ -8647,9 +8658,7 @@ for a refactoring, without the editor having said so.</p>
 <div class="paragraph">
 <p>P4. Opening a project carries no <code>-preload</code>. It starts from the disk and the snapshot,
     and the first request after it sends what the editor holds.
-    <em>Both.</em> Not true today: until the open is a request of its own (ADR-0030), the first
-    <code>-getproject</code> opens the project and carries the preloads. The server reads them before
-    it is bound, with the same result.</p>
+    <em>Both.</em> The Emacs client sends <code>-openproject</code> without one.</p>
 </div>
 <div class="paragraph">
 <p>P5. The server says something only in the answer to a request.
@@ -15294,7 +15303,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-14 14:27:51 UTC
+Last updated 2026-12-15 13:21:00 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
