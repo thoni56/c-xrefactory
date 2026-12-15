@@ -4342,9 +4342,15 @@ refactoring, changes made by this function can be undone with the
   (c-xref-call-process-with-basic-file-data "-browse-pop-only -resolve-dialog=never")
   )
 
+(defun c-xref-refuse-without-a-browsing-session ()
+  "Stop the request when the server cannot hold a browsing session."
+  (unless (c-xref-project-is-open-p)
+    (user-error "No browsing session, push a symbol to start one")))
+
 (defun c-xref-previous-next-reference (option direction)
   (let ((sw))
     (setq sw (selected-window))
+    (c-xref-refuse-without-a-browsing-session)
     (c-xref-entry-point-make-initialisations-no-project-required)
     (c-xref-call-process-with-basic-file-data option)
     (c-xref-move-current-reference-list-pointer-if-browser-displayed direction)
@@ -4391,6 +4397,7 @@ references were pushed.
       (if (eq c-xref-this-buffer-type 'search-results)
               (c-xref-interactive-search-previous nil)
             ;; O.K. here we are
+            (c-xref-refuse-without-a-browsing-session)
             (c-xref-entry-point-make-initialisations-no-project-required)
             (setq oldwins (c-xref-is-browser-window-displayed))
             (c-xref-call-process-with-basic-file-data "-browse-pop")
@@ -4403,6 +4410,7 @@ references were pushed.
 "
   (interactive "")
   (let ((oldwins))
+    (c-xref-refuse-without-a-browsing-session)
     (c-xref-entry-point-make-initialisations-no-project-required)
     (setq oldwins (c-xref-is-browser-window-displayed))
     (c-xref-call-process-with-basic-file-data "-browse-pop-only")
@@ -4423,6 +4431,7 @@ This function also moves to the current reference.
       (if (eq c-xref-this-buffer-type 'search-results)
               (c-xref-interactive-search-next nil)
             ;; O.K. here we are
+            (c-xref-refuse-without-a-browsing-session)
             (c-xref-entry-point-make-initialisations-no-project-required)
             (setq oldwins (c-xref-is-browser-window-displayed))
             (c-xref-call-process-with-basic-file-data "-browse-repush")

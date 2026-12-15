@@ -58,3 +58,27 @@
     (set-window-buffer (c-xref-is-browser-window-displayed) (get-buffer "other.c"))
     (should-not (c-xref-is-browser-window-displayed))
     (c-xref-close-resolution-dialog-windows dispatch-data)))
+
+(defun c-xref-test-refusal-without-a-server (command)
+  "What COMMAND says when there is no server, failing if it sends anything."
+  (let ((c-xref-server-process nil))
+    (cl-letf (((symbol-function 'c-xref-send-data-to-running-process)
+               (lambda (data _proc) (error "Nothing should be sent, sent: %s" data))))
+      (with-temp-buffer
+        (cadr (should-error (funcall command) :type 'user-error))))))
+
+(ert-deftest c-xref-next-without-a-server-refuses-without-sending ()
+  (should (equal (c-xref-test-refusal-without-a-server #'c-xref-next-reference)
+                 "No browsing session, push a symbol to start one")))
+
+(ert-deftest c-xref-pop-without-a-server-refuses-without-sending ()
+  (should (equal (c-xref-test-refusal-without-a-server #'c-xref-pop-and-return)
+                 "No browsing session, push a symbol to start one")))
+
+(ert-deftest c-xref-pop-only-without-a-server-refuses-without-sending ()
+  (should (equal (c-xref-test-refusal-without-a-server #'c-xref-pop-only)
+                 "No browsing session, push a symbol to start one")))
+
+(ert-deftest c-xref-re-push-without-a-server-refuses-without-sending ()
+  (should (equal (c-xref-test-refusal-without-a-server #'c-xref-re-push)
+                 "No browsing session, push a symbol to start one")))

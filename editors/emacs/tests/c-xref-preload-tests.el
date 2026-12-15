@@ -37,6 +37,8 @@
                          ((symbol-function 'c-xref-server-read-answer-file-and-dispatch) #'ignore)
                          ((symbol-function 'c-xref-entry-point-make-initialisations-no-project-required)
                           #'ignore)
+                         ;; A pop has a browsing session only on a server with the project open
+                         ((symbol-function 'c-xref-project-is-open-p) (lambda () t))
                          ((symbol-function 'c-xref-update-browser-if-displayed) #'ignore))
                  ,@body)))
          (dolist (buffer (list header-buffer c-buffer))
