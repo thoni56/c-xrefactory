@@ -553,8 +553,7 @@ static void applyCurrentPassOptions(void) {
 /* This still contains remnants of the heavy orchestration-level initialization for
  * legacy Server/Xref modes.
  *
- * Major phases:
- * 1. Project discovery - find .c-xrefrc file
+ * Phase 1, project discovery, is in initializeProjectContext(). Major phases:
  * 2. Options processing - load project settings, handle changes
  * 3. Compiler interrogation - discover system includes and compiler defines
  * 4. Memory checkpointing - cache expensive discoveries for same-project files
@@ -571,7 +570,7 @@ bool initializeFileProcessing(ArgumentsVector startupOptions, ArgumentsVector re
     initAllInputs();
 
     /* Determine if we need full initialization or can restore from checkpoint.
-     * Full init required when: first pass, different pass or different project.
+     * Full init required when: first pass or different pass.
      * A change to the options file is callServer()'s, see reloadProjectConfig(). */
     log_debug("initializeFileProcessing - pass %d (previous %d), config '%s'",
               currentPass, previousPass, projectConfig.configurationFileName);
