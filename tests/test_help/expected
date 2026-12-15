@@ -4,7 +4,6 @@ Usage:
 		c-xref <option>+ <input files>
 
 options:
-	-p <project>              - read options from <project> section
 	-I <dir>                  - search for includes in <dir>
 	-D<macro>[=<body>]        - define macro <macro> with body <body>
 	-filescasesensitive       - file names are case sensitive

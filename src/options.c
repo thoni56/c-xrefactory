@@ -61,7 +61,6 @@ Options presetOptions = {
 
     /* --- REQUEST --- */
     .serverOperation = OP_NONE,
-    .project = NULL,
     .pushName = NULL,
     .browsedName = NULL,
     .variableToGet = "",
@@ -152,7 +151,6 @@ void usage(void) {
     fprintf(stdout, "Usage:\n\t\tc-xref <option>+ <input files>\n\n");
 #endif
     fprintf(stdout, "options:\n");
-    fprintf(stdout, "\t-p <project>              - read options from <project> section\n");
     fprintf(stdout, "\t-I <dir>                  - search for includes in <dir>\n");
     fprintf(stdout, "\t-D<macro>[=<body>]        - define macro <macro> with body <body>\n");
     fprintf(stdout, "\t-filescasesensitive       - file names are case sensitive\n");
@@ -1164,11 +1162,6 @@ static bool processPOption(int *argi, ArgumentsVector args) {
     if (0) {}
     else if (strncmp(args.argv[i], "-pass",5)==0) {
         errorMessage(ERR_ST, "'-pass' option can't be entered from command line");
-    }
-    else if (strcmp(args.argv[i], "-p")==0) {
-        ensureNextArgumentIsAFileName(&i, args);
-        log_debug("Current project '%s'", args.argv[i]);
-        options.project = allocateStringForOption(&options.project, args.argv[i]);
     }
     else if (strcmp(args.argv[i], "-preload")==0) {
         ensureNextArgumentIsAFileName(&i, args);

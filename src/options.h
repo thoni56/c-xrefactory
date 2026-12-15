@@ -93,7 +93,6 @@ typedef struct options {
 
     /* --- REQUEST: Piped from editor client, per-request --- */
     ServerOperation serverOperation;            /* REQUEST */
-    char *project;                              /* REQUEST */
     char *pushName;                             /* REQUEST */
     char *browsedName;                          /* REQUEST */
     char *variableToGet;                        /* REQUEST */

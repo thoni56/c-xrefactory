@@ -217,6 +217,14 @@ Ensure(Options, notes_xrefrc_option_with_filename_separate_without_reporting_it_
     assert_that(operands, is_null);
 }
 
+Ensure(Options, reports_p_as_an_unknown_option) {
+    char *argv[] = {"", "-p", "/some/project"};
+    ArgumentsVector args = {3, argv};
+
+    expect(errorMessage, when(message, contains_string("unknown option -p")));
+    processOptions(args, NULL);
+}
+
 Ensure(Options, can_readOptionsFromFileIntoArgs) {
     FILE *file = NULL;
 

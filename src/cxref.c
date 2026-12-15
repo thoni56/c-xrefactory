@@ -1630,33 +1630,29 @@ static void lockProject(void) {
 }
 
 static void handleProject() {
-    if (options.project != NULL) {
-        ppcGenRecord(PPC_SET_INFO, options.project);
+    if (requestFileNumber == NO_FILE_NUMBER) {
+        ppcGenRecord(PPC_ERROR, "No source file to identify project");
     } else {
-        if (requestFileNumber == NO_FILE_NUMBER) {
-            ppcGenRecord(PPC_ERROR, "No source file to identify project");
-        } else {
-            char *fileName = getFileItemWithFileNumber(requestFileNumber)->name;
-            log_debug("fileName = %s", fileName);
+        char *fileName = getFileItemWithFileNumber(requestFileNumber)->name;
+        log_debug("fileName = %s", fileName);
 
-            if (lockedProject != NULL) {
-                /* Server is locked - the file is in scope if it is under the project
-                 * root or under a configured include path */
-                if (isUnderDirectory(fileName, lockedProject)
-                    || fileIsUnderIncludePaths(fileName)) {
-                    ppcGenRecord(PPC_SET_INFO, lockedProject);
-                } else {
-                    ppcGenRecord(PPC_PROJECT_MISMATCH, lockedProject);
-                }
+        if (lockedProject != NULL) {
+            /* Server is locked - the file is in scope if it is under the project
+             * root or under a configured include path */
+            if (isUnderDirectory(fileName, lockedProject)
+                || fileIsUnderIncludePaths(fileName)) {
+                ppcGenRecord(PPC_SET_INFO, lockedProject);
             } else {
-                /* Not locked yet - search for project and lock to it */
-                char projectConfigFileName[MAX_FILE_NAME_SIZE];
-                searchForProjectConfigFileAndProjectForFile(fileName, projectConfigFileName);
-                if (projectConfigFileName[0] == 0) {
-                    ppcGenRecord(PPC_NO_PROJECT, fileName);
-                } else {
-                    lockProject();
-                }
+                ppcGenRecord(PPC_PROJECT_MISMATCH, lockedProject);
+            }
+        } else {
+            /* Not locked yet - search for project and lock to it */
+            char projectConfigFileName[MAX_FILE_NAME_SIZE];
+            searchForProjectConfigFileAndProjectForFile(fileName, projectConfigFileName);
+            if (projectConfigFileName[0] == 0) {
+                ppcGenRecord(PPC_NO_PROJECT, fileName);
+            } else {
+                lockProject();
             }
         }
     }
@@ -1698,28 +1694,11 @@ void answerEditorAction(void) {
     ENTER();
     assert(outputFile);
 
-    /* Single-project policy: require project lock before any operation except getproject.
-       A request with -p is also allowed - the client sends the project with each request. */
-    if (lockedProject == NULL && options.project == NULL &&
+    /* Single-project policy: require project lock before any operation except getproject */
+    if (lockedProject == NULL &&
         options.serverOperation != OP_GET_PROJECT && options.serverOperation != OP_OPEN_PROJECT) {
         FATAL_ERROR(ERR_ST, "Server operation without locked project - client must call -getproject first",
                     EXIT_FAILURE);
-    }
-
-    /* Tripwire: -p is suspected to be only the client echoing back the lock.
-       Report every request where ignoring it would change the answer. */
-    if (options.project != NULL) {
-        char message[TMP_BUFF_SIZE];
-        message[0] = '\0';
-        if (lockedProject == NULL)
-            snprintf(message, sizeof(message), "-p %s used without a locked project", options.project);
-        else if (strcmp(options.project, lockedProject) != 0)
-            snprintf(message, sizeof(message), "-p %s differs from the locked project %s", options.project,
-                     lockedProject);
-        if (message[0] != '\0') {
-            log_warn("%s (operation %s)", message, operationNamesTable[options.serverOperation]);
-            ppcGenRecord(PPC_BOTTOM_WARNING, message);
-        }
     }
 
     log_debug("Server operation = %s(%d)", operationNamesTable[options.serverOperation], options.serverOperation);

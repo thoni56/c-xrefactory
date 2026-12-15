@@ -41,18 +41,6 @@ ProjectConfig *getProjectConfig(void) {
 
 /* *************************************************************************** */
 
-static void writeConfigFileMessage(char *outFName) {
-    char tmpBuff[TMP_BUFF_SIZE];
-
-    if (outFName[0]==0) {
-        if (options.project!=NULL) {
-            sprintf(tmpBuff, "'%s' project options not found",
-                    options.project);
-            errorMessage(ERR_ST, tmpBuff);
-        }
-    }
-}
-
 static bool computeAndOpenInputFile(char *fileName) {
     FILE *inputFile = NULL;
 
@@ -503,14 +491,7 @@ static void loadProjectSettings(ArgumentsVector startupOptions, ArgumentsVector 
     /* Apply convention-based db path for auto-detected projects (after all options processed) */
     applyConventionBasedDatabasePath();
 
-    /* Clear per-request options before saving - these shouldn't persist across requests.
-     * The -p option specifies project for the current request only, but shouldn't leak
-     * to future requests.
-     * We restore it after saving so it remains available for the current request. */
-    char *currentRequestProject = options.project;
-    options.project = NULL;
     deepCopyOptionsFromTo(&options, &savedOptions);
-    options.project = currentRequestProject;
 }
 
 /* The config has changed as any file has, its content token is not the one last
@@ -552,7 +533,6 @@ bool initializeProjectContext(char *fileName, ArgumentsVector startupOptions,
     /* === PHASE 1: Project Discovery === */
     /* TODO: Duplicated in `intializeProjectContext` */
     searchForProjectConfigFileAndProjectForFile(fileName, projectConfigFileName);
-    writeConfigFileMessage(projectConfigFileName);
 
     if (projectConfigFileName[0] == 0)
         return false;
@@ -601,8 +581,7 @@ bool initializeFileProcessing(ArgumentsVector startupOptions, ArgumentsVector re
         strcpy(projectConfigFileName, previousProjectConfigurationFile);
     } else {
         searchForProjectConfigFileAndProjectForFile(fileName, projectConfigFileName);
-        writeConfigFileMessage(projectConfigFileName);
-    }
+        }
 
     initAllInputs();
 
