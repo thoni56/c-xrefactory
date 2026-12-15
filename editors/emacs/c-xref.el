@@ -3654,10 +3654,7 @@ bug in its own right.
 "
   (interactive "")
   (c-xref-entry-point-make-initialisations)
-  ;; The file the project root was derived from. Asking for it succeeded, so
-  ;; there is one, and it is the file to establish the project with afterwards.
-  (let* ((source (buffer-file-name))
-         (project-root (c-xref-get-env "__PROJECT_ROOT"))
+  (let* ((project-root (c-xref-get-env "__PROJECT_ROOT"))
          (database (if (and project-root (not (equal project-root "")))
                        (concat project-root "/.c-xref/db"))))
     (cond
@@ -3670,12 +3667,11 @@ bug in its own right.
       (c-xref-stop-server)
       (if (file-exists-p database)
           (delete-file database))
-      ;; Establish the project on the replacement server now rather than leaving
+      ;; Open the project on the replacement server now rather than leaving
       ;; it to the next request: that request may be a browsing continuation,
-      ;; which never sends -getproject and would reach a server that has never
-      ;; been told which project this is. It also puts the cold rebuild here,
-      ;; where the user is already waiting, instead of in their next browse.
-      (c-xref-lock-project-for-file source)
+      ;; which never opens it and would reach a server that has never
+      ;; been told which project this is.
+      (c-xref-open-project project-root)
       (message "Removed %s. Server restarted, browser stack discarded." database)))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

@@ -7,8 +7,8 @@
 ;;   the server is stopped while the database is still there - it writes the
 ;;   database on the way out, so deleting first would be undone;
 ;;
-;;   the project is established again once the database is gone - browsing
-;;   continuations never send -getproject themselves and would otherwise meet a
+;;   the project is opened again once the database is gone - browsing
+;;   continuations never open it themselves and would otherwise meet a
 ;;   server that has never been told which project this is.
 
 (require 'ert)
@@ -40,8 +40,10 @@ The confirmation answers yes when ANSWER-YES is non-nil."
                  ((symbol-function 'c-xref-stop-server)
                   (lambda () (push (cons 'stopped (file-exists-p database))
                                    c-xref-test-database-at)))
-                 ((symbol-function 'c-xref-lock-project-for-file)
-                  (lambda (file) (push (list 'locked (file-exists-p database) file)
+                 ((symbol-function 'c-xref-send-data-to-running-process)
+                  (lambda (data _proc) (error "No server in this test, sent: %s" data)))
+                 ((symbol-function 'c-xref-open-project)
+                  (lambda (root) (push (list 'opened (file-exists-p database) root)
                                        c-xref-test-database-at)))
                  ((symbol-function 'y-or-n-p) (lambda (_prompt) ,answer-yes)))
          ,@body))))
@@ -57,9 +59,9 @@ The confirmation answers yes when ANSWER-YES is non-nil."
   (let ((root (c-xref-test-make-project)))
     (c-xref-test-removing-references root t
       (c-xref-project-remove-references-and-restart)
-      ;; Gone by then, and with the file the project root was derived from.
-      (should (equal (assq 'locked c-xref-test-database-at)
-                     (list 'locked nil (expand-file-name "source.c" root)))))))
+      ;; Gone by then, and with the project's root.
+      (should (equal (assq 'opened c-xref-test-database-at)
+                     (list 'opened nil root))))))
 
 (ert-deftest c-xref-remove-references-does-nothing-when-declined ()
   (let ((root (c-xref-test-make-project)))
