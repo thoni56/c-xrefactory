@@ -445,6 +445,35 @@ faces and highlighting in buffers created by C-xrefactory.
 (defvar c-xref-exec-directory ""
   "Optional path to the `c-xref' executable")
 
+(defvar c-xref-recent-projects-file (locate-user-emacs-file "c-xref-recent-projects")
+  "The file that keeps the recently opened project roots between sessions.")
+
+(defvar c-xref-recent-project-roots nil
+  "The project roots opened recently, the latest first.")
+
+(defun c-xref-read-recent-project-roots ()
+  "Read the recently opened project roots from their file."
+  (setq c-xref-recent-project-roots
+        (and (file-readable-p c-xref-recent-projects-file)
+             (with-temp-buffer
+               (insert-file-contents c-xref-recent-projects-file)
+               (ignore-errors (read (current-buffer)))))))
+
+(c-xref-read-recent-project-roots)
+
+(defun c-xref-recent-projects-menu (_menu)
+  "The Switch to Recent menu: the ten latest projects that still have a .c-xrefrc."
+  (let ((map (make-sparse-keymap))
+        (roots (seq-take (seq-filter (lambda (root)
+                                       (file-exists-p (expand-file-name ".c-xrefrc" root)))
+                                     c-xref-recent-project-roots)
+                         10)))
+    (dolist (root (reverse roots))
+      (define-key map (vector (intern root))
+        (cons (format "%s (%s)" (file-name-nondirectory root) (abbreviate-file-name root))
+              (lambda () (interactive) (c-xref-project-switch root)))))
+    map))
+
 ;; C-xref menu definitions
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -481,6 +510,9 @@ faces and highlighting in buffers created by C-xrefactory.
                                                                                             c-xref-project-edit-options))
 (define-key c-xref-project-menu [c-xref-prj-show-active] '("Show Active" .
                                                                                                            c-xref-project-active))
+(define-key c-xref-project-menu [c-xref-prj-recent]
+  `(menu-item "Switch to Recent" ,(make-sparse-keymap) :filter c-xref-recent-projects-menu))
+(define-key c-xref-project-menu [c-xref-prj-switch] '("Switch..." . c-xref-project-switch))
 (define-key c-xref-project-menu [c-xref-prj-new] '("New" .
                                                                                            c-xref-project-new))
 
@@ -549,6 +581,7 @@ faces and highlighting in buffers created by C-xrefactory.
 (autoload 'c-xref-global-options "c-xref" c-xref-default-documentation-string t)
 (autoload 'c-xref-project-new "c-xref" c-xref-default-documentation-string t)
 (autoload 'c-xref-project-active "c-xref" c-xref-default-documentation-string t)
+(autoload 'c-xref-project-switch "c-xref" c-xref-default-documentation-string t)
 (autoload 'c-xref-project-edit-options "c-xref" c-xref-default-documentation-string t)
 (autoload 'c-xref-project-remove-references-and-restart "c-xref" c-xref-default-documentation-string t)
 
