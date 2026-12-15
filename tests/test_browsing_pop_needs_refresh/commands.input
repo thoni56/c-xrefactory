@@ -1,14 +1,14 @@
 CXREF -server
 -getproject CURDIR/source.c
 <sync>
--browse-push  -cursor=68 CURDIR/source.c  -p CURDIR
+-browse-push  -cursor=68 CURDIR/source.c
 <sync>
--browse-push  -cursor=68 CURDIR/source.c  -p CURDIR
+-browse-push  -cursor=68 CURDIR/source.c
 <sync>
--browse-next  -cursor=68 CURDIR/source.c  -p CURDIR -preload CURDIR/source.c CURDIR/source.preload
+-browse-next  -cursor=68 CURDIR/source.c  -preload CURDIR/source.c CURDIR/source.preload
 <sync>
--browse-pop  -cursor=68 CURDIR/source.c  -p CURDIR
+-browse-pop  -cursor=68 CURDIR/source.c
 <sync>
--browse-next  -cursor=68 CURDIR/source.c  -p CURDIR
+-browse-next  -cursor=68 CURDIR/source.c
 <sync>
 <exit>

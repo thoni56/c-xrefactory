@@ -1,6 +1,6 @@
 CXREF -server -statistics
 -getproject CURDIR/ffmpeg/fftools/ffmpeg.c
 <sync>
--parse-all CURDIR/ffmpeg/fftools/ffmpeg.c -p CURDIR
+-parse-all CURDIR/ffmpeg/fftools/ffmpeg.c
 <sync>
 <exit>

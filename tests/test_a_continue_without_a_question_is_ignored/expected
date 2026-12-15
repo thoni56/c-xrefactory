@@ -4,7 +4,7 @@ end-of-options
 
 <sync>
 <set-info len=<n>>CURDIR</set-info>
--search=nothing_has_this_name -cursor=1 CURDIR/source.c -p CURDIR
+-search=nothing_has_this_name -cursor=1 CURDIR/source.c
 end-of-options
 
 <sync>

@@ -1,6 +1,6 @@
 CXREF -server
 -getproject CURDIR/a.c
 <sync>
-"-search=sh*" -searchshortlist -p "CURDIR"
+"-search=sh*" -searchshortlist
 <sync>
 <exit>

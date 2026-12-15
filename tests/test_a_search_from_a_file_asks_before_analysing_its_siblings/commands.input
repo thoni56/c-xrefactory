@@ -1,7 +1,7 @@
 CXREF -server
 -getproject CURDIR/main.c
 <sync>
--search=nothing_has_this_name -cursor=1 CURDIR/main.c -p CURDIR
+-search=nothing_has_this_name -cursor=1 CURDIR/main.c
 <sync>
 -continue
 <sync>

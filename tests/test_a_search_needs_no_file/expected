@@ -1,4 +1,4 @@
-"-search=sh*" -searchshortlist -p "CURDIR"
+"-search=sh*" -searchshortlist
 end-of-options
 
 <sync>
