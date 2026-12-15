@@ -23,7 +23,6 @@
 (declare-function c-xref-refactoring-documentation "c-xrefdoc")
 (declare-function c-xref-read-key-sequence "c-xrefactory")
 (declare-function c-xref-add-bindings-to-keymap "c-xrefactory")
-(declare-function c-xref-project-root-p "c-xrefactory")
 
 (defvar c-xref-debug-mode nil)          ;; Set to t to debug communication
 (defvar c-xref-debug-preserve-tmp-files nil)
@@ -2084,11 +2083,6 @@ has to do this before the user's next request reaches it.
        (process-live-p (car c-xref-server-process))
        (eq c-xref-project-opened-on (car c-xref-server-process))))
 
-(defun c-xref-write-recent-project-roots ()
-  "Write the recently opened project roots to their file."
-  (with-temp-file c-xref-recent-projects-file
-    (prin1 c-xref-recent-project-roots (current-buffer))))
-
 (defun c-xref-open-project (root)
   "Open the project at ROOT on the server.
 Return the root as the server says it."
@@ -2096,8 +2090,6 @@ Return the root as the server says it."
     (setq c-xref-global-dispatch-data (c-xref-get-basic-server-dispatch-data proc))
     (c-xref-send-data-to-running-process (format "-openproject \"%s\"" root) proc)
     (setq c-xref-project-opened-on (car c-xref-server-process))
-    (setq c-xref-recent-project-roots (cons root (remove root c-xref-recent-project-roots)))
-    (c-xref-write-recent-project-roots)
     (c-xref-wait-until-task-sync proc nil)
     (c-xref-server-read-answer-file-and-dispatch c-xref-global-dispatch-data nil)
     (cdr (assoc 'info c-xref-global-dispatch-data))))
@@ -3696,28 +3688,21 @@ definitions (-D) if needed.
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-(defun c-xref-project-switch (root)
-  "Switch to the project at ROOT, restarting the server.
-Interactively, ROOT is read with the recently opened roots to choose from."
-  (interactive (list (c-xref-read-project-root)))
-  (unless (c-xref-project-root-p root)
-    (user-error "No .c-xrefrc in %s, so it is not a project" (abbreviate-file-name root)))
-  (c-xref-restart-on-project root))
+(defun c-xref-project-switch-to-the-project-of-this-file ()
+  "Switch to the project the current file is in, restarting the server.
+A switch to it that was declined earlier is forgotten."
+  (interactive)
+  (let ((root (c-xref-nearest-project-root (buffer-file-name))))
+    (unless root
+      (user-error "No .c-xrefrc above %s, so it is in no project"
+                  (abbreviate-file-name (buffer-file-name))))
+    (setq c-xref-declined-project-roots (remove root c-xref-declined-project-roots))
+    (c-xref-restart-on-project root)))
 
 (defun c-xref-restart-on-project (root)
   "Restart the server with the project at ROOT open."
   (c-xref-stop-server)
   (setq c-xref-active-project (c-xref-open-project root)))
-
-(defun c-xref-read-project-root ()
-  "Read a project root, starting from the project above the buffer's file.
-The recently opened roots are the defaults, which \\<minibuffer-local-map>\\[next-history-element] walks."
-  (let ((start (or (and (buffer-file-name) (c-xref-nearest-project-root (buffer-file-name)))
-                   default-directory)))
-    (directory-file-name
-     (expand-file-name
-      (read-directory-name "Switch to project: " (file-name-as-directory start)
-                           c-xref-recent-project-roots)))))
 
 (defun c-xref-project-active ()
   "Show the active project, i.e. the project the current file belongs to."

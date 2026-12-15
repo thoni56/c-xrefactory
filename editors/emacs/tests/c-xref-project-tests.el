@@ -2,9 +2,6 @@
 
 (require 'ert)
 
-;; An open writes the recent roots to their file, so not to the user's own
-(setq c-xref-recent-projects-file (make-temp-file "c-xref-recent-projects"))
-
 (ert-deftest c-xref-project-new-in-a-buffer-without-a-file-starts-from-its-directory ()
   (let ((directory (file-name-as-directory (make-temp-file "c-xref-project" t)))
         (offered nil))
@@ -242,105 +239,41 @@ REQUESTS is a list of functions, each called before the next request."
       (delete-directory root t)
       (delete-directory other t))))
 
-(ert-deftest c-xref-project-switch-opens-the-chosen-root-on-a-new-server ()
-  (let ((root (c-xref-test-make-config-root))
-        (done nil))
-    (unwind-protect
-        (cl-letf (((symbol-function 'read-directory-name) (lambda (&rest _) root))
-                  ((symbol-function 'c-xref-stop-server) (lambda () (push 'stopped done)))
-                  ((symbol-function 'c-xref-open-project)
-                   (lambda (opened-root) (push (list 'opened opened-root) done) opened-root)))
-          (call-interactively #'c-xref-project-switch)
-          (should (equal (reverse done) (list 'stopped (list 'opened root)))))
-      (delete-directory root t))))
-
-(ert-deftest c-xref-an-opened-root-comes-first-among-the-recent-roots ()
-  (let ((c-xref-recent-project-roots (list "/b" "/a"))
-        (c-xref-server-process nil))
-    (cl-letf (((symbol-function 'c-xref-send-data-to-running-process) #'ignore)
-              ((symbol-function 'c-xref-wait-until-task-sync) #'ignore)
-              ((symbol-function 'c-xref-server-read-answer-file-and-dispatch) #'ignore))
-      (c-xref-open-project "/a"))
-    (should (equal c-xref-recent-project-roots (list "/a" "/b")))))
-
-(ert-deftest c-xref-an-open-writes-the-recent-roots-to-their-file ()
-  (let ((c-xref-recent-projects-file (make-temp-file "c-xref-recent"))
-        (c-xref-recent-project-roots (list "/b"))
-        (c-xref-server-process nil))
-    (unwind-protect
-        (progn
-          (cl-letf (((symbol-function 'c-xref-send-data-to-running-process) #'ignore)
-                    ((symbol-function 'c-xref-wait-until-task-sync) #'ignore)
-                    ((symbol-function 'c-xref-server-read-answer-file-and-dispatch) #'ignore))
-            (c-xref-open-project "/a"))
-          (setq c-xref-recent-project-roots nil)
-          (c-xref-read-recent-project-roots)
-          (should (equal c-xref-recent-project-roots (list "/a" "/b"))))
-      (delete-file c-xref-recent-projects-file))))
-
-(ert-deftest c-xref-no-file-of-recent-roots-means-none ()
-  (let ((c-xref-recent-projects-file "/nonexistent/c-xref-recent-projects")
-        (c-xref-recent-project-roots (list "/a")))
-    (c-xref-read-recent-project-roots)
-    (should-not c-xref-recent-project-roots)))
-
-(ert-deftest c-xref-project-switch-refuses-a-directory-without-a-config ()
-  (let ((directory (make-temp-file "c-xref-not-a-project" t))
-        (stopped nil))
-    (unwind-protect
-        (cl-letf (((symbol-function 'read-directory-name) (lambda (&rest _) directory))
-                  ((symbol-function 'c-xref-stop-server) (lambda () (setq stopped t)))
-                  ((symbol-function 'c-xref-open-project) (lambda (_root) (ert-fail "opened"))))
-          (should-error (call-interactively #'c-xref-project-switch) :type 'user-error)
-          (should-not stopped))
-      (delete-directory directory t))))
-
 (ert-deftest c-xref-the-project-menu-has-switch ()
-  (should (eq (lookup-key c-xref-project-menu [c-xref-prj-switch]) 'c-xref-project-switch))
+  (should (eq (lookup-key c-xref-project-menu [c-xref-prj-switch])
+              'c-xref-project-switch-to-the-project-of-this-file))
   (should (string-prefix-p "Switch" (cadr (assq 'c-xref-prj-switch c-xref-project-menu)))))
 
-(ert-deftest c-xref-the-project-menu-has-switch-to-recent ()
-  (should (eq (plist-get (nthcdr 4 (assq 'c-xref-prj-recent c-xref-project-menu)) :filter)
-              'c-xref-recent-projects-menu)))
-
-(ert-deftest c-xref-project-switch-starts-from-the-project-above-the-file ()
-  (let ((root (c-xref-test-make-config-root))
-        (offered nil))
+(ert-deftest c-xref-switch-to-the-project-of-this-file-restarts-on-its-root ()
+  (let* ((root (c-xref-test-make-config-root))
+         (c-xref-active-project "/another/project")
+         (restarted nil))
     (unwind-protect
         (with-temp-buffer
           (setq buffer-file-name (expand-file-name "sub/source.c" root))
-          (cl-letf (((symbol-function 'read-directory-name)
-                     (lambda (_prompt dir &rest _) (setq offered dir) root)))
-            (c-xref-read-project-root))
-          (should (equal offered (file-name-as-directory root))))
+          (cl-letf (((symbol-function 'c-xref-restart-on-project)
+                     (lambda (chosen) (setq restarted chosen))))
+            (c-xref-project-switch-to-the-project-of-this-file))
+          (should (equal restarted root)))
       (delete-directory root t))))
 
-(ert-deftest c-xref-project-switch-offers-the-recent-roots-as-defaults ()
-  (let ((c-xref-recent-project-roots (list "/b" "/a"))
-        (defaults nil))
-    (with-temp-buffer
-      (cl-letf (((symbol-function 'read-directory-name)
-                 (lambda (_prompt _dir default &rest _) (setq defaults default) "/b")))
-        (c-xref-read-project-root)))
-    (should (equal defaults (list "/b" "/a")))))
-
-(ert-deftest c-xref-switch-to-recent-lists-the-recent-projects-that-are-still-there ()
-  (let* ((roots (cl-loop repeat 12 collect (c-xref-test-make-config-root)))
-         (gone (make-temp-file "c-xref-gone" t))
-         (c-xref-recent-project-roots (cons gone roots)))
-    (unwind-protect
-        (should (equal (mapcar #'cadr (cdr (c-xref-recent-projects-menu nil)))
-                       (mapcar #'abbreviate-file-name (seq-take roots 10))))
-      (dolist (root roots) (delete-directory root t))
-      (delete-directory gone t))))
-
-(ert-deftest c-xref-switch-to-recent-switches-to-the-chosen-project ()
+(ert-deftest c-xref-switch-to-the-project-of-this-file-forgets-a-declined-switch ()
   (let* ((root (c-xref-test-make-config-root))
-         (c-xref-recent-project-roots (list root))
-         (switched nil))
+         (c-xref-active-project "/another/project")
+         (c-xref-declined-project-roots (list "/a" root)))
     (unwind-protect
-        (cl-letf (((symbol-function 'c-xref-project-switch)
-                   (lambda (chosen) (setq switched chosen))))
-          (call-interactively (cddr (cadr (c-xref-recent-projects-menu nil))))
-          (should (equal switched root)))
+        (with-temp-buffer
+          (setq buffer-file-name (expand-file-name "sub/source.c" root))
+          (cl-letf (((symbol-function 'c-xref-restart-on-project) #'ignore))
+            (c-xref-project-switch-to-the-project-of-this-file))
+          (should (equal c-xref-declined-project-roots (list "/a"))))
       (delete-directory root t))))
+
+(ert-deftest c-xref-switch-to-the-project-of-a-file-outside-any-project-is-refused ()
+  (let ((elsewhere (make-temp-file "c-xref-elsewhere" t)))
+    (unwind-protect
+        (with-temp-buffer
+          (setq buffer-file-name (expand-file-name "other.c" elsewhere))
+          (cl-letf (((symbol-function 'c-xref-restart-on-project) (lambda (_root) (ert-fail "restarted"))))
+            (should-error (c-xref-project-switch-to-the-project-of-this-file) :type 'user-error)))
+      (delete-directory elsewhere t))))
