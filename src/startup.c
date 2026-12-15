@@ -30,7 +30,6 @@
 #include "yylex.h"
 
 
-static char previousProjectConfigurationFile[MAX_FILE_NAME_SIZE];
 static int previousPass;
 static ProjectConfig projectConfig = {0};
 
@@ -500,14 +499,14 @@ static void loadProjectSettings(ArgumentsVector startupOptions, ArgumentsVector 
  * change is a change of every file, and it must be read again before the scan. The
  * removal then sees it too, and takes the new token. */
 bool isProjectConfigChanged(void) {
-    if (previousProjectConfigurationFile[0] == '\0')
+    if (projectConfig.configurationFileName[0] == '\0')
         return false;
-    int fileNumber = getFileNumberFromFileName(previousProjectConfigurationFile);
+    int fileNumber = getFileNumberFromFileName(projectConfig.configurationFileName);
     if (fileNumber == -1)
         return false;
     ContentToken seenToken = getFileItemWithFileNumber(fileNumber)->seenToken;
     return !contentTokenIsMissing(seenToken)
-        && !contentTokensAreSame(seenToken, editorContentTokenOf(previousProjectConfigurationFile));
+        && !contentTokensAreSame(seenToken, editorContentTokenOf(projectConfig.configurationFileName));
 }
 
 /* Re-read project config after detecting a change. Updates options.includeDirs
@@ -515,8 +514,8 @@ bool isProjectConfigChanged(void) {
  * Safe to call mid-request: file table, requestFileNumber, and
  * detectedProjectRoot are not affected by loadProjectSettings(). */
 void reloadProjectConfig(ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
-    log_info("Config file '%s' changed, reloading project settings", previousProjectConfigurationFile);
-    loadProjectSettings(startupOptions, requestOptions, previousProjectConfigurationFile);
+    log_info("Config file '%s' changed, reloading project settings", projectConfig.configurationFileName);
+    loadProjectSettings(startupOptions, requestOptions, projectConfig.configurationFileName);
 }
 
 /* Initialize project context: discover project, load options, interrogate compiler, and
@@ -542,7 +541,7 @@ bool initializeProjectContext(char *fileName, ArgumentsVector startupOptions,
     /* === PHASES 2-4: Options, compiler interrogation, checkpoint === */
     loadProjectSettings(startupOptions, requestOptions, projectConfigFileName);
 
-    strcpy(previousProjectConfigurationFile, projectConfigFileName);
+    strcpy(projectConfig.configurationFileName, projectConfigFileName);
     previousPass = currentPass;
     return true;
 }
@@ -563,38 +562,22 @@ static void applyCurrentPassOptions(void) {
  */
 bool initializeFileProcessing(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
                               char *fileName) {
-    char projectConfigFileName[MAX_FILE_NAME_SIZE];
     bool inputOpened;
 
     ENTER();
 
-    /* === PHASE 1: Project Discovery === */
-    /* TODO: Duplicated in `intializeProjectContext` */
-    /* Find which .c-xrefrc file applies to this file */
-    if (lockedProject != NULL) {
-        /* Project is already locked from a prior request (set by handleProject
-         * during -getproject). Reuse the cached config rather than
-         * re-discovering: discovery from a file in a different subtree would
-         * change autoDetectedProjectRoot and cause loadProjectSettings below to
-         * overwrite cxFileLocation, breaking the project lock and routing
-         * snapshot writes to the wrong directory. */
-        strcpy(projectConfigFileName, previousProjectConfigurationFile);
-    } else {
-        searchForProjectConfigFileAndProjectForFile(fileName, projectConfigFileName);
-        }
+    assert(projectConfig.configurationFileName[0] != '\0'); /* callServer() set the project up */
 
     initAllInputs();
 
     /* Determine if we need full initialization or can restore from checkpoint.
      * Full init required when: first pass, different pass or different project.
      * A change to the options file is callServer()'s, see reloadProjectConfig(). */
-    log_debug("initializeFileProcessing - pass %d (previous %d), config '%s' (previous '%s')",
-              currentPass, previousPass, projectConfigFileName, previousProjectConfigurationFile);
-    if (previousPass != currentPass                                       /* We are in a different pass */
-        || strcmp(previousProjectConfigurationFile, projectConfigFileName) != 0 /* or a different project */
-    ) {
+    log_debug("initializeFileProcessing - pass %d (previous %d), config '%s'",
+              currentPass, previousPass, projectConfig.configurationFileName);
+    if (previousPass != currentPass) { /* We are in a different pass */
         /* === PHASE 2-4: Options reading, compiler discovery, memory checkpointing === */
-        loadProjectSettings(startupOptions, requestOptions, projectConfigFileName);
+        loadProjectSettings(startupOptions, requestOptions, projectConfig.configurationFileName);
 
         /* Before the input is opened: a -D is lexed through the same input */
         applyCurrentPassOptions();
@@ -603,7 +586,6 @@ bool initializeFileProcessing(ArgumentsVector startupOptions, ArgumentsVector re
         inputOpened = computeAndOpenInputFile(fileName);  /* Finally calls initInput() */
 
         /* Save these values as previous */
-        strcpy(previousProjectConfigurationFile,projectConfigFileName);
         previousPass = currentPass;
 
     } else {
@@ -692,7 +674,7 @@ void mainTaskEntryInitialisations(ArgumentsVector args, StringList **operands) {
 
     initCwd();
 
-    previousProjectConfigurationFile[0] = 0;
+    projectConfig.configurationFileName[0] = 0;
 
     processOptions(args, operands);
 

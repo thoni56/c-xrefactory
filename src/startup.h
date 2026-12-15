@@ -4,6 +4,7 @@
 #include <stdbool.h>
 
 #include "argumentsvector.h"
+#include "constants.h"
 #include "optionsets.h"
 #include "stringlist.h"
 
@@ -12,6 +13,7 @@
 typedef struct {
     StringList *sourceDirs;
     OptionSets optionSets;
+    char configurationFileName[MAX_FILE_NAME_SIZE];
 } ProjectConfig;
 
 extern ProjectConfig *getProjectConfig(void);
