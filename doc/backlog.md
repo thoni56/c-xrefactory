@@ -164,10 +164,9 @@ rest.
 
 `-get-membership` answers *own*, *visible* and *outside*, nested configs included. The
 client opens the project with `-openproject`, asks each buffer's membership, and offers a
-switch for an *outside* file (ADR-0031, amended 2026-12-14).
+switch for an *outside* file (ADR-0031, amended 2026-12-15).
 
 Left, with the goal of removing `-getproject` and `-p`:
-- Project → Switch with the recent roots.
 - The client offers to create a project itself, for a file with no `.c-xrefrc` above it.
   Then it sends no `-getproject` (`doc/docs/14-protocol.adoc`, Requests).
 - `-getproject`, `handleProject()` and `c-xref-server-dispatch-project-mismatch` go. The

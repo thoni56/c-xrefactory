@@ -12,6 +12,9 @@ read, see below.
 Amended (2026-12-14): an *outside* answer no longer says whether a project was found. The
 client looks for the project itself, and a switch can also be asked for, see below.
 
+Amended (2026-12-15): the switch follows the file. The explicit Project → Switch is
+dropped, see below.
+
 Settles the open outcome of [ADR-0005](0005-automatically-find-config-files.md)
 Corrects and builds on [ADR-0029](0029-project-identity-is-the-root-path.md)
 Defines own, visible and outside for [ADR-0030](0030-opening-a-project-and-asking-about-a-file-are-separate.md)
@@ -206,6 +209,15 @@ discovery. It offers a switch when that finds another root than the open one, an
 the file is in no project otherwise. A switch stops the server and opens the new root.
 *Visible* stays as above, a file included by an own file.
 
+*Amended 2026-12-15:* the switch follows the file, and the prompt on an *outside* file is
+the way to switch. Project → Switch, with its list of recent roots, was built and then
+dropped. It helped in none of the three cases. In a file of the other project, the
+prompt already offers the switch. From a file of the open project, or from no file, the
+user still has to find a file in the other project, and the prompt follows from there.
+The client remembers a declined switch for each root and does not ask again. Project →
+Switch to the Project of This File is the way out of that: it switches to the root above
+the current file and forgets the no.
+
 For this repository that means: the root is the repository, `tests` is pruned
 explicitly (the generated configs in the test directories would do it only after the
 tests have run), and a third-party tree outside the root would be listed as a directory.
@@ -263,6 +275,9 @@ tests have run), and a third-party tree outside the root would be listed as a di
 - **One server per root**, as Eglot does it (amendment of 2026-12-14). Needs no switch at
   all, but the client has to run and choose between several servers. An explicit switch
   is simpler, and a detour into another project costs only a snapshot load each way.
+- **Project → Switch, with a list of recent roots** (amendment of 2026-12-15). Built and
+  dropped. A switch is never the goal, a file is, and it ended where the prompt starts:
+  in a file of the other project.
 
 ## Origin
 
@@ -282,3 +297,6 @@ looked for a section name was removed.
 
 The amendment of 2026-12-14 comes from WSL, session `1b9c4a62`. With an explicit switch,
 the client can find the root by itself, so the server's hint was not needed.
+
+The amendment of 2026-12-15 comes from the same session, after Project → Switch was
+tried in Emacs.
