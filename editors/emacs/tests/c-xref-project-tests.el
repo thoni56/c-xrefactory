@@ -94,11 +94,15 @@ REQUESTS is a list of functions, each called before the next request."
       (delete-process (car c-xref-server-process)))
     (reverse sent)))
 
+(defun c-xref-test-opens (sent)
+  "The opens among SENT."
+  (seq-filter (lambda (data) (string-prefix-p "-openproject" data)) sent))
+
 (ert-deftest c-xref-the-first-request-opens-the-project-at-the-nearest-config ()
   (let ((root (c-xref-test-make-config-root))
         (c-xref-active-project nil))
     (unwind-protect
-        (should (equal (c-xref-test-sent-by-requests root (list #'ignore))
+        (should (equal (c-xref-test-opens (c-xref-test-sent-by-requests root (list #'ignore)))
                        (list (format "-openproject \"%s\"" root))))
       (delete-directory root t))))
 
@@ -106,7 +110,7 @@ REQUESTS is a list of functions, each called before the next request."
   (let ((root (c-xref-test-make-config-root))
         (c-xref-active-project nil))
     (unwind-protect
-        (should (equal (c-xref-test-sent-by-requests root (list #'ignore #'ignore))
+        (should (equal (c-xref-test-opens (c-xref-test-sent-by-requests root (list #'ignore #'ignore)))
                        (list (format "-openproject \"%s\"" root))))
       (delete-directory root t))))
 
@@ -114,13 +118,123 @@ REQUESTS is a list of functions, each called before the next request."
   (let ((root (c-xref-test-make-config-root))
         (c-xref-active-project nil))
     (unwind-protect
-        (should (equal (c-xref-test-sent-by-requests
+        (should (equal (c-xref-test-opens (c-xref-test-sent-by-requests
                         root (list #'ignore
                                    (lambda ()
                                      (let ((server (car c-xref-server-process)))
                                        (delete-process server)
                                        (while (process-live-p server)
-                                         (accept-process-output server 0.05))))))
+                                         (accept-process-output server 0.05)))))))
                        (list (format "-openproject \"%s\"" root)
                              (format "-openproject \"%s\"" root))))
       (delete-directory root t))))
+
+(ert-deftest c-xref-a-request-from-a-new-buffer-asks-for-its-membership ()
+  (let ((root (c-xref-test-make-config-root))
+        (c-xref-active-project nil))
+    (unwind-protect
+        (should (equal (c-xref-test-sent-by-requests root (list #'ignore))
+                       (list (format "-openproject \"%s\"" root)
+                             (format "-get-membership \"%s\"" (expand-file-name "sub/source.c" root)))))
+      (delete-directory root t))))
+
+(ert-deftest c-xref-the-membership-answer-is-kept-in-the-dispatch-data ()
+  (let ((answer "<membership len=7>visible</membership>")
+        (dispatch-data (list (cons 'caller-window (selected-window)))))
+    (c-xref-server-dispatch answer 0 (length answer) dispatch-data)
+    (should (equal (cdr (assoc 'membership dispatch-data)) "visible"))))
+
+(ert-deftest c-xref-a-second-request-from-the-buffer-does-not-ask-again ()
+  (let ((root (c-xref-test-make-config-root))
+        (c-xref-active-project nil))
+    (unwind-protect
+        (should (equal (seq-filter (lambda (data) (string-prefix-p "-get-membership" data))
+                                   (c-xref-test-sent-by-requests root (list #'ignore #'ignore)))
+                       (list (format "-get-membership \"%s\"" (expand-file-name "sub/source.c" root)))))
+      (delete-directory root t))))
+
+;; A request from a buffer whose file the server says is MEMBERSHIP, with the
+;; project at ROOT already open. The server is a cat and is never sent anything.
+
+(defmacro c-xref-test-request-from (file membership &rest body)
+  "Run BODY in a buffer visiting FILE, which the open project's server calls MEMBERSHIP."
+  (declare (indent 2))
+  `(let* ((server (start-process "c-xref-test-cat" nil "cat"))
+          (c-xref-server-process (cons server (cons "" nil)))
+          (c-xref-project-opened-on server))
+     (unwind-protect
+         (with-temp-buffer
+           (setq buffer-file-name ,file)
+           (cl-letf (((symbol-function 'c-xref-send-data-to-running-process)
+                      (lambda (data _proc) (error "No server in this test, sent: %s" data)))
+                     ((symbol-function 'c-xref-get-membership) (lambda (_file) ,membership)))
+             ,@body))
+       (delete-process server))))
+
+(ert-deftest c-xref-a-request-from-an-outside-file-without-a-project-stops ()
+  (let* ((root (c-xref-test-make-config-root))
+         (elsewhere (make-temp-file "c-xref-elsewhere" t))
+         (c-xref-active-project root))
+    (unwind-protect
+        (c-xref-test-request-from (expand-file-name "other.c" elsewhere) "outside"
+          (should (equal (cadr (should-error (c-xref-entry-point-make-initialisations)
+                                             :type 'user-error))
+                         (format "%s is not part of the project %s"
+                                 (abbreviate-file-name (expand-file-name "other.c" elsewhere))
+                                 (abbreviate-file-name root)))))
+      (delete-directory root t)
+      (delete-directory elsewhere t))))
+
+(ert-deftest c-xref-a-request-from-a-file-in-another-project-switches-on-yes ()
+  (let* ((root (c-xref-test-make-config-root))
+         (other (c-xref-test-make-config-root))
+         (c-xref-active-project root)
+         (asked nil)
+         (done nil))
+    (unwind-protect
+        (c-xref-test-request-from (expand-file-name "sub/source.c" other)
+            (if (member 'opened done) "own" "outside")
+          (cl-letf (((symbol-function 'c-xref-yes-or-no-window)
+                     (lambda (text &rest _) (setq asked text) t))
+                    ((symbol-function 'c-xref-stop-server)
+                     (lambda () (push 'stopped done)))
+                    ((symbol-function 'c-xref-open-project)
+                     (lambda (opened-root) (push 'opened done) (push opened-root done) opened-root)))
+            (c-xref-entry-point-make-initialisations))
+          (should (string-match-p (regexp-quote (abbreviate-file-name other)) asked))
+          (should (equal (reverse done) (list 'stopped 'opened other))))
+      (delete-directory root t)
+      (delete-directory other t))))
+
+(ert-deftest c-xref-a-file-still-outside-after-the-switch-stops-the-request ()
+  (let* ((root (c-xref-test-make-config-root))
+         (other (c-xref-test-make-config-root))
+         (c-xref-active-project root))
+    (unwind-protect
+        (c-xref-test-request-from (expand-file-name "sub/source.c" other) "outside"
+          (cl-letf (((symbol-function 'c-xref-yes-or-no-window) (lambda (&rest _) t))
+                    ((symbol-function 'c-xref-stop-server) #'ignore)
+                    ((symbol-function 'c-xref-open-project) #'identity))
+            (should (equal (cadr (should-error (c-xref-entry-point-make-initialisations)
+                                               :type 'user-error))
+                           (format "%s is not part of the project %s"
+                                   (abbreviate-file-name (expand-file-name "sub/source.c" other))
+                                   (abbreviate-file-name other))))))
+      (delete-directory root t)
+      (delete-directory other t))))
+
+(ert-deftest c-xref-a-no-to-the-switch-is-remembered-for-that-project ()
+  (let* ((root (c-xref-test-make-config-root))
+         (other (c-xref-test-make-config-root))
+         (c-xref-active-project root)
+         (c-xref-declined-project-roots nil)
+         (asked 0))
+    (unwind-protect
+        (c-xref-test-request-from (expand-file-name "sub/source.c" other) "outside"
+          (cl-letf (((symbol-function 'c-xref-yes-or-no-window)
+                     (lambda (&rest _) (setq asked (1+ asked)) nil)))
+            (should-error (c-xref-entry-point-make-initialisations) :type 'user-error)
+            (should-error (c-xref-entry-point-make-initialisations) :type 'user-error))
+          (should (equal asked 1)))
+      (delete-directory root t)
+      (delete-directory other t))))

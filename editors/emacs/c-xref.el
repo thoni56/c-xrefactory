@@ -146,6 +146,16 @@ has to do it after this returns rather than before.
 (defvar c-xref-global-dispatch-data nil)
 (defvar c-xref-active-project nil)
 
+(defvar c-xref-project-opened-on nil
+  "The server process the project was opened on.")
+
+(defvar c-xref-declined-project-roots nil
+  "The project roots a switch was declined for.")
+
+(defvar-local c-xref-membership nil
+  "The server process asked about the buffer's file, and its answer.
+The answer is own, visible or outside.")
+
 (defvar c-xref-refactoring-block "")
 
 (defvar c-xref-refactoring-beginning-marker (make-marker))
@@ -1605,13 +1615,51 @@ tries to delete C-xrefactory windows first.
 (defun c-xref-entry-point-make-initialisations ()
   (c-xref-entry-point-make-initialisations-no-project-required)
   (unless (c-xref-project-is-open-p)
-    (let ((root (locate-dominating-file (buffer-file-name) ".c-xrefrc")))
+    (let ((root (c-xref-nearest-project-root (buffer-file-name))))
       (setq c-xref-active-project
             (if root
-                (c-xref-open-project (directory-file-name (expand-file-name root)))
+                (c-xref-open-project root)
               ;; No project above the file: the server offers to create one
               (c-xref-lock-project-for-file (buffer-file-name))))))
+  (when (and (c-xref-project-is-open-p)
+             (equal (c-xref-buffer-membership) "outside"))
+    (c-xref-switch-to-the-project-of-the-buffer))
   )
+
+(defun c-xref-nearest-project-root (file)
+  "The directory of the nearest .c-xrefrc above FILE, or nil."
+  (let ((directory (locate-dominating-file file ".c-xrefrc")))
+    (and directory (directory-file-name (expand-file-name directory)))))
+
+(defun c-xref-buffer-membership ()
+  "Whether the buffer's file is own, visible or outside the open project.
+The server is asked once for each buffer and server."
+  (unless (eq (car c-xref-membership) c-xref-project-opened-on)
+    (setq c-xref-membership
+          (cons c-xref-project-opened-on (c-xref-get-membership (buffer-file-name)))))
+  (cdr c-xref-membership))
+
+(defun c-xref-switch-to-the-project-of-the-buffer ()
+  "Offer to switch to the project above the buffer's file.
+The file is outside the open project.  Stop the request unless the
+switch is made, and the file is part of the project switched to."
+  (let ((file (abbreviate-file-name (buffer-file-name)))
+        (root (c-xref-nearest-project-root (buffer-file-name))))
+    (unless (and root
+                 (not (equal root c-xref-active-project))
+                 (not (member root c-xref-declined-project-roots))
+                 (or (c-xref-yes-or-no-window
+                      (format "%s is not part of the project %s.\nSwitch to the project %s? (The server will restart)"
+                              file (abbreviate-file-name c-xref-active-project) (abbreviate-file-name root))
+                      t (c-xref-get-basic-server-dispatch-data 'c-xref-server-process))
+                     (progn (push root c-xref-declined-project-roots) nil)))
+      (user-error "%s is not part of the project %s" file (abbreviate-file-name c-xref-active-project)))
+    (c-xref-stop-server)
+    (setq c-xref-active-project (c-xref-open-project root))
+    (setq c-xref-membership nil)
+    (when (equal (c-xref-buffer-membership) "outside")
+      (user-error "%s is not part of the project %s" file (abbreviate-file-name c-xref-active-project)))))
+
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; C-XREF-TASK ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -2015,9 +2063,6 @@ has to do this before the user's next request reaches it.
     (c-xref-server-read-answer-file-and-dispatch c-xref-global-dispatch-data (car preloads))
     (cdr (assoc 'info c-xref-global-dispatch-data))))
 
-(defvar c-xref-project-opened-on nil
-  "The server process the project was opened on.")
-
 (defun c-xref-project-is-open-p ()
   "Whether the running server has the project open."
   (and c-xref-server-process
@@ -2034,6 +2079,15 @@ Return the root as the server says it."
     (c-xref-wait-until-task-sync proc nil)
     (c-xref-server-read-answer-file-and-dispatch c-xref-global-dispatch-data nil)
     (cdr (assoc 'info c-xref-global-dispatch-data))))
+
+(defun c-xref-get-membership (file)
+  "Ask the server whether FILE is own, visible or outside the project."
+  (let ((proc 'c-xref-server-process))
+    (setq c-xref-global-dispatch-data (c-xref-get-basic-server-dispatch-data proc))
+    (c-xref-send-data-to-running-process (format "-get-membership \"%s\"" file) proc)
+    (c-xref-wait-until-task-sync proc nil)
+    (c-xref-server-read-answer-file-and-dispatch c-xref-global-dispatch-data nil)
+    (cdr (assoc 'membership c-xref-global-dispatch-data))))
 
 (defun c-xref-get-env (name)
   "Get value of a c-xrefactory environment variable.
@@ -2607,6 +2661,11 @@ No.
               (setcdr p dd)
               ))
     ))
+
+(defun c-xref-server-dispatch-membership (ss i len dispatch-data)
+  (let ((record (c-xref-server-dispatch-read-record ss i len c-xref_PPC_MEMBERSHIP)))
+    (c-xref-hard-prepend-to-dispatch-data dispatch-data (list (cons 'membership (car record))))
+    (cdr record)))
 
 (defun c-xref-server-dispatch-set-info (ss i len dispatch-data)
   (let ((record) (cc))
@@ -3392,6 +3451,9 @@ They are aligned to something on this line, which a replacement may have moved."
        (
             (equal c-xref-server-ctag c-xref_PPC_NO_PROJECT)
             (setq i (c-xref-server-dispatch-no-project ss i len dispatch-data)))
+       (
+            (equal c-xref-server-ctag c-xref_PPC_MEMBERSHIP)
+            (setq i (c-xref-server-dispatch-membership ss i len dispatch-data)))
        (
             (equal c-xref-server-ctag c-xref_PPC_PROJECT_MISMATCH)
             (setq i (c-xref-server-dispatch-project-mismatch ss i len dispatch-data)))
