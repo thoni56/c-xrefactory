@@ -133,8 +133,7 @@ Report memory statistics.
 .B \-p project
 Once selected a section of the
 .I .c-xrefrc.
-It is still accepted, and the Emacs extension still sends it with every
-request, but the project is now found from the file.
+The project is now found from the file.
 
 .TP
 .B \-xrefrc file

@@ -126,13 +126,8 @@ that fixes it is in link:/workspace/1/documentation/C-xrefactory#major-codebase-
 
 |Partition `options` by lifetime
 |Session, Project and Request with one owner each, and a pure `parseCommandLine()` that
- opens no files and flips no flags. Chapter 19.3. It gates the three rows below, so it
+ opens no files and flips no flags. Chapter 19.3. It gates the two rows below, so it
  comes first even though it reads last.
-
-|The client stops sending `-p`
-|`c-xref-send-data-to-process-and-dispatch` (`editors/emacs/c-xref.el:1925`) appends `-p`
- to every request, so the project is re-named on each one and the tier can never freeze.
- The server tests that still pass `-p` convert to `-getproject`.
 
 |Project setup moves into the future `-openproject`
 |Discovery, the config read, compiler interrogation and the snapshot load all belong to

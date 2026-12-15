@@ -23,8 +23,7 @@ standard input and ended by `end-of-options` and an empty line. It typically hol
 * the operation, e.g. `-browse-push`,
 * `-preload <file> <tmp file>` for each modified buffer (see <<protocol-held-files>>),
 * `-cursor=<offset>` and possibly `-mark=<offset>`,
-* the file the request is about,
-* `-p <project>`.
+* the file the request is about.
 
 The server writes its answer to the answer file, as tagged records such as `<goto>` and
 `<position-lc>`, and then prints `<sync>` on its standard output. The client waits for

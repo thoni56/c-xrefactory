@@ -103,24 +103,9 @@ After: typed-request-pilot
 Each small once the partition lands
 (`doc/docs/10-roadmap.adoc`, Convergence: The Setup Ladder → Remaining):
 
-#### b. The client stops sending `-p` on every request `client-stops-p`
+#### b. After `-p`, one config file `client-stops-p`
 
-The client opens the project with `-openproject` and asks each file's membership, so `-p`
-only repeats the open project (ADR-0029, ADR-0030).
-
-First, next, previous, pop and re-push refuse when the running server does not have the
-project open (`c-xref-project-is-open-p`), with "No browsing session, push a symbol to
-start one". The stack lived in a server that is gone, so there is nothing to continue.
-They do not open a project either, since they have no file to find it from. Today only
-the `-p` exception in `answerEditorAction()` (`src/cxref.c`) lets them through to a new
-server.
-
-Then the client stops sending `-p`
-(`c-xref-send-data-to-process-and-dispatch`, `editors/emacs/c-xref.el`). The 15 test
-directories that send `-p` open with `-openproject` instead. The server drops the `-p`
-exception, the tripwire after it, and the `-p` answer in `handleProject()`.
-
-With `-p` gone, `initializeFileProcessing()` (`src/startup.c`) can drop its "or a
+Without `-p`, `initializeFileProcessing()` (`src/startup.c`) can drop its "or a
 different project" condition and its discovery branch, keeping only the locked one.
 `previousProjectConfigurationFile` is then only the project's config file. It can move
 into `ProjectConfig` (`project-config-constructor`) as a field, beside `lockedProject`,
@@ -171,7 +156,6 @@ Left, with the goal of removing `-getproject` and `-p`:
   four suspended `-getproject` tests are rewritten for `-get-membership` or removed:
   `test_server_refuse_project_switch`, `test_getproject_listed_dir_outside_root`,
   `test_getproject_pruned_file` and `test_getproject_unknown_cu_under_include_path`.
-- The client stops sending `-p` (`client-stops-p`).
 
 Left in the server, from ADR-0030:
 - A request without an open project gets an error in the answer, not a `FATAL_ERROR`
