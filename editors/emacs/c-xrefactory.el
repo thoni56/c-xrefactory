@@ -461,13 +461,14 @@ faces and highlighting in buffers created by C-xrefactory.
 
 (c-xref-read-recent-project-roots)
 
+(defun c-xref-project-root-p (directory)
+  "Whether DIRECTORY is a project root, i.e. has a .c-xrefrc."
+  (file-exists-p (expand-file-name ".c-xrefrc" directory)))
+
 (defun c-xref-recent-projects-menu (_menu)
   "The Switch to Recent menu: the ten latest projects that still have a .c-xrefrc."
   (let ((map (make-sparse-keymap))
-        (roots (seq-take (seq-filter (lambda (root)
-                                       (file-exists-p (expand-file-name ".c-xrefrc" root)))
-                                     c-xref-recent-project-roots)
-                         10)))
+        (roots (seq-take (seq-filter #'c-xref-project-root-p c-xref-recent-project-roots) 10)))
     (dolist (root (reverse roots))
       (define-key map (vector (intern root))
         (cons (format "%s (%s)" (file-name-nondirectory root) (abbreviate-file-name root))

@@ -23,6 +23,7 @@
 (declare-function c-xref-refactoring-documentation "c-xrefdoc")
 (declare-function c-xref-read-key-sequence "c-xrefactory")
 (declare-function c-xref-add-bindings-to-keymap "c-xrefactory")
+(declare-function c-xref-project-root-p "c-xrefactory")
 
 (defvar c-xref-debug-mode nil)          ;; Set to t to debug communication
 (defvar c-xref-debug-preserve-tmp-files nil)
@@ -1647,8 +1648,7 @@ switch is made, and the file is part of the project switched to."
     (unless (and (c-xref-switch-can-be-offered-p root)
                  (c-xref-ask-to-switch-to root))
       (c-xref-not-part-of-the-project))
-    (c-xref-stop-server)
-    (setq c-xref-active-project (c-xref-open-project root))
+    (c-xref-restart-on-project root)
     (setq c-xref-membership nil)
     (when (equal (c-xref-buffer-membership) "outside")
       (c-xref-not-part-of-the-project))))
@@ -3700,8 +3700,12 @@ definitions (-D) if needed.
   "Switch to the project at ROOT, restarting the server.
 Interactively, ROOT is read with the recently opened roots to choose from."
   (interactive (list (c-xref-read-project-root)))
-  (unless (file-exists-p (expand-file-name ".c-xrefrc" root))
+  (unless (c-xref-project-root-p root)
     (user-error "No .c-xrefrc in %s, so it is not a project" (abbreviate-file-name root)))
+  (c-xref-restart-on-project root))
+
+(defun c-xref-restart-on-project (root)
+  "Restart the server with the project at ROOT open."
   (c-xref-stop-server)
   (setq c-xref-active-project (c-xref-open-project root)))
 
