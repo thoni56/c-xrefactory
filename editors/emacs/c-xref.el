@@ -1643,22 +1643,37 @@ The server is asked once for each buffer and server."
   "Offer to switch to the project above the buffer's file.
 The file is outside the open project.  Stop the request unless the
 switch is made, and the file is part of the project switched to."
-  (let ((file (abbreviate-file-name (buffer-file-name)))
-        (root (c-xref-nearest-project-root (buffer-file-name))))
-    (unless (and root
-                 (not (equal root c-xref-active-project))
-                 (not (member root c-xref-declined-project-roots))
-                 (or (c-xref-yes-or-no-window
-                      (format "%s is not part of the project %s.\nSwitch to the project %s? (The server will restart)"
-                              file (abbreviate-file-name c-xref-active-project) (abbreviate-file-name root))
-                      t (c-xref-get-basic-server-dispatch-data 'c-xref-server-process))
-                     (progn (push root c-xref-declined-project-roots) nil)))
-      (user-error "%s is not part of the project %s" file (abbreviate-file-name c-xref-active-project)))
+  (let ((root (c-xref-nearest-project-root (buffer-file-name))))
+    (unless (and (c-xref-switch-can-be-offered-p root)
+                 (c-xref-ask-to-switch-to root))
+      (c-xref-not-part-of-the-project))
     (c-xref-stop-server)
     (setq c-xref-active-project (c-xref-open-project root))
     (setq c-xref-membership nil)
     (when (equal (c-xref-buffer-membership) "outside")
-      (user-error "%s is not part of the project %s" file (abbreviate-file-name c-xref-active-project)))))
+      (c-xref-not-part-of-the-project))))
+
+(defun c-xref-switch-can-be-offered-p (root)
+  "Whether ROOT is another project, and a switch to it was not declined."
+  (and root
+       (not (equal root c-xref-active-project))
+       (not (member root c-xref-declined-project-roots))))
+
+(defun c-xref-ask-to-switch-to (root)
+  "Ask whether to switch to the project at ROOT, and remember a no."
+  (or (c-xref-yes-or-no-window
+       (format "%s is not part of the project %s.\nSwitch to the project %s? (The server will restart)"
+               (abbreviate-file-name (buffer-file-name))
+               (abbreviate-file-name c-xref-active-project)
+               (abbreviate-file-name root))
+       t (c-xref-get-basic-server-dispatch-data 'c-xref-server-process))
+      (progn (push root c-xref-declined-project-roots) nil)))
+
+(defun c-xref-not-part-of-the-project ()
+  "Stop the request, the buffer's file is not part of the open project."
+  (user-error "%s is not part of the project %s"
+              (abbreviate-file-name (buffer-file-name))
+              (abbreviate-file-name c-xref-active-project)))
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
