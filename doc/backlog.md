@@ -105,30 +105,26 @@ Each small once the partition lands
 
 #### b. The client stops sending `-p` on every request `client-stops-p`
 
-ADR-0029: this is not tidying,
-it is what re-enables `PPC_PROJECT_MISMATCH`, since `handleProject()`
-(`src/cxref.c:1805`) returns on its first line when `options.project` is set and
-never looks at the request's file
-(`c-xref-send-data-to-process-and-dispatch`, `editors/emacs/c-xref.el:1922` — the
-roadmap says 1925). Since `4717f231` a tripwire in `answerEditorAction()` warns
-(log and bottom-warning) whenever `-p` would change the answer; in the server tests
-it fired only where `-p` stood in for `-getproject`, and those now send
-`-getproject`. What it still has to show is the client in daily use, which needs
-the tripwire on `stable` or Emacs pointed at the repo's build. Goes with ADR-0030's split: `-openproject` parses nothing, and the
-membership query may reparse a changed preload of a file in the project, but not
-of one outside it. Once `-p` stops, membership is answered for real, and today's rule (the root as a prefix, or under `-I`) is
-wrong both ways, so it waits for the project's extent;
+The client opens the project with `-openproject` and asks each file's membership, so `-p`
+only repeats the open project (ADR-0029, ADR-0030).
+
+First, next, previous, pop and re-push open the project when the running server does not
+have it open. They use `c-xref-entry-point-make-initialisations-no-project-required`, and
+after a server restart only the `-p` exception in `answerEditorAction()` (`src/cxref.c`)
+lets them through.
+
+Then the client stops sending `-p`
+(`c-xref-send-data-to-process-and-dispatch`, `editors/emacs/c-xref.el`). The 15 test
+directories that send `-p` open with `-openproject` instead. The server drops the `-p`
+exception, the tripwire after it, and the `-p` answer in `handleProject()`.
+
 With `-p` gone, `initializeFileProcessing()` (`src/startup.c`) can drop its "or a
 different project" condition and its discovery branch, keeping only the locked one.
-The lock already makes the config names the same, so today they guard only a request
-with `-p` and no `-getproject` (WSL, session `d25255b8`, 2026-11-18).
-`previousProjectConfigurationFile` is then nothing previous, only the project's config
-file, set at `-getproject` and read by the config's change check and reload. It can
-move into `ProjectConfig` (`project-config-constructor`) as a field, beside what
-`lockedProject` says about the same project, where its name does not clash with the
-locals called `projectConfigFileName`.
+`previousProjectConfigurationFile` is then only the project's config file. It can move
+into `ProjectConfig` (`project-config-constructor`) as a field, beside `lockedProject`,
+where its name does not clash with the locals called `projectConfigFileName`.
 
-Waits for: adr-0029, project-extent
+After: project-extent
 
 #### c. Project setup moves into the future `-openproject` `setup-into-openproject`
 
@@ -174,6 +170,13 @@ Left, with the goal of removing `-getproject` and `-p`:
   `test_server_refuse_project_switch`, `test_getproject_listed_dir_outside_root`,
   `test_getproject_pruned_file` and `test_getproject_unknown_cu_under_include_path`.
 - The client stops sending `-p` (`client-stops-p`).
+
+Left in the server, from ADR-0030:
+- A request without an open project gets an error in the answer, not a `FATAL_ERROR`
+  (`answerEditorAction()`, `src/cxref.c`).
+- `-openproject` on a server that has a project open. Untested.
+- `-openproject` on a directory without a `.c-xrefrc`. Untested, and the only way to
+  cover the open's failure branch in `callServer()` (`src/server.c`).
 
 Waits for: adr-0031
 
