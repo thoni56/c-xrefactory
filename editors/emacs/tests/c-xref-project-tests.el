@@ -277,3 +277,15 @@ REQUESTS is a list of functions, each called before the next request."
           (cl-letf (((symbol-function 'c-xref-restart-on-project) (lambda (_root) (ert-fail "restarted"))))
             (should-error (c-xref-project-switch-to-the-project-of-this-file) :type 'user-error)))
       (delete-directory elsewhere t))))
+
+(ert-deftest c-xref-a-request-does-not-repeat-the-open-project ()
+  (let ((c-xref-active-project "/the/project")
+        (sent nil))
+    (cl-letf (((symbol-function 'c-xref-send-data-to-running-process)
+               (lambda (data _proc) (setq sent data)))
+              ((symbol-function 'c-xref-wait-until-task-sync) #'ignore)
+              ((symbol-function 'c-xref-server-read-answer-file-and-dispatch) #'ignore))
+      (with-temp-buffer
+        (c-xref-send-data-to-process-and-dispatch "-browse-next"
+                                                  (list (cons 'process 'c-xref-server-process)))))
+    (should (equal sent "-browse-next"))))

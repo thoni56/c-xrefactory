@@ -2010,7 +2010,7 @@ The server holds a modified buffer only as long as each request sends it."
   (let* ((proc (cdr (assoc 'process dispatch-data)))
          (preloads (c-xref-server-preloads))
          (tmp-files (car preloads))
-         (opts (format "%s%s -p \"%s\"" commands (cdr preloads) c-xref-active-project)))
+         (opts (concat commands (cdr preloads))))
     (c-xref-send-data-to-running-process opts proc)
     (c-xref-wait-until-task-sync proc tmp-files)
     (c-xref-server-read-answer-file-and-dispatch dispatch-data tmp-files)
