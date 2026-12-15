@@ -108,10 +108,12 @@ Each small once the partition lands
 The client opens the project with `-openproject` and asks each file's membership, so `-p`
 only repeats the open project (ADR-0029, ADR-0030).
 
-First, next, previous, pop and re-push open the project when the running server does not
-have it open. They use `c-xref-entry-point-make-initialisations-no-project-required`, and
-after a server restart only the `-p` exception in `answerEditorAction()` (`src/cxref.c`)
-lets them through.
+First, next, previous, pop and re-push refuse when the running server does not have the
+project open (`c-xref-project-is-open-p`), with "No browsing session, push a symbol to
+start one". The stack lived in a server that is gone, so there is nothing to continue.
+They do not open a project either, since they have no file to find it from. Today only
+the `-p` exception in `answerEditorAction()` (`src/cxref.c`) lets them through to a new
+server.
 
 Then the client stops sending `-p`
 (`c-xref-send-data-to-process-and-dispatch`, `editors/emacs/c-xref.el`). The 15 test
