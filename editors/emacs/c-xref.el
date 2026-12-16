@@ -1633,7 +1633,7 @@ Stop the request if the offer is declined."
                    (abbreviate-file-name (buffer-file-name)))
            t (c-xref-get-basic-server-dispatch-data 'c-xref-server-process))
     (user-error "%s is in no project" (abbreviate-file-name (buffer-file-name))))
-  (c-xref-create-project))
+  (c-xref-create-project (buffer-file-name)))
 
 (defun c-xref-nearest-project-root (file)
   "The directory of the nearest .c-xrefrc above FILE, or nil."
@@ -3675,13 +3675,17 @@ definitions (-D) if needed.
   (c-xref-entry-point-make-initialisations-no-project-required)
   (c-xref-create-project))
 
-(defun c-xref-create-project ()
-  "Ask for a project root, write a .c-xrefrc there, and return the root."
+(defun c-xref-create-project (&optional file)
+  "Ask for a project root, write a .c-xrefrc there, and return the root.
+With FILE, a root that is not above FILE is refused."
   (let ((project-root) (config-file))
     ;; Find project root (look for .git or use current directory)
     (setq project-root (c-xref-find-project-root))
     (setq project-root (read-directory-name "Project root: " project-root nil t))
     (setq project-root (directory-file-name (expand-file-name project-root)))
+    (when (and file (not (file-in-directory-p file project-root)))
+      (user-error "%s is not above %s"
+                  (abbreviate-file-name project-root) (abbreviate-file-name file)))
 
     ;; Create .c-xrefrc file in project root
     (setq config-file (expand-file-name ".c-xrefrc" project-root))
