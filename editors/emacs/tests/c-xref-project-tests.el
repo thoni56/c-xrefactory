@@ -150,6 +150,23 @@ REQUESTS is a list of functions, each called before the next request."
           (should (file-exists-p (expand-file-name ".c-xrefrc" root))))
       (delete-directory root t))))
 
+;; Given no current project and a file in a directory which has no
+;; dominating .c-xrefrc
+;; When the user performs an operation on that file
+;; And declines the offer of a project
+;; Then the operation stops
+(ert-deftest c-xref-a-file-without-a-project-stops-the-request-when-the-offer-is-declined ()
+  (let ((root (make-temp-file "c-xref-project" t))
+        (c-xref-active-project nil))
+    (make-directory (expand-file-name "sub" root))
+    (unwind-protect
+        (cl-letf (((symbol-function 'c-xref-yes-or-no-window) (lambda (&rest _) nil))
+                  ((symbol-function 'c-xref-find-project-root) (lambda (&rest _) root))
+                  ((symbol-function 'read-directory-name) (lambda (_prompt dir &rest _) dir)))
+          (should-error (c-xref-test-sent-by-requests root (list #'ignore)) :type 'user-error)
+          (should-not (file-exists-p (expand-file-name ".c-xrefrc" root))))
+      (delete-directory root t))))
+
 (ert-deftest c-xref-a-request-from-a-new-buffer-asks-for-its-membership ()
   (let ((root (c-xref-test-make-config-root))
         (c-xref-active-project nil))

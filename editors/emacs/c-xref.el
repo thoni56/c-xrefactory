@@ -1626,12 +1626,14 @@ tries to delete C-xrefactory windows first.
   )
 
 (defun c-xref-offer-to-create-project ()
-  "Offer to create a project for the buffer's file, and return its root."
-  (when (c-xref-yes-or-no-window
-         (format "No project covers %s,\ncreate new project?"
-                 (abbreviate-file-name (buffer-file-name)))
-         t (c-xref-get-basic-server-dispatch-data 'c-xref-server-process))
-    (c-xref-create-project)))
+  "Offer to create a project for the buffer's file, and return its root.
+Stop the request if the offer is declined."
+  (unless (c-xref-yes-or-no-window
+           (format "No project covers %s,\ncreate new project?"
+                   (abbreviate-file-name (buffer-file-name)))
+           t (c-xref-get-basic-server-dispatch-data 'c-xref-server-process))
+    (user-error "%s is in no project" (abbreviate-file-name (buffer-file-name))))
+  (c-xref-create-project))
 
 (defun c-xref-nearest-project-root (file)
   "The directory of the nearest .c-xrefrc above FILE, or nil."
