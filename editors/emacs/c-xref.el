@@ -3666,7 +3666,7 @@ Creates a .c-xrefrc file in the project root directory.
 The project root is auto-detected from .git location, or you can
 specify it manually.
 
-The created config file is minimal - just the source directory.
+The created config file holds only a comment, the root is always scanned.
 You can edit it later to add include paths (-I) or macro
 definitions (-D) if needed.
 "
@@ -3693,9 +3693,9 @@ With FILE, a root that is not above FILE is refused."
         (if (not (y-or-n-p (format "%s already exists. Overwrite? " config-file)))
             (error "Aborted")))
 
-    ;; Write minimal config file
+    ;; The root is always scanned, so the config only says what can be added
     (with-temp-file config-file
-      (insert "  .\n"))
+      (insert "  // The project root is scanned. Add -I, -D and more directories here.\n"))
 
     (message "Created %s" config-file)
     (message "Created project at %s" (abbreviate-file-name project-root))

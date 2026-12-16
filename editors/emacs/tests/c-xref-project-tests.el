@@ -44,7 +44,8 @@
             (c-xref-project-new))
           (with-temp-buffer
             (insert-file-contents (expand-file-name ".c-xrefrc" directory))
-            (should (equal (buffer-string) "  .\n"))))
+            (should (equal (buffer-string)
+                           "  // The project root is scanned. Add -I, -D and more directories here.\n"))))
       (delete-directory directory t))))
 
 (ert-deftest c-xref-project-new-says-where-the-project-is ()
