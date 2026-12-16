@@ -500,6 +500,15 @@ static void scanFunction_CheckNumber(int size,
     }
 }
 
+static void setKnowledgeNoticeAndSeen(FileItem *fileItem, FileTimestamp knowledgeTime, FileTimestamp noticeTime, ContentToken seenToken) {
+    if (fileTimestampIsZero(fileItem->knowledgeTime))
+        fileItem->knowledgeTime=knowledgeTime;
+    if (fileTimestampIsZero(fileItem->noticeTime))
+        fileItem->noticeTime=noticeTime;
+    if (contentTokenIsMissing(fileItem->seenToken))
+        fileItem->seenToken=seenToken;
+}
+
 static void scanFunction_ReadFileName(int fileNameLength,
                                       int key,
                                       CharacterBuffer *cb,
@@ -527,21 +536,11 @@ static void scanFunction_ReadFileName(int fileNameLength,
     if (!existsInFileTable(fileName)) {
         fileNumber = addFileNameToFileTable(fileName);
         fileItem = getFileItemWithFileNumber(fileNumber);
-        if (fileTimestampIsZero(fileItem->knowledgeTime))
-            fileItem->knowledgeTime=knowledgeTime;
-        if (fileTimestampIsZero(fileItem->noticeTime))
-            fileItem->noticeTime=noticeTime;
-        if (contentTokenIsMissing(fileItem->seenToken))
-            fileItem->seenToken=seenToken;
+        setKnowledgeNoticeAndSeen(fileItem, knowledgeTime, noticeTime, seenToken);
     } else {
         fileNumber = getFileNumberFromFileName(fileName);
         fileItem = getFileItemWithFileNumber(fileNumber);
-        if (fileTimestampIsZero(fileItem->knowledgeTime))
-            fileItem->knowledgeTime=knowledgeTime;
-        if (fileTimestampIsZero(fileItem->noticeTime))
-            fileItem->noticeTime=noticeTime;
-        if (contentTokenIsMissing(fileItem->seenToken))
-            fileItem->seenToken=seenToken;
+        setKnowledgeNoticeAndSeen(fileItem, knowledgeTime, noticeTime, seenToken);
     }
     /* A file that the load gives another number has changed, since the number is also in
      * the text of a local's link name (ADR-0038) */
