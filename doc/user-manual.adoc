@@ -41,6 +41,7 @@ C-xrefactory auto-detects projects based on the file you're editing when you do 
 The path of the file is investigated upwards until a `.c-xrefrc` (C-xrefactory project config) file is found.
 
 If no config file could be found, you'll be prompted to create a project.
+The operation then goes on in the new project.
 Project > Show Active shows the active project.
 
 C-xrefactory works with one project at a time.

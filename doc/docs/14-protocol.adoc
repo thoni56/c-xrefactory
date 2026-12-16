@@ -46,8 +46,8 @@ the client between requests.
   (link:/workspace/1/decisions/C-xrefactory#31[ADR-0031]). The client asks once for each
   buffer. For an outside file it offers to switch to the project above the file, or stops
   the request.
-* `-getproject <file>` is sent only when no `.c-xrefrc` is above the file. The server then
-  offers to create a project.
+* With no `.c-xrefrc` above the file, the client offers to create a project, and then
+  opens it. The request then goes on.
 * The operations: browsing, searching, completion, refactorings and so on. Next, previous,
   pop and re-push go on from a browsing session the server already holds. They are sent
   without asking for the membership, and so is `-about`.

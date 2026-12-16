@@ -627,8 +627,8 @@ All options sources uses exactly the same format so that the same code for decod
 When the client first operates on a file, the server determines which project it belongs
 to. On the auto-detect path the server walks upward from the file's path looking for a
 project-local `.c-xrefrc`, and the directory containing it becomes the project root
-(`detectedProjectRoot`). If none is found, the file is not in any project. The `-getproject`
-operation drives discovery and reports the result back to the editor.
+(`detectedProjectRoot`). If none is found, the file is not in any project. The Emacs client
+finds the root the same way, and opens it with `-openproject`.
 
 The configuration is re-checked on each request: the `.c-xrefrc` modification time is
 compared against the loaded version, and if it has changed, `reloadProjectConfig()`

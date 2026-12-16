@@ -139,11 +139,11 @@ rest.
 client opens the project with `-openproject`, asks each buffer's membership, and offers a
 switch for an *outside* file (ADR-0031, amended 2026-12-15).
 
-Left, with the goal of removing `-getproject` and `-p`:
-- The client offers to create a project itself, for a file with no `.c-xrefrc` above it.
-  Then it sends no `-getproject` (`doc/docs/14-protocol.adoc`, Requests).
-- `-getproject`, `handleProject()` and `c-xref-server-dispatch-project-mismatch` go. The
-  four suspended `-getproject` tests are rewritten for `-get-membership` or removed:
+Left, with the goal of removing `-getproject`:
+- `-getproject`, `handleProject()` and `OP_GET_PROJECT` go from the server. From the
+  client go `c-xref-lock-project-for-file`, `c-xref-server-dispatch-no-project`,
+  `c-xref-server-dispatch-project-mismatch` and the preload test that sends `-getproject`.
+  The four suspended `-getproject` tests are rewritten for `-get-membership` or removed:
   `test_server_refuse_project_switch`, `test_getproject_listed_dir_outside_root`,
   `test_getproject_pruned_file` and `test_getproject_unknown_cu_under_include_path`.
 
@@ -901,11 +901,6 @@ read beside the server's log (WSL, session `d25255b8`, 2026-11-23).
 
 After: refactoring-stale-buffer
 
-### (#24) Retry the request that created the project `retry-creating-request`
-
-Small, and it becomes first contact
-with every new project once auto-discovery is the only way in.
-
 ### (#120) LSP follows an edited document, and answers across files `lsp-implementation-path`
 
 11-planned-features → LSP Integration → Implementation Path, steps 2–4: the project
@@ -1001,7 +996,7 @@ Organize Includes, describes a Make Static Function Extern the dialog does not o
 Extract Function's example is Java. A test that every dialog entry (`c-xref.el`, the
 `PPC_AVR_` list) has a help entry, and every help entry a dialog entry, finds the next one.
 
-After: retry-creating-request
+After: daily-request-trace
 
 ### (#82) The browser's Symbol Pane says which symbol each line is `browser-for-c`
 
@@ -1570,8 +1565,7 @@ Positioned beside clangd, not against it: the
 refactorings clangd does not have (parameters, move function, macros, Yacc). LSP
 tier 2 (`lsp-tiers`) is the shape of that, with clangd as the main server; lsp-mode takes add-on
 servers, eglot needs a look. EmacsConf, Sacha Chua's Emacs News, Show HN. A stranger's
-first project working without configuration matters here, see `compile-commands` and
-`retry-creating-request`.
+first project working without configuration matters here, see `compile-commands`.
 
 Waits for: refactoring-refusals, install-server, readme-first-screen
 
