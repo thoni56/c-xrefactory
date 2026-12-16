@@ -1636,9 +1636,19 @@ Stop the request if the offer is declined."
   (c-xref-create-project (buffer-file-name)))
 
 (defun c-xref-nearest-project-root (file)
-  "The directory of the nearest .c-xrefrc above FILE, or nil."
-  (let ((directory (locate-dominating-file file ".c-xrefrc")))
-    (and directory (directory-file-name (expand-file-name directory)))))
+  "The directory of the nearest .c-xrefrc above FILE, or nil.
+The search stops at the home directory and at /, as the server's does,
+since a .c-xrefrc in the home directory is an old user-central config."
+  (let ((home (file-name-as-directory (expand-file-name "~")))
+        (directory (file-name-directory (expand-file-name file)))
+        (root nil))
+    (while (and directory (not root)
+                (not (equal directory "/"))
+                (not (file-equal-p directory home)))
+      (if (file-exists-p (expand-file-name ".c-xrefrc" directory))
+          (setq root (directory-file-name directory))
+        (setq directory (file-name-directory (directory-file-name directory)))))
+    root))
 
 (defun c-xref-buffer-membership ()
   "Whether the buffer's file is own, visible or outside the open project.

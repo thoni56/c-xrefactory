@@ -187,6 +187,17 @@ REQUESTS is a list of functions, each called before the next request."
           (should-not (file-exists-p (expand-file-name "other/.c-xrefrc" root))))
       (delete-directory root t))))
 
+;; A ~/.c-xrefrc is an old user-central config, and the server's search
+;; stops at the home directory too
+(ert-deftest c-xref-the-nearest-project-root-is-never-the-home-directory ()
+  (let* ((home (make-temp-file "c-xref-home" t))
+         (process-environment (cons (concat "HOME=" home) process-environment)))
+    (make-directory (expand-file-name "repo/sub" home) t)
+    (with-temp-file (expand-file-name ".c-xrefrc" home) (insert "[old]\n  .\n"))
+    (unwind-protect
+        (should-not (c-xref-nearest-project-root (expand-file-name "repo/sub/source.c" home)))
+      (delete-directory home t))))
+
 (ert-deftest c-xref-a-request-from-a-new-buffer-asks-for-its-membership ()
   (let ((root (c-xref-test-make-config-root))
         (c-xref-active-project nil))
