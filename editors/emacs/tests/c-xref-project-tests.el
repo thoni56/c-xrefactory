@@ -129,6 +129,27 @@ REQUESTS is a list of functions, each called before the next request."
                              (format "-openproject \"%s\"" root))))
       (delete-directory root t))))
 
+;; Given no current project and a file in a directory which has no
+;; dominating .c-xrefrc
+;; When the user performs an operation on that file
+;; Then creation of a project is offered
+;; And the operation is retried
+(ert-deftest c-xref-a-file-without-a-project-is-offered-one-and-the-request-goes-on ()
+  (let ((root (make-temp-file "c-xref-project" t))
+        (c-xref-active-project nil))
+    (make-directory (expand-file-name "sub" root))
+    (unwind-protect
+        (cl-letf (((symbol-function 'y-or-n-p) (lambda (&rest _) t))
+                  ((symbol-function 'yes-or-no-p) (lambda (&rest _) t))
+                  ((symbol-function 'c-xref-yes-or-no-window) (lambda (&rest _) t))
+                  ((symbol-function 'c-xref-find-project-root) (lambda (&rest _) root))
+                  ((symbol-function 'read-directory-name) (lambda (_prompt dir &rest _) dir)))
+          (should (equal (c-xref-test-sent-by-requests root (list #'ignore))
+                         (list (format "-openproject \"%s\"" root)
+                               (format "-get-membership \"%s\"" (expand-file-name "sub/source.c" root)))))
+          (should (file-exists-p (expand-file-name ".c-xrefrc" root))))
+      (delete-directory root t))))
+
 (ert-deftest c-xref-a-request-from-a-new-buffer-asks-for-its-membership ()
   (let ((root (c-xref-test-make-config-root))
         (c-xref-active-project nil))

@@ -1619,12 +1619,19 @@ tries to delete C-xrefactory windows first.
       (setq c-xref-active-project
             (if root
                 (c-xref-open-project root)
-              ;; No project above the file: the server offers to create one
-              (c-xref-lock-project-for-file (buffer-file-name))))))
+              (c-xref-open-project (c-xref-offer-to-create-project))))))
   (when (and (c-xref-project-is-open-p)
              (equal (c-xref-buffer-membership) "outside"))
     (c-xref-switch-to-the-project-of-the-buffer))
   )
+
+(defun c-xref-offer-to-create-project ()
+  "Offer to create a project for the buffer's file, and return its root."
+  (when (c-xref-yes-or-no-window
+         (format "No project covers %s,\ncreate new project?"
+                 (abbreviate-file-name (buffer-file-name)))
+         t (c-xref-get-basic-server-dispatch-data 'c-xref-server-process))
+    (c-xref-create-project)))
 
 (defun c-xref-nearest-project-root (file)
   "The directory of the nearest .c-xrefrc above FILE, or nil."
@@ -3662,14 +3669,17 @@ You can edit it later to add include paths (-I) or macro
 definitions (-D) if needed.
 "
   (interactive "")
-  (let ((project-root) (config-file))
-    (c-xref-soft-select-dispach-data-caller-window c-xref-this-buffer-dispatch-data)
-    (c-xref-entry-point-make-initialisations-no-project-required)
+  (c-xref-soft-select-dispach-data-caller-window c-xref-this-buffer-dispatch-data)
+  (c-xref-entry-point-make-initialisations-no-project-required)
+  (c-xref-create-project))
 
+(defun c-xref-create-project ()
+  "Ask for a project root, write a .c-xrefrc there, and return the root."
+  (let ((project-root) (config-file))
     ;; Find project root (look for .git or use current directory)
     (setq project-root (c-xref-find-project-root))
     (setq project-root (read-directory-name "Project root: " project-root nil t))
-    (setq project-root (expand-file-name project-root))
+    (setq project-root (directory-file-name (expand-file-name project-root)))
 
     ;; Create .c-xrefrc file in project root
     (setq config-file (expand-file-name ".c-xrefrc" project-root))
@@ -3682,8 +3692,8 @@ definitions (-D) if needed.
       (insert "  .\n"))
 
     (message "Created %s" config-file)
-    (message "Created project at %s" (abbreviate-file-name (directory-file-name project-root)))
-    ))
+    (message "Created project at %s" (abbreviate-file-name project-root))
+    project-root))
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
