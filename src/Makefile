@@ -79,6 +79,12 @@ ifeq ($(OS),Darwin)
 		INCLUDES += -I/usr/local/include
 	endif
 endif
+BREW_PREFIX := $(shell brew --prefix 2>/dev/null)
+ifneq ($(BREW_PREFIX),)
+	LIBS += -I$(BREW_PREFIX)/lib
+	INCLUDES += -I$(BREW_PREFIX)/include
+	CGREEN_LIB += -L$(BREW_PREFIX)/lib -lcgreen
+endif
 
 ifeq ($(OS),Cygwin)
 	LIBS += -L/usr/local/lib
