@@ -1,0 +1,8 @@
+.c-xrefrc
+project/.c-xrefrc
+project/.c-xref/
+*buffer
+output
+output.tmp
+log
+*.log

@@ -143,9 +143,9 @@ Left, with the goal of removing `-getproject`:
 - `-getproject`, `handleProject()` and `OP_GET_PROJECT` go from the server. From the
   client go `c-xref-lock-project-for-file`, `c-xref-server-dispatch-no-project`,
   `c-xref-server-dispatch-project-mismatch` and the preload test that sends `-getproject`.
-  The four suspended `-getproject` tests are rewritten for `-get-membership` or removed:
-  `test_server_refuse_project_switch`, `test_getproject_listed_dir_outside_root`,
-  `test_getproject_pruned_file` and `test_getproject_unknown_cu_under_include_path`.
+  Most system tests start with `-getproject <file>`, and change to `-openproject <root>`.
+  The tests about `-getproject` itself are removed or rewritten, e.g.
+  `test_getproject_parses_nothing` and the `test_project_lock*` tests.
 
 Left in the server, from ADR-0030:
 - A request without an open project gets an error in the answer, not a `FATAL_ERROR`

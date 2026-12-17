@@ -1,8 +1,0 @@
-CXREF -server
--getproject CURDIR/project/source.c
-<sync>
--getproject CURDIR/external/external.h
-<sync>
--getproject CURDIR/external/external.c
-<sync>
-<exit>

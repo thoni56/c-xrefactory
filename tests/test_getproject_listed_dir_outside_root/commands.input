@@ -1,6 +1,0 @@
-CXREF -server
--getproject CURDIR/project/main.c
-<sync>
--getproject CURDIR/lib/libfile.c
-<sync>
-<exit>

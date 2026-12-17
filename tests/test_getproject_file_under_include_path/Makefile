@@ -6,7 +6,8 @@ include ../Makefile.server
 # because the file is reachable via the project's include paths.
 #
 # Note: this also accepts unknown CUs under -I dirs, which is too broad.
-# See test_getproject_unknown_cu_under_include_path (.suspended) for that case.
+# -get-membership answers outside for that case,
+# see test_get_membership_unknown_cu_under_include_path.
 
 # Override: place .c-xrefrc in project/ for auto-detect, not in test root
 project/.c-xrefrc:

@@ -1,0 +1,6 @@
+CXREF -server
+-openproject CURDIR/project
+<sync>
+-get-membership CURDIR/external/external.c
+<sync>
+<exit>
