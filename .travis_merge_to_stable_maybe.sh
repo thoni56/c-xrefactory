@@ -5,9 +5,11 @@ if [[ "$TRAVIS_BRANCH" != "main" || "$TRAVIS_PULL_REQUEST" != "false" ]]; then
   exit 0
 fi
 
-echo "Moving stable branch to current main..."
+echo "Moving stable branch to the tested commit $TRAVIS_COMMIT..."
 
 git config --global user.email "builds@travis-ci.com"
 git config --global user.name "Travis CI"
-git push -f https://$TAGPERM@github.com/$TRAVIS_REPO_SLUG main:refs/heads/stable
+# The commit this build tested, not the branch, which may have moved on since. No -f, so a
+# rebuild of an older commit cannot move stable back.
+git push https://$TAGPERM@github.com/$TRAVIS_REPO_SLUG $TRAVIS_COMMIT:refs/heads/stable
 echo TRAVIS_REPO_SLUG=$TRAVIS_REPO_SLUG
