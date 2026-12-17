@@ -11,6 +11,9 @@ from cxref_db import (eprint, skip_header, unpack_xfiles, unpack_file_lines,
                       unpack_symbols, get_filename_from_id, read_lines_from)
 
 
+VISIBILITY_LOCAL = 1
+
+
 def vprint(*args, **kwargs):
     if verbose:
         print(*args, file=sys.stderr, **kwargs)
@@ -38,6 +41,9 @@ if __name__ == "__main__":
         description='Read the CXref db of c-xrefactory and present the symbols in readable format.')
     parser.add_argument('-v', '--verbose',
                         help='verbose output', action='store_true')
+    parser.add_argument('--locals',
+                        help='also the local symbols, which the snapshot has since format 1.18.0',
+                        action='store_true')
     parser.add_argument(
         'path', help='the CXref db to read, directory or single file, default is CXrefs', nargs='?', default='CXrefs')
 
@@ -85,6 +91,9 @@ if __name__ == "__main__":
         if files:
             cxref_db.marker_value['f'] = files[-1].fileid
         symbols = unpack_symbols(lines)
+
+    if not args.locals:
+        symbols = [s for s in symbols if s.visibility != VISIBILITY_LOCAL]
 
     symbols.sort(key=lambda s: s.symbolname)
     for symbol in symbols:

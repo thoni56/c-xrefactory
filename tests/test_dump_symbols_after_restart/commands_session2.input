@@ -1,0 +1,6 @@
+CXREF -server
+-openproject CURDIR
+<sync>
+-dump=symbols
+<sync>
+<exit>

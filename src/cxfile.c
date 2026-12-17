@@ -29,7 +29,7 @@
 
 /* *********************** INPUT/OUTPUT FIELD MARKERS ************************** */
 
-#define C_XREF_FILE_FORMAT_VERSION "1.17.0"
+#define C_XREF_FILE_FORMAT_VERSION "1.18.0"
 
 typedef enum {
     /* 'p' and 'q' were the last parsed time, written up to 1.15.0 */
@@ -49,6 +49,7 @@ typedef enum {
     CXFI_SYMBOL_TYPE           = 't',
 
     CXFI_STORAGE               = 'g',     /* storaGe field */
+    CXFI_VISIBILITY            = 'e',     /* exposure, local or global, since 1.18.0 */
 
     CXFI_SYMBOL_NAME           = '/',     /* using 'atdhg' -> 's',             */
     CXFI_FILE_NAME             = ':',     /*               -> 'ifm' info  */
@@ -85,6 +86,7 @@ static CxFieldTag generatedFieldKeyList[] = {
     CXFI_REFERENCE,
     CXFI_INCLUDEFILENUMBER,
     CXFI_STORAGE,
+    CXFI_VISIBILITY,
     CXFI_CHECK_NUMBER,
     -1
 };
@@ -296,6 +298,7 @@ static void writeSymbolItem(void) {
     writeOptionalCompactRecord(CXFI_SYMBOL_TYPE, r->type, "");
     writeOptionalCompactRecord(CXFI_INCLUDEFILENUMBER, r->includeFileNumber, ""); /* TODO - not used, but are actually include file refence */
     writeOptionalCompactRecord(CXFI_STORAGE, r->storage, "");
+    writeOptionalCompactRecord(CXFI_VISIBILITY, r->visibility, "");
     lastOutgoingData.symbolIsWritten = true;
     writeStringRecord(CXFI_SYMBOL_NAME, r->linkName, "\t");
     fputc('\t', cxFile);
@@ -351,9 +354,6 @@ static void writeReferenceableItem(ReferenceableItem *referenceableItem) {
     lastOutgoingData.referenceableItem   = &lastOutgoingData.cachedReferenceableItem;
     lastOutgoingData.referenceableItem   = &lastOutgoingData.cachedReferenceableItem;
     lastOutgoingData.symbolIsWritten = false;
-
-    if (referenceableItem->visibility == VisibilityLocal)
-        return;
 
     for (Reference *reference = referenceableItem->references; reference != NULL; reference = reference->next) {
         FileItem *fileItem = getFileItemWithFileNumber(reference->position.file);
@@ -587,6 +587,7 @@ static void scanFunction_SymbolNameForSnapshotLoad(int size,
 ) {
     assert(key == CXFI_SYMBOL_NAME);
     Storage storage = lastIncomingData.data[CXFI_STORAGE];
+    Visibility visibility = lastIncomingData.data[CXFI_VISIBILITY];
 
     char *id = lastIncomingData.cachedSymbolName;
     int len = scanSymbolName(cb, id, size);
@@ -598,7 +599,7 @@ static void scanFunction_SymbolNameForSnapshotLoad(int size,
 
     int includedFileNumber;
     getIncludedFileNumber(&includedFileNumber);
-    *referenceableItem = makeReferenceableItem(id, symbolType, storage, VisibilityGlobal, includedFileNumber);
+    *referenceableItem = makeReferenceableItem(id, symbolType, storage, visibility, includedFileNumber);
 
     ReferenceableItem *foundReferenceableItem;
     if (!isMemberInReferenceableItemTable(referenceableItem, NULL, &foundReferenceableItem)) {
@@ -606,7 +607,7 @@ static void scanFunction_SymbolNameForSnapshotLoad(int size,
         strcpy(ss,id);
         foundReferenceableItem = cxAlloc(sizeof(ReferenceableItem));
         *foundReferenceableItem = makeReferenceableItem(ss, symbolType, storage,
-                                                    VisibilityGlobal, includedFileNumber);
+                                                    visibility, includedFileNumber);
         addToReferenceableItemTable(foundReferenceableItem);
     }
     lastIncomingData.referenceableItem = foundReferenceableItem;

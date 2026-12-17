@@ -1,0 +1,16 @@
+CXREF -server -o server-buffer
+-openproject CURDIR
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-dump=symbols
+end-of-options
+
+<sync>
+<information len=<n>>f: global</information>
+<information len=<n>>global: global</information>
+<information len=<n>>local: local</information>
+-exit
+end-of-options
+

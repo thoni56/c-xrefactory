@@ -25,7 +25,7 @@ lineno = None
 colno = None
 
 # Make a dict for last values where keys are the record keys, all zero'ed out initially
-marker_value = dict.fromkeys('uAsflcrpmiao', 0)
+marker_value = dict.fromkeys('uAsflcrpmiaoe', 0)
 
 legacy_format = None
 
@@ -209,7 +209,8 @@ def convert_local_identifier(identifier):
     return f"{relative_filename}-{line}-{col}!{name}"
 
 # Create Symbol structure
-Symbol = namedtuple('Symbol', ['symbolname', 'references', 'kind'])
+# visibility is 0 for global and 1 for local, as Visibility in src/visibility.h
+Symbol = namedtuple('Symbol', ['symbolname', 'references', 'kind', 'visibility'])
 
 def unpack_symbols(lines):
     symbols = []
@@ -226,6 +227,7 @@ def unpack_symbols(lines):
                 (h, classification) = read_marker('h', classification)
                 (a, classification) = read_marker('a', classification)
             (g, classification) = read_marker('g', classification)
+            (e, classification) = read_marker('e', classification)
             symbolname = segments[1].split('/', 1)[-1]
             if symbolname == '%%%i': # An include reference
                 filename = get_relative_filename_from_id(d, files)
@@ -233,7 +235,7 @@ def unpack_symbols(lines):
             elif '!' in symbolname:
                 symbolname = convert_local_identifier(symbolname)
             symbols.append(
-                Symbol(symbolname, unpack_references(segments[2]), marker))
+                Symbol(symbolname, unpack_references(segments[2]), marker, e))
     return symbols
 
 
