@@ -151,8 +151,6 @@ Left in the server, from ADR-0030:
 - A request without an open project gets an error in the answer, not a `FATAL_ERROR`
   (`answerEditorAction()`, `src/cxref.c`).
 - `-openproject` on a server that has a project open. Untested.
-- `-openproject` on a directory without a `.c-xrefrc`. Untested, and the only way to
-  cover the open's failure branch in `callServer()` (`src/server.c`).
 
 Waits for: adr-0031
 
