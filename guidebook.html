@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.26">
-<meta name="author" content="v{VERSION} - Generated 2026-12-16">
+<meta name="author" content="v{VERSION} - Generated 2026-12-17">
 <title>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
 <style>
@@ -441,7 +441,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div id="header">
 <h1>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</h1>
 <div class="details">
-<span id="author" class="author">v{VERSION} - Generated 2026-12-16</span><br>
+<span id="author" class="author">v{VERSION} - Generated 2026-12-17</span><br>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -1060,28 +1060,16 @@ re-architecting the C sources, which is the tail this project is still grooming.
 <div class="sect2">
 <h3 id="_reference_database_and_parsing">6.1. Reference Database and Parsing</h3>
 <div class="paragraph">
-<p>The persisted snapshot (<code>.cx</code> files) stores all file-scope and wider symbols — including
-<code>static</code> functions and variables. Only block-local symbols (variables inside function
-bodies, labels) are excluded. The visibility boundary is <code>VisibilityLocal</code> in
-<code>getSymbolCxrefProperties()</code>: block-locals get <code>VisibilityLocal</code>, everything else
-(including file-scope statics) gets <code>VisibilityGlobal</code>.</p>
+<p>The persisted snapshot (<code>.cx</code> files) stores every symbol in the table, the locals too
+(ADR-0038). A local is an item that <code>getSymbolCxrefProperties()</code> gives <code>VisibilityLocal</code>: a
+variable inside a function body, a parameter, a label, a macro parameter, an <code>#if</code> or a
+yacc symbol. Everything else, file-scope statics included, gets <code>VisibilityGlobal</code>. The
+snapshot records each item&#8217;s visibility, so a local comes back as a local.</p>
 </div>
 <div class="paragraph">
-<p>Block-local symbols are reconstructed by reparsing the file of interest.</p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-The in-memory reference table holds all symbols encountered during parsing,
-including block-local ones. The snapshot excludes only block-locals because they
-can always be reconstructed by reparsing.
-</td>
-</tr>
-</table>
+<p>So a CU that the snapshot made current has the same knowledge as a CU that a build made
+current. Up to format 1.17.0 the snapshot left the locals out, and a parse of the file of
+interest reconstructed them.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1882,8 +1870,8 @@ What the answer reads depends on the operation, so the target does too:</p>
 <p>A symbol at the cursor must be known before its goal, so finding it is a step of its own, the target line.
 The request CU is made current first, i.e. the goal and build lines with the request CU as target.
 Then the symbol is looked up in the table at the cursor position (<code>symbol-at-cursor-from-table</code>).
-The table has a CU&#8217;s local variables and parameters only if it was parsed in this server run, since the snapshot does not keep them.
-So a lookup that finds nothing parses the request CU, e.g. on a local after a restart.
+The snapshot keeps the local variables and parameters too (ADR-0038), so a current CU has them also after a restart.
+A lookup that finds nothing, or a macro, still parses the request CU (<code>selectTheSymbolAtTheCursor()</code>).
 That is the cursor parse. Today it is a build that also selects the symbol at the cursor (<a href="#what-an-answer-reads">What an Answer Reads</a>).</p>
 </div>
 <div class="paragraph">
@@ -2285,7 +2273,7 @@ A line is done when both say yes in every row, or the row says why the line does
 <td class="tableblock halign-left valign-top"><p class="tableblock">Yes, a lookup by position, once the request CU is current.
 It gives every symbol at the position, also from the other CUs that include a header (<code>test_push_where_two_passes_see_two_fields_shows_both</code>).
 A collation item, e.g. <code>a##c</code>, is not counted (<code>test_push_on_a_pasted_argument_goes_to_the_pasted_name</code>).
-Not for a local after a restart, which the snapshot does not keep, so the request CU is parsed (<code>test_push_on_a_local_after_a_restart</code>).
+Also a local after a restart, since the snapshot keeps the locals (<code>test_dump_symbols_after_restart</code>).
 Not yet for a macro use, since the table does not know which <code>#define</code> it expanded (<code>macro-use-from-table</code>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A Push, when the request CU is current or the Push built it (<code>test_a_push_on_a_current_cu_does_not_parse_it</code>).
 For nothing at the cursor or a macro it parses the request file, silently, since the build has reported.
@@ -2318,7 +2306,7 @@ The other requests parse the request file for the cursor every time (<code>symbo
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Unused in File</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Yes, once the request CU is parsed in this server run, since the snapshot does not keep locals</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Yes, also after a restart, since the snapshot keeps the locals</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Yes, it parses the request file</p></td>
 </tr>
 <tr>
@@ -15266,7 +15254,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-16 14:10:00 UTC
+Last updated 2026-12-17 14:38:27 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
