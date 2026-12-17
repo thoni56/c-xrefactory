@@ -40,7 +40,7 @@ script:
 branches:
     except:
         - stable
-        - gh_pages
+        - gh-pages
         - previous_stable
 
 after_success:
