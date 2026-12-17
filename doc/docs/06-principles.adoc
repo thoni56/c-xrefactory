@@ -2,17 +2,15 @@
 
 === Reference Database and Parsing
 
-The persisted snapshot (`.cx` files) stores all file-scope and wider symbols — including
-`static` functions and variables. Only block-local symbols (variables inside function
-bodies, labels) are excluded. The visibility boundary is `VisibilityLocal` in
-`getSymbolCxrefProperties()`: block-locals get `VisibilityLocal`, everything else
-(including file-scope statics) gets `VisibilityGlobal`.
+The persisted snapshot (`.cx` files) stores every symbol in the table, the locals too
+(ADR-0038). A local is an item that `getSymbolCxrefProperties()` gives `VisibilityLocal`: a
+variable inside a function body, a parameter, a label, a macro parameter, an `#if` or a
+yacc symbol. Everything else, file-scope statics included, gets `VisibilityGlobal`. The
+snapshot records each item's visibility, so a local comes back as a local.
 
-Block-local symbols are reconstructed by reparsing the file of interest.
-
-NOTE: The in-memory reference table holds all symbols encountered during parsing,
-including block-local ones. The snapshot excludes only block-locals because they
-can always be reconstructed by reparsing.
+So a CU that the snapshot made current has the same knowledge as a CU that a build made
+current. Up to format 1.17.0 the snapshot left the locals out, and a parse of the file of
+interest reconstructed them.
 
 === Memory As Truth
 
