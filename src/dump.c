@@ -7,12 +7,14 @@
 #include "commons.h"
 #include "constants.h"
 #include "filetable.h"
+#include "misc.h"
 #include "ppc.h"
 #include "protocol.h"
+#include "referenceableitemtable.h"
 #include "timestamp.h"
 
 
-static int compareFileNames(const void *a, const void *b) {
+static int compareFileNumbersByName(const void *a, const void *b) {
     return strcmp(getFileItemWithFileNumber(*(const int *)a)->name,
                   getFileItemWithFileNumber(*(const int *)b)->name);
 }
@@ -32,7 +34,7 @@ static FileNumbers collectFileNumbersByName(void) {
         files.numbers = realloc(files.numbers, (files.count + 1) * sizeof(int));
         files.numbers[files.count++] = i;
     }
-    qsort(files.numbers, files.count, sizeof(int), compareFileNames);
+    qsort(files.numbers, files.count, sizeof(int), compareFileNumbersByName);
     return files;
 }
 
@@ -49,12 +51,44 @@ static void dumpKnowledge(void) {
     free(files.numbers);
 }
 
+typedef struct {
+    char **names;
+    int    count;
+} Names;
+
+static void collectName(ReferenceableItem *item, void *pointer) {
+    Names *names = pointer;
+    char   name[MAX_CX_SYMBOL_SIZE];
+    prettyPrintLinkName(name, item->linkName, sizeof(name) - 1);
+    names->names = realloc(names->names, (names->count + 1) * sizeof(char *));
+    names->names[names->count++] = strdup(name);
+}
+
+static int compareNames(const void *a, const void *b) {
+    return strcmp(*(char *const *)a, *(char *const *)b);
+}
+
+/* The name of every symbol in the table, without the file part of a link name, sorted */
+static void dumpSymbols(void) {
+    Names names = {.names = NULL, .count = 0};
+    mapOverReferenceableItemTableWithPointer(collectName, &names);
+    qsort(names.names, names.count, sizeof(char *), compareNames);
+
+    for (int i = 0; i < names.count; i++) {
+        ppcGenRecord(PPC_INFORMATION, names.names[i]);
+        free(names.names[i]);
+    }
+    free(names.names);
+}
+
 void dumpTable(char *selection) {
     if (strcmp(selection, "knowledge") == 0)
         dumpKnowledge();
+    else if (strcmp(selection, "symbols") == 0)
+        dumpSymbols();
     else {
         char message[MAX_PPC_RECORD_SIZE];
-        snprintf(message, sizeof(message), "Nothing to dump for '%s', the selections are: knowledge",
+        snprintf(message, sizeof(message), "Nothing to dump for '%s', the selections are: knowledge, symbols",
                  selection);
         errorMessage(ERR_ST, message);
     }

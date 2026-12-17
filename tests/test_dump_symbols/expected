@@ -1,0 +1,23 @@
+CXREF -server -o server-buffer
+-openproject CURDIR
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-browse-push -cursor=57 CURDIR/source.c
+end-of-options
+
+<sync>
+<goto>
+ <position-lc line=4 col=8 len=<n>>CURDIR/source.c</position-lc>
+</goto>
+-dump=symbols
+end-of-options
+
+<sync>
+<information len=<n>>f</information>
+<information len=<n>>global</information>
+<information len=<n>>local</information>
+-exit
+end-of-options
+

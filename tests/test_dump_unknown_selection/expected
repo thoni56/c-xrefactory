@@ -8,7 +8,7 @@ end-of-options
 end-of-options
 
 <sync>
-<error len=<n>>Nothing to dump for 'nonsense', the selections are: knowledge
+<error len=<n>>Nothing to dump for 'nonsense', the selections are: knowledge, symbols
 </error>
 -exit
 end-of-options

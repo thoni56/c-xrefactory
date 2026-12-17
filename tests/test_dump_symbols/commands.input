@@ -1,0 +1,8 @@
+CXREF -server
+-openproject CURDIR
+<sync>
+-browse-push -cursor=57 CURDIR/source.c
+<sync>
+-dump=symbols
+<sync>
+<exit>
