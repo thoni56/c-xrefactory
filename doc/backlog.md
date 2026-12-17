@@ -1053,13 +1053,17 @@ After: chapter-19-hygiene
 
 ### (#29) Dump Reference Database `dump-reference-database`
 
-`-dump=knowledge` answers from the
+`-dump=knowledge` and `-dump=symbols` answer from the
 in-memory table (`src/dump.c`), one record per fact. The selection names which facts,
 so a new kind of fact never changes the answer for an old one. Left are selections for
 references and includes. With those, the about 45 tests that throw the protocol away
 and read the snapshot written at exit with `cxref_reader`, mostly parsing and token
 pasting, can compare the answer like the others, and a parser test stops also testing
-the snapshot writer and a clean exit. Several selections in one request
+the snapshot writer and a clean exit. When the snapshot got the locals (ADR-0038), 36 of
+them changed, so `cxref_reader` leaves the locals out unless given `--locals`. A
+`-dump=references` should name a local's file, not its number, which a macro
+parameter's and an `#if`'s link names have in hex (Mac (Thomas-MBP-M1), 2026-12-17).
+Several selections in one request
 (`-dump=knowledge,references`) when a test asks for two. A client command, so the
 answer can be read in `*Messages*` without stopping the server. What it does not solve
 is realising you need the dump before the state is gone. A rename missed
@@ -1178,19 +1182,6 @@ expanded. The request CU is then not parsed for a macro use, and the best fit
 
 Waits for: macro-per-definition
 
-### (#163) The snapshot keeps the locals `snapshot-keeps-locals`
-
-ADR-0038, in two steps:
-1. Done: in the load, a file whose number is not the one in the snapshot has changed. Its
-   seen token is `unknownContentToken()`, which no content has
-   (`test_a_file_with_another_number_after_a_restart_is_built_again`).
-2. `writeReferenceableItem()` writes the locals too. Then
-   `test_push_on_a_local_after_a_restart` should find the local in the table, without a
-   parse.
-Beside it, not needed: the snapshot loaded before the request file gets its number, which
-removes the most common cause of a renumbering (Mac (Thomas-MBP-M1), session `f5b5c93a`,
-2026-12-11).
-
 ### (#160) The selection at the cursor is a side effect of the build `build-selects-at-cursor`
 
 The operations that find a symbol at the cursor parse the request CU with the cursor set,
@@ -1199,14 +1190,13 @@ and a Push does so when its lookup finds nothing. That parse is a
 symbol at the cursor during it. The aim is that a build never answers: the target line is
 always the lookup in the table, and a parse only builds. 08-algorithms → What an Answer
 Reads.
-Two cases make the lookup fail in a current CU:
-- A local after a restart. The snapshot does not keep locals, so the knowledge is missing.
-  ADR-0038 decides that the snapshot keeps them (`snapshot-keeps-locals`).
-- A macro use, whose `#define` the table does not know. That is `macro-use-from-table`.
-When both are done, the cursor branch in `handleFoundSymbolReference()` and
+One case is left that makes the lookup fail in a current CU: a macro use, whose `#define`
+the table does not know. That is `macro-use-from-table`. A local after a restart was the
+other, until the snapshot kept the locals in format 1.18.0 (ADR-0038).
+When it is done, the cursor branch in `handleFoundSymbolReference()` and
 `stripRequestCU()` can go (Mac (Thomas-MBP-M1), session `f5b5c93a`, 2026-12-11).
 
-Waits for: snapshot-keeps-locals, macro-use-from-table
+Waits for: macro-use-from-table
 After: symbol-at-cursor-from-table
 
 ### (#161) A directed parse is the request CU's build `directed-parse-writes-table`

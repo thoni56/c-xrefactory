@@ -71,8 +71,8 @@ What the answer reads depends on the operation, so the target does too:
 A symbol at the cursor must be known before its goal, so finding it is a step of its own, the target line.
 The request CU is made current first, i.e. the goal and build lines with the request CU as target.
 Then the symbol is looked up in the table at the cursor position (`symbol-at-cursor-from-table`).
-The table has a CU's local variables and parameters only if it was parsed in this server run, since the snapshot does not keep them.
-So a lookup that finds nothing parses the request CU, e.g. on a local after a restart.
+The snapshot keeps the local variables and parameters too (ADR-0038), so a current CU has them also after a restart.
+A lookup that finds nothing, or a macro, still parses the request CU (`selectTheSymbolAtTheCursor()`).
 That is the cursor parse. Today it is a build that also selects the symbol at the cursor (<<what-an-answer-reads>>).
 
 A Push does that: it builds the request CU, looks up the symbol, and then builds the CUs that reach the files declaring it (`buildTheReachOfTheSymbolAtTheCursor()`).
@@ -316,7 +316,7 @@ One row for each kind of answer: can it come from the table, and does it?
 |Yes, a lookup by position, once the request CU is current.
 It gives every symbol at the position, also from the other CUs that include a header (`test_push_where_two_passes_see_two_fields_shows_both`).
 A collation item, e.g. `a##c`, is not counted (`test_push_on_a_pasted_argument_goes_to_the_pasted_name`).
-Not for a local after a restart, which the snapshot does not keep, so the request CU is parsed (`test_push_on_a_local_after_a_restart`).
+Also a local after a restart, since the snapshot keeps the locals (`test_dump_symbols_after_restart`).
 Not yet for a macro use, since the table does not know which `#define` it expanded (`macro-use-from-table`)
 |A Push, when the request CU is current or the Push built it (`test_a_push_on_a_current_cu_does_not_parse_it`).
 For nothing at the cursor or a macro it parses the request file, silently, since the build has reported.
@@ -343,7 +343,7 @@ The other requests parse the request file for the cursor every time (`symbol-at-
 |No, the request file is parsed in every pass, for no known need
 
 |Unused in File
-|Yes, once the request CU is parsed in this server run, since the snapshot does not keep locals
+|Yes, also after a restart, since the snapshot keeps the locals
 |Yes, it parses the request file
 
 |The references of a refactoring

@@ -75,6 +75,11 @@ the one in the snapshot has changed. Its seen token is set to a token that no co
 has, so the removal removes its references, as for any changed file (ADR-0036). The CUs
 that reach it are then out of date, and a goal that contains them builds them.
 
+The snapshot also records each item's visibility, local or global, from format 1.18.0.
+Before, the load made every item global, which did no harm while the snapshot had no
+locals. A local loaded as a global would be a second item beside the one a build adds,
+since the table compares the visibility (Mac (Thomas-MBP-M1), 2026-12-17).
+
 ## Measured, 2026-12-10
 
 The optimized build at `4267966ff` on the Mac (Thomas-MBP-M1), session `f5b5c93a`, with and
