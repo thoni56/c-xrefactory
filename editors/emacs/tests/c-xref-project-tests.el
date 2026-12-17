@@ -198,6 +198,21 @@ REQUESTS is a list of functions, each called before the next request."
         (should-not (c-xref-nearest-project-root (expand-file-name "repo/sub/source.c" home)))
       (delete-directory home t))))
 
+;; Given no current project and a buffer which visits no file, e.g. *magit*
+;; When the user performs an operation there
+;; Then the operation stops with a message naming the buffer
+;; And nothing is sent to the server
+(ert-deftest c-xref-a-request-from-a-buffer-without-a-file-stops ()
+  (let ((sent nil)
+        (c-xref-active-project nil)
+        (c-xref-project-opened-on nil))
+    (with-temp-buffer
+      (cl-letf (((symbol-function 'c-xref-send-data-to-running-process)
+                 (lambda (data _proc) (push data sent))))
+        (let ((err (should-error (c-xref-entry-point-make-initialisations) :type 'user-error)))
+          (should (string-match-p (regexp-quote (buffer-name)) (cadr err))))))
+    (should-not sent)))
+
 (ert-deftest c-xref-a-request-from-a-new-buffer-asks-for-its-membership ()
   (let ((root (c-xref-test-make-config-root))
         (c-xref-active-project nil))

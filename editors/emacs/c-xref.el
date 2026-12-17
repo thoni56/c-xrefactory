@@ -1614,6 +1614,8 @@ tries to delete C-xrefactory windows first.
 
 (defun c-xref-entry-point-make-initialisations ()
   (c-xref-entry-point-make-initialisations-no-project-required)
+  (unless (buffer-file-name)
+    (user-error "%s is not visiting a file" (buffer-name)))
   (unless (c-xref-project-is-open-p)
     (let ((root (c-xref-nearest-project-root (buffer-file-name))))
       (setq c-xref-active-project
