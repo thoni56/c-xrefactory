@@ -60,15 +60,19 @@ static void collectName(ReferenceableItem *item, void *pointer) {
     Names *names = pointer;
     char   name[MAX_CX_SYMBOL_SIZE];
     prettyPrintLinkName(name, item->linkName, sizeof(name) - 1);
+    char fact[MAX_PPC_RECORD_SIZE];
+    snprintf(fact, sizeof(fact), "%s: %s", name,
+             item->visibility == VisibilityLocal ? "local" : "global");
     names->names = realloc(names->names, (names->count + 1) * sizeof(char *));
-    names->names[names->count++] = strdup(name);
+    names->names[names->count++] = strdup(fact);
 }
 
 static int compareNames(const void *a, const void *b) {
     return strcmp(*(char *const *)a, *(char *const *)b);
 }
 
-/* The name of every symbol in the table, without the file part of a link name, sorted */
+/* Every symbol in the table, by its name without the file part of a link name, and its
+ * visibility, sorted */
 static void dumpSymbols(void) {
     Names names = {.names = NULL, .count = 0};
     mapOverReferenceableItemTableWithPointer(collectName, &names);

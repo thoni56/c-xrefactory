@@ -15,9 +15,9 @@ end-of-options
 end-of-options
 
 <sync>
-<information len=<n>>f</information>
-<information len=<n>>global</information>
-<information len=<n>>local</information>
+<information len=<n>>f: global</information>
+<information len=<n>>global: global</information>
+<information len=<n>>local: local</information>
 -exit
 end-of-options
 
