@@ -1713,7 +1713,9 @@ void answerEditorAction(void) {
         break;
 
     case OP_OPEN_PROJECT:
-        lockProject();
+        /* Without a root no config was found, and the setup has answered the error */
+        if (options.detectedProjectRoot[0] != '\0')
+            lockProject();
         break;
     case OP_GET_MEMBERSHIP:
         answerMembership();
