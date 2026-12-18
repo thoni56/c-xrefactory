@@ -1,5 +1,5 @@
 CXREF -server
--getproject include.c
+-openproject CURDIR/include.c
 <sync>
 -browse-push -cursor=6 include.c
 <sync>

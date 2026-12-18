@@ -1,5 +1,5 @@
 CXREF -server
--getproject source.c
+-openproject CURDIR/source.c
 <sync>
 -search=feature_only source.c
 <sync>

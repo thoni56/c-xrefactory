@@ -1,5 +1,5 @@
 CXREF -server
--getproject a.c
+-openproject CURDIR/a.c
 <sync>
 -search=feature_only a.c
 <sync>

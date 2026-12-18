@@ -9,7 +9,7 @@ include ../Makefile.server
 $(TEST): .c-xrefrc
 	@rm -rf output output.tmp server-buffer commands.log running.log .c-xref
 	-@$(SERVER_DRIVER) commands.input $(EXTRA) > /dev/null
-	@grep -E -- "c-xref |^-getproject" running.log | sed -E "s|^[^ ]*c-xref |c-xref |" > output
+	@grep -E -- "c-xref |^-openproject" running.log | sed -E "s|^[^ ]*c-xref |c-xref |" > output
 	$(VERIFY)
 
 trace: EXTRA = --extra '-debug -log=trace'

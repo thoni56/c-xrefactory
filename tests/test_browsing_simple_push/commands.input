@@ -1,5 +1,5 @@
  CXREF -server
--getproject test_source/single_int1.c
+-openproject CURDIR/test_source/single_int1.c
 <sync>
 -browse-push -mark=0 -cursor=6 test_source/single_int1.c
 <sync>
