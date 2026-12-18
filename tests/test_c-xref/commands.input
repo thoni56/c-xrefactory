@@ -1,5 +1,5 @@
 CXREF -server -errors
--getproject CURDIR/dummy.c
+-openproject CURDIR/dummy.c
 <sync>
 -search=text -cursor=1 CURDIR/dummy.c -continue
 <sync>

@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/browsing.c
+-openproject CURDIR/browsing.c
 end-of-options
 
 <sync>

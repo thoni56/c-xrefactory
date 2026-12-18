@@ -1,5 +1,5 @@
 CXREF -server -log=log.log -commandlog=commands.log -o server-buffer
--getproject  CURDIR/src/main.c
+-openproject CURDIR/src/main.c
 end-of-options
 
 <sync>

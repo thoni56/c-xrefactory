@@ -1,4 +1,4 @@
-Request OP_GET_PROJECT answered
+Request OP_OPEN_PROJECT answered
 Built 'CURDIR/a.c'
 Request OP_BROWSE_PUSH answered
 Built 'CURDIR/z.c'

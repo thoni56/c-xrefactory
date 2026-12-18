@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/a.c
+-openproject CURDIR/a.c
 <sync>
 -search=a_value CURDIR/a.c
 <sync>

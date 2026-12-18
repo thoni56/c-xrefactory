@@ -1,5 +1,5 @@
 CXREF -server -errors
--getproject CURDIR/multipass.c
+-openproject CURDIR/multipass.c
 <sync>
 -parse-all CURDIR/multipass.c
 <sync>

@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/source.c
+-openproject CURDIR/source.c
 <sync>
 -rfct-move-function -movetargetfile=CURDIR/source.c -rfct-target-line=4 -cursor=94 CURDIR/source.c
 <sync>

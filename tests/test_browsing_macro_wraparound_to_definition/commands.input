@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/aaa_usage.c
+-openproject CURDIR/aaa_usage.c
 <sync>
 -browse-push -preload CURDIR/zzz_define.h CURDIR/zzz_define.preload -cursor=8 CURDIR/zzz_define.h
 <sync>

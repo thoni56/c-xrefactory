@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/test.c
+-openproject CURDIR/test.c
 <sync>
 -get-available-refactorings -cursor=0  CURDIR/test.c
 <sync>

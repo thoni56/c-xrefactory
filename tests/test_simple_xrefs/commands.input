@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/single_int1.c
+-openproject CURDIR/single_int1.c
 <sync>
 -parse-all CURDIR/single_int1.c
 <sync>

@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/completions.c
+-openproject CURDIR/completions.c
 <sync>
 -completion -maxcompls=500 -line-length=120  -cursor=53 CURDIR/completions.c
 <sync>

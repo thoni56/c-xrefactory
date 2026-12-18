@@ -1,5 +1,5 @@
 CXREF -server -errors
--getproject CURDIR/inside.c
+-openproject CURDIR/inside.c
 <sync>
 -browse-push -cursor=19 CURDIR/inside.c
 <sync>

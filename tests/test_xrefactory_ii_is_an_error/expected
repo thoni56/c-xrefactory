@@ -1,5 +1,5 @@
 CXREF -server -xrefactory-II -o server-buffer
--getproject CURDIR/source.c
+-openproject CURDIR/source.c
 end-of-options
 
 <sync>

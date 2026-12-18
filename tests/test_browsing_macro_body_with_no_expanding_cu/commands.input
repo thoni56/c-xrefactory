@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/only.c
+-openproject CURDIR/only.c
 <sync>
 -browse-push  -cursor=30 CURDIR/only.c
 <sync>

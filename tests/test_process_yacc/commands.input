@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/file2.c
+-openproject CURDIR/file2.c
 <sync>
 -browse-push -cursor=4 CURDIR/file2.c
 <sync>

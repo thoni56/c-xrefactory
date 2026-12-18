@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/main.c
+-openproject CURDIR/main.c
 <sync>
 -search=s130 -cursor=1 CURDIR/main.c -cancel
 <sync>

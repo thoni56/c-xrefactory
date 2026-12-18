@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/one.y
+-openproject CURDIR/one.y
 end-of-options
 
 <sync>

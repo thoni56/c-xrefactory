@@ -1,5 +1,5 @@
 CXREF -server
--getproject  CURDIR/parameter.c
+-openproject CURDIR/parameter.c
 <sync>
 -get-available-refactorings -cursor=217 CURDIR/parameter.c
 <sync>

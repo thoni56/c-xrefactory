@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/simple_grammar.y
+-openproject CURDIR/simple_grammar.y
 <sync>
 -completion -maxcompls=500 -line-length=236  -mark=496 -cursor=411 CURDIR/simple_grammar.y
 <sync>

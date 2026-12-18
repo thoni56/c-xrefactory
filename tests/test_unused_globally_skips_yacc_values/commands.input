@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/grammar.y
+-openproject CURDIR/grammar.y
 <sync>
 -unused-in-project CURDIR/grammar.y
 <sync>

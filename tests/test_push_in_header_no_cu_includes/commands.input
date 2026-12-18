@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/user.c
+-openproject CURDIR/user.c
 <sync>
 -browse-push -cursor=4 CURDIR/header.h
 <sync>

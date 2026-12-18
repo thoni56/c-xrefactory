@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/source1.c
+-openproject CURDIR/source1.c
 <sync>
 -unused-in-file  CURDIR/source1.c
 <sync>

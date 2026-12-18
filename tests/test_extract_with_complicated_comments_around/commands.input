@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/test_sources/yylex.c
+-openproject CURDIR/test_sources/yylex.c
 <sync>
 -rfct-extract-function -mark=5350 -cursor=5440 CURDIR/test_sources/yylex.c
 <sync>

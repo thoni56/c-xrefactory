@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/source.c
+-openproject CURDIR/source.c
 end-of-options
 
 ERROR: the server did not answer within 2 seconds

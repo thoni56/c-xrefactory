@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/completions.c
+-openproject CURDIR/completions.c
 end-of-options
 
 <sync>

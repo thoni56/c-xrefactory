@@ -1,5 +1,5 @@
 CXREF -server
--getproject  CURDIR/cexercise/index.c
+-openproject CURDIR/cexercise/index.c
 <sync>
 -get-available-refactorings -mark=0 -cursor=292 CURDIR/cexercise/refactorings/parameter.c
 <sync>

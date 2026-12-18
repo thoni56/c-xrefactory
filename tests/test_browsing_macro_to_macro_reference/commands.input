@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/macros.h
+-openproject CURDIR/macros.h
 <sync>
 -browse-push -preload CURDIR/macros.h CURDIR/macros.preload -cursor=79 CURDIR/macros.h
 <sync>

@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/cexercise/refactorings/parameter.c
+-openproject CURDIR/cexercise/refactorings/parameter.c
 <sync>
 -rfct-del-param -parameter=1 -mark=0 -cursor=482 CURDIR/cexercise/refactorings/parameter.c
 <sync>

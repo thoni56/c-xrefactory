@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/user.c
+-openproject CURDIR/user.c
 <sync>
 -rfct-rename -renameto=popSession -mark=42 -cursor=42 CURDIR/user.c
 <sync>

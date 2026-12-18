@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/source.c
+-openproject CURDIR/source.c
 <sync>
 -search=int* -cursor-line-column=1:5 -cursor=5 CURDIR/source.c -cursor=85
 <sync>

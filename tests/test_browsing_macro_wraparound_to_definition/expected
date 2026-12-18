@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/aaa_usage.c
+-openproject CURDIR/aaa_usage.c
 end-of-options
 
 <sync>

@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/node.h
+-openproject CURDIR/node.h
 <sync>
 -browse-push  -cursor=24 CURDIR/node.h
 <sync>

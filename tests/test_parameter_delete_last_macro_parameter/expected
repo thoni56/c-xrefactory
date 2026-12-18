@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/macroArgs.c
+-openproject CURDIR/macroArgs.c
 end-of-options
 
 <sync>

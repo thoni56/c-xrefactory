@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/one.y
+-openproject CURDIR/one.y
 <sync>
 -browse-push -cursor=59 CURDIR/two.y
 <sync>

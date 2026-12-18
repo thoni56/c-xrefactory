@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/test_sources/extract.c
+-openproject CURDIR/test_sources/extract.c
 end-of-options
 
 <sync>

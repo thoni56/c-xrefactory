@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/source.y
+-openproject CURDIR/source.y
 <sync>
 -parse-all CURDIR/source.y
 <sync>

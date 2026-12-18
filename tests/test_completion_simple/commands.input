@@ -1,5 +1,5 @@
 CXREF -server -log=log.log -commandlog=commands.log
--getproject  CURDIR/test_source/single_int1.c
+-openproject CURDIR/test_source/single_int1.c
 <sync>
 -completion CURDIR/test_source/single_int1.c -cursor=85
 <sync>

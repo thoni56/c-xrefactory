@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject  CURDIR/parameter.c
+-openproject CURDIR/parameter.c
 end-of-options
 
 <sync>

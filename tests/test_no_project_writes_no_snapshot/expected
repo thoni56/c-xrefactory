@@ -1,9 +1,10 @@
 CXREF -server -o server-buffer
--getproject CURDIR/source.c
+-openproject CURDIR/source.c
 end-of-options
 
 <sync>
-<no-project-found len=<n>>CURDIR/source.c</no-project-found>
+<error len=<n>>No project configuration (.c-xrefrc) found for this file
+</error>
 -exit
 end-of-options
 

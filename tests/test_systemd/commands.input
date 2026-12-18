@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/systemd/src/core/main.c
+-openproject CURDIR/systemd/src/core/main.c
 <sync>
 -parse-all CURDIR/systemd/src/core/main.c
 <sync>

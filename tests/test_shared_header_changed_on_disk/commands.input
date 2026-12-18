@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/definer.c
+-openproject CURDIR/definer.c
 <sync>
 -browse-push -cursor=24 CURDIR/definer.c
 <sync>

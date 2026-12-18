@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/main.c
+-openproject CURDIR/main.c
 <sync>
 -rfct-rename -renameto=VVV -cursor=6790 CURDIR/main.c
 <sync>

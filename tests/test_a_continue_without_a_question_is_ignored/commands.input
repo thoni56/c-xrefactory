@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/source.c
+-openproject CURDIR/source.c
 <sync>
 -search=nothing_has_this_name -cursor=1 CURDIR/source.c
 <sync>

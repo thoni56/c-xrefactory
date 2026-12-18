@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/cexercise/refactorings/extract.c
+-openproject CURDIR/cexercise/refactorings/extract.c
 end-of-options
 
 <sync>

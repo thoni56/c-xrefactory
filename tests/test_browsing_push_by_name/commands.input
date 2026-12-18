@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/browsing.c
+-openproject CURDIR/browsing.c
 <sync>
 -browse-push-name=browsing -cursor-line-column=2:0  -cursor=19 CURDIR/browsing.c
 <sync>

@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/ins.c
+-openproject CURDIR/ins.c
 <sync>
 -browse-push -cursor=66 CURDIR/ins.c
 <sync>

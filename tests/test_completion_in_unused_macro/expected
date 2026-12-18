@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject  CURDIR/unused_macro.c
+-openproject CURDIR/unused_macro.c
 end-of-options
 
 <sync>

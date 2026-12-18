@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/source.c
+-openproject CURDIR/source.c
 <sync>
 -rfct-rename -renameto=renamed1 -cursor=17 CURDIR/source.c
 <sync>

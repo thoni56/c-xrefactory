@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/include.c
+-openproject CURDIR/include.c
 <sync>
 -rfct-rename-included-file -renameto=include2.h -cursor=6 CURDIR/include.c
 <sync>

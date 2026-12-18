@@ -3,8 +3,8 @@ include ../Makefile.server
 # Scenario: a file outside any project leaves no snapshot behind
 #
 # Given a file with no .c-xrefrc above it
-# When the client asks for its project and the server exits
-# Then the answer is that there is no project
+# When the client opens the project from it and the server exits
+# Then the answer is an error
 # And no snapshot is written, neither CXrefs nor .c-xref
 #
 # The boilerplate generates a .c-xrefrc here, so the test removes it.

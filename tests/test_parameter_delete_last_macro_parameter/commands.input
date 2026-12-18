@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/macroArgs.c
+-openproject CURDIR/macroArgs.c
 <sync>
 -rfct-del-param -parameter=3 -mark=10 -cursor=10 CURDIR/macroArgs.c
 <sync>

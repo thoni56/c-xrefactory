@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/source.c
+-openproject CURDIR/source.c
 <sync>
 -browse-push -preload CURDIR/source.c CURDIR/source.preload -cursor=50 CURDIR/source.c
 <sync>

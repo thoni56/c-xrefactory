@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/cexercise/refactorings/extract.c
+-openproject CURDIR/cexercise/refactorings/extract.c
 <sync>
 -rfct-extract-macro -mark=315 -cursor=423 CURDIR/cexercise/refactorings/extract.c
 <sync>

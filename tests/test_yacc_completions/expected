@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/simple_grammar.y
+-openproject CURDIR/simple_grammar.y
 end-of-options
 
 <sync>

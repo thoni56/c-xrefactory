@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/node.h
+-openproject CURDIR/node.h
 end-of-options
 
 <sync>

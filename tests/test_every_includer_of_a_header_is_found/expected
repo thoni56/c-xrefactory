@@ -1,4 +1,4 @@
-Request OP_GET_PROJECT answered
+Request OP_OPEN_PROJECT answered
 Built 'CURDIR/main.c'
 Built 'CURDIR/sibling001.c'
 Built 'CURDIR/sibling002.c'

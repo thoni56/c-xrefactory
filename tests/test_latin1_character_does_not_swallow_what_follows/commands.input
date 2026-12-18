@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/latin1.c
+-openproject CURDIR/latin1.c
 <sync>
 -browse-push -cursor=39 CURDIR/latin1.c
 <sync>

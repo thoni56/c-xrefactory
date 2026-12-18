@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/cexercise/refactorings/rename.c
+-openproject CURDIR/cexercise/refactorings/rename.c
 <sync>
 -rfct-rename -renameto=renameMi -cursor=703 CURDIR/cexercise/refactorings/rename.c
 <sync>

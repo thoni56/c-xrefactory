@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/test_sources/extract.c
+-openproject CURDIR/test_sources/extract.c
 <sync>
 -rfct-extract-function -mark=316 -cursor=424 CURDIR/test_sources/extract.c
 <sync>

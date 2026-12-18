@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/counter.h
+-openproject CURDIR/counter.h
 <sync>
 -browse-push -cursor=14 CURDIR/counter.h
 <sync>

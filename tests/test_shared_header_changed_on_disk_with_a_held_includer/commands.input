@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/user.c
+-openproject CURDIR/user.c
 <sync>
 -browse-push -preload CURDIR/definer.c CURDIR/definer.preload -cursor=41 CURDIR/user.c
 <sync>

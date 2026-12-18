@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/b.c
+-openproject CURDIR/b.c
 <sync>
 !cp -p CURDIR/h.h.restored CURDIR/h.h
 -browse-push -cursor=19 CURDIR/b.c

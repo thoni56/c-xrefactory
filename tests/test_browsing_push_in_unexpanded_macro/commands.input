@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/macro.h
+-openproject CURDIR/macro.h
 <sync>
 -browse-push  -cursor=69 CURDIR/macro.h
 <sync>

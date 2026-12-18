@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/test_source/single_int1.c
+-openproject CURDIR/test_source/single_int1.c
 end-of-options
 
 <sync>

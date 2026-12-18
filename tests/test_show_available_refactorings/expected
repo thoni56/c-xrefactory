@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject  CURDIR/cexercise/index.c
+-openproject CURDIR/cexercise/index.c
 end-of-options
 
 <sync>

@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/source.c
+-openproject CURDIR/source.c
 <sync>
 -rfct-del-param -parameter=1 -mark=0 -cursor=30 CURDIR/source.c
 <sync>

@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/hello.c
+-openproject CURDIR/hello.c
 <sync>
 -rfct-add-param -parameter=2 "-rfct-parameter-name=int arg" -rfct-parameter-value=42 -cursor=16 CURDIR/hello.c
 <sync>

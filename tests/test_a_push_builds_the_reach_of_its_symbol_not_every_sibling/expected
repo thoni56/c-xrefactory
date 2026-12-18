@@ -1,4 +1,4 @@
-Request OP_GET_PROJECT answered
+Request OP_OPEN_PROJECT answered
 Built 'CURDIR/main.c'
 Built 'CURDIR/reacher.c'
 Request OP_BROWSE_PUSH answered

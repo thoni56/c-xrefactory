@@ -1,5 +1,5 @@
 CXREF -server -info -log=log
--getproject CURDIR/main.c
+-openproject CURDIR/main.c
 <sync>
 -rfct-rename -renameto=number -mark=21 -cursor=21 CURDIR/main.c
 <sync>

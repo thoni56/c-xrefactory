@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/standard_includes.c
+-openproject CURDIR/standard_includes.c
 <sync>
 -parse-all CURDIR/standard_includes.c
 <sync>

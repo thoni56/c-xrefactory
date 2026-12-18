@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/main.c
+-openproject CURDIR/main.c
 <sync>
 -rfct-rename-module -renameto=target -cursor=10 CURDIR/main.c
 <sync>

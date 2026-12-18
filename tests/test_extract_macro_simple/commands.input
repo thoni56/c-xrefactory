@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/test_source/hello.c
+-openproject CURDIR/test_source/hello.c
 <sync>
 -rfct-extract-macro -mark=54 -cursor=125 CURDIR/test_source/hello.c
 <sync>

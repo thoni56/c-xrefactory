@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/counter.h
+-openproject CURDIR/counter.h
 end-of-options
 
 <sync>

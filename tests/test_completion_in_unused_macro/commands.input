@@ -1,5 +1,5 @@
 CXREF -server
--getproject  CURDIR/unused_macro.c
+-openproject CURDIR/unused_macro.c
 <sync>
 -completion -maxcompls=500 -line-length=120 -cursor=28 CURDIR/unused_macro.c
 <sync>

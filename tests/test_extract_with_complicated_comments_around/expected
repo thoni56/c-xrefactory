@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/test_sources/yylex.c
+-openproject CURDIR/test_sources/yylex.c
 end-of-options
 
 <sync>
