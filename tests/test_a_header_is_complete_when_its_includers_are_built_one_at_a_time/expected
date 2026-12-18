@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/a.c
+-openproject CURDIR/a.c
 end-of-options
 
 <sync>
@@ -13,11 +13,11 @@ end-of-options
 </goto>
 shell: cp CURDIR/h.h.edited CURDIR/h.h
 shell: sleep 0.1
--getproject -preload CURDIR/a.c CURDIR/a.c.preload CURDIR/a.c
+-get-membership CURDIR/a.c -preload CURDIR/a.c CURDIR/a.c.preload
 end-of-options
 
 <sync>
-<set-info len=<n>>CURDIR</set-info>
+<membership len=<n>>own</membership>
 -browse-push -cursor=35 CURDIR/b.c
 end-of-options
 

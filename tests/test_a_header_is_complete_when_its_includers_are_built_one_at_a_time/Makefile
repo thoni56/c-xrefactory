@@ -1,7 +1,7 @@
 # A header is complete when its includers are built one request at a time
 #
 # Given a.c and b.c both include h.h, and the editor holds a.c
-# When h.h gets a line at the top on disk, a -getproject builds the held a.c
+# When h.h gets a line at the top on disk, a -get-membership builds the held a.c
 #   alone, since it collects no siblings, and a push in b.c, with a.c saved,
 #   then builds only b.c
 # Then f is listed only at its new line in h.h, not also at the old one
