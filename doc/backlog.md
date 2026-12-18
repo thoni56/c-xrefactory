@@ -154,6 +154,32 @@ Left in the server, from ADR-0030:
 
 Waits for: adr-0031
 
+### (#168) A query leaves the held files alone `queries-keep-held-files`
+
+Today every request is a change of the held state: what it preloads is held, and what
+it leaves out is released (P1 and P2 in `doc/docs/14-protocol.adoc`). So
+`-get-membership`, which preloads nothing, releases what the editor holds, and the next
+request sees it as a change. A *query* asks about the project, e.g. `-openproject`,
+`-get-membership` and `-get`. A query carries no preload, and it neither holds nor
+releases a file. Only the other requests change the held state.
+
+The set is close to `answeredWithoutReferences()` (`src/server.c`). For a query,
+`findChangedFiles()` would skip `loadAllOpenedEditorBuffers()` and
+`closeEditorBuffersNoLongerHeld()`. The client already sends the queries without a
+preload. A test first: a query between two requests that preload the same file, and the
+second request sees no change.
+
+Decide first:
+- whether `-about` is a query. P1 now lists it among the requests that preload.
+- the scenario of `test_a_header_is_complete_when_its_includers_are_built_one_at_a_time`.
+  Its middle request builds the held CU alone. With queries that touch nothing, no
+  request does that.
+
+"Query" is then the name in the protocol chapter and in the code. (WSL, session
+`1b9c4a62`, 2026-12-18.)
+
+After: project-extent
+
 ## 2. After XrefMode
 
 ### (#23) The diagnostics buffer reports unresolved includes, with a suggested `-I` `indexing-log-buffer`
