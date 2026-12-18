@@ -1,9 +1,7 @@
 CXREF -server
--getproject  CURDIR/cexercise/completions.c
+-openproject  CURDIR/cexercise/completions.c
 <sync>
 -completion -maxcompls=500 -line-length=209  -mark=0 -cursor=430 CURDIR/cexercise/completions.c
-<sync>
--getproject  CURDIR/cexercise/completions.c
 <sync>
 -completion -maxcompls=500 -line-length=209  -mark=430 -cursor=467 CURDIR/cexercise/completions.c
 <sync>
@@ -11,19 +9,13 @@ CXREF -server
 <sync>
 -completion-select=2
 <sync>
--getproject  CURDIR/cexercise/completions.c
-<sync>
 -completion -maxcompls=500 -line-length=209  -mark=518 -cursor=1105 CURDIR/cexercise/completions.c
 <sync>
 -completion-select=2
 <sync>
--getproject  CURDIR/cexercise/completions.c
-<sync>
 -completion -maxcompls=500 -line-length=209  -mark=523 -cursor=1144 CURDIR/cexercise/completions.c
 <sync>
 -completion-select=2
-<sync>
--getproject  CURDIR/cexercise/completions.c
 <sync>
 -completion -maxcompls=500 -line-length=209  -mark=1232 -cursor=1232 CURDIR/cexercise/completions.c
 <sync>

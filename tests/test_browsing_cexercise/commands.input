@@ -1,9 +1,7 @@
 CXREF -server
--getproject  CURDIR/cexercise/browsing.c
+-openproject  CURDIR/cexercise/browsing.c
 <sync>
 -browse-push -cursor=112 CURDIR/cexercise/browsing.c
-<sync>
--getproject  CURDIR/cexercise/browsing.c
 <sync>
 -browse-push -mark=0 -cursor=418 CURDIR/cexercise/browsing.c
 <sync>
@@ -27,15 +25,11 @@ CXREF -server
 <sync>
 -browse-pop -mark=454 -cursor=429 CURDIR/cexercise/browsing.c
 <sync>
--getproject  CURDIR/cexercise/browsing.c
-<sync>
 -browse-push -mark=429 -cursor=601 CURDIR/cexercise/browsing.c
 <sync>
 -browse-next -mark=601 -cursor=588 CURDIR/cexercise/browsing.c
 <sync>
 -browse-pop -mark=588 -cursor=597 CURDIR/cexercise/browsing.c
-<sync>
--getproject  CURDIR/cexercise/browsing.c
 <sync>
 -browse-push -mark=597 -cursor=744 CURDIR/cexercise/browsing.c
 <sync>
@@ -43,15 +37,11 @@ CXREF -server
 <sync>
 -browse-pop -mark=166 -cursor=744 CURDIR/cexercise/browsing.c
 <sync>
--getproject  CURDIR/cexercise/browsing.c
-<sync>
 -browse-push -mark=744 -cursor=761 CURDIR/cexercise/browsing.c
 <sync>
 -browse-next -mark=761 -cursor=146 CURDIR/cexercise/browsing.c
 <sync>
 -browse-pop -mark=146 -cursor=761 CURDIR/cexercise/browsing.c
-<sync>
--getproject  CURDIR/cexercise/browsing.c
 <sync>
 -browse-push-only -mark=761 -cursor=904 CURDIR/cexercise/browsing.c
 <sync>
@@ -71,8 +61,6 @@ CXREF -server
 <sync>
 -browse-next -mark=429 -cursor=454 CURDIR/cexercise/browsing.c
 <sync>
--getproject  CURDIR/cexercise/browsing.c
-<sync>
 -browse-push -mark=454 -cursor=1310 CURDIR/cexercise/browsing.c
 <sync>
 -filter=0 -mark=1310 -cursor=220 CURDIR/cexercise/browsing.c
@@ -80,8 +68,6 @@ CXREF -server
 -browse-pop -mark=1310 -cursor=220 CURDIR/cexercise/browsing.c
 <sync>
 -filter=0 -mark=220 -cursor=1309 CURDIR/cexercise/browsing.c
-<sync>
--getproject  CURDIR/cexercise/browsing.c
 <sync>
 -browse-push-only -mark=220 -cursor=1497 CURDIR/cexercise/browsing.c
 <sync>
@@ -108,8 +94,6 @@ CXREF -server
 -menu-select-only=2
 <sync>
 -browse-pop -mark=220 -cursor=220 CURDIR/cexercise/browsing.c
-<sync>
--getproject  CURDIR/cexercise/browsing.c
 <sync>
 -browse-push -mark=220 -cursor=1975 CURDIR/cexercise/browsing.c
 <sync>

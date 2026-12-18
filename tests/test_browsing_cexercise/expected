@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject  CURDIR/cexercise/browsing.c
+-openproject  CURDIR/cexercise/browsing.c
 end-of-options
 
 <sync>
@@ -11,11 +11,6 @@ end-of-options
 <goto>
  <position-lc line=9 col=5 len=<n>>CURDIR/cexercise/browsing.c</position-lc>
 </goto>
--getproject  CURDIR/cexercise/browsing.c
-end-of-options
-
-<sync>
-<set-info len=<n>>CURDIR</set-info>
 -browse-push -mark=0 -cursor=418 CURDIR/cexercise/browsing.c
 end-of-options
 
@@ -96,11 +91,6 @@ end-of-options
  <position-lc line=18 col=8 len=<n>>CURDIR/cexercise/browsing.c</position-lc>
 </goto>
 <bottom-information len=<n>>Current top symbol: browsing</bottom-information>
--getproject  CURDIR/cexercise/browsing.c
-end-of-options
-
-<sync>
-<set-info len=<n>>CURDIR</set-info>
 -browse-push -mark=429 -cursor=601 CURDIR/cexercise/browsing.c
 end-of-options
 
@@ -123,11 +113,6 @@ end-of-options
  <position-lc line=23 col=10 len=<n>>CURDIR/cexercise/browsing.c</position-lc>
 </goto>
 <bottom-information len=<n>>Current top symbol: browsing</bottom-information>
--getproject  CURDIR/cexercise/browsing.c
-end-of-options
-
-<sync>
-<set-info len=<n>>CURDIR</set-info>
 -browse-push -mark=597 -cursor=744 CURDIR/cexercise/browsing.c
 end-of-options
 
@@ -150,11 +135,6 @@ end-of-options
  <position-lc line=29 col=14 len=<n>>CURDIR/cexercise/browsing.c</position-lc>
 </goto>
 <bottom-information len=<n>>Current top symbol: browsing</bottom-information>
--getproject  CURDIR/cexercise/browsing.c
-end-of-options
-
-<sync>
-<set-info len=<n>>CURDIR</set-info>
 -browse-push -mark=744 -cursor=761 CURDIR/cexercise/browsing.c
 end-of-options
 
@@ -177,11 +157,6 @@ end-of-options
  <position-lc line=31 col=9 len=<n>>CURDIR/cexercise/browsing.c</position-lc>
 </goto>
 <bottom-information len=<n>>Current top symbol: browsing</bottom-information>
--getproject  CURDIR/cexercise/browsing.c
-end-of-options
-
-<sync>
-<set-info len=<n>>CURDIR</set-info>
 -browse-push-only -mark=761 -cursor=904 CURDIR/cexercise/browsing.c
 end-of-options
 
@@ -248,11 +223,6 @@ end-of-options
 <goto>
 <position-lc line=35 col=4 len=<n>>CURDIR/cexercise/browsing.c</position-lc>
 </goto>
--getproject  CURDIR/cexercise/browsing.c
-end-of-options
-
-<sync>
-<set-info len=<n>>CURDIR</set-info>
 -browse-push -mark=454 -cursor=1310 CURDIR/cexercise/browsing.c
 end-of-options
 
@@ -286,11 +256,6 @@ end-of-options
 <src-line refn=4 len=<n>>browsing.c:18:    for(i=0; i<10; i++) printf("i == %d\n", i );</src-line>
 <src-line refn=1 len=<n>>browsing.c:35:    i = 0;</src-line>
 </reference-list>
--getproject  CURDIR/cexercise/browsing.c
-end-of-options
-
-<sync>
-<set-info len=<n>>CURDIR</set-info>
 -browse-push-only -mark=220 -cursor=1497 CURDIR/cexercise/browsing.c
 end-of-options
 
@@ -391,11 +356,6 @@ end-of-options
 <position-lc line=54 col=53 len=<n>>CURDIR/cexercise/browsing.c</position-lc>
 </goto>
 <bottom-information len=<n>>Current top symbol: i</bottom-information>
--getproject  CURDIR/cexercise/browsing.c
-end-of-options
-
-<sync>
-<set-info len=<n>>CURDIR</set-info>
 -browse-push -mark=220 -cursor=1975 CURDIR/cexercise/browsing.c
 end-of-options
 

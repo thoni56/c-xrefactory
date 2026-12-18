@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/source.y
+-openproject CURDIR/source.y
 end-of-options
 
 <sync>
@@ -11,11 +11,6 @@ end-of-options
 <goto>
  <position-lc line=26 col=0 len=<n>>CURDIR/source.y</position-lc>
 </goto>
--getproject CURDIR/source.y
-end-of-options
-
-<sync>
-<set-info len=<n>>CURDIR</set-info>
 -get-available-refactorings -cursor=362 CURDIR/source.y
 end-of-options
 
