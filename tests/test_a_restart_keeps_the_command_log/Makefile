@@ -11,7 +11,7 @@ $(TEST): .c-xrefrc
 	@rm -rf output output.tmp server-buffer commands.log .c-xref
 	-@$(SERVER_DRIVER) commands.input $(EXTRA) > /dev/null
 	-@$(SERVER_DRIVER) commands.input $(EXTRA) > /dev/null
-	@grep -E -- "c-xref |^-getproject" commands.log | sed -E "s|^[^ ]*c-xref |c-xref |" > output
+	@grep -E -- "c-xref |^-openproject" commands.log | sed -E "s|^[^ ]*c-xref |c-xref |" > output
 	$(VERIFY)
 
 trace: EXTRA = --extra '-debug -log=trace'

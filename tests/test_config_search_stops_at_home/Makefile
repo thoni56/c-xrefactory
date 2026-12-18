@@ -3,7 +3,7 @@ include ../Makefile.server
 # Scenario: the search for a .c-xrefrc stops at the home directory
 #
 # A .c-xrefrc in the home directory is an old user-central config, not a project
-# (doc/c-xrefrc.man). Each run asks for the project of a file below a home
+# (doc/c-xrefrc.man). Each run opens the project from a file below a home
 # directory that holds one, and expects no project. The last run is a file in a
 # project of its own below the home directory, which is found.
 #
