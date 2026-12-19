@@ -1,4 +1,4 @@
 CXREF -server
--getproject CURDIR/a.c
+-openproject CURDIR/a.c
 <sync>
 <exit>

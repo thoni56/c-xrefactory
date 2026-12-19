@@ -1,9 +1,9 @@
 include ../Makefile.server
 
-# Scenario: asking for the project parses nothing
+# Scenario: opening the project parses nothing
 #
 # Given a.c and b.c both include f.h, and b.c defines g and calls f
-# When the client asks for the project of a.c, and the server exits
+# When the client opens the project from a.c, and the server exits
 # Then the snapshot holds the files from the scan
 # And nothing that only a parse would find, like g or the call of f in b.c
 

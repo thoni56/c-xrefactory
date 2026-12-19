@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/projectB/b.c
+-openproject CURDIR/projectB/b.c
 end-of-options
 
 <sync>

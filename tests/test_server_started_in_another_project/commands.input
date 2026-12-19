@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/projectB/b.c
+-openproject CURDIR/projectB/b.c
 <sync>
 -get FROM_A
 <sync>

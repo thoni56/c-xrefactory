@@ -5,7 +5,7 @@ include ../Makefile.server
 # Given the server is started in project A, the test directory, whose config
 #   sets a variable and a define
 # And project B lives in projectB/ with a config of its own
-# When the first request asks for the project of a file in B
+# When the server opens the project from a file in B
 # Then the answer is project B
 # And A's variable is not set
 # And B's file is parsed without A's define, so the push finds `right`
