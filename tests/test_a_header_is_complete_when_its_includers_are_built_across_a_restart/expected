@@ -1,5 +1,15 @@
-CXREF -server -o server-buffer
--getproject CURDIR/a.c
+Request OP_OPEN_PROJECT answered
+Built 'CURDIR/a.c'
+Built 'CURDIR/b.c'
+Request OP_BROWSE_PUSH answered
+Built 'CURDIR/a.c'
+Request OP_BROWSE_PUSH answered
+Request OP_OPEN_PROJECT answered
+Built 'CURDIR/b.c'
+Request OP_BROWSE_PUSH answered
+Request OP_FILTER answered
+CXREF -server -info -log=log -o server-buffer
+-openproject CURDIR/a.c
 end-of-options
 
 <sync>
@@ -13,21 +23,18 @@ end-of-options
 </goto>
 shell: cp CURDIR/h.h.edited CURDIR/h.h
 shell: sleep 0.1
--getproject -preload CURDIR/a.c CURDIR/a.c.preload CURDIR/a.c
+-browse-push -cursor=39 CURDIR/a.c
 end-of-options
 
 <sync>
-<set-info len=<n>>CURDIR</set-info>
--getproject CURDIR/a.c
-end-of-options
-
-<sync>
-<set-info len=<n>>CURDIR</set-info>
+<goto>
+ <position-lc line=4 col=8 len=<n>>CURDIR/a.c</position-lc>
+</goto>
 -exit
 end-of-options
 
-CXREF -server -o server-buffer
--getproject CURDIR/b.c
+CXREF -server -info -log=log -o server-buffer
+-openproject CURDIR/b.c
 end-of-options
 
 <sync>
