@@ -171,9 +171,9 @@ second request sees no change.
 
 Decide first:
 - whether `-about` is a query. P1 now lists it among the requests that preload.
-- the scenario of `test_a_header_is_complete_when_its_includers_are_built_one_at_a_time`.
-  Its middle request builds the held CU alone. With queries that touch nothing, no
-  request does that.
+- the scenario of `test_a_header_let_go_before_an_exit_is_still_changed_after_a_restart`.
+  Its `-get-membership` lets go of a held header and builds nothing. With queries that
+  touch nothing, only a request that builds can let go of it.
 
 "Query" is then the name in the protocol chapter and in the code. (WSL, session
 `1b9c4a62`, 2026-12-18.)
