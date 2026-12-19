@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/main.c
+-openproject CURDIR/main.c
 <sync>
 -rfct-rename -renameto=elsewhere -mark=70 -cursor=70 CURDIR/main.c
 <sync>

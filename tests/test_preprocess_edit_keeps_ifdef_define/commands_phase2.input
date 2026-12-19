@@ -1,5 +1,5 @@
 CXREF -server
--getproject CURDIR/source.c
+-openproject CURDIR/source.c
 <sync>
 -search=feature_only -cursor=1 -preload CURDIR/source.c CURDIR/with_feature.preload CURDIR/source.c
 <sync>
