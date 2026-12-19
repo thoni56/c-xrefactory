@@ -23,15 +23,6 @@
       (c-xref-project-active))
     (should (equal shown "Active project: ~/project"))))
 
-(ert-deftest c-xref-project-mismatch-shows-the-locked-root-path-short ()
-  (let ((asked nil))
-    (cl-letf (((symbol-function 'c-xref-server-dispatch-read-record)
-               (lambda (_ss i _len _tag) (cons (expand-file-name "~/project") i)))
-              ((symbol-function 'c-xref-yes-or-no-window)
-               (lambda (text &rest _) (setq asked text) nil)))
-      (should-error (c-xref-server-dispatch-project-mismatch nil 0 0 nil)))
-    (should (string-match-p "locked to project '~/project'" asked))))
-
 (ert-deftest c-xref-project-new-asks-only-for-the-root ()
   (let* ((directory (file-name-as-directory (make-temp-file "c-xref-project" t))))
     (unwind-protect

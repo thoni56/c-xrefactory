@@ -2081,23 +2081,6 @@ was entered from, since a dialog cannot be opened beside the minibuffer."
     res
     ))
 
-(defun c-xref-lock-project-for-file (file)
-  "Ask the server which project FILE belongs to, and return its name.
-
-The answer is a side effect worth knowing about: it also locks the server
-to that project, and every request except -getproject needs a locked one.
-Browsing continuations never send it - c-xref-previous-next-reference goes
-through the no-project-required entry point - so whatever replaces a server
-has to do this before the user's next request reaches it.
-"
-  (let* ((proc 'c-xref-server-process)
-         (preloads (c-xref-server-preloads)))
-    (setq c-xref-global-dispatch-data (c-xref-get-basic-server-dispatch-data proc))
-    (c-xref-send-data-to-running-process (format "-getproject \"%s\"%s" file (cdr preloads)) proc)
-    (c-xref-wait-until-task-sync proc (car preloads))
-    (c-xref-server-read-answer-file-and-dispatch c-xref-global-dispatch-data (car preloads))
-    (cdr (assoc 'info c-xref-global-dispatch-data))))
-
 (defun c-xref-project-is-open-p ()
   "Whether the running server has the project open."
   (and c-xref-server-process
@@ -2523,45 +2506,6 @@ Returned with the index after the end tag, as (TEXT . INDEX)."
               (c-xref-delete-file (buffer-file-name))
               (bury-buffer)
               ))
-    i
-    ))
-
-(defun c-xref-server-dispatch-no-project (ss i len dispatch-data)
-  (let ((record) (cc))
-    (setq record (c-xref-server-dispatch-read-record ss i len c-xref_PPC_NO_PROJECT))
-    (setq cc (car record))
-    (setq i (cdr record))
-    (if (c-xref-yes-or-no-window
-             (format "No project covers %s,\ncreate new project?" cc)
-             t dispatch-data)
-            (progn
-              (c-xref-project-new)
-              ;; TODO: using error for flow control — should use throw/catch instead
-              (error "Project created")
-              )
-      (error "Exiting")
-      )
-    i
-    ))
-
-(defun c-xref-server-dispatch-project-mismatch (ss i len dispatch-data)
-  "Handle project mismatch - server is locked to a different project."
-  (let ((record) (locked-project))
-    (setq record (c-xref-server-dispatch-read-record ss i len c-xref_PPC_PROJECT_MISMATCH))
-    (setq locked-project (car record))
-    (setq i (cdr record))
-    (if (c-xref-yes-or-no-window
-         (format "Server is locked to project '%s'.\nSwitch to this file's project? (Server will restart)"
-                 (abbreviate-file-name locked-project))
-         t dispatch-data)
-        (progn
-          ;; Stop the server to release the lock, it saves its snapshot when it exits
-          (c-xref-stop-server)
-          ;; Signal that we should retry - caller should handle this
-          (error "Server restarted, please retry operation.")
-          )
-      (error "Cancelled - staying with current project")
-      )
     i
     ))
 
@@ -3484,14 +3428,8 @@ They are aligned to something on this line, which a replacement may have moved."
             (equal c-xref-server-ctag c-xref_PPC_KILL_BUFFER_REMOVE_FILE)
             (setq i (c-xref-server-dispatch-kill-buffer-remove-file ss i len dispatch-data)))
        (
-            (equal c-xref-server-ctag c-xref_PPC_NO_PROJECT)
-            (setq i (c-xref-server-dispatch-no-project ss i len dispatch-data)))
-       (
             (equal c-xref-server-ctag c-xref_PPC_MEMBERSHIP)
             (setq i (c-xref-server-dispatch-membership ss i len dispatch-data)))
-       (
-            (equal c-xref-server-ctag c-xref_PPC_PROJECT_MISMATCH)
-            (setq i (c-xref-server-dispatch-project-mismatch ss i len dispatch-data)))
        (
             (equal c-xref-server-ctag c-xref_PPC_ASK_CONFIRMATION)
             (setq i (c-xref-server-dispatch-ask-confirmation ss i len dispatch-data c-xref-server-ctag)))

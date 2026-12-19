@@ -57,10 +57,4 @@
     (c-xref-about nil)
     (should (string-match-p "\"-preload\" \"[^\"]*/h\\.h\"" c-xref-test-sent))))
 
-;; Every request that needs a project asks for it first, in a request of its own
-(ert-deftest c-xref-asking-for-the-project-sends-the-modified-buffers ()
-  (c-xref-test-with-a-modified-header
-    (c-xref-lock-project-for-file (buffer-file-name))
-    (should (string-match-p "\"-preload\" \"[^\"]*/h\\.h\"" c-xref-test-sent))))
-
 ;;; c-xref-preload-tests.el ends here
