@@ -1,0 +1,6 @@
+CXREF -server
+-openproject CURDIR/dir_a/source.c
+<sync>
+-browse-push -cursor=4 CURDIR/dir_b/source.c
+<sync>
+<exit>
