@@ -144,8 +144,8 @@ Left, with the goal of removing `-getproject`:
   client go `c-xref-lock-project-for-file`, `c-xref-server-dispatch-no-project`,
   `c-xref-server-dispatch-project-mismatch` and the preload test that sends `-getproject`.
   Most system tests start with `-getproject <file>`, and change to `-openproject <root>`.
-  The tests about `-getproject` itself are removed or rewritten, e.g.
-  `test_getproject_unsaved_buffer` and the `test_project_lock*` tests.
+  The tests about `-getproject` itself are removed or rewritten, i.e. the
+  `test_project_lock*` tests.
 
 Left in the server, from ADR-0030:
 - A request without an open project gets an error in the answer, not a `FATAL_ERROR`
