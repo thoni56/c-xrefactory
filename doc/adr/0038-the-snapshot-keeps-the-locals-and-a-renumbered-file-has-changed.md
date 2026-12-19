@@ -48,9 +48,12 @@ _facing the fact that_
   (`test_push_on_a_local_after_a_restart`, backlog `build-selects-at-cursor`),
 - a local's link name has its file number in it, as text. A file number is the slot of the
   file's full path in the file table (`fileTableLookup()`, `src/filetable.c`). When two
-  paths collide, the one that comes first takes the slot. The request file comes into the
-  table before the snapshot is loaded (`prepareInputFileForRequest()`, `src/server.c`).
-  So a file can get another number in the next session, and the snapshot's mapping of
+  paths collide, the one that comes first takes the slot, and the other one gets a later
+  slot. A deleted file keeps its slot to the end of the session, but the snapshot does
+  not save it. The load adds the files in the order of their numbers. So a file that a
+  deleted file pushed to a later slot gets its first slot in the next session. A file
+  whose later slot wrapped to the start of the table does the same. The snapshot is loaded
+  before any other file gets a number (`-openproject`, ADR-0030). The snapshot's mapping of
   numbers (`fileNumberMapping`, `src/cxfile.c`) does not reach the text of a link name,
 
 _we propose to_
@@ -113,8 +116,8 @@ of one binary differ by up to 8% on ffmpeg. ffmpeg's snapshot has 220,830 locals
 - About 1.8 times the snapshot, and on ffmpeg 0.4 s and 51 MB more at each start.
 - A server that has loaded the snapshot holds the locals of every CU. A server that has
   built every CU holds them already.
-- A file that the request file pushed out of its slot is built again, also when nothing
-  else changed.
+- A file that a deleted file or a wrap pushed out of its slot is built again in the next
+  session, also when nothing else changed.
 
 **Risks:**
 - A project an order of magnitude larger than ffmpeg, e.g. the Linux kernel, could have a
@@ -143,6 +146,8 @@ of one binary differ by up to 8% on ffmpeg. ffmpeg's snapshot has 220,830 locals
   directory, or a renumbering without a move.
 - **The snapshot is loaded before the request file gets its number.** Removes the most
   common cause of a renumbering, but not all of them. It can come beside the chosen option.
+  `-openproject` does this: it loads the snapshot and adds no file to the file table
+  (WSL, session `1b9c4a62`, 2026-12-19).
 
 ## Origin
 
