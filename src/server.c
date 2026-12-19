@@ -46,11 +46,6 @@ const char *operationNamesTable[] = {
  * file and clobber the lock. See markProjectContextInitialized() below. */
 static bool projectContextInitialized = false;
 
-void markProjectContextInitialized(void) {
-    projectContextInitialized = true;
-}
-
-
 static bool opensBrowsingSession(ServerOperation operation) {
     return operation==OP_BROWSE_PUSH
         ||  operation==OP_BROWSE_PUSH_ONLY
@@ -94,8 +89,7 @@ static bool requiresProcessingInputFile(ServerOperation operation) {
    the scan, so entry refresh has nothing to do for them (Setup Ladder: opening a project
    parses nothing). */
 static bool answeredWithoutReferences(ServerOperation operation) {
-    return operation == OP_GET_PROJECT
-        || operation == OP_GET_ENV_VALUE
+    return operation == OP_GET_ENV_VALUE
         || operation == OP_GET_MEMBERSHIP
         || operation == OP_OPEN_PROJECT
         || operation == OP_DUMP;     /* shows the table as it is, refreshing would change it */
@@ -295,11 +289,8 @@ static bool setUpProjectIfNew(char *fileName, ArgumentsVector startupOptions, Ar
 
     bool initialized = initializeProjectContext(fileName, startupOptions, requestOptions);
     if (!initialized) {
-        /* No project configuration found - c-xrefactory cannot operate.
-         * OP_GET_PROJECT answers that itself; other operations need an
-         * explicit message. */
-        if (options.serverOperation != OP_GET_PROJECT)
-            errorMessage(ERR_ST, "No project configuration (.c-xrefrc) found for this file");
+        /* No project configuration found - c-xrefactory cannot operate. */
+        errorMessage(ERR_ST, "No project configuration (.c-xrefrc) found for this file");
         return false;
     }
     loadSnapshotFromStore();

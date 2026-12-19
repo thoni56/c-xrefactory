@@ -58,18 +58,6 @@ static unsigned menuFilterLevels[MAX_MENU_FILTER_LEVEL] = {
 #define RENAME_FILTER_LEVEL (FILE_MATCH_RELATED | NAME_MATCH_APPLICABLE)
 
 
-/* Single-project policy: the server locks to the first project discovered.
- * lockedProject, its root path, lives in globals.c. */
-
-static bool fileIsUnderIncludePaths(char *fileName) {
-    for (StringList *dir = options.includeDirs; dir != NULL; dir = dir->next) {
-        if (isUnderDirectory(fileName, dir->string)) {
-            return true;
-        }
-    }
-    return false;
-}
-
 /* *********************************************************************** */
 
 /* Compare positions the same way referenceIsLessThan sorts references:
@@ -1626,36 +1614,6 @@ static void lockProject(void) {
      * path that ran earlier in this request - don't load again
      * (tripwire snapshotLoadComplete forbids it). */
     deepCopyOptionsFromTo(&options, &savedOptions);
-    markProjectContextInitialized();
-}
-
-static void handleProject() {
-    if (requestFileNumber == NO_FILE_NUMBER) {
-        ppcGenRecord(PPC_ERROR, "No source file to identify project");
-    } else {
-        char *fileName = getFileItemWithFileNumber(requestFileNumber)->name;
-        log_debug("fileName = %s", fileName);
-
-        if (lockedProject != NULL) {
-            /* Server is locked - the file is in scope if it is under the project
-             * root or under a configured include path */
-            if (isUnderDirectory(fileName, lockedProject)
-                || fileIsUnderIncludePaths(fileName)) {
-                ppcGenRecord(PPC_SET_INFO, lockedProject);
-            } else {
-                ppcGenRecord(PPC_PROJECT_MISMATCH, lockedProject);
-            }
-        } else {
-            /* Not locked yet - search for project and lock to it */
-            char projectConfigFileName[MAX_FILE_NAME_SIZE];
-            searchForProjectConfigFileAndProjectForFile(fileName, projectConfigFileName);
-            if (projectConfigFileName[0] == 0) {
-                ppcGenRecord(PPC_NO_PROJECT, fileName);
-            } else {
-                lockProject();
-            }
-        }
-    }
 }
 
 static bool isOwn(char *fileName, StringList *prunePaths) {
@@ -1694,19 +1652,14 @@ void answerEditorAction(void) {
     ENTER();
     assert(outputFile);
 
-    /* Single-project policy: require project lock before any operation except getproject */
-    if (lockedProject == NULL &&
-        options.serverOperation != OP_GET_PROJECT && options.serverOperation != OP_OPEN_PROJECT) {
-        FATAL_ERROR(ERR_ST, "Server operation without locked project - client must call -getproject first",
+    /* Single-project policy: require project lock before any operation except openproject */
+    if (lockedProject == NULL && options.serverOperation != OP_OPEN_PROJECT) {
+        FATAL_ERROR(ERR_ST, "Server operation without locked project - client must call -openproject first",
                     EXIT_FAILURE);
     }
 
     log_debug("Server operation = %s(%d)", operationNamesTable[options.serverOperation], options.serverOperation);
     switch (options.serverOperation) {
-
-    case OP_GET_PROJECT:
-        handleProject();
-        break;
 
     case OP_GET_ENV_VALUE:
         getEnvValue();

@@ -1,7 +1,5 @@
 PROTOCOL_ITEM(String, PPC_NO_TAG,                       "-- no tag --")
 
-PROTOCOL_ITEM(String, PPC_VERSION_MISMATCH,             "version-mismatch")
-
 PROTOCOL_ITEM(String, PPC_FULL_MULTIPLE_COMPLETIONS,    "full-completions")
 PROTOCOL_ITEM(String, PPC_ALL_COMPLETIONS,              "all-completions")
 PROTOCOL_ITEM(String, PPC_MULTIPLE_COMPLETION_LINE,     "cl")
@@ -29,8 +27,6 @@ PROTOCOL_ITEM(String, PPC_SYMBOL,                       "symbol")
 PROTOCOL_ITEM(String, PPC_REFERENCE_LIST,               "reference-list")
 PROTOCOL_ITEM(String, PPC_SRC_LINE,                     "src-line")
 
-PROTOCOL_ITEM(String, PPC_NO_PROJECT,                   "no-project-found")
-PROTOCOL_ITEM(String, PPC_PROJECT_MISMATCH,             "project-mismatch")
 PROTOCOL_ITEM(String, PPC_MEMBERSHIP,                   "membership")
 PROTOCOL_ITEM(String, PPC_NO_SYMBOL,                    "no-symbol-found")
 PROTOCOL_ITEM(String, PPC_SET_INFO,                     "set-info")

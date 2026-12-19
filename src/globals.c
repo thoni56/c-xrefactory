@@ -41,7 +41,7 @@ Usage olstringUsage = 0;
 char *completionStringInMacroBody;
 
 /* Server session project lock, the project's root path. Set by cxref.c
- * lockProject() when -openproject or -getproject first picks a project. */
+ * lockProject() when -openproject first picks a project. */
 char *lockedProject = NULL;
 
 /* ******************* yytext for yacc ****************** */

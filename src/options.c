@@ -1031,9 +1031,6 @@ static bool processGOption(int *argi, ArgumentsVector args) {
         options.membershipFile = allocateStringForOption(&options.membershipFile, args.argv[i]);
         options.serverOperation = OP_GET_MEMBERSHIP;
     }
-    else if (strcmp(args.argv[i], "-getproject")==0) {
-        options.serverOperation=OP_GET_PROJECT;
-    }
     else if (strcmp(args.argv[i], "-get-available-refactorings")==0)     {
         options.serverOperation = OP_GET_AVAILABLE_REFACTORINGS;
     }

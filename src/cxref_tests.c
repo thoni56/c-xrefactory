@@ -57,22 +57,3 @@ Ensure(CxRef, can_parse_line_and_col_from_command_line_option) {
     assert_that(line, is_equal_to(54));
     assert_that(column, is_equal_to(33));
 }
-
-Ensure(CxRef, will_return_no_active_project_if_no_optionfile_found) {
-    FileItem fileItem = {.name = "file.c"};
-
-    options.cxrefProtocol = true;
-    outputFile = stdout;
-    options.serverOperation = OP_GET_PROJECT;
-
-    expect(getFileItemWithFileNumber, when(fileNumber, is_equal_to(0)),
-           will_return(&fileItem));
-    expect(searchForProjectConfigFileAndProjectForFile,
-           when(sourceFilename, is_equal_to_string("file.c")),
-           will_set_contents_of_parameter(foundConfigFilename, "", 1));
-    expect(ppcGenRecord,
-           when(kind, is_equal_to(PPC_NO_PROJECT)),
-           when(message, contains_string("file.c")));
-
-    answerEditorAction();
-}
