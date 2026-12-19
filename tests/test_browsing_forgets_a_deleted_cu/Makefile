@@ -1,6 +1,6 @@
 # A compilation unit deleted outside the editor leaves no references behind
 #
-# Given a.c and b.c both include f.h, so -getproject parses both, and b.c calls f
+# Given a.c and b.c both include f.h, and b.c calls f, so the first push on f builds both
 # When b.c is deleted on disk, with no editor involved
 # Then the next push says nothing about it, and browsing f no longer lists the call
 # And a push by name, which checks every compilation unit, finds nothing left to

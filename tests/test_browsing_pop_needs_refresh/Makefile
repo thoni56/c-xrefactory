@@ -2,7 +2,7 @@ include ../Makefile.server
 
 # Scenario: Session positions update when POPping to a session after buffer modification
 #
-# Given source.c has been parsed on demand by the -getproject request
+# Given the project is opened from source.c
 # And the user PUSHes on 'function1' (creating session 1)
 # And the user PUSHes again on 'function1' (creating session 2)
 # When a modified buffer is sent with NEXT (blank line inserted before the call)

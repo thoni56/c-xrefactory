@@ -1,7 +1,7 @@
 # A cold start asks the compiler about itself once
 #
 # The compiler is a script that logs how it was called and then runs gcc.
-# -getproject asks it for include paths and predefined macros and saves a
+# -openproject asks it for include paths and predefined macros and saves a
 # checkpoint. The -browse-push that follows should restore that checkpoint instead
 # of asking again.
 

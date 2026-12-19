@@ -3,8 +3,8 @@ include ../Makefile.server
 # Scenario: -xrefrc on the server's command line is an error, reported once
 #
 # Given the server is started with -server -xrefrc and a file name
-# When the client asks for the project and then pushes
-# Then the -getproject answer says -xrefrc is no longer supported
+# When the client opens the project and then pushes
+# Then the -openproject answer says -xrefrc is no longer supported
 # And nothing is written before the first request
 # And the -browse-push answer does not say it again
 
