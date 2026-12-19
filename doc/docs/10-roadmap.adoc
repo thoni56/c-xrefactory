@@ -105,7 +105,7 @@ that fixes it is in link:/workspace/1/documentation/C-xrefactory#major-codebase-
 * *Single project per server* — the client restarts the server on a project switch, so
   the project tier can freeze once it is bound
   (link:/workspace/1/decisions/C-xrefactory#21[ADR-0021]).
-* *Automatic config discovery* — `-getproject` finds the project from a file name, so
+* *Automatic config discovery* — `-openproject` finds the project from a file name, so
   naming a project on the command line is no longer how it is done
   (link:/workspace/1/decisions/C-xrefactory#5[ADR-0005]).
 * *Uniform requests* — entry refresh reparses stale files before every operation, so

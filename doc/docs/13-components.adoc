@@ -105,11 +105,11 @@ server() — infinite request loop [server.c]
        │    ├─> loadAllOpenedEditorBuffers()
        │    ├─> Reparse stale preloaded files (Pass 1: CUs, Pass 2: header includers)
        │    ├─> prepareInputFileForRequest()
-       │    ├─> FIRST REQUEST THAT NAMES A FILE:
+       │    ├─> THE OPEN, OR A FIRST REQUEST THAT NAMES A FILE:
        │    │    ├─ initializeProjectContext() — discovery, config, compiler interrogation
        │    │    └─ loadSnapshotFromStore() — load the .c-xref/db snapshot
        │    ├─> scanProjectStructure() — CUs and includes, on the first request and after a config change
-       │    ├─> Pass 3: parse unparsed sibling CUs, not for -getproject
+       │    ├─> Pass 3: parse unparsed sibling CUs, not for an operation answered without references
        │    ├─> Dispatch based on operation:
        │    │    ├─ Operations needing input file → processFile() → parse
        │    │    └─ Other operations (filter, pop, etc.)
@@ -156,7 +156,7 @@ Operations are classified by what they need:
 * **Opens a browsing session** (`opensBrowsingSession`): navigation, refactoring support, unused symbol detection — these push a browsing session
 * **Requires input file processing** (`requiresProcessingInputFile`): completion, search, extraction, and all operations that open a browsing session — these parse the request's input file
 * **Needs the whole project parsed** (`needsWholeProjectParsed`): search, unused globals, push by name — these parse every out-of-date compilation unit first, and ask when there are more than `MAX_CUS_TO_REPARSE` (128)
-* **Answered without references** (`answeredWithoutReferences`): `-getproject` — entry refresh skips Pass 3 for it
+* **Answered without references** (`answeredWithoutReferences`): `-openproject`, `-get-membership`, `-get` and `-dump` — entry refresh skips Pass 3 for them
 * **None of these**: filter changes, browsing stack manipulation — these operate on existing session state
 
 ==== Interface

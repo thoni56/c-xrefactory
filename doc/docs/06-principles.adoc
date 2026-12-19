@@ -321,8 +321,8 @@ Initialization::
   snapshot and scanning project structure. Happens once per session. Not the same as cold
   start — initialization happens on every session, cold start describes the _absence_ of a
   snapshot. +
-  Process start does none of it. The first request that names a file does all of it,
-  whatever the request is. The direction is to move it into `-getproject`.
+  Process start does none of it. `-openproject` does all of it. A request that names a
+  file, sent before any open, still does it from that file.
 
 Knowledge::
   The references that parsing one CU adds to referenceable items, wherever they are
