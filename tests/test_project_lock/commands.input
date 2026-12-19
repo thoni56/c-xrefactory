@@ -1,8 +1,0 @@
-CXREF -server
--getproject CURDIR/project_a/source.c
-<sync>
--browse-push -cursor=4 CURDIR/project_a/source.c
-<sync>
--getproject CURDIR/project_b/source.c
-<sync>
-<exit>

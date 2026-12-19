@@ -1,14 +1,14 @@
 CXREF -server -o server-buffer
--getproject CURDIR/project_a/source.c
+-openproject CURDIR/project_a
 end-of-options
 
 <sync>
 <set-info len=<n>>CURDIR/project_a</set-info>
--getproject CURDIR/project_ab/source.c
+-get-membership CURDIR/project_b/source.c
 end-of-options
 
 <sync>
-<project-mismatch len=<n>>CURDIR/project_a</project-mismatch>
+<membership len=<n>>outside</membership>
 -exit
 end-of-options
 
