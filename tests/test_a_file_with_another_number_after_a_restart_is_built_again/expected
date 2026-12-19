@@ -1,4 +1,3 @@
-Request OP_GET_PROJECT answered
+Request OP_OPEN_PROJECT answered
 Built 'CURDIR/colliding.c'
-Built 'CURDIR/first.c'
 Request OP_PARSE_ALL answered

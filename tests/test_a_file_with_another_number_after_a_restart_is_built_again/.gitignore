@@ -1,5 +1,7 @@
 colliding*.c
+commands_session1.input
 commands_session2.input
+first.c
 log1
 trace1
 trace2

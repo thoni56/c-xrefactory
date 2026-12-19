@@ -4,17 +4,19 @@ include ../Makefile.server
 #
 # Given first.c, and a colliding file whose path takes the same slot in the file table
 #   (colliding-name.py finds its name for this directory)
-# And a first session asks in first.c, so first.c gets the slot and the colliding file
-#   the next one, and builds both, and exits, which saves the snapshot
-# When a second session asks in the colliding file, which comes into the file table
-#   before the snapshot is loaded, so it takes the slot and first.c the next one
-# Then both files have another number than in the snapshot, so both have changed,
-#   and the second session builds both again, although nothing in them changed
+# And a first session builds first.c, so first.c gets the slot
+# And first.c is removed and the colliding file created, so a build marks first.c
+#   deleted, which keeps its slot, and the colliding file gets the next one
+# And the session exits, which saves a snapshot without first.c
+# When a second session loads the snapshot, the colliding file gets the free slot
+# Then the colliding file has another number than in the snapshot, so it has changed,
+#   and the second session builds it again, although nothing in it changed
 
 $(TEST): .c-xrefrc
 	@rm -rf .c-xref log log1 output output.tmp server-buffer colliding*.c
+	@cp first.c.original first.c
 	@COLLIDING=$$(./colliding-name.py $(CURDIR)) ; \
-	echo 'int colliding(void) { return 2; }' > $$COLLIDING ; \
+	sed -e "s/COLLIDING/$$COLLIDING/g" commands_session1.template > commands_session1.input ; \
 	sed -e "s/COLLIDING/$$COLLIDING/g" commands_session2.template > commands_session2.input ; \
 	$(SERVER_DRIVER) commands_session1.input $(EXTRA1) > output.tmp 2>&1 ; \
 	$(SERVER_DRIVER) commands_session2.input $(EXTRA2) >> output.tmp 2>&1 ; \

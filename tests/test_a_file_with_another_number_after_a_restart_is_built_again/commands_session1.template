@@ -1,0 +1,11 @@
+CXREF -server -info -log=log1
+-openproject CURDIR
+<sync>
+-parse-all CURDIR/first.c
+<sync>
+!rm CURDIR/first.c
+!echo 'int colliding(void) { return 2; }' > CURDIR/COLLIDING
+!sleep 0.1
+-parse-all CURDIR/COLLIDING
+<sync>
+<exit>
