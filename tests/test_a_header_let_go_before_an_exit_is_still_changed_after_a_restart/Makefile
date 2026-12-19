@@ -4,7 +4,9 @@ include ../Makefile.server
 #
 # Given header.h declares shared, and a.c includes it
 # And a push held header.h with changed content, so a.c was built from that
-# And a -getproject no longer holds header.h, and builds no CU that is not held
+# And a -get-membership no longer holds header.h, and builds no CU that is not held
+#   (a request without the preload lets go of it; a query that leaves the held files
+#   alone would not)
 # And the server exits, with a.c out of date
 # When a second session pushes by name on shared
 # Then shared is found at its declaration in header.h

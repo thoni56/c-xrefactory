@@ -1,5 +1,5 @@
 CXREF -server -o server-buffer
--getproject CURDIR/a.c
+-openproject CURDIR/a.c
 end-of-options
 
 <sync>
@@ -11,16 +11,16 @@ end-of-options
 <goto>
  <position-lc line=2 col=4 len=<n>>CURDIR/a.c</position-lc>
 </goto>
--getproject CURDIR/a.c
+-get-membership CURDIR/a.c
 end-of-options
 
 <sync>
-<set-info len=<n>>CURDIR</set-info>
+<membership len=<n>>own</membership>
 -exit
 end-of-options
 
 CXREF -server -o server-buffer
--getproject CURDIR/a.c
+-openproject CURDIR/a.c
 end-of-options
 
 <sync>
