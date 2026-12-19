@@ -4,8 +4,7 @@ include ../Makefile.server
 #
 # Given a.c and b.c both include f.h, and b.c defines g and calls f
 # When the client opens the project from a.c, and the server exits
-# Then the snapshot holds the files from the scan
-# And nothing that only a parse would find, like g or the call of f in b.c
+# Then the snapshot holds nothing that only a parse would find, like g or the call of f in b.c
 
 $(TEST): .c-xrefrc
 	@$(SERVER_DRIVER) commands.input $(EXTRA) > output.tmp
