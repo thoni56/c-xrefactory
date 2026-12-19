@@ -1,0 +1,8 @@
+CXREF -server
+-openproject CURDIR
+<sync>
+-get-membership CURDIR/source.c
+<sync>
+-get-membership CURDIR/newbuffer.c
+<sync>
+<exit>
