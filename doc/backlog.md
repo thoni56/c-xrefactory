@@ -137,6 +137,12 @@ rest.
 client opens the project with `-openproject`, asks each buffer's membership, and offers a
 switch for an *outside* file (ADR-0031, amended 2026-12-15).
 
+Left: the rule for *own* is written twice. `-get-membership` asks `isAnOwnFile()`, and the
+scan walks the root and the listed directories (`walkForCompilationUnits()`,
+`needsAWalkOfItsOwn()`, `src/projectstructure.c`). They agree, and the `test_own_*`,
+`test_scan_*` and `test_get_membership_*` tests hold them together. One definition
+means the walk asks `isAnOwnFile()`.
+
 Waits for: adr-0031
 
 ### (#168) A query leaves the held files alone `queries-keep-held-files`
