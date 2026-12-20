@@ -1598,7 +1598,6 @@ static void printSearchResults(void) {
 }
 
 static void lockProject(void) {
-    applyConventionBasedDatabasePath();
     /* Lock to this project. Its id is its root path (ADR-0029), and
      * discovery cannot find a config without a root. */
     lockedProject = strdup(options.detectedProjectRoot);
