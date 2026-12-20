@@ -285,9 +285,6 @@ static int countCompilationUnits(void) {
 }
 
 static bool setUpProject(char *fileName, ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
-    if (projectContextInitialized)
-        return true;
-
     bool initialized = initializeProjectContext(fileName, startupOptions, requestOptions);
     if (!initialized) {
         /* No project configuration found - c-xrefactory cannot operate. */
@@ -527,13 +524,6 @@ static void parseForTheAnswer(ArgumentsVector startupOptions, ArgumentsVector re
     }
 }
 
-/* The path a request sets the project up from: the directory an open names, or the request's file */
-static char *pathToSetUpFrom(bool hasInputFile) {
-    if (options.serverOperation == OP_OPEN_PROJECT)
-        return options.projectToOpen;
-    return NULL;
-}
-
 void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
 
     ENTER();
@@ -542,8 +532,8 @@ void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) 
     bool hasInputFile = prepareInputFileForRequest();
 
     /* SETUP */
-    char *setUpFrom = pathToSetUpFrom(hasInputFile);
-    if (setUpFrom != NULL && !setUpProject(setUpFrom, startupOptions, requestOptions)) {
+    if (!projectContextInitialized && options.serverOperation == OP_OPEN_PROJECT
+        && !setUpProject(options.projectToOpen, startupOptions, requestOptions)) {
         LEAVE();
         return;
     }
