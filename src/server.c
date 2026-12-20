@@ -55,6 +55,11 @@ static bool opensBrowsingSession(ServerOperation operation) {
         ;
 }
 
+/* Nothing is known before the open, so only the open and -about may come first */
+static bool needsAnOpenProject(ServerOperation operation) {
+    return operation != OP_OPEN_PROJECT && operation != OP_ABOUT;
+}
+
 /* Operations that need every CU parsed: a name can live in any of them, and
    parse-all asks for all of them. */
 static bool needsWholeProjectParsed(ServerOperation operation) {
@@ -618,6 +623,8 @@ void server(ArgumentsVector args) {
             /* Nothing to do, e.g. a request with only a -continue */
             if (options.presetAnswer != RC_NONE)
                 log_warn("An answer without a request, it is ignored");
+        } else if (lockedProject == NULL && needsAnOpenProject(options.serverOperation)) {
+            errorMessage(ERR_ST, "No project is open - the client must send -openproject first");
         } else {
             callServer(args, pipedOptions);
             if (options.serverOperation == OP_ABOUT) {

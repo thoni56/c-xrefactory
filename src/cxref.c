@@ -1642,12 +1642,6 @@ void answerEditorAction(void) {
     ENTER();
     assert(outputFile);
 
-    /* Single-project policy: require project lock before any operation except openproject */
-    if (lockedProject == NULL && options.serverOperation != OP_OPEN_PROJECT) {
-        FATAL_ERROR(ERR_ST, "Server operation without locked project - client must call -openproject first",
-                    EXIT_FAILURE);
-    }
-
     log_debug("Server operation = %s(%d)", operationNamesTable[options.serverOperation], options.serverOperation);
     switch (options.serverOperation) {
 

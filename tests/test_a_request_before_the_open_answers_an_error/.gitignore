@@ -1,0 +1,8 @@
+*buffer
+output
+output.tmp
+.c-xref/
+.c-xrefrc
+log
+*.log
+trace
