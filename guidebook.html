@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.26">
-<meta name="author" content="v{VERSION} - Generated 2026-12-18">
+<meta name="author" content="v{VERSION} - Generated 2026-12-20">
 <title>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
 <style>
@@ -441,7 +441,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div id="header">
 <h1>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</h1>
 <div class="details">
-<span id="author" class="author">v{VERSION} - Generated 2026-12-18</span><br>
+<span id="author" class="author">v{VERSION} - Generated 2026-12-20</span><br>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -1492,8 +1492,8 @@ Separate from symbol references, which require full parsing.</p>
 snapshot and scanning project structure. Happens once per session. Not the same as cold
 start — initialization happens on every session, cold start describes the <em>absence</em> of a
 snapshot.<br>
-Process start does none of it. The first request that names a file does all of it,
-whatever the request is. The direction is to move it into <code>-getproject</code>.</p>
+Process start does none of it. <code>-openproject</code> does all of it. A request sent before
+any open gets an error, and does none of it.</p>
 </dd>
 <dt class="hdlist1">Knowledge</dt>
 <dd>
@@ -2425,8 +2425,8 @@ Names only, so that the list stays true when the code moves, and so that it show
 <td class="tableblock halign-left valign-top"><p class="tableblock">goal</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>setUpProjectIfNew()</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Once: finds the project and loads the snapshot.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>setUpProject()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">On the first open: finds the project and loads the snapshot.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>Setup Ladder</em></p></td>
 </tr>
 <tr>
@@ -4458,8 +4458,7 @@ snapshot load. No parsing.</p>
 </div>
 <div class="paragraph">
 <p>The ladder is still climbed out of order. Process start does no project work since
-<code>c9840fe7</code>, but project setup happens in the first request that names a file, whatever
-that request is, rather than in the future <code>-openproject</code>, and the config is read again for every
+<code>c9840fe7</code>, and only <code>-openproject</code> sets up the project. But the config is read again for every
 pass — see <a href="/workspace/1/documentation/C-xrefactory#principles">Principles</a> (Initialization). The lifetime partition
 that fixes it is in <a href="/workspace/1/documentation/C-xrefactory#major-codebase-improvements">Major Codebase Improvements</a>
 (Replace Global <code>options</code> with Typed Requests).</p>
@@ -4474,7 +4473,7 @@ the project tier can freeze once it is bound
 (<a href="/workspace/1/decisions/C-xrefactory#21">ADR-0021</a>).</p>
 </li>
 <li>
-<p><strong>Automatic config discovery</strong> — <code>-getproject</code> finds the project from a file name, so
+<p><strong>Automatic config discovery</strong> — <code>-openproject</code> finds the project from a file name, so
 naming a project on the command line is no longer how it is done
 (<a href="/workspace/1/decisions/C-xrefactory#5">ADR-0005</a>).</p>
 </li>
@@ -4521,8 +4520,7 @@ with it the defines it leaked into the project the server was opened on (<code>c
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Project setup moves into the future <code>-openproject</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Discovery, the config read, compiler interrogation and the snapshot load all belong to
- step two. The first request that names a file does all of it today, whatever the
- request is.</p></td>
+ step two. <code>-openproject</code> does all of it now, and no other request does.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Assert that nothing before the future <code>-openproject</code> reads a project-scoped option</p></td>
@@ -7437,11 +7435,11 @@ void callParser(int fileNumber, Language language);</code></pre>
        │    ├─&gt; loadAllOpenedEditorBuffers()
        │    ├─&gt; Reparse stale preloaded files (Pass 1: CUs, Pass 2: header includers)
        │    ├─&gt; prepareInputFileForRequest()
-       │    ├─&gt; FIRST REQUEST THAT NAMES A FILE:
+       │    ├─&gt; THE OPEN, OR A FIRST REQUEST THAT NAMES A FILE:
        │    │    ├─ initializeProjectContext() — discovery, config, compiler interrogation
        │    │    └─ loadSnapshotFromStore() — load the .c-xref/db snapshot
        │    ├─&gt; scanProjectStructure() — CUs and includes, on the first request and after a config change
-       │    ├─&gt; Pass 3: parse unparsed sibling CUs, not for -getproject
+       │    ├─&gt; Pass 3: parse unparsed sibling CUs, not for an operation answered without references
        │    ├─&gt; Dispatch based on operation:
        │    │    ├─ Operations needing input file → processFile() → parse
        │    │    └─ Other operations (filter, pop, etc.)
@@ -7523,7 +7521,7 @@ void callParser(int fileNumber, Language language);</code></pre>
 <p><strong>Needs the whole project parsed</strong> (<code>needsWholeProjectParsed</code>): search, unused globals, push by name — these parse every out-of-date compilation unit first, and ask when there are more than <code>MAX_CUS_TO_REPARSE</code> (128)</p>
 </li>
 <li>
-<p><strong>Answered without references</strong> (<code>answeredWithoutReferences</code>): <code>-getproject</code> — entry refresh skips Pass 3 for it</p>
+<p><strong>Answered without references</strong> (<code>answeredWithoutReferences</code>): <code>-openproject</code>, <code>-get-membership</code>, <code>-get</code> and <code>-dump</code> — entry refresh skips Pass 3 for them</p>
 </li>
 <li>
 <p><strong>None of these</strong>: filter changes, browsing stack manipulation — these operate on existing session state</p>
@@ -9594,8 +9592,8 @@ the server starts.</p>
             ├─&gt; prepareInputFileForRequest()
             │    └─ SETS: requestFileNumber
             │
-            ├─&gt; IF NOT projectContextInitialized (one-time):
-            │    ├─ initializeProjectContext(), on the first request that names a file
+            ├─&gt; IF -openproject AND NOT projectContextInitialized (one-time):
+            │    ├─ initializeProjectContext(), from the root the open names
             │    │   → loadSnapshotFromStore()
             │    └─ SETS: projectContextInitialized = true
             │
@@ -10971,7 +10969,7 @@ sorted, and then a line for the request:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>Request OP_GET_PROJECT answered
+<pre>Request OP_OPEN_PROJECT answered
 Built 'CURDIR/a.c'
 Built 'CURDIR/b.c'
 Request OP_BROWSE_PUSH answered
@@ -11872,7 +11870,7 @@ This refactoring is independent of the LexemStream API improvements but would be
 </ul>
 </div>
 <div class="paragraph">
-<p>Session and Project are tangled in time as well as in the struct. Process start no longer does project work, but the first request that names a file sets up the project, whatever that request is, so project setup is not yet bound to one step.</p>
+<p>Session and Project are tangled in the struct. Process start does no project work, and only <code>-openproject</code> sets up the project.</p>
 </div>
 <div class="paragraph">
 <p>These lifetimes are held together by a save/restore discipline scattered across five call sites:</p>
@@ -15254,7 +15252,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-18 14:48:06 UTC
+Last updated 2026-12-20 22:25:20 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
