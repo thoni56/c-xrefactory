@@ -94,8 +94,7 @@ known, and no step guesses at what a later one settles.
 . *Every request after* — uniform. Entry refresh, then parse what the request needs.
 
 The ladder is still climbed out of order. Process start does no project work since
-`c9840fe7`, but project setup happens in the first request that names a file, whatever
-that request is, rather than in the future `-openproject`, and the config is read again for every
+`c9840fe7`, and only `-openproject` sets up the project. But the config is read again for every
 pass — see link:/workspace/1/documentation/C-xrefactory#principles[Principles] (Initialization). The lifetime partition
 that fixes it is in link:/workspace/1/documentation/C-xrefactory#major-codebase-improvements[Major Codebase Improvements]
 (Replace Global `options` with Typed Requests).
@@ -131,8 +130,7 @@ that fixes it is in link:/workspace/1/documentation/C-xrefactory#major-codebase-
 
 |Project setup moves into the future `-openproject`
 |Discovery, the config read, compiler interrogation and the snapshot load all belong to
- step two. The first request that names a file does all of it today, whatever the
- request is.
+ step two. `-openproject` does all of it now, and no other request does.
 
 |Assert that nothing before the future `-openproject` reads a project-scoped option
 |The ladder's tripwire, the way the disk-read assert made Memory as Truth checkable

@@ -138,8 +138,6 @@ client opens the project with `-openproject`, asks each buffer's membership, and
 switch for an *outside* file (ADR-0031, amended 2026-12-15).
 
 Left in the server, from ADR-0030:
-- A request without an open project gets an error in the answer, not a `FATAL_ERROR`
-  (`answerEditorAction()`, `src/cxref.c`).
 - `-openproject` on a server that has a project open. Untested.
 
 Waits for: adr-0031

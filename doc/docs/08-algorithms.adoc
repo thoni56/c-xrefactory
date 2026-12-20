@@ -423,8 +423,8 @@ Names only, so that the list stays true when the code moves, and so that it show
 |Takes the file the request names.
 |goal
 
-|`setUpProjectIfNew()`
-|Once: finds the project and loads the snapshot.
+|`setUpProject()`
+|On the first open: finds the project and loads the snapshot.
 |_Setup Ladder_
 
 |`findChangedFiles()`

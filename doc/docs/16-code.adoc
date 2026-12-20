@@ -83,8 +83,8 @@ server() - Infinite request loop
             ├─> prepareInputFileForRequest()
             │    └─ SETS: requestFileNumber
             │
-            ├─> IF NOT projectContextInitialized (one-time):
-            │    ├─ initializeProjectContext(), on the first request that names a file
+            ├─> IF -openproject AND NOT projectContextInitialized (one-time):
+            │    ├─ initializeProjectContext(), from the root the open names
             │    │   → loadSnapshotFromStore()
             │    └─ SETS: projectContextInitialized = true
             │
