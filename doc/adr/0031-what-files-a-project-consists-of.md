@@ -15,6 +15,9 @@ client looks for the project itself, and a switch can also be asked for, see bel
 Amended (2026-12-15): the switch follows the file. The explicit Project → Switch is
 dropped, see below.
 
+Amended (2026-12-20): a nested config prunes the same way inside a listed directory, and
+a listing inside a nested config is own, see below.
+
 Settles the open outcome of [ADR-0005](0005-automatically-find-config-files.md)
 Corrects and builds on [ADR-0029](0029-project-identity-is-the-root-path.md)
 Defines own, visible and outside for [ADR-0030](0030-opening-a-project-and-asking-about-a-file-are-separate.md)
@@ -217,6 +220,11 @@ user still has to find a file in the other project, and the prompt follows from 
 The client remembers a declined switch for each root and does not ask again. Project →
 Switch to the Project of This File is the way out of that: it switches to the root above
 the current file and forgets the no.
+
+*Amended 2026-12-20:* the rule for a nested `.c-xrefrc` holds in every directory that is
+scanned. A nested config inside a listed directory prunes its directory too. A directory
+listed inside a nested config is own, since the listing is explicit. The scan and
+`-get-membership` answer the same for both.
 
 For this repository that means: the root is the repository, `tests` is pruned
 explicitly (the generated configs in the test directories would do it only after the

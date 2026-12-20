@@ -153,11 +153,6 @@ static bool hasConfigFile(const char *dir) {
     return fileExists(config);
 }
 
-/* The root's walk covers a directory under it, unless it has a config of its own */
-bool needsAWalkOfItsOwn(char *dir, char *root) {
-    return isDirectory(dir) && (!isUnderDirectory(dir, root) || hasConfigFile(dir));
-}
-
 /* A pruned path, or anything under it */
 static bool isPruned(const char *path, StringList *prunePaths) {
     for (StringList *p = prunePaths; p != NULL; p = p->next)
@@ -166,14 +161,14 @@ static bool isPruned(const char *path, StringList *prunePaths) {
     return false;
 }
 
-/* A directory between the root and the path has a config of its own, i.e. another project */
-static bool isUnderNestedConfig(const char *path, const char *root) {
+/* A directory between the top and the path has a config of its own, i.e. another project */
+static bool isUnderNestedConfig(const char *path, const char *top) {
     char dir[MAX_FILE_NAME_SIZE];
     snprintf(dir, sizeof(dir), "%s", path);
     for (char *separator = strrchr(dir, FILE_PATH_SEPARATOR); separator != NULL;
          separator = strrchr(dir, FILE_PATH_SEPARATOR)) {
         *separator = '\0';
-        if (strcmp(dir, root) == 0 || !isUnderDirectory(dir, root))
+        if (strcmp(dir, top) == 0 || !isUnderDirectory(dir, top))
             return false;
         if (hasConfigFile(dir))
             return true;
@@ -181,12 +176,20 @@ static bool isUnderNestedConfig(const char *path, const char *root) {
     return false;
 }
 
+/* The root's walk covers a directory under it, unless it has a config of its own, or is
+ * under one */
+bool needsAWalkOfItsOwn(char *dir, char *root) {
+    return isDirectory(dir)
+           && (!isUnderDirectory(dir, root) || hasConfigFile(dir) || isUnderNestedConfig(dir, root));
+}
+
 /* The project's own files are those under its root, or under a directory its config
  * lists, and not pruned (ADR-0031) */
 bool isAnOwnFile(char *path, char *root, StringList *listedDirs, StringList *prunePaths) {
     bool own = isUnderDirectory(path, root) && !isUnderNestedConfig(path, root);
     for (StringList *dir = listedDirs; dir != NULL && !own; dir = dir->next)
-        own = strcmp(dir->string, root) != 0 && isUnderDirectory(path, dir->string);
+        own = strcmp(dir->string, root) != 0 && isUnderDirectory(path, dir->string)
+              && !isUnderNestedConfig(path, dir->string);
     return own && !isPruned(path, prunePaths);
 }
 

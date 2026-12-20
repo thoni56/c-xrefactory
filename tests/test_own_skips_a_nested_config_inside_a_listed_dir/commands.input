@@ -1,0 +1,8 @@
+CXREF -server
+-openproject CURDIR/project/source.c
+<sync>
+-parse-all CURDIR/project/source.c
+<sync>
+-get-membership CURDIR/lib/sub/inner.c
+<sync>
+<exit>
