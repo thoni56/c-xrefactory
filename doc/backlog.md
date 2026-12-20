@@ -69,10 +69,8 @@ After: defines-at-parse-start
 Today the fast path of
 `initializeFileProcessing()` copies `savedOptions` over `options`, and `parseFileWithFullInit()`
 keeps only `cursorOffset`, `serverOperation` and, as stopgaps, `dumpSelection`
-(`test_dump_after_a_rebuild`) and `index` (`test_completion_select_after_a_rebuild`). The
-other way round, the `-getproject` lock copies all of `options` into `savedOptions`
-(`src/cxref.c:1829`), so a request with no operation gets a `-getproject` answer (WSL, session
-`d25255b8`, 2026-10-14). Solved once `savedOptions` holds only Session and Project.
+(`test_dump_after_a_rebuild`) and `index` (`test_completion_select_after_a_rebuild`).
+Solved once `savedOptions` holds only Session and Project.
 
 After: side-effects-to-dispatcher
 
@@ -138,14 +136,6 @@ rest.
 `-get-membership` answers *own*, *visible* and *outside*, nested configs included. The
 client opens the project with `-openproject`, asks each buffer's membership, and offers a
 switch for an *outside* file (ADR-0031, amended 2026-12-15).
-
-Left, with the goal of removing `-getproject`:
-- `-getproject`, `handleProject()` and `OP_GET_PROJECT` go from the server. From the
-  client go `c-xref-lock-project-for-file`, `c-xref-server-dispatch-no-project`,
-  `c-xref-server-dispatch-project-mismatch` and the preload test that sends `-getproject`.
-  Most system tests start with `-getproject <file>`, and change to `-openproject <root>`.
-  The tests about `-getproject` itself are removed or rewritten, i.e. the
-  `test_project_lock*` tests.
 
 Left in the server, from ADR-0030:
 - A request without an open project gets an error in the answer, not a `FATAL_ERROR`
@@ -1644,43 +1634,6 @@ was done.
 - **ADR-0031: what files a project consists of** `adr-0031`
 - **ADR-0035: a file's references are removed when its content changes** `adr-0035`
 ## Open questions that would reorder this
-
-* **Who establishes the project — the client, every request, or the request's own file?**
-  *ADR-0029 settles the identity half: the server binds to a root path, the `[section]`
-  name stops being an identity, and `-p` goes so `handleProject()` reaches the
-  comparison. What stays open is the gate below — which of the three hatches survives,
-  and at what severity. Ties to item 7, which puts `-p` in the config rather than on the
-  command line.* `callServer` (`src/server.c`) already derives everything from the
-  request's input file — `initializeProjectContext`, snapshot load, scan, sibling parse —
-  and only then does `answerEditorAction` (`src/cxref.c:1887`) refuse with
-  `FATAL_ERROR` unless one of `options.xrefrc`, `lockedProject` or `options.project` is
-  set. The gate sits downstream of all the work it might have saved: observed parsing 79
-  sibling CUs and then failing. It is also inconsistent — measured on an isolated copy of
-  `src/`, fresh server each time (Mac, session `7c731c79`, 2026-09-24):
-
-  | | with `-p` | without `-p` |
-  |---|---|---|
-  | `-browse-push` | ok | FATAL |
-  | `-browse-next` | FATAL | FATAL |
-
-  The client sends `-p` on every request, so the third hatch should always hold; for
-  `-browse-next` `options.project` is gone by dispatch time, and where it is lost was not
-  traced. Three ways out: the client precedes every request with `-getproject` (ceremony,
-  ~91ms warm); the client sends it once per server (fragile — the client restarts servers
-  silently on crash and on Remove References, and cannot tell that it did); or the server
-  locks implicitly from the first request's file and `-getproject` becomes only the
-  "which project is this / switch project" query, with `PPC_PROJECT_MISMATCH`
-  (`src/cxref.c:1824`) still enforcing one project per server. Removing `-p` (item 7)
-  deletes one of the three hatches, so this has to be settled first or alongside.
-  Separately: `FATAL_ERROR` is the wrong severity — a missing `-getproject` is a client
-  protocol mistake, not a broken invariant, and killing the server turns it into a
-  restart loop. `errorMessage` is what the convention asks for.
-
-  What ADR-0029 adds: the third hatch does not merely "always hold", it *suppresses* the
-  check. `handleProject()` returns on `options.project != NULL` before comparing
-  anything, so `PPC_PROJECT_MISMATCH` and the client's "Switch to this file's project?
-  (Server will restart)" prompt (`editors/emacs/c-xref.el:2366`) have been unreachable
-  for as long as the client has sent `-p`.
 
 * **ADR-0027 stays `Accepted`, not `Implemented`:** rename does not yet refuse from inside
   a macro body, and the menu is complete only up to the collection caps.
