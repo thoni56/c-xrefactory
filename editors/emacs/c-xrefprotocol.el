@@ -31,7 +31,6 @@
 (defconst c-xref_PPC_REFERENCE_LIST "reference-list")
 (defconst c-xref_PPC_SRC_LINE "src-line")
 
-(defconst c-xref_PPC_NO_PROJECT "no-project-found")
 (defconst c-xref_PPC_MEMBERSHIP "membership")
 (defconst c-xref_PPC_NO_SYMBOL "no-symbol-found")
 (defconst c-xref_PPC_SET_INFO "set-info")

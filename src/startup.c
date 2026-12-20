@@ -519,7 +519,7 @@ void reloadProjectConfig(ArgumentsVector startupOptions, ArgumentsVector request
 }
 
 /* Initialize project context: discover project, load options, interrogate compiler, and
- * save memory checkpoint. Called during first GetProject so that the checkpoint is
+ * save memory checkpoint. Called during OpenProject so that the checkpoint is
  * available for parsing on subsequent requests.
  *
  * Phase 1 (project discovery) is done inline, phases 2-4 delegate to

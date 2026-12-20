@@ -38,12 +38,8 @@ const char *operationNamesTable[] = {
 };
 
 
-/* Once-per-process flag: true after the first request's project context
- * has been fully initialized (savedOptions synced, snapshot loaded).
- * Promoted from function-local static to module scope so cxref.c's
- * handleProject can mark it true after locking via the GetProject path
- * - otherwise the next request's gate would re-detect from a different
- * file and clobber the lock. See markProjectContextInitialized() below. */
+/* Once-per-process flag: true after the first request's project context has been fully
+ * initialized (savedOptions synced, snapshot loaded). */
 static bool projectContextInitialized = false;
 
 static bool opensBrowsingSession(ServerOperation operation) {
