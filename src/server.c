@@ -284,7 +284,7 @@ static int countCompilationUnits(void) {
     return count;
 }
 
-static bool setUpProjectIfNew(char *fileName, ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
+static bool setUpProject(char *fileName, ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
     if (projectContextInitialized)
         return true;
 
@@ -531,8 +531,6 @@ static void parseForTheAnswer(ArgumentsVector startupOptions, ArgumentsVector re
 static char *pathToSetUpFrom(bool hasInputFile) {
     if (options.serverOperation == OP_OPEN_PROJECT)
         return options.projectToOpen;
-    if (hasInputFile)
-        return getFileItemWithFileNumber(requestFileNumber)->name;
     return NULL;
 }
 
@@ -545,7 +543,7 @@ void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) 
 
     /* SETUP */
     char *setUpFrom = pathToSetUpFrom(hasInputFile);
-    if (setUpFrom != NULL && !setUpProjectIfNew(setUpFrom, startupOptions, requestOptions)) {
+    if (setUpFrom != NULL && !setUpProject(setUpFrom, startupOptions, requestOptions)) {
         LEAVE();
         return;
     }

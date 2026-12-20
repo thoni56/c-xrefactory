@@ -172,16 +172,25 @@ static void expectAProjectToBeFound(void) {
     always_expect(getProjectConfig, will_return(&foundProjectConfig));
 }
 
+/* Only the open sets a project up, so every other request comes after one */
+static void givenAnOpenProject(void) {
+    expectAProjectToBeFound();
+    options.serverOperation = OP_OPEN_PROJECT;
+    options.projectToOpen = "/project";
+    ArgumentsVector args = {.argc = 0, .argv = NULL};
+    callServer(args, args);
+}
+
 /* Search answers from the table, so a stripped request file would lose its references
  * for good */
 Ensure(Server, search_does_not_strip_its_request_file) {
     FileItem fileItem = {.name = "a.c"};
-    setRequestFileArgument(42);
-    options.serverOperation = OP_SEARCH;
-
     cgreen_mocks_are(loose_mocks);
     always_expect(getFileItemWithFileNumber, will_return(&fileItem));
-    expectAProjectToBeFound();
+    givenAnOpenProject();
+
+    setRequestFileArgument(42);
+    options.serverOperation = OP_SEARCH;
     never_expect(collectRequestCUForStripping);
 
     ArgumentsVector args = {.argc = 0, .argv = NULL};
@@ -191,12 +200,12 @@ Ensure(Server, search_does_not_strip_its_request_file) {
 /* A push that parses its request file for the answer has it stripped first */
 Ensure(Server, push_that_parses_for_its_answer_collects_its_request_file_for_stripping) {
     FileItem fileItem = {.name = "a.c"};
-    setRequestFileArgument(42);
-    options.serverOperation = OP_BROWSE_PUSH_ONLY;
-
     cgreen_mocks_are(loose_mocks);
     always_expect(getFileItemWithFileNumber, will_return(&fileItem));
-    expectAProjectToBeFound();
+    givenAnOpenProject();
+
+    setRequestFileArgument(42);
+    options.serverOperation = OP_BROWSE_PUSH_ONLY;
     expect(collectRequestCUForStripping, when(requestFileNumber, is_equal_to(42)));
 
     ArgumentsVector args = {.argc = 0, .argv = NULL};
@@ -206,12 +215,12 @@ Ensure(Server, push_that_parses_for_its_answer_collects_its_request_file_for_str
 /* A push looks up the symbol at the cursor in the table, so its request CU is built */
 Ensure(Server, push_puts_its_request_file_on_the_build_list) {
     FileItem fileItem = {.name = "a.c"};
-    setRequestFileArgument(42);
-    options.serverOperation = OP_BROWSE_PUSH;
-
     cgreen_mocks_are(loose_mocks);
     always_expect(getFileItemWithFileNumber, will_return(&fileItem));
-    expectAProjectToBeFound();
+    givenAnOpenProject();
+
+    setRequestFileArgument(42);
+    options.serverOperation = OP_BROWSE_PUSH;
     never_expect(collectRequestCUForStripping);
     expect(collectRequestCUToBuild, when(requestFileNumber, is_equal_to(42)));
 
@@ -223,12 +232,12 @@ Ensure(Server, push_puts_its_request_file_on_the_build_list) {
  * includes left behind */
 Ensure(Server, next_puts_its_request_file_on_the_build_list) {
     FileItem fileItem = {.name = "a.c"};
-    setRequestFileArgument(42);
-    options.serverOperation = OP_BROWSE_NEXT;
-
     cgreen_mocks_are(loose_mocks);
     always_expect(getFileItemWithFileNumber, will_return(&fileItem));
-    expectAProjectToBeFound();
+    givenAnOpenProject();
+
+    setRequestFileArgument(42);
+    options.serverOperation = OP_BROWSE_NEXT;
     expect(collectRequestCUToBuild, when(requestFileNumber, is_equal_to(42)));
 
     ArgumentsVector args = {.argc = 0, .argv = NULL};
