@@ -4,7 +4,7 @@ Date: 2026-09-27
 
 ## Status
 
-Accepted
+Implemented (2026-12-20 in 401bfab72)
 
 Amended (2026-11-20): the open carries no preloads, and the query carries them like every
 other request, see below.
