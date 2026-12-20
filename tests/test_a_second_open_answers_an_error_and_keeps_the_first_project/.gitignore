@@ -1,0 +1,8 @@
+output
+output.tmp
+server-buffer
+dir_a/.c-xref/
+dir_b/.c-xref/
+log
+*.log
+trace

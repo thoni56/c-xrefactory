@@ -1,0 +1,20 @@
+CXREF -server -o server-buffer
+-openproject CURDIR/dir_a
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR/dir_a</set-info>
+-openproject CURDIR/dir_b
+end-of-options
+
+<sync>
+<error len=<n>>A project is already open: CURDIR/dir_a
+</error>
+-get-membership CURDIR/dir_b/source.c
+end-of-options
+
+<sync>
+<membership len=<n>>outside</membership>
+-exit
+end-of-options
+

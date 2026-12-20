@@ -613,6 +613,10 @@ void server(ArgumentsVector args) {
                 log_warn("An answer without a request, it is ignored");
         } else if (lockedProject == NULL && needsAnOpenProject(options.serverOperation)) {
             errorMessage(ERR_ST, "No project is open - the client must send -openproject first");
+        } else if (lockedProject != NULL && options.serverOperation == OP_OPEN_PROJECT) {
+            char tmpBuff[TMP_BUFF_SIZE];
+            sprintf(tmpBuff, "A project is already open: %s", lockedProject);
+            errorMessage(ERR_ST, tmpBuff);
         } else {
             callServer(args, pipedOptions);
             if (options.serverOperation == OP_ABOUT) {

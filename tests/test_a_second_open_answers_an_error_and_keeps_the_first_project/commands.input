@@ -1,0 +1,8 @@
+CXREF -server
+-openproject CURDIR/dir_a
+<sync>
+-openproject CURDIR/dir_b
+<sync>
+-get-membership CURDIR/dir_b/source.c
+<sync>
+<exit>
