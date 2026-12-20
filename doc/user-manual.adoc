@@ -112,6 +112,8 @@ Subprojects:: A subdirectory with a `.c-xrefrc` of its own is another project.
 [my-project]
   libs/checked-out-library
 ----
++
+List a directory inside it instead, and only that directory is part of this project.
 
 TIP: Paths in `.c-xrefrc` are resolved relative to the config file's directory, so the configuration is portable and can be checked into version control.
 

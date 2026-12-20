@@ -37,7 +37,8 @@ name is resolved against the directory holding the '.c-xrefrc', so
 
 A subdirectory with a '.c-xrefrc' of its own is another project, and
 it is left out of the scan. Listing it as a directory makes it part of
-this project anyway.
+this project anyway. Listing a directory inside it makes only that directory
+part of this project.
 
 .TP
 .B \-prune path
