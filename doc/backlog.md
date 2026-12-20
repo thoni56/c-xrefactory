@@ -55,6 +55,10 @@ three move function tests, for a reason not understood. §17.3 step 2.b.
 
 From `definitionStrings`, which takes
 the config's defines out of the memory checkpoint. §17.3 step 2.c.
+The base options stay in the project baseline today, and a pass's options go on top from
+`set[pass]`, as ADR-0037 relies on. If the base options leave the baseline, e.g. for
+`set[0]`, which is collected but never applied today, then both `startCompilationUnit()`
+and `startCompilationUnitForPass()` must apply `set[0]`.
 
 After: config-without-pass
 
@@ -101,31 +105,12 @@ After: typed-request-pilot
 Each small once the partition lands
 (`doc/docs/10-roadmap.adoc`, Convergence: The Setup Ladder → Remaining):
 
-#### c. Project setup moves into the future `-openproject` `setup-into-openproject`
-
-Discovery, config read, compiler
-interrogation, snapshot load;
-Then `initializeFileProcessing()` discovers nothing. Today it must skip the config
-search once locked, since the search sets `autoDetectedProjectRoot` (`src/options.c`)
-and so `cxFileLocation`. `initializeProjectContext()` has a copy of that discovery.
-With the setup in the open, `projectWasOpen` in `callServer()` is true for every operation,
-so `collectGoal()` adds the held CUs also on the first request after the open. Decide
-first why they are in the goal (`held-cus-on-first-request`).
-The base options stay in the project baseline, and a pass's options go on top from
-`set[pass]`, as ADR-0037 relies on. If the base options leave the baseline, e.g. for
-`set[0]`, which is collected but never applied today, then both `startCompilationUnit()`
-and `startCompilationUnitForPass()` must apply `set[0]`.
-
-Waits for: side-effects-to-dispatcher, adr-0030
-
-After: held-cus-on-first-request
-
-#### d. The assert that nothing before the future `-openproject` reads a project-scoped option `openproject-tripwire`
+#### d. The assert that nothing before `-openproject` reads a project-scoped option `openproject-tripwire`
 
 The
 tripwire, as the disk-read assert was for Memory as Truth;
 
-Waits for: setup-into-openproject
+Waits for: side-effects-to-dispatcher
 
 #### e. What a project consists of `project-extent`
 
@@ -207,7 +192,7 @@ all. The Setup Ladder's step 1 answers it in principle; this makes it concrete.
   things: the client wants parse messages (`src/commons.c`), and `main()` makes it the
   console log level. One of them should get a name of its own.
 - Everything project-scoped — `-p`, `-I`, `-D`, `-optinclude` — belongs to
-  the config and binds at the future `-openproject`, not here.
+  the config and binds at `-openproject`, not here.
 - **`-exactpositionresolve` goes, and each kind of symbol gets one rule.** The option
   changes link names (`src/semact.c`) and goes into the snapshot's check number
   (`src/cxfile.c`). A Rename decides which identity is right, and Off is right for some
