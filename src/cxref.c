@@ -1605,15 +1605,6 @@ static void lockProject(void) {
     log_debug("Server locked to project: %s", lockedProject);
     reportUnsupportedOptions();
     ppcGenRecord(PPC_SET_INFO, lockedProject);
-    /* Persist the lock across requests: sync into savedOptions so
-     * cxFileLocation survives the next request's options reset,
-     * and mark project context initialized so server.c's
-     * next-request init gate doesn't re-detect a different
-     * project root from a file in another tree. Snapshot is
-     * already loaded by server.c's initializeProjectContext
-     * path that ran earlier in this request - don't load again
-     * (tripwire snapshotLoadComplete forbids it). */
-    deepCopyOptionsFromTo(&options, &savedOptions);
 }
 
 static bool isOwn(char *fileName, StringList *prunePaths) {
