@@ -4,6 +4,10 @@ Date: 2026-09-25
 
 ## Status
 
+Implemented (2026-12-15 in 4968aef72) - the mismatch answer is replaced by `-get-membership`,
+see [ADR-0030](0030-opening-a-project-and-asking-about-a-file-are-separate.md) and
+[ADR-0031](0031-what-files-a-project-consists-of.md)
+
 Accepted
 
 Corrected by [ADR-0031](0031-what-files-a-project-consists-of.md)
