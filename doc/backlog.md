@@ -112,24 +112,6 @@ tripwire, as the disk-read assert was for Memory as Truth;
 
 Waits for: side-effects-to-dispatcher
 
-#### e. What a project consists of `project-extent`
-
-ADR-0031 (accepted 2026-10-02). One definition of
-*own* for scan and membership, *visible* through the include graph, *outside* for the
-rest.
-
-`-get-membership` answers *own*, *visible* and *outside*, nested configs included. The
-client opens the project with `-openproject`, asks each buffer's membership, and offers a
-switch for an *outside* file (ADR-0031, amended 2026-12-15).
-
-Left: the rule for *own* is written twice. `-get-membership` asks `isAnOwnFile()`, and the
-scan walks the root and the listed directories (`walkForCompilationUnits()`,
-`needsAWalkOfItsOwn()`, `src/projectstructure.c`). They agree, and the `test_own_*`,
-`test_scan_*` and `test_get_membership_*` tests hold them together. One definition
-means the walk asks `isAnOwnFile()`.
-
-Waits for: adr-0031
-
 ### (#168) A project request carries no preload and builds nothing `project-requests-take-the-short-way`
 
 ADR-0039, Decision Outcome. A test first: a held header, a project request, then a code
@@ -140,8 +122,6 @@ way in `callServer()`, with the config reload. Then the client sends no preload 
 header with a code request on another file.
 
 Waits for: adr-0039
-
-After: project-extent
 
 ### (#169) The code and the docs use the words of ADR-0039 `request-terms`
 
@@ -584,7 +564,7 @@ which includes `<libavcodec/avcodec.h>`: 16 references to `avcodec_open2` are mi
 (WSL, session `d25255b8`, 2026-11-22). cgreen's own
 sources are the large case, `<cgreen/...>` throughout. Resolving `<...>` against the
 `-I` directories only, not the compiler's, might leave the system headers out and
-lift the block. Which headers are the project's own is `project-extent`'s question.
+lift the block. Which headers are the project's own is ADR-0031's question.
 
 Waits for: header-filtered-siblings
 
@@ -1049,7 +1029,7 @@ ADR-0034, proposed. Decide it, with where the fragment lives and the syntax of a
 default. Then: expand defaults, report an unbound name, read the fragment before the
 environment, and ignore the personal options in a config, with a warning.
 
-After: project-extent
+After: project-requests-take-the-short-way
 
 ### (#28) Chapter 19 hygiene, opportunistically `chapter-19-hygiene`
 
@@ -1096,8 +1076,8 @@ After: macro-expansion-module
 
 *no repo home yet.* Nothing reads it today. CMake and Meson write one, and `bear`
 makes one for Make. It decides whether a stranger's first project works without
-learning `.c-xrefrc` (section 8). It also lists the CUs, so it could answer part of
-`project-extent`.
+learning `.c-xrefrc` (section 8). It also lists the CUs, so it could answer part of what a
+project consists of (ADR-0031).
 
 After: local-config-fragments
 
@@ -1262,7 +1242,7 @@ itself, as a delete and a create (ADR-0038) (Mac (Thomas-MBP-M1), session `f5b5c
 The design is in 11-planned-features → C11 `_Generic`. `test_parsing_generics` is
 suspended for it, and should go green with the grammar rule.
 
-After: project-extent
+After: project-requests-take-the-short-way
 
 ### (#137) Investigate why Unused in Project parses the request file `unused-in-project-parses`
 

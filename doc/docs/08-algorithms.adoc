@@ -610,11 +610,12 @@ matching `#include "..."` and resolve the paths. This is orders of magnitude fas
 
 [source]
 ----
-scanProjectForFilesAndIncludes(projectDir, includeDirs):
+scanProjectForFilesAndIncludes(root, listedDirs, includeDirs, prunePaths):
   │
   ├─ 1. Glob for compilation units
-  │     listFilesInDirectory(projectDir, recursive)
-  │     Filter to CU extensions (.c, .y)
+  │     Walk the root, then each listed directory
+  │     (not into a pruned directory, a nested config or a listed directory)
+  │     Filter to CU extensions (.c, .y) that are own files, isAnOwnFile()
   │     → discoveredCUs (StringList)
   │
   ├─ 2. For each CU, scan for includes

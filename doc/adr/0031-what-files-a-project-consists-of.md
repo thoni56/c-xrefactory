@@ -4,6 +4,8 @@ Date: 2026-09-30
 
 ## Status
 
+Implemented (2026-12-21 in 6d54ad2ea)
+
 Accepted (2026-10-02)
 
 Amended (2026-11-02): every section header is reported, and the rest of the config is
