@@ -1614,8 +1614,6 @@ After: move-adds-mock
 What the open items rest on, so that a `Waits for:` can name it. Not a record of what
 was done.
 
-- **ADR-0029: the project's identity is its root path** `adr-0029`
-- **ADR-0030: opening a project and asking about a file are separate** `adr-0030`
 - **ADR-0031: what files a project consists of** `adr-0031`
 - **ADR-0035: a file's references are removed when its content changes** `adr-0035`
 - **ADR-0039: a project request carries no preload and builds nothing** `adr-0039`
