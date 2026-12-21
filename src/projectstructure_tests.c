@@ -135,7 +135,7 @@ Ensure(ProjectStructure, lightweight_scan_adds_nothing_for_empty_project_directo
     never_expect(addFileNameToFileTable);
     never_expect(addScannedInclude);
 
-    scanProjectForFilesAndIncludes("/empty/dir", NULL, NULL);
+    scanProjectForFilesAndIncludes("/empty/dir", NULL, NULL, NULL);
 }
 
 Ensure(ProjectStructure, lightweight_scan_adds_only_file_for_cu_without_includes) {
@@ -143,7 +143,7 @@ Ensure(ProjectStructure, lightweight_scan_adds_only_file_for_cu_without_includes
     given_cu_without_includes("/project/source.c");
     never_expect(addScannedInclude);
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }
 
 Ensure(ProjectStructure, lightweight_scan_adds_scanned_include_for_single_include) {
@@ -154,7 +154,7 @@ Ensure(ProjectStructure, lightweight_scan_adds_scanned_include_for_single_includ
            will_return(2));
     given_header_without_includes("/project/header.h");
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }
 
 Ensure(ProjectStructure, lightweight_scan_adds_scanned_includes_for_multiple_includes) {
@@ -175,7 +175,7 @@ Ensure(ProjectStructure, lightweight_scan_adds_scanned_includes_for_multiple_inc
            will_return(2));
     given_header_without_includes("/project/alpha.h");
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }
 
 Ensure(ProjectStructure, lightweight_scan_scans_multiple_cus_independently) {
@@ -193,7 +193,7 @@ Ensure(ProjectStructure, lightweight_scan_scans_multiple_cus_independently) {
            will_return(2));
     given_header_without_includes("/project/main.h");
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }
 
 Ensure(ProjectStructure, lightweight_scan_handles_include_split_across_buffer_boundary) {
@@ -219,7 +219,7 @@ Ensure(ProjectStructure, lightweight_scan_handles_include_split_across_buffer_bo
            will_return(2));
     given_header_without_includes("/project/header.h");
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }
 
 Ensure(ProjectStructure, lightweight_scan_ignores_angle_bracket_includes) {
@@ -227,7 +227,7 @@ Ensure(ProjectStructure, lightweight_scan_ignores_angle_bracket_includes) {
     given_cu_with_content("/project/source.c", 1, "#include <stdio.h>\n");
     never_expect(addScannedInclude);
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }
 
 Ensure(ProjectStructure, lightweight_scan_recognises_indented_include) {
@@ -238,7 +238,7 @@ Ensure(ProjectStructure, lightweight_scan_recognises_indented_include) {
            will_return(2));
     given_header_without_includes("/project/header.h");
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }
 
 Ensure(ProjectStructure, lightweight_scan_recognises_space_between_hash_and_include) {
@@ -249,7 +249,7 @@ Ensure(ProjectStructure, lightweight_scan_recognises_space_between_hash_and_incl
            will_return(2));
     given_header_without_includes("/project/header.h");
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }
 
 Ensure(ProjectStructure, lightweight_scan_scans_only_compilation_units) {
@@ -263,7 +263,7 @@ Ensure(ProjectStructure, lightweight_scan_scans_only_compilation_units) {
     expect(isCompilationUnit, will_return(false)); /* header.h */
     expect(isCompilationUnit, will_return(false)); /* readme.txt */
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }
 
 /* Transitive include scanning tests */
@@ -285,7 +285,7 @@ Ensure(ProjectStructure, lightweight_scan_scans_header_includes_transitively) {
            will_return(3));
     given_header_with_content("/project/deep.h", "/* no includes */\n");
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }
 
 Ensure(ProjectStructure, lightweight_scan_scans_transitive_includes_to_full_depth) {
@@ -311,7 +311,7 @@ Ensure(ProjectStructure, lightweight_scan_scans_transitive_includes_to_full_dept
            will_return(4));
     given_header_without_includes("/project/c.h");
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }
 
 Ensure(ProjectStructure, lightweight_scan_skips_already_known_header_in_transitive_scan) {
@@ -338,7 +338,7 @@ Ensure(ProjectStructure, lightweight_scan_skips_already_known_header_in_transiti
     given_header_with_content("/project/h1.h", "#include \"shared.h\"\n");
     given_include_resolves_to_scanned("shared.h", "/project", "/project/shared.h", 4, 2);
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }
 
 Ensure(ProjectStructure, scans_a_header_two_compilation_units_include_only_once) {
@@ -360,7 +360,7 @@ Ensure(ProjectStructure, scans_a_header_two_compilation_units_include_only_once)
            will_return(3));
     expect(hasBeenScanned, when(fileNumber, is_equal_to(3)), will_return(true));
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }
 
 Ensure(ProjectStructure, lightweight_scan_does_not_record_unresolved_include) {
@@ -385,7 +385,7 @@ Ensure(ProjectStructure, lightweight_scan_does_not_record_unresolved_include) {
 
     /* The resolver returns NULL, so the caller skips the include */
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }
 
 Ensure(ProjectStructure, lightweight_scan_handles_circular_includes_without_infinite_loop) {
@@ -407,7 +407,7 @@ Ensure(ProjectStructure, lightweight_scan_handles_circular_includes_without_infi
     given_include_resolves_to_scanned("a.h", "/project", "/project/a.h", 2, 3);
     /* No further scanning - worklist is empty */
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }
 
 Ensure(ProjectStructure, lightweight_scan_follows_includes_regardless_of_file_extension) {
@@ -427,7 +427,7 @@ Ensure(ProjectStructure, lightweight_scan_follows_includes_regardless_of_file_ex
            will_return(3));
     given_header_without_includes("/project/table.th");
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }
 
 /* Include path resolution tests */
@@ -459,7 +459,7 @@ Ensure(ProjectStructure, lightweight_scan_prefers_includer_dir_over_includeDirs)
            will_return(2));
     given_header_without_includes("/project/util.h");
 
-    scanProjectForFilesAndIncludes("/project", includeDirs, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, includeDirs);
 }
 
 Ensure(ProjectStructure, lightweight_scan_resolves_include_via_includeDirs_when_not_in_includer_dir) {
@@ -507,22 +507,42 @@ Ensure(ProjectStructure, lightweight_scan_resolves_include_via_includeDirs_when_
            will_return(2));
     given_header_without_includes("/project/lib/util.h");
 
-    scanProjectForFilesAndIncludes("/project", includeDirs, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, includeDirs);
 }
 
-/* The root's walk covers a listed directory under the root already */
-Ensure(ProjectStructure, a_listed_directory_under_the_root_is_not_an_own_listed_directory) {
-    always_expect(isDirectory, will_return(true));
+static bool listContains(StringList *list, const char *name);
+
+Ensure(ProjectStructure, scan_walks_a_listed_directory_beside_the_root) {
+    given_directory("/project", newStringList("/project/source.c", NULL));
+    given_is_directory("/project/source.c", false);
+    given_cu_without_includes("/project/source.c");
+    given_is_directory("/lib", true);
+    given_directory("/lib", newStringList("/lib/lib.c", NULL));
+    given_is_directory("/lib/lib.c", false);
+    given_cu_without_includes("/lib/lib.c");
+
+    StringList *discovered = scanProjectForFilesAndIncludes("/project", newStringList("/lib", NULL), NULL, NULL);
+
+    assert_that(listContains(discovered, "/project/source.c"), is_true);
+    assert_that(listContains(discovered, "/lib/lib.c"), is_true);
+    freeStringList(discovered);
+}
+
+/* The root's walk leaves a listed directory under it to the listed directory's own walk */
+Ensure(ProjectStructure, scan_walks_a_listed_directory_under_the_root_once) {
+    given_directory("/project", newStringList("/project/sub", NULL));
+    given_is_directory("/project/sub", true);
+    given_is_directory("/project/sub", true);
+    given_directory("/project/sub", newStringList("/project/sub/util.c", NULL));
+    given_is_directory("/project/sub/util.c", false);
+    given_cu_without_includes("/project/sub/util.c");
     expect(fileExists, when(fullPath, is_equal_to_string("/project/sub/.c-xrefrc")),
            will_return(false));
 
-    assert_that(needsAWalkOfItsOwn("/project/sub", "/project"), is_false);
-}
+    StringList *discovered = scanProjectForFilesAndIncludes("/project", newStringList("/project/sub", NULL), NULL, NULL);
 
-Ensure(ProjectStructure, a_listed_directory_beside_the_root_is_an_own_listed_directory) {
-    always_expect(isDirectory, will_return(true));
-
-    assert_that(needsAWalkOfItsOwn("/lib", "/project"), is_true);
+    assert_that(listContains(discovered, "/project/sub/util.c"), is_true);
+    freeStringList(discovered);
 }
 
 /* Return value tests */
@@ -545,7 +565,7 @@ Ensure(ProjectStructure, lightweight_scan_returns_discovered_compilation_units) 
     expect(isCompilationUnit, will_return(false)); /* header.h */
     expect(isCompilationUnit, will_return(false)); /* readme.txt */
 
-    StringList *discovered = scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    StringList *discovered = scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 
     assert_that(discovered, is_non_null);
     assert_that(listContains(discovered, "/project/main.c"), is_true);
@@ -559,7 +579,7 @@ Ensure(ProjectStructure, lightweight_scan_returns_null_for_empty_project) {
     given_project_files(NULL);
     never_expect(addFileNameToFileTable);
 
-    StringList *discovered = scanProjectForFilesAndIncludes("/empty/dir", NULL, NULL);
+    StringList *discovered = scanProjectForFilesAndIncludes("/empty/dir", NULL, NULL, NULL);
 
     assert_that(discovered, is_null);
 }
@@ -588,6 +608,9 @@ Ensure(ProjectStructure, lightweight_scan_prunes_directories) {
     given_is_directory("/project/header.h",   false);
     given_is_directory("/project/readme.txt", false);
     /* no isDirectory for /project/pruned: prune-check fires before classification */
+    /* once to descend into sub, once to find util.c an own file */
+    expect(fileExists, when(fullPath, is_equal_to_string("/project/sub/.c-xrefrc")),
+           will_return(false));
     expect(fileExists, when(fullPath, is_equal_to_string("/project/sub/.c-xrefrc")),
            will_return(false));
 
@@ -599,7 +622,7 @@ Ensure(ProjectStructure, lightweight_scan_prunes_directories) {
     /* prune policy is a PARAMETER to the production call, not the tree */
     StringList *skip = newStringList("/project/pruned", NULL);
 
-    StringList *discovered = scanProjectForFilesAndIncludes("/project", NULL, skip);
+    StringList *discovered = scanProjectForFilesAndIncludes("/project", NULL, skip, NULL);
 
     assert_that(listContains(discovered, "/project/main.c"),     is_true);
     assert_that(listContains(discovered, "/project/sub/util.c"), is_true);  /* recursed into sub */
@@ -771,5 +794,5 @@ Ensure(ProjectStructure, scans_a_held_file_from_its_buffer_not_from_disk) {
 
     given_include_resolves_to_scanned("h.h", "/project", "/project/h.h", 2, 1);
 
-    scanProjectForFilesAndIncludes("/project", NULL, NULL);
+    scanProjectForFilesAndIncludes("/project", NULL, NULL, NULL);
 }

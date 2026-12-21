@@ -6,16 +6,13 @@ bool isUnderDirectory(const char *fileName, const char *dir) {
     return (bool)mock(fileName, dir);
 }
 
-bool needsAWalkOfItsOwn(char *dir, char *root) {
-    return (bool)mock(dir, root);
-}
-
-bool isAnOwnFile(char *path, char *root, StringList *listedDirs, StringList *prunePaths) {
+bool isAnOwnFile(const char *path, const char *root, StringList *listedDirs, StringList *prunePaths) {
     return (bool)mock(path, root, listedDirs, prunePaths);
 }
 
-StringList *scanProjectForFilesAndIncludes(const char *projectDir, StringList *includeDirs, StringList *prunePaths) {
-    return (StringList *)mock(projectDir, includeDirs);
+StringList *scanProjectForFilesAndIncludes(const char *root, StringList *listedDirs, StringList *prunePaths,
+                                           StringList *includeDirs) {
+    return (StringList *)mock(root, listedDirs, includeDirs);
 }
 
 void markMissingFilesAsDeleted(StringList *discoveredFiles) {

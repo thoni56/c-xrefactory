@@ -176,16 +176,9 @@ static bool isUnderNestedConfig(const char *path, const char *top) {
     return false;
 }
 
-/* The root's walk covers a directory under it, unless it has a config of its own, or is
- * under one */
-bool needsAWalkOfItsOwn(char *dir, char *root) {
-    return isDirectory(dir)
-           && (!isUnderDirectory(dir, root) || hasConfigFile(dir) || isUnderNestedConfig(dir, root));
-}
-
 /* The project's own files are those under its root, or under a directory its config
  * lists, and not pruned (ADR-0031) */
-bool isAnOwnFile(char *path, char *root, StringList *listedDirs, StringList *prunePaths) {
+bool isAnOwnFile(const char *path, const char *root, StringList *listedDirs, StringList *prunePaths) {
     bool own = isUnderDirectory(path, root) && !isUnderNestedConfig(path, root);
     for (StringList *dir = listedDirs; dir != NULL && !own; dir = dir->next)
         own = strcmp(dir->string, root) != 0 && isUnderDirectory(path, dir->string)
@@ -194,21 +187,23 @@ bool isAnOwnFile(char *path, char *root, StringList *listedDirs, StringList *pru
 }
 
 /* Recursively walk a directory tree, one level at a time via the fileio
- * primitive listFilesInDirectory(). Compilation units are added to
- * *discoveredCUs and the headers they include to *worklist. A directory whose
- * path is in prunePaths is neither descended into nor considered. Depth-first,
- * in listing order. */
-static void walkForCompilationUnits(const char *dir, StringList *includeDirs,
-                                    StringList *prunePaths,
+ * primitive listFilesInDirectory(). Each compilation unit that is an own file
+ * is added to *discoveredCUs and the headers it includes to *worklist. The walk
+ * does not descend into a pruned directory, a directory with a config of its
+ * own, which has no own files outside a listed directory, or a listed
+ * directory, which gets a walk of its own. Depth-first, in listing order. */
+static void walkForCompilationUnits(const char *dir, const char *root, StringList *listedDirs,
+                                    StringList *prunePaths, StringList *includeDirs,
                                     StringList **discoveredCUs, StringList **worklist) {
     StringList *entries = listFilesInDirectory(dir);
     for (StringList *e = entries; e != NULL; e = e->next) {
         if (isPruned(e->string, prunePaths))
             continue;                       /* pruned: don't descend, don't consider */
         if (isDirectory(e->string)) {
-            if (!hasConfigFile(e->string))
-                walkForCompilationUnits(e->string, includeDirs, prunePaths, discoveredCUs, worklist);
-        } else if (isCompilationUnit(e->string)) {
+            if (!isInList(e->string, listedDirs) && !hasConfigFile(e->string))
+                walkForCompilationUnits(e->string, root, listedDirs, prunePaths, includeDirs,
+                                        discoveredCUs, worklist);
+        } else if (isCompilationUnit(e->string) && isAnOwnFile(e->string, root, listedDirs, prunePaths)) {
             int cuFileNumber = addFileNameToFileTable(e->string);
             *discoveredCUs = newStringList(e->string, *discoveredCUs);
             StringList *newHeaders = scanFileForIncludes(e->string, cuFileNumber, includeDirs);
@@ -216,6 +211,16 @@ static void walkForCompilationUnits(const char *dir, StringList *includeDirs,
         }
     }
     freeStringList(entries);
+}
+
+/* A listed directory other than the root, and listed for the first time */
+static bool isAListedDirToWalk(StringList *dir, const char *root, StringList *listedDirs) {
+    if (strcmp(dir->string, root) == 0 || !isDirectory(dir->string))
+        return false;
+    for (StringList *earlier = listedDirs; earlier != dir; earlier = earlier->next)
+        if (strcmp(earlier->string, dir->string) == 0)
+            return false;
+    return true;
 }
 
 static void scanDiscoveredHeaders(StringList *worklist, StringList *includeDirs) {
@@ -233,12 +238,19 @@ static void scanDiscoveredHeaders(StringList *worklist, StringList *includeDirs)
     }
 }
 
-StringList *scanProjectForFilesAndIncludes(const char *projectDir, StringList *includeDirs, StringList *prunePaths) {
+/* The own compilation units of the project, from a walk of the root and one of
+ * each listed directory */
+StringList *scanProjectForFilesAndIncludes(const char *root, StringList *listedDirs, StringList *prunePaths,
+                                           StringList *includeDirs) {
     StringList *worklist = NULL;
     StringList *discoveredCUs = NULL;
 
     /* Phase 1: recursively discover CUs and scan them for includes */
-    walkForCompilationUnits(projectDir, includeDirs, prunePaths, &discoveredCUs, &worklist);
+    walkForCompilationUnits(root, root, listedDirs, prunePaths, includeDirs, &discoveredCUs, &worklist);
+    for (StringList *dir = listedDirs; dir != NULL; dir = dir->next)
+        if (isAListedDirToWalk(dir, root, listedDirs))
+            walkForCompilationUnits(dir->string, root, listedDirs, prunePaths, includeDirs,
+                                    &discoveredCUs, &worklist);
 
     /* Phase 2: transitively scan discovered headers */
     scanDiscoveredHeaders(worklist, includeDirs);

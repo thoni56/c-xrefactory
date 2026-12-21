@@ -247,23 +247,8 @@ static void processFile(ArgumentsVector startupOptions, ArgumentsVector requestO
 
 static void scanProjectStructure() {
     StringList *prunePaths = resolvePrunePaths();
-    StringList *discoveredCUs =
-        scanProjectForFilesAndIncludes(options.detectedProjectRoot, options.includeDirs, prunePaths);
-    /* Also scan extra source directories from the project config */
-    for (StringList *dir = getProjectConfig()->sourceDirs; dir != NULL; dir = dir->next) {
-        if (needsAWalkOfItsOwn(dir->string, options.detectedProjectRoot)) {
-            StringList *extraCUs =
-                scanProjectForFilesAndIncludes(dir->string, options.includeDirs, prunePaths);
-            /* Prepend to discoveredCUs */
-            if (extraCUs != NULL) {
-                StringList *tail = extraCUs;
-                while (tail->next != NULL)
-                    tail = tail->next;
-                tail->next = discoveredCUs;
-                discoveredCUs = extraCUs;
-            }
-        }
-    }
+    StringList *discoveredCUs = scanProjectForFilesAndIncludes(
+        options.detectedProjectRoot, getProjectConfig()->sourceDirs, prunePaths, options.includeDirs);
     freeStringList(prunePaths);
     markMissingFilesAsDeleted(discoveredCUs);
     freeStringList(discoveredCUs);
