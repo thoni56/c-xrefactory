@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.26">
-<meta name="author" content="v{VERSION} - Generated 2026-12-20">
+<meta name="author" content="v{VERSION} - Generated 2026-12-21">
 <title>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
 <style>
@@ -441,7 +441,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div id="header">
 <h1>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</h1>
 <div class="details">
-<span id="author" class="author">v{VERSION} - Generated 2026-12-20</span><br>
+<span id="author" class="author">v{VERSION} - Generated 2026-12-21</span><br>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -1436,6 +1436,11 @@ go of a held buffer, the content changes at that moment (ADR-0032, ADR-0035).</p
 token of its own, so a file that vanished, or that the server has not seen before, has
 changed, and one that is still missing has not (ADR-0036).</p>
 </dd>
+<dt class="hdlist1">Code request</dt>
+<dd>
+<p>A request whose answer reads references, e.g. Push, completion or a refactoring. It
+carries the preloads, and the entry refresh runs before it answers (ADR-0039).</p>
+</dd>
 <dt class="hdlist1">Cold start</dt>
 <dd>
 <p>Server startup with no persisted snapshot available. All compilation units must be
@@ -1517,6 +1522,16 @@ Replaced <code>-create</code> and the <code>callXref()</code> pre-refactoring pa
 <p>Of a change, when the server found the file changed, by its own clock. A CU is out of
 date when a prerequisite was noticed changed after its knowledge time (ADR-0036).</p>
 </dd>
+<dt class="hdlist1">Notification</dt>
+<dd>
+<p>A message from the client that the server does not answer. <code>-exit</code> is the only one
+today. The word is LSP&#8217;s (ADR-0039).</p>
+</dd>
+<dt class="hdlist1">Operation</dt>
+<dd>
+<p>What a request asks for, e.g. Push or <code>-openproject</code>. In the code it is
+<code>options.serverOperation</code>, an <code>OP_</code> value. A request asks for one operation.</p>
+</dd>
 <dt class="hdlist1">Operation on a position / on a name</dt>
 <dd>
 <p>Whether a request starts from a cursor position or from a symbol name.
@@ -1557,6 +1572,12 @@ include closure, and the project config (ADR-0032).</p>
 which files are parsed, which include paths are searched, and where the persisted
 snapshot is stored. Identified by its project root (ADR-0029).</p>
 </dd>
+<dt class="hdlist1">Project request</dt>
+<dd>
+<p>A request whose answer is read from the project and the server, i.e. the config, the
+paths and the server&#8217;s own state. It reads no references. These are <code>-openproject</code>,
+<code>-get-membership</code>, <code>-get</code> and <code>-about</code> (ADR-0039).</p>
+</dd>
 <dt class="hdlist1">Project root</dt>
 <dd>
 <p>The directory containing the <code>.c-xrefrc</code> configuration file. All compilation units
@@ -1583,6 +1604,14 @@ modification tracking), and <code>TypeCppInclude</code> references (include stru
 by parsing, snapshot restoration, and lightweight scanning.<br>
 <em>Avoid "in-memory db", "memory db".</em> It is the live working set, not a database in
 the traditional sense.</p>
+</dd>
+<dt class="hdlist1">Request</dt>
+<dd>
+<p>A message from the client that the server answers. The sync mark ends the answer.
+Inside a request the server can send notifications, i.e. progress and log messages, and
+requests of its own, e.g. a confirmation. A request is a project request or a code
+request. The word is LSP&#8217;s (ADR-0039).<br>
+<em>Avoid "query" and "command"</em> for the two kinds.</p>
 </dd>
 <dt class="hdlist1">Request file</dt>
 <dd>
@@ -2695,11 +2724,12 @@ matching <code>#include "&#8230;&#8203;"</code> and resolve the paths. This is o
 <h4 id="_the_algorithm">8.2.2. The Algorithm</h4>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-none hljs">scanProjectForFilesAndIncludes(projectDir, includeDirs):
+<pre class="highlightjs highlight"><code class="language-none hljs">scanProjectForFilesAndIncludes(root, listedDirs, includeDirs, prunePaths):
   │
   ├─ 1. Glob for compilation units
-  │     listFilesInDirectory(projectDir, recursive)
-  │     Filter to CU extensions (.c, .y)
+  │     Walk the root, then each listed directory
+  │     (not into a pruned directory, a nested config or a listed directory)
+  │     Filter to CU extensions (.c, .y) that are own files, isAnOwnFile()
   │     → discoveredCUs (StringList)
   │
   ├─ 2. For each CU, scan for includes
@@ -7495,7 +7525,7 @@ void callParser(int fileNumber, Language language);</code></pre>
 <p><strong>Editor preloads</strong>. When the editor sends <code>-preload &lt;file&gt; &lt;tmpfile&gt;</code>, the file enters the file table via the editor buffer mechanism. Files created during a session — new source files the user opens — are discovered this way without any explicit rescan.</p>
 </div>
 <div class="paragraph">
-<p><strong>Project directory glob</strong> (<code>scanProjectForFilesAndIncludes()</code> → <code>listFilesInDirectory()</code>). At startup, after project context initialization, the server walks the project root recursively, filtering by known source suffixes (<code>.c</code>, <code>.y</code>, etc.) and honoring <code>-prune</code> paths (applied in <code>walkForCompilationUnits()</code> against the project-root-relative <code>-prune</code> entries). It does not descend into a subdirectory with a <code>.c-xrefrc</code> of its own, since that is another project&#8217;s root, unless the config lists that directory. This discovers all compilation units in the project directory without requiring a prior <code>-create</code> invocation.</p>
+<p><strong>Project directory glob</strong> (<code>scanProjectForFilesAndIncludes()</code> → <code>listFilesInDirectory()</code>). At startup, after project context initialization, the server walks the project root and each directory the config lists, recursively, filtering by known source suffixes (<code>.c</code>, <code>.y</code>, etc.). A compilation unit is added only if it is one of the project&#8217;s own files, <code>isAnOwnFile()</code> (ADR-0031). The walk does not descend into a pruned directory, or into a subdirectory with a <code>.c-xrefrc</code> of its own, since that is another project&#8217;s root. A listed directory gets a walk of its own. This discovers all compilation units in the project directory without requiring a prior <code>-create</code> invocation.</p>
 </div>
 <div class="paragraph">
 <p>The three mechanisms are complementary: the disk database provides historical knowledge, preloads provide real-time updates during the session, and the project directory glob provides a fresh scan of what actually exists on disk at startup.</p>
@@ -15252,7 +15282,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-20 22:25:20 UTC
+Last updated 2026-12-21 23:36:29 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
