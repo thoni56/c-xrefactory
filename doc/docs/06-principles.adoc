@@ -274,6 +274,10 @@ Changed::
   token of its own, so a file that vanished, or that the server has not seen before, has
   changed, and one that is still missing has not (ADR-0036).
 
+Code request::
+  A request whose answer reads references, e.g. Push, completion or a refactoring. It
+  carries the preloads, and the entry refresh runs before it answers (ADR-0039).
+
 Cold start::
   Server startup with no persisted snapshot available. All compilation units must be
   fully parsed to populate the reference table. Same code path as warm start, just more
@@ -342,6 +346,14 @@ Noticed::
   Of a change, when the server found the file changed, by its own clock. A CU is out of
   date when a prerequisite was noticed changed after its knowledge time (ADR-0036).
 
+Notification::
+  A message from the client that the server does not answer. `-exit` is the only one
+  today. The word is LSP's (ADR-0039).
+
+Operation::
+  What a request asks for, e.g. Push or `-openproject`. In the code it is
+  `options.serverOperation`, an `OP_` value. A request asks for one operation.
+
 Operation on a position / on a name::
   Whether a request starts from a cursor position or from a symbol name.
   `needsWholeProjectParsed()` (`src/server.c`) lists the operations on a name (ADR-0032).
@@ -376,6 +388,11 @@ Project::
   which files are parsed, which include paths are searched, and where the persisted
   snapshot is stored. Identified by its project root (ADR-0029).
 
+Project request::
+  A request whose answer is read from the project and the server, i.e. the config, the
+  paths and the server's own state. It reads no references. These are `-openproject`,
+  `-get-membership`, `-get` and `-about` (ADR-0039).
+
 Project root::
   The directory containing the `.c-xrefrc` configuration file. All compilation units
   under this directory are discovered by the lightweight scan; headers are discovered
@@ -398,6 +415,13 @@ Reference table::
   by parsing, snapshot restoration, and lightweight scanning. +
   _Avoid "in-memory db", "memory db"._ It is the live working set, not a database in
   the traditional sense.
+
+Request::
+  A message from the client that the server answers. The sync mark ends the answer.
+  Inside a request the server can send notifications, i.e. progress and log messages, and
+  requests of its own, e.g. a confirmation. A request is a project request or a code
+  request. The word is LSP's (ADR-0039). +
+  _Avoid "query" and "command"_ for the two kinds.
 
 Request file::
   The file a request names, usually the one the cursor is in. Most operations parse it.

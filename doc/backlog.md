@@ -130,31 +130,50 @@ means the walk asks `isAnOwnFile()`.
 
 Waits for: adr-0031
 
-### (#168) A query leaves the held files alone `queries-keep-held-files`
+### (#168) A project request carries no preload and builds nothing `project-requests-take-the-short-way`
 
-Today every request is a change of the held state: what it preloads is held, and what
-it leaves out is released (P1 and P2 in `doc/docs/14-protocol.adoc`). So
-`-get-membership`, which preloads nothing, releases what the editor holds, and the next
-request sees it as a change. A *query* asks about the project, e.g. `-openproject`,
-`-get-membership` and `-get`. A query carries no preload, and it neither holds nor
-releases a file. Only the other requests change the held state.
+ADR-0039, Decision Outcome. A test first: a held header, a project request, then a code
+request that sends the same header and sees no change. Then the predicate and the short
+way in `callServer()`, with the config reload. Then the client sends no preload with
+`-about`, and P1 and P2 in `doc/docs/14-protocol.adoc` hold only for the code requests.
+`test_a_header_let_go_before_an_exit_is_still_changed_after_a_restart` then lets go of its
+header with a code request on another file.
 
-The set is close to `answeredWithoutReferences()` (`src/server.c`). For a query,
-`findChangedFiles()` would skip `loadAllOpenedEditorBuffers()` and
-`closeEditorBuffersNoLongerHeld()`. The client already sends the queries without a
-preload. A test first: a query between two requests that preload the same file, and the
-second request sees no change.
-
-Decide first:
-- whether `-about` is a query. P1 now lists it among the requests that preload.
-- the scenario of `test_a_header_let_go_before_an_exit_is_still_changed_after_a_restart`.
-  Its `-get-membership` lets go of a held header and builds nothing. With queries that
-  touch nothing, only a request that builds can let go of it.
-
-"Query" is then the name in the protocol chapter and in the code. (WSL, session
-`1b9c4a62`, 2026-12-18.)
+Waits for: adr-0039
 
 After: project-extent
+
+### (#169) The code and the docs use the words of ADR-0039 `request-terms`
+
+The Terminology in `doc/docs/06-principles.adoc` has them. What does not follow yet:
+- `answeredWithoutReferences()` (`src/server.c`) becomes the predicate of #168, e.g.
+  `isAProjectRequest()`. Its comment names the Setup Ladder, and its `-dump` comment.
+- `doc/docs/14-protocol.adoc`: P1 to P6 say "request" where they mean a code request, the
+  list "`-about` and `-exit`" puts a notification with a request, and "Compared with LSP"
+  says events, not notifications.
+- "every request" where only a code request is meant: Entry refresh in
+  `06-principles.adoc`, and `08-algorithms.adoc` (the shape's first lines, and the step
+  table "What `callServer()` does with every request").
+- `10-roadmap.adoc`, LSP: "LSP document events" are notifications.
+- ADR-0030: a Status line, "Amended by ADR-0039".
+- "operation" where a request is meant. An operation is what a request asks for, a
+  `ServerOperation`. About 160 uses in `src/`, so a read through, not a rename.
+- the parser's own operation, `ParserOperation` in `parsingConfig.operation`
+  (`src/parsing.h`), gets a word of its own, e.g. `ParsePurpose`. "Operation" is then the
+  server's only.
+
+After: project-requests-take-the-short-way
+
+### (#170) Investigate: `-about -exit` never answers the about `about-exit-one-request`
+
+`c-xref-about` with a prefix argument sends `-about -exit` in one request
+(`editors/emacs/c-xref.el`). The server exits while it parses `-exit`, in `processOptions()`
+(`src/options.c`), so the about is not answered. Read from the code,
+not observed (WSL, session `1b9c4a62`, 2026-12-21). `-exit` is a notification
+(ADR-0039), so the client sends it alone, after the answer to `-about`. A request asks for
+one operation.
+
+After: request-terms
 
 ## 2. After XrefMode
 
@@ -1619,6 +1638,8 @@ was done.
 - **ADR-0030: opening a project and asking about a file are separate** `adr-0030`
 - **ADR-0031: what files a project consists of** `adr-0031`
 - **ADR-0035: a file's references are removed when its content changes** `adr-0035`
+- **ADR-0039: a project request carries no preload and builds nothing** `adr-0039`
+
 ## Open questions that would reorder this
 
 * **ADR-0027 stays `Accepted`, not `Implemented`:** rename does not yet refuse from inside
