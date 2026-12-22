@@ -281,15 +281,12 @@ static bool findChangedFiles(BuildList *buildList, ArgumentsVector startupOption
     closeEditorBuffersNoLongerHeld(buildList);
 
     bool configChanged = false;
-    if (projectContextInitialized) {
-        /* A project is only found with its root, see applyConventionBasedDatabasePath() */
-        assert(options.detectedProjectRoot[0] != '\0');
-        if (isProjectConfigChanged()) {
-            reloadProjectConfig(startupOptions, requestOptions);
-            configChanged = true;
-        }
+    /* A project is only found with its root, see applyConventionBasedDatabasePath() */
+    assert(options.detectedProjectRoot[0] != '\0');
+    if (isProjectConfigChanged()) {
+        reloadProjectConfig(startupOptions, requestOptions);
+        configChanged = true;
     }
-
     return configChanged;
 }
 
@@ -297,13 +294,12 @@ static Prerequisites *scanIncludesOfChangedFiles(bool configChanged) {
     /* The first request, or a config change, scans
        everything, otherwise the changed files are rescanned */
     static bool scanDone = false;
-    if (projectContextInitialized) {
-        if (!scanDone || configChanged) {
-            scanProjectStructure();
-            scanDone = true;
-        } else {
-            rescanChangedFiles(options.includeDirs);
-        }
+    assert(projectContextInitialized);
+    if (!scanDone || configChanged) {
+        scanProjectStructure();
+        scanDone = true;
+    } else {
+        rescanChangedFiles(options.includeDirs);
     }
     return collectPrerequisites();
 }
@@ -347,20 +343,19 @@ static void collectGoal(BuildList *buildList, BuildList *wholeProject, bool proj
         collectRequestCUToBuild(buildList, prerequisites, requestFileNumber);
 
     /* An operation on the session's symbols: the CUs that reach the files declaring them */
-    if (projectContextInitialized && browsesSessionSymbols(options.serverOperation)) {
+    if (browsesSessionSymbols(options.serverOperation)) {
         if (browsingStack.top != NULL)
             collectCUsReachingSymbolsOf(buildList, prerequisites, browsingStack.top);
     }
     /* Sibling CUs that share headers with the request file but are out of date,
      * e.g. on a cold start. A push builds the reach of its symbol instead, after the
      * request CU (buildTheReachOfTheSymbolAtTheCursor()) */
-    else if (projectContextInitialized && hasInputFile
-             && !needsWholeProjectParsed(options.serverOperation)
+    else if (hasInputFile && !needsWholeProjectParsed(options.serverOperation)
              && !looksUpTheSymbolAtTheCursor(options.serverOperation))
         collectSiblingCUs(buildList, prerequisites, requestFileNumber);
 
     /* An operation on a name: every other CU that is out of date, built after asking */
-    if (projectContextInitialized && needsWholeProjectParsed(options.serverOperation))
+    if (needsWholeProjectParsed(options.serverOperation))
         collectOutOfDateCUsNotIn(wholeProject, buildList, prerequisites);
 }
 
@@ -475,7 +470,7 @@ static void buildTheReachOfTheSymbolAtTheCursor(ArgumentsVector startupOptions, 
     BuildList *reach = newBuildList(MAX_FILES);
     if (count > 0)
         collectCUsReachingItems(reach, prerequisites, items, count);
-    else if (projectContextInitialized && requestIsAHeader())
+    else if (requestIsAHeader())
         collectSiblingCUs(reach, prerequisites, requestFileNumber);
     buildKnowledgeOfAll(reach, startupOptions);
     freeBuildList(reach);
