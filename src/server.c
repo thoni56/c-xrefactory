@@ -499,15 +499,12 @@ static void parseForTheAnswer(ArgumentsVector startupOptions, ArgumentsVector re
     }
 }
 
-/* A project request reads the project as it is now, so a changed config is read again. Its
-   seen token stays, and the next code request scans and removes for the change. The open
-   scans, since the membership reads the include graph and is asked right after the open. */
-static void refreshTheProject(ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
+/* A project request reads the project configuration as it is now. Its seen token
+   stays, and the next code request scans and removes for the change. */
+static void rereadTheProjectConfiguration(ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
     if (!projectContextInitialized)
         return;
-    if (options.serverOperation == OP_OPEN_PROJECT)
-        freePrerequisites(scanIncludesOfChangedFiles(false));
-    else if (isProjectConfigChanged())
+    if (isProjectConfigChanged())
         reloadProjectConfig(startupOptions, requestOptions);
 }
 
@@ -534,7 +531,10 @@ void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) 
     }
 
     if (isAProjectRequest(options.serverOperation)) {
-        refreshTheProject(startupOptions, requestOptions);
+        /* The membership reads the include graph, and is asked right after the open */
+        if (options.serverOperation == OP_OPEN_PROJECT)
+            freePrerequisites(scanIncludesOfChangedFiles(false));
+        rereadTheProjectConfiguration(startupOptions, requestOptions);
         LEAVE();
         return;
     }
