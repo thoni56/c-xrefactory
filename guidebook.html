@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.26">
-<meta name="author" content="v{VERSION} - Generated 2026-12-21">
+<meta name="author" content="v{VERSION} - Generated 2026-12-22">
 <title>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
 <style>
@@ -441,7 +441,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div id="header">
 <h1>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</h1>
 <div class="details">
-<span id="author" class="author">v{VERSION} - Generated 2026-12-21</span><br>
+<span id="author" class="author">v{VERSION} - Generated 2026-12-22</span><br>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -8476,7 +8476,7 @@ standard input and ended by <code>end-of-options</code> and an empty line. It ty
 <p>the operation, e.g. <code>-browse-push</code>,</p>
 </li>
 <li>
-<p><code>-preload &lt;file&gt; &lt;tmp file&gt;</code> for each modified buffer (see <a href="#protocol-held-files">Held Files</a>),</p>
+<p><code>-preload &lt;file&gt; &lt;tmp file&gt;</code> for each modified buffer, in a code request (see <a href="#protocol-held-files">Held Files</a>),</p>
 </li>
 <li>
 <p><code>-cursor=&lt;offset&gt;</code> and possibly <code>-mark=&lt;offset&gt;</code>,</p>
@@ -8570,7 +8570,7 @@ only when the buffer has changed.</p>
      │         held (token T')  ── a change ──▶ (stays held)
      │              │
      └──────────────┘
-       request without -preload: released</pre>
+       code request without -preload: released</pre>
 </div>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -8600,7 +8600,7 @@ out of date (<a href="/workspace/1/decisions/C-xrefactory#35">ADR-0035</a>,
 <a href="/workspace/1/decisions/C-xrefactory#36">ADR-0036</a>).</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A request without <code>-preload</code> of a held file</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A code request without <code>-preload</code> of a held file</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The file is released, and the disk is current again. A CU is built again from disk. A
 header gets the disk&#8217;s token, which is a change for the CUs that include it. A file that
 is not on disk is marked deleted.</p></td>
@@ -8619,15 +8619,18 @@ for a refactoring, without the editor having said so.</p>
 <div class="sect2">
 <h3 id="_invariants">14.4. Invariants</h3>
 <div class="paragraph">
-<p>P1. Every request sends a <code>-preload</code> for every modified buffer that visits a file.
-    This includes <code>-about</code>, Pop and the completion and menu requests. <code>-openproject</code> and
-    <code>-get-membership</code> send none.
+<p>P1. Every code request sends a <code>-preload</code> for every modified buffer that visits a file.
+    This includes Pop and the completion and menu requests. A project request
+    (<code>-openproject</code>, <code>-get-membership</code>, <code>-get</code> and <code>-about</code>) sends none
+    (<a href="/workspace/1/decisions/C-xrefactory#39">ADR-0039</a>).
     <em>Client.</em> Pinned by <code>editors/emacs/tests/c-xref-preload-tests.el</code>.</p>
 </div>
 <div class="paragraph">
-<p>P2. A held file that a request does not send is released.
+<p>P2. A held file that a code request does not send is released. A project request
+    neither holds nor releases a file.
     <em>Server.</em> Pinned by <code>tests/test_a_pop_keeps_a_held_header</code> (a request that sends it
-    keeps it) and <code>tests/test_browsing_after_closed_editorbuffer</code>.</p>
+    keeps it), <code>tests/test_browsing_after_closed_editorbuffer</code> and
+    <code>tests/test_a_project_request_leaves_a_held_header_held</code>.</p>
 </div>
 <div class="paragraph">
 <p>P3. A held file has changed when its tmp file&#8217;s token has changed.
@@ -8648,8 +8651,9 @@ for a refactoring, without the editor having said so.</p>
     one.</p>
 </div>
 <div class="paragraph">
-<p>P1 and P2 together mean that no request is free of side effects: a request that leaves a
-held file out releases it, and the next request that sends it makes it a change.</p>
+<p>P1 and P2 together mean that no code request is free of side effects: a code request that
+leaves a held file out releases it, and the next one that sends it makes it a change. A
+project request has no such side effect, so the client can send one at any time.</p>
 </div>
 </div>
 <div class="sect2">
@@ -15282,7 +15286,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-21 23:36:29 UTC
+Last updated 2026-12-22 15:54:52 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
