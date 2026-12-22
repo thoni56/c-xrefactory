@@ -1288,6 +1288,8 @@ It does not happen every time. Renaming `isAnOwnListedDirectory()` in
 `src/projectstructure.c` flagged `src/projectstructure.mock` once, where earlier renames in
 the same file did not. `server_tests.c` and `cxref_tests.c` include the mock. Which of them
 the server held is not known (WSL, 2026-12-12).
+Renaming the typedef `ParserOperation` in `src/parsing.h` flagged all 5 of its lines in
+`src/parsing.mock`, so it is not only functions (WSL, session `1b9c4a62`, 2026-12-22).
 
 After: unused-in-project-parses
 
