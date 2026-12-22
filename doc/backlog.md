@@ -138,7 +138,7 @@ Waits for: side-effects-to-dispatcher
 
 ADR-0039, Decision Outcome. A test first: a held header, a project request, then a code
 request that sends the same header and sees no change. Then the predicate and the short
-way in `callServer()`, with the config reload. Then the client sends no preload with
+way in `callServer()`, with the config reload, and `-openproject` keeps the scan. Then the client sends no preload with
 `-about`, and P1 and P2 in `doc/docs/14-protocol.adoc` hold only for the code requests.
 `test_a_header_let_go_before_an_exit_is_still_changed_after_a_restart` then lets go of its
 header with a code request on another file.

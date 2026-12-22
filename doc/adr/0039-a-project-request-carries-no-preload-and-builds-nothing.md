@@ -4,7 +4,7 @@ Date: 2026-12-21
 
 ## Status
 
-Proposed
+Accepted (2026-12-22)
 
 Amends [ADR-0030](0030-opening-a-project-and-asking-about-a-file-are-separate.md): its
 amendment of 2026-11-20 let the query carry the preloads, and this takes that back
@@ -73,6 +73,9 @@ _we propose to_
 - **let a project request skip the rest of CHANGED, and SCAN, REMOVE, GOAL and BUILD.**
   The next code request finds the changes, since a change is a difference (ADR-0036) and
   waiting does not lose one,
+- **let `-openproject` keep the scan.** Opening a project includes finding its files and
+  includes. The membership's `visible` reads the include graph, and the client asks the
+  membership right after the open, before any code request,
 - **let one predicate in the server name the project requests**, and let `callServer()`
   ask it before CHANGED,
 
@@ -86,11 +89,12 @@ _accepting that_
 
 ## Decision Outcome
 
-Proposed. In order:
+In order:
 
 1. A test first: a held header, a project request, then a code request that sends the
    same header. The code request sees no change.
-2. The predicate and the short way in `callServer()`, with the config reload.
+2. The predicate and the short way in `callServer()`, with the config reload, and the
+   scan for `-openproject`.
 3. The client sends no preload with `-about`. `c-xref-about-sends-the-modified-buffers`
    in `editors/emacs/tests/c-xref-preload-tests.el` turns into its opposite.
 4. P1, P2 and the sentence after them in `doc/docs/14-protocol.adoc`.
@@ -105,9 +109,11 @@ the header's CU.
 - A project request is safe to send at any time. It does not change what the next code
   request builds.
 - A project request answers from the references as the last code request left them.
-  `-dump` then shows the table as it is. `-get-membership` is not affected, since
-  `isAnOwnFile()` reads the path, the config and the nested `.c-xrefrc` files on disk, not
-  the scan.
+  `-dump` then shows the table as it is.
+- `-get-membership` answers `own` from `isAnOwnFile()`, which reads the path, the config
+  and the nested `.c-xrefrc` files on disk. It answers `visible` from the include graph,
+  which the scan fills. The graph is as the last `-openproject` or code request left it.
+  An include added since then shows up at the next code request.
 - A project request that reloads the config must leave the config's seen token as it is.
   The removal sets it (`src/rebuild.c`), and a project request does not remove. The next
   code request then sees the config as changed, and scans and removes everything.
