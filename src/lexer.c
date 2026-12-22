@@ -209,7 +209,7 @@ static void processCompletionOrSearch(CharacterBuffer *characterBuffer, LexemBuf
             if (deltaOffset <= strlenOfBackpatchedIdentifier(lb)) {
                 /* We need to backpatch the current IDENTIFIER with an IDENT_TO_COMPLETE */
                 backpatchLexemCode(lb, IDENT_TO_COMPLETE);
-                if (parsingConfig.operation == PARSE_TO_COMPLETE) {
+                if (parsingConfig.purpose == PARSE_TO_COMPLETE) {
                     /* And for completion we need to terminate the identifier where the cursor is */
                     /* Move to position cursor is on in the already written identifier */
                     /* We can use the backpatchP since it has moved to begining of string */
@@ -447,10 +447,10 @@ static int postProcessLexemForServerOperations(CharacterBuffer *cb, LexemBuffer 
     assert(fileNumberFrom(cb) != -1); /* Old way to say NO_FILE_NUMBER, should not happen anymore */
     if (fileNumberFrom(cb) == parsingConfig.fileNumber && fileNumberFrom(cb) != NO_FILE_NUMBER) {
         // We are in a real file (!= NO_FILE_NUMBER) and that is the one we are
-        if (parsingConfig.operation == PARSE_TO_EXTRACT) {
+        if (parsingConfig.purpose == PARSE_TO_EXTRACT) {
             ch = skipBlanks(cb, ch);
             putRegionBeginOrEndMarker(cb, lb, position);
-        } else if (parsingConfig.operation == PARSE_TO_COMPLETE) {
+        } else if (parsingConfig.purpose == PARSE_TO_COMPLETE) {
             ch = skipBlanks(cb, ch);
             LexemCode lexem = peekLexemCodeAt(startOfCurrentLexem);
             processCompletionOrSearch(cb, lb, position, currentLexemFileOffset,
@@ -458,11 +458,11 @@ static int postProcessLexemForServerOperations(CharacterBuffer *cb, LexemBuffer 
         } else {
             if (currentLexemFileOffset <= parsingConfig.cursorOffset
                 && fileOffsetFor(cb) >= parsingConfig.cursorOffset) {
-                if (needsReferenceAtCursor(parsingConfig.operation)) {
+                if (needsReferenceAtCursor(parsingConfig.purpose)) {
                     parsingConfig.positionOfSelectedReference = position;
                 }
             }
-            if (parsingConfig.operation == PARSE_TO_VALIDATE_MOVE_TARGET) {
+            if (parsingConfig.purpose == PARSE_TO_VALIDATE_MOVE_TARGET) {
                 // TODO: Figure out what the problem with this is for C. Marian's
                 // comment below indicate CPP problem. We have implemented "Move
                 // Function" for C... Do we need a test for "browsing at CPP construction"?!?
@@ -804,10 +804,8 @@ bool buildLexemFromCharacters(CharacterBuffer *cb, LexemBuffer *lb) {
     /* Insert marker at end-of-file if cursor is at/past end and marker not yet inserted.
      * This handles the case where cursor is at EOF in a minimal file (e.g., just #include).
      * IMPORTANT: Only insert if we actually reached EOF (ch == -1), not just buffer full. */
-    if (ch == -1
-        && parsingConfig.operation == PARSE_TO_VALIDATE_MOVE_TARGET
-        && fileNumberFrom(cb) == parsingConfig.fileNumber
-        && fileNumberFrom(cb) != NO_FILE_NUMBER
+    if (ch == -1 && parsingConfig.purpose == PARSE_TO_VALIDATE_MOVE_TARGET
+        && fileNumberFrom(cb) == parsingConfig.fileNumber && fileNumberFrom(cb) != NO_FILE_NUMBER
         && !parsedInfo.regionMarkerAtCursorInserted) {
         putLexemCodeWithPosition(lb, OL_MARKER_TOKEN, lb->position);
         parsedInfo.regionMarkerAtCursorInserted = true;

@@ -8,7 +8,7 @@
  * Category: Parsing Infrastructure - Feature-Specific Semantic Actions
  *
  * Semantic actions for extract function/macro/variable refactoring.
- * Only active when parsingConfig.operation == PARSER_OP_EXTRACT.
+ * Only active when parsingConfig.purpose == PARSE_TO_EXTRACT.
  *
  * During parsing, collects:
  * - Block boundaries (begin/end markers in selected region)

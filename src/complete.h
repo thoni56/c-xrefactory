@@ -8,7 +8,7 @@
  * Category: Parsing Infrastructure - Feature-Specific Semantic Actions
  *
  * Semantic actions for code completion context analysis.
- * Only active when parsingConfig.operation == PARSER_OP_COMPLETION.
+ * Only active when parsingConfig.purpose == PARSE_TO_COMPLETE.
  *
  * During parsing, analyzes:
  * - Identifier at cursor position (type, scope context)

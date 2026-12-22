@@ -665,7 +665,7 @@ static bool isForStatementCompletionSymbol(
     Symbol **symbolP,
     char **nextRecord
 ) {
-    if (parsingConfig.operation != PARSE_TO_COMPLETE)
+    if (parsingConfig.purpose != PARSE_TO_COMPLETE)
         return false;
     if (token->typeModifier==NULL)
         return false;

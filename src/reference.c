@@ -60,7 +60,7 @@ Reference **addToReferenceList(Reference **list,
 
     SORTED_LIST_PLACE2(place, reference, list);
     if (*place==NULL || SORTED_LIST_NEQ((*place),reference)
-        || allowsDuplicateReferences(parsingConfig.operation)) {
+        || allowsDuplicateReferences(parsingConfig.purpose)) {
         Reference *r = cxAlloc(sizeof(Reference));
         *r = makeReference(position, usage, NULL);
         LIST_CONS(r, (*place));

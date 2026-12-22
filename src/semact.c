@@ -234,7 +234,7 @@ void labelReference(Id *id,  Usage usage) {
 }
 
 void generateInternalLabelReference(int counter, int usage) {
-    if (parsingConfig.operation != PARSE_TO_EXTRACT)
+    if (parsingConfig.purpose != PARSE_TO_EXTRACT)
         return;
 
     char labelName[TMP_STRING_SIZE];
@@ -251,7 +251,7 @@ void generateInternalLabelReference(int counter, int usage) {
 
 void setLocalVariableLinkName(Symbol *p) {
     char name[TMP_STRING_SIZE];
-    if (parsingConfig.operation == PARSE_TO_EXTRACT) {
+    if (parsingConfig.purpose == PARSE_TO_EXTRACT) {
         char nnn[TMP_STRING_SIZE];
         // extract variable, must pass all needed informations in linkname
         // Fields, separated by LINK_NAME_SEPARATOR:
@@ -426,14 +426,13 @@ void addFunctionParameterToSymbolTable(SymbolTable *table, Symbol *function, Sym
         } else {
             addNewSymbolDefinition(table, parsingConfig.fileName, parameterCopy, StorageAuto, UsageDefined);
         }
-        if (parsingConfig.operation == PARSE_TO_EXTRACT) {
+        if (parsingConfig.purpose == PARSE_TO_EXTRACT) {
             handleFoundSymbolReference(parameterCopy, parameterCopy->position, UsageLvalUsed, NO_FILE_NUMBER);
         }
     }
-    if (parsingConfig.operation == PARSE_TO_TRACK_PARAMETERS
+    if (parsingConfig.purpose == PARSE_TO_TRACK_PARAMETERS
         && parameterIndex == parsingConfig.targetParameterIndex
-        && positionsAreEqual(function->position, parsingConfig.positionOfSelectedReference))
-    {
+        && positionsAreEqual(function->position, parsingConfig.positionOfSelectedReference)) {
         parameterPosition = parameter->position;
     }
 }
@@ -874,7 +873,7 @@ Symbol *createEmptyField(void) {
 void handleDeclaratorParamPositions(Symbol *symbol, Position lparPosition,
                                     PositionList *commaPositions, Position rparPositions,
                                     bool hasParameters, bool isVoid) {
-    if (parsingConfig.operation != PARSE_TO_TRACK_PARAMETERS)
+    if (parsingConfig.purpose != PARSE_TO_TRACK_PARAMETERS)
         return;
     if (positionsAreNotEqual(symbol->position, parsingConfig.positionOfSelectedReference))
         return;
@@ -884,7 +883,7 @@ void handleDeclaratorParamPositions(Symbol *symbol, Position lparPosition,
 void handleInvocationParameterPositions(Reference *reference, Position lparPosition,
                                         PositionList *commaPositions, Position rparPosition,
                                         bool hasParameters) {
-    if (parsingConfig.operation != PARSE_TO_TRACK_PARAMETERS)
+    if (parsingConfig.purpose != PARSE_TO_TRACK_PARAMETERS)
         return;
     if (reference==NULL || positionsAreNotEqual(reference->position, parsingConfig.positionOfSelectedReference))
         return;

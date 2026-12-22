@@ -11,9 +11,9 @@
  * These handle fundamental language constructs: symbol definitions, type checking,
  * scope management, parameter tracking.
  *
- * Uses parsingConfig.operation to adapt behavior:
- * - PARSER_OP_TRACK_PARAMETERS: Capture parameter positions for navigation
- * - PARSER_OP_EXTRACT: Special handling for extractable variables
+ * Uses parsingConfig.purpose to adapt behavior:
+ * - PARSE_TO_TRACK_PARAMETERS: Capture parameter positions for navigation
+ * - PARSE_TO_EXTRACT: Special handling for extractable variables
  *
  * Called from: c_parser.y, yacc_parser.y (directly from grammar rules)
  * Calls: Symbol tables, reference tracking, type system

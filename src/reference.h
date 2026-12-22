@@ -11,10 +11,10 @@
  * Not semantic actions itself, but provides data structures used by
  * symbol tracking during parse.
  *
- * Adapts behavior based on parsingConfig.operation:
- * - PARSER_OP_EXTRACT: Allows duplicate references at same position
+ * Adapts behavior based on parsingConfig.purpose:
+ * - PARSE_TO_EXTRACT: Allows duplicate references at same position
  *   (needed for data flow analysis)
- * - Other operations: Deduplicates references at same position
+ * - Other purposes: Deduplicates references at same position
  *   (updates usage type instead)
  *
  * Called from: cxref.c (handleFoundSymbolReference during parsing),

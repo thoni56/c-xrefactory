@@ -310,7 +310,7 @@ Reference *handleFoundSymbolReference(Symbol *symbol, Position position, Usage u
               position.col, visibility==VisibilityGlobal?"Global":"Local",
               usageKindEnumName[usage], storageEnumName[symbol->storage]);
 
-    if (parsingConfig.operation == PARSE_TO_EXTRACT) {
+    if (parsingConfig.purpose == PARSE_TO_EXTRACT) {
         if (currentFileNumber != currentFile.characterBuffer.fileNumber) {
             LEAVE();
             return NULL;

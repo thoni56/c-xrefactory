@@ -2794,7 +2794,7 @@ break;
 case 86:
 #line 575 "c_parser.y"
 {
-        if (yyvsp[-2].ast_expressionType.data.reference != NULL && parsingConfig.operation == PARSE_TO_EXTRACT) {
+        if (yyvsp[-2].ast_expressionType.data.reference != NULL && parsingConfig.purpose == PARSE_TO_EXTRACT) {
             Reference *r = duplicateReferenceInCxMemory(yyvsp[-2].ast_expressionType.data.reference);
             yyvsp[-2].ast_expressionType.data.reference->usage = UsageNone;
             if (yyvsp[-1].ast_integer.data == '=') {
@@ -2872,7 +2872,7 @@ break;
 case 102:
 #line 625 "c_parser.y"
 {
-        if (parsingConfig.operation == PARSE_TO_GET_DECLARATION
+        if (parsingConfig.purpose == PARSE_TO_GET_DECLARATION
             && positionIsBetween(parsingConfig.positionOfSelectedReference, yyvsp[-1].ast_symbol.begin, yyvsp[0].ast_position.end)) {
             parsingResult.declaration = (DeclarationResult){
                 .found = true,
@@ -4120,7 +4120,7 @@ case 355:
 #line 1609 "c_parser.y"
 {
         /* Capture variable boundaries for move-function refactoring */
-        if (parsingConfig.operation == PARSE_TO_GET_FUNCTION_BOUNDS
+        if (parsingConfig.purpose == PARSE_TO_GET_FUNCTION_BOUNDS
             && parsedInfo.declaratorCount == 1
             && positionIsBetween(parsingConfig.positionOfSelectedReference, yyvsp[-1].ast_symbol.begin, yyvsp[0].ast_position.end)) {
             parsingResult.variable = (DefinitionBoundariesResult){
@@ -4163,7 +4163,7 @@ case 357:
         /* Capture function boundaries for move-function refactoring */
         if (parsedInfo.function != NULL
             && parsedInfo.function->position.file != NO_FILE_NUMBER
-            && parsingConfig.operation == PARSE_TO_GET_FUNCTION_BOUNDS
+            && parsingConfig.purpose == PARSE_TO_GET_FUNCTION_BOUNDS
             && positionIsBetween(parsingConfig.positionOfSelectedReference, yyvsp[-2].ast_symbol.begin, yyvsp[0].ast_position.end)) {
             /* We just finished parsing a function that contains the cursor position,
              * actually the Reference the cursor is inside.  Record the function

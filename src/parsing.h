@@ -14,7 +14,7 @@
  * Flow during parsing:
  *
  *   server.c, refactory.c, move_function.c (orchestration)
- *     │ sets parsingConfig.operation, or calls a query, e.g. parseForDeclaration()
+ *     │ sets parsingConfig.purpose, or calls a query, e.g. parseForDeclaration()
  *     ↓
  *   c_parser.y / yacc_parser.y (parsing infrastructure)
  *     │
@@ -90,14 +90,14 @@ typedef enum {
     PARSE_TO_EXTRACT,              /* Extract refactoring - track blocks/vars */
     PARSE_TO_TRACK_PARAMETERS,     /* Track parameter positions for navigation */
     PARSE_TO_COMPLETE              /* Complete code at cursor */
-} ParserOperation;
+} ParsePurpose;
 
 /**
  * Parsing configuration including operation and context.
  * This is the input to the parsing subsystem - set before parsing starts.
  */
 typedef struct {
-    ParserOperation  operation;                   /* What should parser do? */
+    ParsePurpose     purpose;                     /* Why are we parsing? */
     int              fileNumber;                  /* The fileNumber for the "main" file
                                                    * that the parse started from. */
     char            *fileName;
@@ -168,32 +168,32 @@ extern ParsingResult parsingResult;
 extern int currentFileNumber;
 
 /**
- * Convert server operation to parser operation.
+ * Convert server operation to parser purpose.
  * Maps high-level server requests to parser-specific behaviors.
  *
  * @param serverOp      Server operation from request
  * @return              Corresponding parser operation
  */
-extern ParserOperation getParserOperation(ServerOperation serverOp);
+extern ParsePurpose getParserPurpose(ServerOperation serverOp);
 
 extern void syncParsingConfigFromOptions(Options options);
 
 /**
  * Check if parser operation needs to record reference at cursor position.
  *
- * @param op            Parser operation to check
+ * @param purpose       Parser purpose to check
  * @return              True if operation needs to know what symbol/reference cursor is on
  */
-extern bool needsReferenceAtCursor(ParserOperation op);
+extern bool needsReferenceAtCursor(ParsePurpose purpose);
 
 /**
  * Check if parser operation allows duplicate references at same position.
  * Extract operation needs all references including duplicates to analyze data flow.
  *
- * @param op            Parser operation to check
+ * @param purpose       Parser purpose to check
  * @return              True if operation allows duplicate references
  */
-extern bool allowsDuplicateReferences(ParserOperation op);
+extern bool allowsDuplicateReferences(ParsePurpose purpose);
 
 /**
  * Check if a marker position is valid for moving a function to.
@@ -248,6 +248,6 @@ extern void initializeParsingSubsystem(void);
  */
 extern void parseToCreateReferences(const char *fileName);
 extern void setupParsingConfig(int fileNumber);
-extern void startParsingBuffer(EditorBuffer *buffer, ParserOperation operation);
+extern void startParsingBuffer(EditorBuffer *buffer, ParsePurpose purpose);
 
 #endif

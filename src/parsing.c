@@ -22,7 +22,7 @@ ParsingResult parsingResult;
 int currentFileNumber = -1;     /* Currently parsed file, maybe a header file */
 
 
-ParserOperation getParserOperation(ServerOperation serverOp) {
+ParsePurpose getParserPurpose(ServerOperation serverOp) {
     switch (serverOp) {
         case OP_COMPLETION:
             return PARSE_TO_COMPLETE;
@@ -33,7 +33,7 @@ ParserOperation getParserOperation(ServerOperation serverOp) {
 
 
 void syncParsingConfigFromOptions(Options options) {
-    parsingConfig.operation = getParserOperation(options.serverOperation);
+    parsingConfig.purpose = getParserPurpose(options.serverOperation);
 
     parsingConfig.includeDirs = options.includeDirs;
     parsingConfig.defines = options.definitionStrings;
@@ -52,28 +52,28 @@ void setupParsingConfig(int fileNumber) {
   parsingConfig.language = getLanguageFor(parsingConfig.fileName);
 }
 
-bool needsReferenceAtCursor(ParserOperation op) {
-    return op != PARSE_TO_EXTRACT
-        && op != PARSE_TO_COMPLETE
-        && op != PARSE_TO_VALIDATE_MOVE_TARGET;
+bool needsReferenceAtCursor(ParsePurpose purpose) {
+    return purpose != PARSE_TO_EXTRACT
+        && purpose != PARSE_TO_COMPLETE
+        && purpose != PARSE_TO_VALIDATE_MOVE_TARGET;
 }
 
-bool allowsDuplicateReferences(ParserOperation op) {
-    return op == PARSE_TO_EXTRACT;
+bool allowsDuplicateReferences(ParsePurpose purpose) {
+    return purpose == PARSE_TO_EXTRACT;
 }
 
 /* The operation's own fields, e.g. the cursor offset, are set after this,
  * since the setup takes the rest from the options */
-void startParsingBuffer(EditorBuffer *buffer, ParserOperation operation) {
+void startParsingBuffer(EditorBuffer *buffer, ParsePurpose purpose) {
     initInput(NULL, buffer, "\n", buffer->fileName);
 
     setupParsingConfig(buffer->fileNumber);
-    parsingConfig.operation = operation;
+    parsingConfig.purpose = purpose;
 }
 
-static void parseFor(EditorMarker *marker, ParserOperation operation) {
+static void parseFor(EditorMarker *marker, ParsePurpose purpose) {
     startCompilationUnit();
-    startParsingBuffer(marker->buffer, operation);
+    startParsingBuffer(marker->buffer, purpose);
     parsingConfig.cursorOffset = marker->offset;
 
     /* Clear previous results */

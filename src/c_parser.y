@@ -573,7 +573,7 @@ conditional_expr
 assignment_expr
     : conditional_expr                                  { $$.data = $1.data; }
     | unary_expr assignment_operator assignment_expr    {
-        if ($1.data.reference != NULL && parsingConfig.operation == PARSE_TO_EXTRACT) {
+        if ($1.data.reference != NULL && parsingConfig.purpose == PARSE_TO_EXTRACT) {
             Reference *r = duplicateReferenceInCxMemory($1.data.reference);
             $1.data.reference->usage = UsageNone;
             if ($2.data == '=') {
@@ -623,7 +623,7 @@ constant_expr
 declaration
     : declaration_specifiers ';'
     | init_declarations ';' {
-        if (parsingConfig.operation == PARSE_TO_GET_DECLARATION
+        if (parsingConfig.purpose == PARSE_TO_GET_DECLARATION
             && positionIsBetween(parsingConfig.positionOfSelectedReference, $1.begin, $2.end)) {
             parsingResult.declaration = (DeclarationResult){
                 .found = true,
@@ -1608,7 +1608,7 @@ external_definition
     : declaration_specifiers ';'
     | top_init_declarations ';' {
         /* Capture variable boundaries for move-function refactoring */
-        if (parsingConfig.operation == PARSE_TO_GET_FUNCTION_BOUNDS
+        if (parsingConfig.purpose == PARSE_TO_GET_FUNCTION_BOUNDS
             && parsedInfo.declaratorCount == 1
             && positionIsBetween(parsingConfig.positionOfSelectedReference, $1.begin, $2.end)) {
             parsingResult.variable = (DefinitionBoundariesResult){
@@ -1644,7 +1644,7 @@ external_definition
         /* Capture function boundaries for move-function refactoring */
         if (parsedInfo.function != NULL
             && parsedInfo.function->position.file != NO_FILE_NUMBER
-            && parsingConfig.operation == PARSE_TO_GET_FUNCTION_BOUNDS
+            && parsingConfig.purpose == PARSE_TO_GET_FUNCTION_BOUNDS
             && positionIsBetween(parsingConfig.positionOfSelectedReference, $1.begin, $3.end)) {
             /* We just finished parsing a function that contains the cursor position,
              * actually the Reference the cursor is inside.  Record the function

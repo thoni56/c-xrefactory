@@ -22,16 +22,16 @@ void setupParsingConfig(int fileNumber) {
     mock();
 }
 
-ParserOperation getParserOperation(ServerOperation serverOp) {
-    return (ParserOperation)mock(serverOp);
+ParsePurpose getParserPurpose(ServerOperation serverOp) {
+    return (ParsePurpose)mock(serverOp);
 }
 
-bool needsReferenceAtCursor(ParserOperation op) {
-    return (bool)mock(op);
+bool needsReferenceAtCursor(ParsePurpose purpose) {
+    return (bool)mock(purpose);
 }
 
-bool allowsDuplicateReferences(ParserOperation op) {
-    return (bool)mock(op);
+bool allowsDuplicateReferences(ParsePurpose purpose) {
+    return (bool)mock(purpose);
 }
 
 bool parseForValidMoveTarget(EditorMarker *target) {
@@ -61,6 +61,6 @@ void parseToCreateReferences(const char *fileName) {
     mock(fileName);
 }
 
-void startParsingBuffer(EditorBuffer *buffer, ParserOperation operation) {
-    mock(buffer, operation);
+void startParsingBuffer(EditorBuffer *buffer, ParsePurpose purpose) {
+    mock(buffer, purpose);
 }

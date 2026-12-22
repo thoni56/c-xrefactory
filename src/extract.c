@@ -162,7 +162,7 @@ void dumpProgram(ProgramGraphNode *program) {
 Symbol *addContinueBreakLabelSymbol(int labn) {
     Symbol *symbol;
 
-    if (parsingConfig.operation != PARSE_TO_EXTRACT)
+    if (parsingConfig.purpose != PARSE_TO_EXTRACT)
         return NULL;
 
     symbol = newSymbolAsLabel(CONTINUE_LABEL_NAME, CONTINUE_LABEL_NAME, NO_POSITION, labn);
@@ -177,7 +177,7 @@ Symbol *addContinueBreakLabelSymbol(int labn) {
 void generateContinueBreakReference(void) {
     Symbol symbol, *foundSymbol;
 
-    if (parsingConfig.operation != PARSE_TO_EXTRACT)
+    if (parsingConfig.purpose != PARSE_TO_EXTRACT)
         return;
 
     fillSymbolWithLabel(&symbol, CONTINUE_LABEL_NAME, CONTINUE_LABEL_NAME, NO_POSITION, 0);
@@ -192,7 +192,7 @@ void generateContinueBreakReference(void) {
 void generateSwitchCaseFork(bool isLast) {
     Symbol symbol, *foundSymbol;
 
-    if (parsingConfig.operation != PARSE_TO_EXTRACT)
+    if (parsingConfig.purpose != PARSE_TO_EXTRACT)
         return;
 
     fillSymbolWithLabel(&symbol, SWITCH_LABEL_NAME, SWITCH_LABEL_NAME, NO_POSITION, 0);
@@ -1123,9 +1123,7 @@ void actionsBeforeAfterExternalDefinition(void) {
         && extraction.cxMemoryIndexAtFunctionBegin != 0
         && extraction.cxMemoryIndexAtFunctionBegin <= extraction.cxMemoryIndexAtBlockBegin
         // is it an extraction action ?
-        && parsingConfig.operation == PARSE_TO_EXTRACT
-        && (! extraction.extractProcessedFlag))
-    {
+        && parsingConfig.purpose == PARSE_TO_EXTRACT && (!extraction.extractProcessedFlag)) {
         // O.K. make extraction
         extraction.cxMemoryIndexAtFunctionEnd = cxMemory.index;
         makeExtraction();
@@ -1166,6 +1164,6 @@ void extractActionOnBlockMarker(void) {
 }
 
 void deleteContinueBreakSymbol(Symbol *symbol) {
-    if (parsingConfig.operation == PARSE_TO_EXTRACT)
+    if (parsingConfig.purpose == PARSE_TO_EXTRACT)
         deleteSymDef(symbol);
 }

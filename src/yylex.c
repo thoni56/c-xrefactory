@@ -870,7 +870,7 @@ static void handleMacroDefinitionParameterPositions(int argi, Position macroPosi
                                                     Position beginPosition,
                                                     Position position, Position endPosition,
                                                     bool final) {
-    if (parsingConfig.operation == PARSE_TO_TRACK_PARAMETERS
+    if (parsingConfig.purpose == PARSE_TO_TRACK_PARAMETERS
         && positionsAreEqual(macroPosition, parsingConfig.positionOfSelectedReference)) {
         if (final) {
             if (argi==0) {
@@ -890,7 +890,7 @@ static void handleMacroUsageParameterPositions(int argumentIndex, Position macro
                                                Position beginPosition, Position endPosition,
                                                bool final
 ) {
-    if (parsingConfig.operation == PARSE_TO_TRACK_PARAMETERS
+    if (parsingConfig.purpose == PARSE_TO_TRACK_PARAMETERS
         && positionsAreEqual(macroPosition, parsingConfig.positionOfSelectedReference)) {
         log_debug("checking param %d at %d,%d, final==%d", argumentIndex, beginPosition.col, endPosition.col,
                   final);
@@ -2705,9 +2705,9 @@ static LexemCode lookupIdentifier(char *id, Position position) {
 
 
 static void actionOnBlockMarker(void) {
-    if (parsingConfig.operation == PARSE_TO_VALIDATE_MOVE_TARGET) {
+    if (parsingConfig.purpose == PARSE_TO_VALIDATE_MOVE_TARGET) {
         parsingResult.moveTargetAccepted = parsedInfo.function == NULL;
-    } else if (parsingConfig.operation == PARSE_TO_EXTRACT) {
+    } else if (parsingConfig.purpose == PARSE_TO_EXTRACT) {
         extractActionOnBlockMarker();
     }
 }
