@@ -86,16 +86,6 @@ static bool requiresProcessingInputFile(ServerOperation operation) {
         ;
 }
 
-/* The project requests: answered from the project and the server, not from references
-   (ADR-0039). They carry no preload, hold and release nothing, and build nothing. */
-static bool answeredWithoutReferences(ServerOperation operation) {
-    return operation == OP_GET_ENV_VALUE
-        || operation == OP_GET_MEMBERSHIP
-        || operation == OP_OPEN_PROJECT
-        || operation == OP_ABOUT
-        || operation == OP_DUMP;     /* shows the table as it is, refreshing would change it */
-}
-
 /* The identifiers in a macro body are only code once some compilation unit
  * expands the macro. A CU can only expand it if it includes the file defining
  * it, so the includers of the request file bound the candidates - and the
@@ -139,22 +129,22 @@ static bool looksUpTheSymbolAtTheCursor(ServerOperation operation) {
 
 #define MAX_ITEMS_AT_THE_CURSOR 100
 
-/* Search and push by name answer from the table; the request file is not parsed */
-static bool operationParsesRequestFile(ServerOperation operation) {
-    return operation != OP_SEARCH && operation != OP_BROWSE_PUSH_NAME;
+/* Search and push by name look up the name in the table, they parse nothing */
+static bool looksUpTheSymbolByName(ServerOperation operation) {
+    return operation == OP_SEARCH || operation == OP_BROWSE_PUSH_NAME;
 }
 
 /* The operation's own parse rebuilds the request CU, so it is stripped first */
 static bool stripsItsRequestCU(ServerOperation operation) {
     return requiresProcessingInputFile(operation)
-        && operationParsesRequestFile(operation)
+        && !looksUpTheSymbolByName(operation)
         && !looksUpTheSymbolAtTheCursor(operation);
 }
 
-/* The operation answers from the table, so its request CU is built if out of date */
-static bool buildsItsRequestCU(ServerOperation operation) {
+/* The operation answers from the table, and only needs the request CU */
+static bool answersFromItsRequestCU(ServerOperation operation) {
     return looksUpTheSymbolAtTheCursor(operation)
-        || (!requiresProcessingInputFile(operation) && !answeredWithoutReferences(operation));
+        || !requiresProcessingInputFile(operation);
 }
 
 static void parseInputFile(void) {
@@ -164,7 +154,7 @@ static void parseInputFile(void) {
     /* Bridge: Sync parsingConfig for all operations using this entry point */
     setupParsingConfig(requestFileNumber);
 
-    if (operationParsesRequestFile(options.serverOperation)) {
+    if (!looksUpTheSymbolByName(options.serverOperation)) {
         log_debug("parse start");
         if (currentPass == 1)
             announceAnalysing(currentFile.fileName);
@@ -194,7 +184,7 @@ protected void singlePass(ArgumentsVector args, ArgumentsVector nargs, Prerequis
     parsingConfig.fileNumber = currentFile.characterBuffer.fileNumber;
 
     if (inputOpened) {
-        bool parses = operationParsesRequestFile(options.serverOperation);
+        bool parses = !looksUpTheSymbolByName(options.serverOperation);
         FileItem *fileItem = getFileItemWithFileNumber(parsingConfig.fileNumber);
 
         /* Taken before the content is read, as in buildKnowledgeOfCU() */
@@ -353,7 +343,7 @@ static void collectGoal(BuildList *buildList, BuildList *wholeProject, bool proj
     if (hasInputFile && stripsItsRequestCU(options.serverOperation))
         collectRequestCUForStripping(buildList, prerequisites, requestFileNumber);
 
-    if (hasInputFile && buildsItsRequestCU(options.serverOperation))
+    if (hasInputFile && answersFromItsRequestCU(options.serverOperation))
         collectRequestCUToBuild(buildList, prerequisites, requestFileNumber);
 
     /* An operation on the session's symbols: the CUs that reach the files declaring them */
@@ -364,9 +354,9 @@ static void collectGoal(BuildList *buildList, BuildList *wholeProject, bool proj
     /* Sibling CUs that share headers with the request file but are out of date,
      * e.g. on a cold start. A push builds the reach of its symbol instead, after the
      * request CU (buildTheReachOfTheSymbolAtTheCursor()) */
-    else if (projectContextInitialized && hasInputFile && !answeredWithoutReferences(options.serverOperation)
-        && !needsWholeProjectParsed(options.serverOperation)
-        && !looksUpTheSymbolAtTheCursor(options.serverOperation))
+    else if (projectContextInitialized && hasInputFile
+             && !needsWholeProjectParsed(options.serverOperation)
+             && !looksUpTheSymbolAtTheCursor(options.serverOperation))
         collectSiblingCUs(buildList, prerequisites, requestFileNumber);
 
     /* An operation on a name: every other CU that is out of date, built after asking */
@@ -521,6 +511,14 @@ static void refreshTheProject(ArgumentsVector startupOptions, ArgumentsVector re
         reloadProjectConfig(startupOptions, requestOptions);
 }
 
+/* The project requests: answered from the project and the server, not from references
+   (ADR-0039). They carry no preload, hold and release nothing, and build nothing. */
+static bool isAProjectRequest(ServerOperation operation) {
+    return operation == OP_GET_ENV_VALUE || operation == OP_GET_MEMBERSHIP
+           || operation == OP_OPEN_PROJECT || operation == OP_ABOUT
+           || operation == OP_DUMP; /* shows the table as it is, refreshing would change it */
+}
+
 void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
 
     ENTER();
@@ -535,7 +533,7 @@ void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) 
         return;
     }
 
-    if (answeredWithoutReferences(options.serverOperation)) {
+    if (isAProjectRequest(options.serverOperation)) {
         refreshTheProject(startupOptions, requestOptions);
         LEAVE();
         return;
