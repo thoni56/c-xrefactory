@@ -134,28 +134,21 @@ tripwire, as the disk-read assert was for Memory as Truth;
 
 Waits for: side-effects-to-dispatcher
 
-### (#168) A project request carries no preload and builds nothing `project-requests-take-the-short-way`
-
-ADR-0039, Decision Outcome. A test first: a held header, a project request, then a code
-request that sends the same header and sees no change. Then the predicate and the short
-way in `callServer()`, with the config reload, and `-openproject` keeps the scan. Then the client sends no preload with
-`-about`, and P1 and P2 in `doc/docs/14-protocol.adoc` hold only for the code requests.
-`test_a_header_let_go_before_an_exit_is_still_changed_after_a_restart` then lets go of its
-header with a code request on another file.
-
-Waits for: adr-0039
-
 ### (#169) The code and the docs use the words of ADR-0039 `request-terms`
 
 The Terminology in `doc/docs/06-principles.adoc` has them. What does not follow yet:
-- `answeredWithoutReferences()` (`src/server.c`) becomes the predicate of #168, e.g.
-  `isAProjectRequest()`. Its comment names the Setup Ladder, and its `-dump` comment.
-- `doc/docs/14-protocol.adoc`: P1 to P6 say "request" where they mean a code request, the
-  list "`-about` and `-exit`" puts a notification with a request, and "Compared with LSP"
-  says events, not notifications.
+- `answeredWithoutReferences()` (`src/server.c`) names the project requests, so e.g.
+  `isAProjectRequest()`. `callServer()` returns early for them, so the checks in
+  `buildsItsRequestCU()` and `collectGoal()` are dead. `refreshTheProject()` is close to
+  "entry refresh", which it is not.
+- `doc/docs/14-protocol.adoc`: the list "`-about` and `-exit`" puts a notification with a
+  request, and "Compared with LSP" says events, not notifications.
 - "every request" where only a code request is meant: Entry refresh in
   `06-principles.adoc`, and `08-algorithms.adoc` (the shape's first lines, and the step
-  table "What `callServer()` does with every request").
+  table "What `callServer()` does with every request", which lacks the project
+  requests' early return).
+- `13-components.adoc`, "Answered without references": `-about` is missing, and the
+  project requests skip all of the entry refresh, not only Pass 3.
 - `10-roadmap.adoc`, LSP: "LSP document events" are notifications.
 - ADR-0030: a Status line, "Amended by ADR-0039".
 - "operation" where a request is meant. An operation is what a request asks for, a
@@ -163,8 +156,6 @@ The Terminology in `doc/docs/06-principles.adoc` has them. What does not follow 
 - the parser's own operation, `ParserOperation` in `parsingConfig.operation`
   (`src/parsing.h`), gets a word of its own, e.g. `ParsePurpose`. "Operation" is then the
   server's only.
-
-After: project-requests-take-the-short-way
 
 ### (#170) Investigate: `-about -exit` never answers the about `about-exit-one-request`
 
@@ -1056,7 +1047,7 @@ ADR-0034, proposed. Decide it, with where the fragment lives and the syntax of a
 default. Then: expand defaults, report an unbound name, read the fragment before the
 environment, and ignore the personal options in a config, with a warning.
 
-After: project-requests-take-the-short-way
+After: request-terms
 
 ### (#28) Chapter 19 hygiene, opportunistically `chapter-19-hygiene`
 
@@ -1269,7 +1260,7 @@ itself, as a delete and a create (ADR-0038) (Mac (Thomas-MBP-M1), session `f5b5c
 The design is in 11-planned-features → C11 `_Generic`. `test_parsing_generics` is
 suspended for it, and should go green with the grammar rule.
 
-After: project-requests-take-the-short-way
+After: request-terms
 
 ### (#137) Investigate why Unused in Project parses the request file `unused-in-project-parses`
 
@@ -1643,7 +1634,6 @@ was done.
 
 - **ADR-0031: what files a project consists of** `adr-0031`
 - **ADR-0035: a file's references are removed when its content changes** `adr-0035`
-- **ADR-0039: a project request carries no preload and builds nothing** `adr-0039`
 
 ## Open questions that would reorder this
 

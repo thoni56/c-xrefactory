@@ -1,0 +1,5 @@
+-browse-push -preload CURDIR/h.h CURDIR/h.preload -cursor=39 CURDIR/b.c
+<progress>Analysing 1 file... 0 remaining</progress>
+-get-membership CURDIR/b.c
+<membership len=<n>>own</membership>
+-browse-push -preload CURDIR/h.h CURDIR/h.preload -cursor=39 CURDIR/b.c

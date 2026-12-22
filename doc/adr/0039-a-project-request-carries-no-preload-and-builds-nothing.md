@@ -4,6 +4,8 @@ Date: 2026-12-21
 
 ## Status
 
+Implemented (2026-12-22)
+
 Accepted (2026-12-22)
 
 Amends [ADR-0030](0030-opening-a-project-and-asking-about-a-file-are-separate.md): its

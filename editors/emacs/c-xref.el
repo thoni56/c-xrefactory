@@ -2037,6 +2037,14 @@ The server holds a modified buffer only as long as each request sends it."
     (c-xref-server-read-answer-file-and-dispatch dispatch-data tmp-files)
     ))
 
+(defun c-xref-send-project-request-and-dispatch (commands dispatch-data)
+  "Send COMMANDS, a project request, without preloads, dispatch the answer.
+The server then keeps holding what the last code request sent."
+  (let ((proc (cdr (assoc 'process dispatch-data))))
+    (c-xref-send-data-to-running-process commands proc)
+    (c-xref-wait-until-task-sync proc nil)
+    (c-xref-server-read-answer-file-and-dispatch dispatch-data nil)))
+
 (defun c-xref-server-call-on-current-buffer (options dispatch-data)
   (let ((_res) (data) (topt) (blo))
     (setq blo (c-xref-server-get-point-and-mark-options))
@@ -5214,8 +5222,8 @@ next invocation of any of its functions.
   ;; to be used for profiler informations
   (setq c-xref-global-dispatch-data (c-xref-get-basic-server-dispatch-data 'c-xref-server-process))
   (if current-prefix-arg
-      (c-xref-send-data-to-process-and-dispatch "-about -exit" c-xref-global-dispatch-data)
-    (c-xref-send-data-to-process-and-dispatch "-about" c-xref-global-dispatch-data)
+      (c-xref-send-project-request-and-dispatch "-about -exit" c-xref-global-dispatch-data)
+    (c-xref-send-project-request-and-dispatch "-about" c-xref-global-dispatch-data)
     )
   )
 

@@ -1,0 +1,5 @@
+output*
+server-buffer
+*.log
+trace
+.c-xref

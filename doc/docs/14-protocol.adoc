@@ -21,7 +21,7 @@ A request is a list of options, the same as on the command line, written to the 
 standard input and ended by `end-of-options` and an empty line. It typically holds
 
 * the operation, e.g. `-browse-push`,
-* `-preload <file> <tmp file>` for each modified buffer (see <<protocol-held-files>>),
+* `-preload <file> <tmp file>` for each modified buffer, in a code request (see <<protocol-held-files>>),
 * `-cursor=<offset>` and possibly `-mark=<offset>`,
 * the file the request is about.
 
@@ -81,7 +81,7 @@ The state of one file, as the server sees it:
      │         held (token T')  ── a change ──▶ (stays held)
      │              │
      └──────────────┘
-       request without -preload: released
+       code request without -preload: released
 ----
 
 [cols="1,2"]
@@ -99,7 +99,7 @@ The state of one file, as the server sees it:
 out of date (link:/workspace/1/decisions/C-xrefactory#35[ADR-0035],
 link:/workspace/1/decisions/C-xrefactory#36[ADR-0036]).
 
-|A request without `-preload` of a held file
+|A code request without `-preload` of a held file
 |The file is released, and the disk is current again. A CU is built again from disk. A
 header gets the disk's token, which is a change for the CUs that include it. A file that
 is not on disk is marked deleted.
@@ -113,14 +113,17 @@ for a refactoring, without the editor having said so.
 
 === Invariants
 
-P1. Every request sends a `-preload` for every modified buffer that visits a file.
-    This includes `-about`, Pop and the completion and menu requests. `-openproject` and
-    `-get-membership` send none.
+P1. Every code request sends a `-preload` for every modified buffer that visits a file.
+    This includes Pop and the completion and menu requests. A project request
+    (`-openproject`, `-get-membership`, `-get` and `-about`) sends none
+    (link:/workspace/1/decisions/C-xrefactory#39[ADR-0039]).
     _Client._ Pinned by `editors/emacs/tests/c-xref-preload-tests.el`.
 
-P2. A held file that a request does not send is released.
+P2. A held file that a code request does not send is released. A project request
+    neither holds nor releases a file.
     _Server._ Pinned by `tests/test_a_pop_keeps_a_held_header` (a request that sends it
-    keeps it) and `tests/test_browsing_after_closed_editorbuffer`.
+    keeps it), `tests/test_browsing_after_closed_editorbuffer` and
+    `tests/test_a_project_request_leaves_a_held_header_held`.
 
 P3. A held file has changed when its tmp file's token has changed.
     _Server._ Not quite true today: `openEditorBufferFromPreload()` compares only the
@@ -136,8 +139,9 @@ P5. The server says something only in the answer to a request.
 P6. One request at a time. The server does not read the next request while it works on
     one.
 
-P1 and P2 together mean that no request is free of side effects: a request that leaves a
-held file out releases it, and the next request that sends it makes it a change.
+P1 and P2 together mean that no code request is free of side effects: a code request that
+leaves a held file out releases it, and the next one that sends it makes it a change. A
+project request has no such side effect, so the client can send one at any time.
 
 === Compared with LSP
 

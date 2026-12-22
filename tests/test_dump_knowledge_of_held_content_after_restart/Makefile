@@ -5,7 +5,9 @@ include ../Makefile.server
 # Given a.c is held in the editor with unsaved changes, and parsed from them
 # Then a.c has knowledge
 # When the server exits, which writes the snapshot, and a second session opens the project
+# And a code request is made on b.c, which includes nothing
 # Then a.c has no knowledge, since the content it was built from was never saved
+#   (a -dump shows the table as it is, so a code request comes first)
 
 $(TEST): .c-xrefrc
 	@rm -rf output output.tmp server-buffer

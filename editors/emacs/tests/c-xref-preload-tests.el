@@ -51,10 +51,11 @@
     (c-xref-pop-and-return)
     (should (string-match-p "\"-preload\" \"[^\"]*/h\\.h\"" c-xref-test-sent))))
 
-;; -about goes straight to the server, past the call that collects the buffers
-(ert-deftest c-xref-about-sends-the-modified-buffers ()
+;; -about is a project request, so it sends no preload and the server keeps
+;; holding what the last code request sent
+(ert-deftest c-xref-about-sends-no-preload ()
   (c-xref-test-with-a-modified-header
     (c-xref-about nil)
-    (should (string-match-p "\"-preload\" \"[^\"]*/h\\.h\"" c-xref-test-sent))))
+    (should (equal "-about" c-xref-test-sent))))
 
 ;;; c-xref-preload-tests.el ends here

@@ -86,13 +86,13 @@ static bool requiresProcessingInputFile(ServerOperation operation) {
         ;
 }
 
-/* Requests about the project rather than its code. They are answered from the config and
-   the scan, so entry refresh has nothing to do for them (Setup Ladder: opening a project
-   parses nothing). */
+/* The project requests: answered from the project and the server, not from references
+   (ADR-0039). They carry no preload, hold and release nothing, and build nothing. */
 static bool answeredWithoutReferences(ServerOperation operation) {
     return operation == OP_GET_ENV_VALUE
         || operation == OP_GET_MEMBERSHIP
         || operation == OP_OPEN_PROJECT
+        || operation == OP_ABOUT
         || operation == OP_DUMP;     /* shows the table as it is, refreshing would change it */
 }
 
@@ -509,6 +509,18 @@ static void parseForTheAnswer(ArgumentsVector startupOptions, ArgumentsVector re
     }
 }
 
+/* A project request reads the project as it is now, so a changed config is read again. Its
+   seen token stays, and the next code request scans and removes for the change. The open
+   scans, since the membership reads the include graph and is asked right after the open. */
+static void refreshTheProject(ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
+    if (!projectContextInitialized)
+        return;
+    if (options.serverOperation == OP_OPEN_PROJECT)
+        freePrerequisites(scanIncludesOfChangedFiles(false));
+    else if (isProjectConfigChanged())
+        reloadProjectConfig(startupOptions, requestOptions);
+}
+
 void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
 
     ENTER();
@@ -519,6 +531,12 @@ void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) 
     /* SETUP */
     if (!projectContextInitialized && options.serverOperation == OP_OPEN_PROJECT
         && !setUpProject(options.projectToOpen, startupOptions, requestOptions)) {
+        LEAVE();
+        return;
+    }
+
+    if (answeredWithoutReferences(options.serverOperation)) {
+        refreshTheProject(startupOptions, requestOptions);
         LEAVE();
         return;
     }

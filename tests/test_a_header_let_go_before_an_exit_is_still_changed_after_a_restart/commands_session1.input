@@ -3,6 +3,6 @@ CXREF -server
 <sync>
 -browse-push -cursor=24 -preload CURDIR/header.h CURDIR/header.preload CURDIR/a.c
 <sync>
--get-membership CURDIR/a.c
+-browse-push -cursor=4 CURDIR/b.c
 <sync>
 <exit>

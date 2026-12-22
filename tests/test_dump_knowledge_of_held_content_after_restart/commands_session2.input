@@ -1,6 +1,8 @@
 CXREF -server
 -openproject CURDIR/a.c
 <sync>
+-browse-push -cursor=4 CURDIR/b.c
+<sync>
 -dump=knowledge
 <sync>
 <exit>

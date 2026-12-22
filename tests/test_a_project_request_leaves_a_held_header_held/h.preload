@@ -1,0 +1,2 @@
+int shared(void);
+int other(void);
