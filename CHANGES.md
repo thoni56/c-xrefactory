@@ -1,3 +1,16 @@
+# Version 1.13.0
+
+- The project is the one with the nearest `.c-xrefrc` above the file. The search stops at your home directory
+- A file without a project is offered one. If you decline, the request just stops
+- A new `.c-xrefrc` holds a comment on what you can add, instead of the root
+- An operation in a file of another project asks if you want to switch to it. Project > Switch to the Project of This File replaces Switch and Switch to Recent
+- A directory with a `.c-xrefrc` of its own is a project of its own, also when it is inside another project, unless the outer `.c-xrefrc` lists it
+- A header outside the project is part of it when a file of the project includes it
+- A relative `-I` in `.c-xrefrc` is relative to the directory of the `.c-xrefrc`
+- Next, Previous, Pop and Re-push say so when there is nothing to browse, e.g. after a restart
+- A syntax error in a `for` header loses less of the function
+- The snapshot format has changed, so the first start after upgrading analyses the project again
+
 # Version 1.12.0
 
 - New refactoring: Inline Variable replaces each use of a local with its initializer and removes the declaration. It adds parentheses where needed, and refuses, with a reason, a variable that is assigned again, whose address is taken, or that is declared with others
