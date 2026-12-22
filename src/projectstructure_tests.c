@@ -13,6 +13,7 @@
 #include "editorbuffer.mock"
 #include "fileio.mock"
 #include "filetable.mock"
+#include "globals.mock"
 #include "misc.mock"
 #include "yylex.mock"
 
@@ -490,6 +491,8 @@ Ensure(ProjectStructure, lightweight_scan_resolves_include_via_includeDirs_when_
            will_return(false));
 
     /* Try first includeDirs entry - found */
+    expect(normalizeFileName_static, when(name, is_equal_to_string("/project/lib")),
+           will_return("/project/lib"));
     expect(normalizeFileName_static, when(name, is_equal_to_string("util.h")),
            will_return("/project/lib/util.h"));
     expect(fileExists, when(fullPath, is_equal_to_string("/project/lib/util.h")),

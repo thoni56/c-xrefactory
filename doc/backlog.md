@@ -342,21 +342,14 @@ Their order is not
 known. Each has a `.suspended` note or a `20-known-bugs.adoc` entry,
 or says it has no repo home yet:
 
-#### b. A relative `-I` in `.c-xrefrc` resolves against the working directory of the server process `relative-include-path`
+#### b. A `-prune` that names no directory is silently ignored `prune-names-nothing`
 
-*no repo home yet* (`doc/c-xrefrc.man`), while a directory line resolves against
-the config's directory and `-prune` against the root. With the config in
-`tests/test_ffmpeg/ffmpeg`, `-Iffmpeg` found nothing and the absolute path did (WSL,
-session `d25255b8`, 2026-10-09). Probably the config's general path rule that
-ADR-0031 proposes for `-prune` should cover `-I` too. The same config had
-`-prune ffmpeg/compat/atomics`, which with `ffmpeg/` as root names a directory that
-does not exist, silently.
-The cause is that the global `cwd` has two meanings in one request: `initCwd()` sets
-it to the process's working directory, and only after `processOptions()` does
-`reInitCwd()` (`src/startup.c`) make it the config's directory. The `-I` is
-resolved in between. If `getcwd()` fails, `cwd` is `/` in that window, so relative
-names resolve under the root. Resolving the config's relative paths against the
-config's directory, not `cwd`, fixes both (Mac, session `05984816`, 2026-10-14).
+*no repo home yet*. A `-prune` resolves against the root. With the config in
+`tests/test_ffmpeg/ffmpeg`, `-prune ffmpeg/compat/atomics` names
+`ffmpeg/ffmpeg/compat/atomics`, which does not exist, and nothing says so (WSL,
+session `d25255b8`, 2026-10-09). A relative `-I` resolves against the config's
+directory, in the scan and in the parser (WSL, session `1b9c4a62`, 2026-12-22).
+Probably `-prune` should follow the same rule.
 
 After: adr-0031
 

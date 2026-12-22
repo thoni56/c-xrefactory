@@ -1,0 +1,7 @@
+output*
+log
+*.log
+*buffer
+trace
+run.std*
+project/.c-xref

@@ -8,6 +8,7 @@
 #include "editorbuffer.h"
 #include "fileio.h"
 #include "filetable.h"
+#include "globals.h"
 #include "log.h"
 #include "misc.h"
 #include "stringlist.h"
@@ -26,7 +27,10 @@ static char *resolveIncludePath(const char *includedFile, const char *includerPa
         return resolved;
 
     for (StringList *d = includeDirs; d != NULL; d = d->next) {
-        resolved = normalizeFileName_static((char *)includedFile, d->string);
+        /* A relative include dir resolves against cwd, as the parser does */
+        char includeDir[MAX_FILE_NAME_SIZE];
+        strcpy(includeDir, normalizeFileName_static(d->string, cwd));
+        resolved = normalizeFileName_static((char *)includedFile, includeDir);
         if (fileExists(resolved))
             return resolved;
     }

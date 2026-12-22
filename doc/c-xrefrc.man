@@ -74,8 +74,8 @@ project.
 The options usually found in a '.c-xrefrc' are '-I' and '-D', which
 mean what they mean to the C compiler, and the ones described in
 .BR c-xref (1).
-A relative '-I' directory is resolved against the working directory of
-the c-xref process, so prefer a variable.
+A relative '-I' directory is resolved against the directory of the
+configuration file.
 
 .SH MULTIPLE PRE-PROCESSOR PASSES
 

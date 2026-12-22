@@ -1,0 +1,6 @@
+CXREF -server -errors
+-openproject CURDIR/project/source.c
+<sync>
+-get-membership CURDIR/include/h.h
+<sync>
+<exit>
