@@ -100,6 +100,28 @@ After: side-effects-to-dispatcher
 
 After: typed-request-pilot
 
+#### j. A request with `-I` or `-D` gets an error `request-refuses-include-and-define`
+
+`-I` and `-D` are Project options. The client sends neither, and no test sends one in
+a request. But `processOptions(requestOptions)` accepts them, and only the comment in
+`loadProjectSettings()` (`src/startup.c`) says that they are absent. The request
+options are also processed twice there, before and after `reInitCwd()`, so a request
+`-I` would come after the config's own (WSL, session `1b9c4a62`, 2026-12-22).
+
+After: refactoring-request
+
+#### k. A relative `-I` on the server's command line gets an error `startup-include-is-absolute`
+
+A startup `-I` applies to every project the server opens. A relative one has no
+useful meaning: the process's working directory is where the editor started the
+server, and the config's directory changes with each project. Then only the config's
+`-I` can be relative. `processIOption()` (`src/options.c`) can resolve it against
+`cwd` when it is read, and the normalizations in the parser (`src/yylex.c`) and in
+the scan's `resolveIncludePath()` (`src/projectstructure.c`) can go.
+`test_parsing_include_next` uses only absolute startup `-I`.
+
+After: request-refuses-include-and-define
+
 ### (#4) The Setup Ladder, in this sequence `setup-ladder`
 
 Each small once the partition lands
