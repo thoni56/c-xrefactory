@@ -583,6 +583,18 @@ lift the block. Which headers are the project's own is ADR-0031's question.
 
 Waits for: header-filtered-siblings
 
+### (#171) Every include edge the parse writes is also one the scan found `scan-covers-parse-edges`
+
+The include graph has two writers, the scan's edges and the parse's include references
+(`buildIncludeGraph()`), and nothing compares them. A relative `-I` in `.c-xrefrc` made
+the scan resolve a header differently from the parser, and only the membership's
+`visible`, before the first parse, showed it (WSL, session `1b9c4a62`, 2026-12-22). A
+check, a debug-log warning or a test over the corpus, notices the next divergence.
+Before `scan-angle-includes` it covers `#include "..."`. After it, it covers every
+include, and is the evidence that the parse's include references can stop being edges.
+
+After: scan-angle-includes
+
 ### (#18) Lexing cache re-introduction `lexing-cache`
 
 Cache each file's lexems, not the parser's state. Profile first, then one decoder and
