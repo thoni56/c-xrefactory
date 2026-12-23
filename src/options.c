@@ -36,7 +36,6 @@ Options savedOptions;
 Options presetOptions = {
     /* --- SESSION --- */
     .mode = UndefinedMode,
-    .exit = false,
     .cxrefProtocol = false,
     .commandlog = NULL,
     .outputFileName = NULL,
@@ -123,16 +122,11 @@ void aboutMessage(void) {
     strcat(output,                 "Released into GPL 2009 by Marián Vittek (SourceForge)\n");
     strcat(output,                 "Work resurrected and continued by Thomas Nilefalk 2015-\n");
     strcat(output,                 "(https://github.com/thoni56/c-xrefactory)\n");
-    if (options.exit) {
-        strcat(output, "Exiting!");
-    }
     if (options.cxrefProtocol) {
         ppcGenRecord(PPC_INFORMATION, output);
     } else {
         fprintf(stdout, "%s", output);
     }
-    if (options.exit)
-        exit(EXIT_SUCCESS);
 }
 
 

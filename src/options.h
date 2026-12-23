@@ -72,7 +72,6 @@ extern bool containsPointerLocation(LocationList *list, void *location);
 typedef struct options {
     /* --- SESSION: Command line only, fixed for the server's lifetime --- */
     Mode mode;                                  /* SESSION */
-    bool exit;                                  /* SESSION */
     bool cxrefProtocol;                         /* SESSION */
     char *commandlog;                           /* SESSION */
     char *outputFileName;                       /* SESSION */

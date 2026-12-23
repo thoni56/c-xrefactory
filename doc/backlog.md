@@ -134,15 +134,6 @@ tripwire, as the disk-read assert was for Memory as Truth;
 
 Waits for: side-effects-to-dispatcher
 
-### (#170) Investigate: `-about -exit` never answers the about `about-exit-one-request`
-
-`c-xref-about` with a prefix argument sends `-about -exit` in one request
-(`editors/emacs/c-xref.el`). The server exits while it parses `-exit`, in `processOptions()`
-(`src/options.c`), so the about is not answered. Read from the code,
-not observed (WSL, session `1b9c4a62`, 2026-12-21). `-exit` is a notification
-(ADR-0039), so the client sends it alone, after the answer to `-about`. A request asks for
-one operation.
-
 ## 2. After XrefMode
 
 ### (#23) The diagnostics buffer reports unresolved includes, with a suggested `-I` `indexing-log-buffer`
@@ -1022,7 +1013,7 @@ ADR-0034, proposed. Decide it, with where the fragment lives and the syntax of a
 default. Then: expand defaults, report an unbound name, read the fragment before the
 environment, and ignore the personal options in a config, with a warning.
 
-After: about-exit-one-request
+After: openproject-tripwire
 
 ### (#28) Chapter 19 hygiene, opportunistically `chapter-19-hygiene`
 
@@ -1235,7 +1226,7 @@ itself, as a delete and a create (ADR-0038) (Mac (Thomas-MBP-M1), session `f5b5c
 The design is in 11-planned-features → C11 `_Generic`. `test_parsing_generics` is
 suspended for it, and should go green with the grammar rule.
 
-After: about-exit-one-request
+After: openproject-tripwire
 
 ### (#137) Investigate why Unused in Project parses the request file `unused-in-project-parses`
 
