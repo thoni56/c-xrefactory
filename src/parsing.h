@@ -79,7 +79,7 @@ typedef struct parsedInfo {
 extern ParsedInfo parsedInfo;
 
 /**
- * Operation that determines parser behavior.
+ * What a parse is for: it decides the parser's behaviour.
  * Decouples parsing from server operation types.
  */
 typedef enum {
@@ -93,7 +93,7 @@ typedef enum {
 } ParsePurpose;
 
 /**
- * Parsing configuration including operation and context.
+ * Parsing configuration including purpose and context.
  * This is the input to the parsing subsystem - set before parsing starts.
  */
 typedef struct {
@@ -149,7 +149,7 @@ typedef struct {
 } DeclarationResult;
 
 /**
- * What a parse found, for the operation in parsingConfig.
+ * What a parse found, for the purpose in parsingConfig.
  * The parsers write it and only parsing.c reads it. It is cleared before each parse.
  */
 typedef struct {
@@ -169,29 +169,29 @@ extern int currentFileNumber;
 
 /**
  * Convert server operation to parser purpose.
- * Maps high-level server requests to parser-specific behaviors.
+ * Maps a server operation to a parse purpose.
  *
  * @param serverOp      Server operation from request
- * @return              Corresponding parser operation
+ * @return              The parse purpose
  */
 extern ParsePurpose getParserPurpose(ServerOperation serverOp);
 
 extern void syncParsingConfigFromOptions(Options options);
 
 /**
- * Check if parser operation needs to record reference at cursor position.
+ * Check if a parse purpose needs to record the reference at the cursor position.
  *
  * @param purpose       Parser purpose to check
- * @return              True if operation needs to know what symbol/reference cursor is on
+ * @return              True if the purpose needs to know what symbol/reference the cursor is on
  */
 extern bool needsReferenceAtCursor(ParsePurpose purpose);
 
 /**
- * Check if parser operation allows duplicate references at same position.
- * Extract operation needs all references including duplicates to analyze data flow.
+ * Check if a parse purpose allows duplicate references at the same position.
+ * A parse to extract needs all references, including duplicates, to analyse the data flow.
  *
  * @param purpose       Parser purpose to check
- * @return              True if operation allows duplicate references
+ * @return              True if the purpose allows duplicate references
  */
 extern bool allowsDuplicateReferences(ParsePurpose purpose);
 

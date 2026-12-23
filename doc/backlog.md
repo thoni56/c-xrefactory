@@ -134,12 +134,6 @@ tripwire, as the disk-read assert was for Memory as Truth;
 
 Waits for: side-effects-to-dispatcher
 
-### (#169) The code and the docs use the words of ADR-0039 `request-terms`
-
-The Terminology in `doc/docs/06-principles.adoc` has them. What does not follow yet: "operation"
-where a request is meant. An operation is what a request asks for, a `ServerOperation`. About
-160 uses in `src/`, so a read through, not a rename.
-
 ### (#170) Investigate: `-about -exit` never answers the about `about-exit-one-request`
 
 `c-xref-about` with a prefix argument sends `-about -exit` in one request
@@ -148,8 +142,6 @@ where a request is meant. An operation is what a request asks for, a `ServerOper
 not observed (WSL, session `1b9c4a62`, 2026-12-21). `-exit` is a notification
 (ADR-0039), so the client sends it alone, after the answer to `-about`. A request asks for
 one operation.
-
-After: request-terms
 
 ## 2. After XrefMode
 
@@ -1030,7 +1022,7 @@ ADR-0034, proposed. Decide it, with where the fragment lives and the syntax of a
 default. Then: expand defaults, report an unbound name, read the fragment before the
 environment, and ignore the personal options in a config, with a warning.
 
-After: request-terms
+After: about-exit-one-request
 
 ### (#28) Chapter 19 hygiene, opportunistically `chapter-19-hygiene`
 
@@ -1243,7 +1235,7 @@ itself, as a delete and a create (ADR-0038) (Mac (Thomas-MBP-M1), session `f5b5c
 The design is in 11-planned-features → C11 `_Generic`. `test_parsing_generics` is
 suspended for it, and should go green with the grammar rule.
 
-After: request-terms
+After: about-exit-one-request
 
 ### (#137) Investigate why Unused in Project parses the request file `unused-in-project-parses`
 

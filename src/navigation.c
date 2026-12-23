@@ -120,7 +120,7 @@ void setCurrentReferenceToNextOrFirst(SessionStackEntry *sessionEntry, Reference
 /*
  * Out-of-date knowledge is handled in two phases (ADR 20):
  *
- * 1. Entry refresh (server.c callServer): Before dispatching any operation, the
+ * 1. Entry refresh (server.c callServer): Before a code request's operation dispatches, the
  *    server parses out-of-date CUs and the includers of changed headers, updating the
  *    in-memory reference table. Sets needsBrowsingStackRefresh on affected FileItems.
  *

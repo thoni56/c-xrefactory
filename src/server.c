@@ -161,7 +161,7 @@ static void parseInputFile(void) {
         callParser();
         log_debug("parse end");
     } else
-        log_debug("Not parsing input because of server operation TAG_SEARCH or PUSH_NAME");
+        log_debug("Not parsing input: search and push by name look the name up in the table");
 
     closeInputFile();
 }
@@ -331,8 +331,8 @@ static void collectCUsReachingSymbolsOf(BuildList *buildList, Prerequisites *pre
 
 static void collectGoal(BuildList *buildList, BuildList *wholeProject, bool projectWasOpen,
                         bool hasInputFile, Prerequisites *prerequisites) {
-    /* The held CUs that are out of date are in every operation's goal, so all
-     * operations see what is in the editor, but only in a project that was open already */
+    /* The held CUs that are out of date are in every code request's goal, so every code
+     * request sees what is in the editor, but only in a project that was open already */
     if (projectWasOpen)
         collectOutOfDateHeldCUs(buildList, prerequisites);
 

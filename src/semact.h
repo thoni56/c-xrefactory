@@ -7,7 +7,7 @@
  *
  * Category: Parsing Infrastructure - Semantic Actions (General)
  *
- * Semantic actions called by the parser for most/all operations during parsing.
+ * Semantic actions called by the parser for every parse purpose.
  * These handle fundamental language constructs: symbol definitions, type checking,
  * scope management, parameter tracking.
  *
