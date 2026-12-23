@@ -136,26 +136,9 @@ Waits for: side-effects-to-dispatcher
 
 ### (#169) The code and the docs use the words of ADR-0039 `request-terms`
 
-The Terminology in `doc/docs/06-principles.adoc` has them. What does not follow yet:
-- `answeredWithoutReferences()` (`src/server.c`) names the project requests, so e.g.
-  `isAProjectRequest()`. `callServer()` returns early for them, so the checks in
-  `buildsItsRequestCU()` and `collectGoal()` are dead. `refreshTheProject()` is close to
-  "entry refresh", which it is not.
-- `doc/docs/14-protocol.adoc`: the list "`-about` and `-exit`" puts a notification with a
-  request, and "Compared with LSP" says events, not notifications.
-- "every request" where only a code request is meant: Entry refresh in
-  `06-principles.adoc`, and `08-algorithms.adoc` (the shape's first lines, and the step
-  table "What `callServer()` does with every request", which lacks the project
-  requests' early return).
-- `13-components.adoc`, "Answered without references": `-about` is missing, and the
-  project requests skip all of the entry refresh, not only Pass 3.
-- `10-roadmap.adoc`, LSP: "LSP document events" are notifications.
-- ADR-0030: a Status line, "Amended by ADR-0039".
-- "operation" where a request is meant. An operation is what a request asks for, a
-  `ServerOperation`. About 160 uses in `src/`, so a read through, not a rename.
-- the parser's own operation, `ParserOperation` in `parsingConfig.operation`
-  (`src/parsing.h`), gets a word of its own, e.g. `ParsePurpose`. "Operation" is then the
-  server's only.
+The Terminology in `doc/docs/06-principles.adoc` has them. What does not follow yet: "operation"
+where a request is meant. An operation is what a request asks for, a `ServerOperation`. About
+160 uses in `src/`, so a read through, not a rename.
 
 ### (#170) Investigate: `-about -exit` never answers the about `about-exit-one-request`
 
@@ -1231,7 +1214,7 @@ with a part of its references. Extract and Move Function are such operations, an
 refactorings probably too.
 
 In the shape the goal builds the request CU for every operation, as it does for Push
-(`buildsItsRequestCU()`). Then a directed parse only adds what is there, and it need not
+(`answersFromItsRequestCU()`). Then a directed parse only adds what is there, and it need not
 write at all. So the first step is to build the request CU in the goal for these
 operations, one operation at a time, as #16 did for Push. When none strips,
 `stripsItsRequestCU()` and `collectRequestCUForStripping()` go, and a directed parse stops
@@ -1269,7 +1252,7 @@ but it parses the request file in every pass (`processFile()`). It probably gets
 by accident: it opens a browsing session to show the symbols, and every operation that
 does parses the request file. Nothing in its answer is known to need the parse: it skips
 locals, and the request CU is current after the build. If nothing needs it, it joins
-Search and Push by Name in `operationParsesRequestFile()`. A probe first: does any test
+Search and Push by Name in `looksUpTheSymbolByName()`, which then needs a wider name. A probe first: does any test
 change without the parse? 08-algorithms → The Shape It Converges To → Answer (WSL,
 session `a5892822`, 2026-11-30).
 

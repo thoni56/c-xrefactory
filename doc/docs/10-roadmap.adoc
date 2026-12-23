@@ -493,11 +493,11 @@ See link:/workspace/1/documentation/C-xrefactory#functional-overview[Functional 
 protocol limits, and link:/workspace/1/documentation/C-xrefactory#planned-features[Planned Features] for the implementation
 steps.
 
-The one durable design point: *LSP document events are entry-refresh sync points.*
+The one durable design point: *LSP document notifications are entry-refresh sync points.*
 `didOpen` / `didChange` / `didSave` correspond exactly to the native path's preload and
 un-preload staleness signals, and `definition` / `references` are operations over a table
-those events have already made current. So the LSP path needs no architecture of its own —
-it reuses entry refresh (link:/workspace/1/documentation/C-xrefactory#algorithms[Algorithms]), triggered by different events.
+those notifications have already made current. So the LSP path needs no architecture of its own —
+it reuses entry refresh (link:/workspace/1/documentation/C-xrefactory#algorithms[Algorithms]), triggered by notifications.
 
 [[lsp-refactoring-reach]]
 ==== Reaching refactorings: three tiers

@@ -6,10 +6,12 @@ to describe essential algorithms used by _c-xrefactory_.
 [[entry-refresh]]
 === The Shape of a Request
 
-Every request brings the knowledge its answer reads up to date before it answers.
+Every code request brings the knowledge its answer reads up to date before it answers.
 This is the entry refresh, the steps of the shape from _discover_ to _build_, at the top of `callServer()`, before the operation dispatches.
 So a request has two halves.
-The first half, from _discover_ to _build_, keeps the table current. It is the same for every request, except for the goal.
+The first half, from _discover_ to _build_, keeps the table current. It is the same for every code request, except for the goal.
+A project request has no references to read, and it skips the shape (ADR-0039).
+Only `-openproject` scans, since the membership reads the include graph.
 The second half, the answer, is the operation's own. It reads the table, and it can read more where the table does not hold what it needs (<<what-an-answer-reads>>).
 See link:/workspace/1/documentation/C-xrefactory#principles[Principles] for why this is necessary.
 This section is the shape, where each of its lines stands today, and how a request follows it.
@@ -109,7 +111,7 @@ The answer reads the table, and it can read two other sources for what the table
 |Organize Includes (`collectIncludes()`), the identifier at the cursor (`positionOfIdentifierAtMarker()`)
 |===
 
-`ParserOperation` tells the two kinds of parse apart.
+`ParsePurpose` tells the two kinds of parse apart.
 `PARSE_TO_CREATE_REFERENCES` is a build. Every other value is a directed parse.
 A directed parse answers one question about one buffer.
 It runs each time an answer needs it, once for each pass.
@@ -281,7 +283,7 @@ One row for each target: can the server find its reach, and does `collectGoal()`
 |Yes, for Unused in File, and as the stand-in above
 |===
 
-The requests about the project (`answeredWithoutReferences()`) have no goal.
+The project requests (`isAProjectRequest()`) have no goal. They return before the entry refresh.
 
 ===== Build
 
@@ -336,7 +338,7 @@ The other requests parse the request file for the cursor every time (`symbol-at-
 
 |Search and Push by Name
 |Yes
-|Yes, the request file is opened but not parsed (`operationParsesRequestFile()`)
+|Yes, the name is looked up in the table, and nothing is parsed (`looksUpTheSymbolByName()`)
 
 |Unused in Project
 |Yes
@@ -411,7 +413,8 @@ But the predicate itself does not read the config (`out-of-date`).
 
 ==== A Request, Step by Step
 
-What `callServer()` does with every request today, in order, with the line of the shape each step belongs to.
+What `callServer()` does with every code request today, in order, with the line of the shape each step belongs to.
+A project request stops after the second row.
 The first column is what `callServer()` calls, the second what that does and calls in turn.
 Names only, so that the list stays true when the code moves, and so that it shows whether the names say what happens.
 
@@ -426,6 +429,11 @@ Names only, so that the list stays true when the code moves, and so that it show
 |`setUpProject()`
 |On the first open: finds the project and loads the snapshot.
 |_Setup Ladder_
+
+|`isAProjectRequest()`
+|A project request: the open scans, since the membership reads the include graph (`scanIncludesOfChangedFiles()`).
+Then a changed project configuration is read again (`rereadTheProjectConfiguration()`), and the request returns.
+|changed, scan
 
 |`findChangedFiles()`
 |Reads the buffers the client sent, the content of a held file (`loadAllOpenedEditorBuffers()`).

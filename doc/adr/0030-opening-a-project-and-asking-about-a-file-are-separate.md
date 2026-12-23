@@ -9,6 +9,9 @@ Implemented (2026-12-20 in 401bfab72)
 Amended (2026-11-20): the open carries no preloads, and the query carries them like every
 other request, see below.
 
+Amended by [ADR-0039](0039-a-project-request-carries-no-preload-and-builds-nothing.md)
+(2026-12-22): the query is a project request, and it carries no preloads after all.
+
 Builds on [ADR-0029](0029-project-identity-is-the-root-path.md)
 
 ## Deciders

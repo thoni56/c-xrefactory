@@ -40,7 +40,7 @@ the client between requests.
 === Requests
 
 * `-openproject <root>` opens the project. The Emacs client sends it once for each server,
-  with the directory of the nearest `.c-xrefrc` above the file. Every other request needs
+  with the directory of the nearest `.c-xrefrc` above the file. Every other request but `-about` needs
   an open project (link:/workspace/1/decisions/C-xrefactory#30[ADR-0030]).
 * `-get-membership <file>` answers whether a file is own, visible or outside the project
   (link:/workspace/1/decisions/C-xrefactory#31[ADR-0031]). The client asks once for each
@@ -59,7 +59,8 @@ the client between requests.
   never waits for it. A script cannot know if the question comes, since that depends on the
   size of the project. The Emacs client does not send it, so a user still gets the question.
 * A request with only an answer, and no operation, is ignored.
-* `-about` and `-exit`.
+* `-about` answers the version and the git revision of the server.
+* `-exit` is a notification. The server answers nothing, and stops.
 
 [[protocol-held-files]]
 === Held Files
@@ -145,7 +146,7 @@ project request has no such side effect, so the client can send one at any time.
 
 === Compared with LSP
 
-LSP describes the same thing with events. The editor says `didOpen`, `didChange` and
+LSP describes the same thing with notifications. The editor says `didOpen`, `didChange` and
 `didClose`, and a request says nothing about documents it does not name.
 
 [cols="1,1,1"]
@@ -158,7 +159,7 @@ LSP describes the same thing with events. The editor says `didOpen`, `didChange`
 
 |How the server learns it
 |Every request restates the whole set
-|One event per change
+|One notification per change
 
 |A missing file in a request means
 |Released
@@ -173,7 +174,7 @@ LSP describes the same thing with events. The editor says `didOpen`, `didChange`
 |The client sends `didOpen` again for each open document
 |===
 
-Whether to move towards events is a question for an ADR of its own. One consequence to
+Whether to move towards notifications is a question for an ADR of its own. One consequence to
 weigh is that a change could be analysed when it arrives, before any request asks for it.
 
 === Known Gaps

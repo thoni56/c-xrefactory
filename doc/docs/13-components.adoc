@@ -26,13 +26,13 @@ The parsing component consists of several internal modules:
 
 The integrated preprocessor is a key architectural choice: by implementing its own preprocessor rather than using the system's, `c-xrefactory` can navigate to macro definitions, show macro usage, refactor macro names, and complete macro identifiers. The trade-off is imperfect compatibility with all compiler-specific preprocessor extensions.
 
-==== Parser Operations
+==== Parse Purposes
 
-The parser's behavior is configured through `ParserOperation`, decoupling parsing from server-level concerns:
+The parser's behavior is configured through `ParsePurpose`, decoupling parsing from server-level concerns:
 
 [cols="1,2",options="header"]
 |===
-|Operation |Purpose
+|Purpose |What the parse does
 
 |`PARSE_TO_CREATE_REFERENCES`
 |Standard parse: create symbol references in the in-memory reference table
@@ -53,7 +53,7 @@ The parser's behavior is configured through `ParserOperation`, decoupling parsin
 |Track parameter positions for argument manipulation
 |===
 
-The server maps its `ServerOperation` to a `ParserOperation` via `getParserOperation()`, so the parser never needs to know about server-level operation enums.
+The server maps its `ServerOperation` to a `ParsePurpose` via `getParserPurpose()`, so the parser never needs to know about server-level operation enums.
 
 ==== Parser Generation
 
@@ -156,7 +156,8 @@ Operations are classified by what they need:
 * **Opens a browsing session** (`opensBrowsingSession`): navigation, refactoring support, unused symbol detection — these push a browsing session
 * **Requires input file processing** (`requiresProcessingInputFile`): completion, search, extraction, and all operations that open a browsing session — these parse the request's input file
 * **Needs the whole project parsed** (`needsWholeProjectParsed`): search, unused globals, push by name — these parse every out-of-date compilation unit first, and ask when there are more than `MAX_CUS_TO_REPARSE` (128)
-* **Answered without references** (`answeredWithoutReferences`): `-openproject`, `-get-membership`, `-get` and `-dump` — entry refresh skips Pass 3 for them
+* **Looks up by name** (`looksUpTheSymbolByName`): search, push by name — these look the name up in the table and parse nothing
+* **Project requests** (`isAProjectRequest`): `-openproject`, `-get-membership`, `-get`, `-about` and `-dump` — these skip all of the entry refresh, and only `-openproject` scans
 * **None of these**: filter changes, browsing stack manipulation — these operate on existing session state
 
 ==== Interface

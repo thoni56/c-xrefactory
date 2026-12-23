@@ -97,7 +97,7 @@ To simulate an edit, send the new content as a preload.
 
 === Continuously Fresh References
 
-The reference table must be kept fresh on every request. This is the central design
+The reference table must be kept fresh on every code request. This is the central design
 challenge in a request/response architecture where:
 
 * The server is long-lived, holding state across many requests
@@ -105,7 +105,7 @@ challenge in a request/response architecture where:
 * Each operation (navigation, refactoring, completion) depends on accurate references
 * The server cannot know _when_ changes happen — it only discovers them at request time
 
-The principle is: **before each operation, detect the staleness the editor reports
+The principle is: **before each code request, detect the staleness the editor reports
 and the structural changes the scan discovers.** Changes the editor never reports —
 a buffered file altered behind its back — are a known blind spot (see _Editor Buffers
 Are the Content Source_).
@@ -300,7 +300,8 @@ Content token::
 Entry refresh::
   What a request does before it answers, so that the knowledge the answer reads is up to
   date: the steps of the shape, from _discover_ to _build_, in
-  link:/workspace/1/documentation/C-xrefactory#the-shape[Algorithms]. Runs on every request in `callServer()`.
+  link:/workspace/1/documentation/C-xrefactory#the-shape[Algorithms]. Runs on every code request in `callServer()`.
+  A project request skips it.
 
 Expanding CU::
   A compilation unit that expands a given macro. Browsing from inside a macro body
@@ -353,6 +354,7 @@ Notification::
 Operation::
   What a request asks for, e.g. Push or `-openproject`. In the code it is
   `options.serverOperation`, an `OP_` value. A request asks for one operation.
+  Only the server has operations. A parse has a purpose.
 
 Operation on a position / on a name::
   Whether a request starts from a cursor position or from a symbol name.
@@ -379,6 +381,10 @@ Preload::
   any buffer whose mtime has advanced past `lastParsedMtime`. Unmodified files are not
   preloaded — the server reads disk directly.
 
+Parse purpose::
+  What a parse is for, e.g. to create references or to complete at the cursor. In the code
+  it is `parsingConfig.purpose`, a `PARSE_TO_` value of `ParsePurpose`.
+
 Prerequisite::
   A file or setting that a CU's knowledge depends on, i.e. the CU, every file in its
   include closure, and the project config (ADR-0032).
@@ -388,10 +394,14 @@ Project::
   which files are parsed, which include paths are searched, and where the persisted
   snapshot is stored. Identified by its project root (ADR-0029).
 
+Project configuration::
+  The `.c-xrefrc` of a project, and what the server read from it. In the code it is
+  `ProjectConfig`. The man page `c-xrefrc(5)` describes it.
+
 Project request::
   A request whose answer is read from the project and the server, i.e. the config, the
   paths and the server's own state. It reads no references. These are `-openproject`,
-  `-get-membership`, `-get` and `-about` (ADR-0039).
+  `-get-membership`, `-get` and `-about`, and `-dump` for debugging (ADR-0039).
 
 Project root::
   The directory containing the `.c-xrefrc` configuration file. All compilation units
