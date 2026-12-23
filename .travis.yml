@@ -8,7 +8,8 @@ dist: jammy
 git:
   depth: false
 
-if: NOT tag = stable
+# Only main is built: a tag or a GitHub release repeats a build of a commit main has built
+if: tag IS blank AND type IN (push, api)
 
 addons:
   apt:
