@@ -240,18 +240,17 @@ static bool operationShouldUpdateCallerPosition(ServerOperation operation) {
 }
 
 
-static void getBareName(char *name, char **start, int *len) {
-    int   _c_;
-    char *_ss_;
-    _ss_ = *start = name;
-    while ((_c_ = *_ss_)) {
-        if (_c_ == '(')
+static int getBareName(char *name, char **start) {
+    int   c;
+    char *s = *start = name;
+    while ((c = *s)) {
+        if (c == '(')
             break;
-        if (LINK_NAME_MAYBE_START(_c_))
-            *start = _ss_ + 1;
-        _ss_++;
+        if (LINK_NAME_MAYBE_START(c))
+            *start = s + 1;
+        s++;
     }
-    *len = _ss_ - *start;
+    return s - *start;
 }
 
 void selectReferenceableAtCursor(ReferenceableItem *foundMember, Position defaultPosition,
@@ -887,11 +886,10 @@ bool isSameReferenceableItem(ReferenceableItem *referenceable1, ReferenceableIte
 }
 
 bool haveSameBareName(ReferenceableItem *p1, ReferenceableItem *p2) {
-    int n1len, n2len;
     char *n1start, *n2start;
 
-    getBareName(p1->linkName, &n1start, &n1len);
-    getBareName(p2->linkName, &n2start, &n2len);
+    int n1len = getBareName(p1->linkName, &n1start);
+    int n2len = getBareName(p2->linkName, &n2start);
     if (n1len != n2len)
         return false;
     if (strncmp(n1start, n2start, n1len))
