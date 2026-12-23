@@ -9281,7 +9281,7 @@ The entries from <code>root</code> down to just above <code>top</code> are the p
 <p>Every request that opens a session goes through <code>pushEmptySession()</code>, not only a Push. These are the operations in <code>opensBrowsingSession()</code> (<code>src/server.c</code>), e.g. F11 (<code>OP_GET_AVAILABLE_REFACTORINGS</code>) and a refactoring (<code>OP_REFACTORY</code>). So F11 or a refactoring frees the popped sessions, and a Re-push after it has nothing.</p>
 </li>
 <li>
-<p>Some sessions are temporary and are deleted when the request is done. <code>OP_GET_AVAILABLE_REFACTORINGS</code> deletes its session, and so does <code>OP_INTERNAL_LIST</code> when it finds no symbol. A refactoring deletes the session of its request parse, and a rename deletes the three sessions of its safety check (<code>makeSafetyCheckAndUndo()</code>). These deletes can be below <code>top</code>, so they use <code>deleteEntryFromSessionStack()</code>, not a Pop.</p>
+<p>Some sessions are temporary and are deleted when the request is done. <code>OP_GET_AVAILABLE_REFACTORINGS</code> deletes its session, and so does <code>OP_INTERNAL_LIST</code> when it finds no symbol. A refactoring deletes every session it left on top, and then the session of its request parse (<code>OP_REFACTORY</code> in <code>answerEditorAction()</code>). A rename deletes the session of its safety check before it asks about conflicts (<code>makeSafetyCheckAndUndo()</code>). These deletes can be below <code>top</code>, so they use <code>deleteSession()</code>, not a Pop.</p>
 </li>
 <li>
 <p><code>findAndGotoDefinition()</code> keeps the popped sessions: <code>pushSession()</code> sets <code>top</code> to <code>root</code> before it pushes, and <code>popAndFreeSessionsUntil()</code> deletes only the temporary session.</p>
@@ -15313,7 +15313,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-23 10:56:08 UTC
+Last updated 2026-12-23 21:36:57 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>

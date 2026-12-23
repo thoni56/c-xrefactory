@@ -626,6 +626,7 @@ Useful for build outputs or vendored third-party code:</p>
 <td class="content">
 The path is anchored to the project root, not matched by name.
 <code>-prune build</code> skips <code>&lt;root&gt;/build</code> but not a nested <code>src/build</code>.
+A path with <code>..</code> can prune inside a listed directory outside the root, e.g. <code>-prune ../lib/tests</code>.
 </td>
 </tr>
 </table>
@@ -1176,7 +1177,7 @@ Search → Declarations → enter <code>config*</code> → browse results</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-23 10:55:19 UTC
+Last updated 2026-12-23 21:36:12 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
