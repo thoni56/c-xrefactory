@@ -46,7 +46,8 @@ Leave the directory
 .I path
 and everything below it out of the scan. The path is relative to the
 project root and matched exactly: '-prune build' skips '<root>/build'
-but not 'src/build'. Use one '-prune' per directory.
+but not 'src/build'. A path with '..' can prune inside a listed directory
+outside the root, e.g. '-prune ../lib/tests'. Use one '-prune' per directory.
 
 .PP
 .I SECTIONS
@@ -123,18 +124,6 @@ scans that directory except 'build', and '../commons' too. Include
 files are also looked for in the 'include' directory of whatever
 TOOLCHAIN is set to in the environment, and every file is parsed twice,
 once for each TARGET.
-
-.SH BUGS
-
-A file in a listed directory outside the root is scanned, but when the
-editor asks whether it belongs to the project, the answer is no.
-
-A file in a pruned directory, or anywhere under an '-I' directory, is
-answered as belonging to the project.
-
-While a project is open, the files under a '.c-xrefrc' in one of its
-subdirectories belong to it as well, although opening one of those files
-first would open the subdirectory's project.
 
 .SH "MORE INFO"
 .RB http://github.com/thoni56/c-xrefactory

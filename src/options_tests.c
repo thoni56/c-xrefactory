@@ -536,11 +536,13 @@ Ensure(Options, hands_back_operands_but_not_option_values) {
     freeStringList(operands);
 }
 
-/* resolvePrunePaths materialises each -prune entry as an absolute path anchored
- * at the detected project root - what the lightweight scan gates descent on. */
+/* resolvePrunePaths materialises each -prune entry as an absolute path, normalized
+ * against the detected project root - what the lightweight scan gates descent on. */
 Ensure(Options, resolves_prune_path_against_detected_project_root) {
     options.detectedProjectRoot = "/project";
     addToStringListOption(&options.pruneNames, "build");
+    expect(normalizeFileName_static, when(name, is_equal_to_string("build")),
+           when(relative_to, is_equal_to_string("/project")), will_return("/project/build"));
 
     StringList *resolved = resolvePrunePaths();
 

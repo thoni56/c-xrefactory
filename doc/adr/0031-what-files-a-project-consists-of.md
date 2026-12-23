@@ -4,7 +4,7 @@ Date: 2026-09-30
 
 ## Status
 
-Implemented (2026-12-21 in 6d54ad2ea)
+Implemented (2026-12-21 in 6d54ad2ea, `-prune` follows the path rule since 2026-12-23)
 
 Accepted (2026-10-02)
 

@@ -422,10 +422,8 @@ char *getOptionVariable(char *name) {
 StringList *resolvePrunePaths(void) {
     StringList *result = NULL;
     for (StringList *p = options.pruneNames; p != NULL; p = p->next) {
-        char resolved[MAX_FILE_NAME_SIZE];
-        snprintf(resolved, sizeof(resolved), "%s%c%s",
-                 options.detectedProjectRoot, FILE_PATH_SEPARATOR, p->string);
-        result = newStringList(resolved, result);
+        /* A -prune is relative to the config's directory, which is the root */
+        result = newStringList(normalizeFileName_static(p->string, options.detectedProjectRoot), result);
     }
     return result;
 }

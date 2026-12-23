@@ -328,9 +328,8 @@ or says it has no repo home yet:
 `ffmpeg/ffmpeg/compat/atomics`, which does not exist, and nothing says so (WSL,
 session `d25255b8`, 2026-10-09). A relative `-I` resolves against the config's
 directory, in the scan and in the parser (WSL, session `1b9c4a62`, 2026-12-22).
-Probably `-prune` should follow the same rule.
-
-After: adr-0031
+`-prune` follows the same rule (ADR-0031), so a prune that names nothing is the user's
+mistake, and a warning should say so.
 
 #### g. GlobalUnused gives a false positive for statics in `.y` files `unused-yacc-statics`
 
@@ -1600,7 +1599,6 @@ After: move-adds-mock
 What the open items rest on, so that a `Waits for:` can name it. Not a record of what
 was done.
 
-- **ADR-0031: what files a project consists of** `adr-0031`
 - **ADR-0035: a file's references are removed when its content changes** `adr-0035`
 
 ## Open questions that would reorder this

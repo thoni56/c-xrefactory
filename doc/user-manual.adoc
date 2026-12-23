@@ -102,6 +102,7 @@ Excluding subtrees:: `-prune` keeps a directory subtree out of the scan.
 +
 NOTE: The path is anchored to the project root, not matched by name.
 `-prune build` skips `<root>/build` but not a nested `src/build`.
+A path with `..` can prune inside a listed directory outside the root, e.g. `-prune ../lib/tests`.
 
 Subprojects:: A subdirectory with a `.c-xrefrc` of its own is another project.
   It is left out of the scan, as if it was pruned.
