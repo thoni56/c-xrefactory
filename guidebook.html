@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.26">
-<meta name="author" content="v{VERSION} - Generated 2026-12-22">
+<meta name="author" content="v{VERSION} - Generated 2026-12-23">
 <title>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
 <style>
@@ -441,7 +441,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div id="header">
 <h1>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</h1>
 <div class="details">
-<span id="author" class="author">v{VERSION} - Generated 2026-12-22</span><br>
+<span id="author" class="author">v{VERSION} - Generated 2026-12-23</span><br>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -1189,7 +1189,7 @@ To simulate an edit, send the new content as a preload.
 <div class="sect2">
 <h3 id="_continuously_fresh_references">6.5. Continuously Fresh References</h3>
 <div class="paragraph">
-<p>The reference table must be kept fresh on every request. This is the central design
+<p>The reference table must be kept fresh on every code request. This is the central design
 challenge in a request/response architecture where:</p>
 </div>
 <div class="ulist">
@@ -1209,7 +1209,7 @@ challenge in a request/response architecture where:</p>
 </ul>
 </div>
 <div class="paragraph">
-<p>The principle is: <strong>before each operation, detect the staleness the editor reports
+<p>The principle is: <strong>before each code request, detect the staleness the editor reports
 and the structural changes the scan discovers.</strong> Changes the editor never reports —
 a buffered file altered behind its back — are a known blind spot (see <em>Editor Buffers
 Are the Content Source</em>).
@@ -1468,7 +1468,8 @@ that does not exist has none (ADR-0036).</p>
 <dd>
 <p>What a request does before it answers, so that the knowledge the answer reads is up to
 date: the steps of the shape, from <em>discover</em> to <em>build</em>, in
-<a href="/workspace/1/documentation/C-xrefactory#the-shape">Algorithms</a>. Runs on every request in <code>callServer()</code>.</p>
+<a href="/workspace/1/documentation/C-xrefactory#the-shape">Algorithms</a>. Runs on every code request in <code>callServer()</code>.
+A project request skips it.</p>
 </dd>
 <dt class="hdlist1">Expanding CU</dt>
 <dd>
@@ -1530,7 +1531,8 @@ today. The word is LSP&#8217;s (ADR-0039).</p>
 <dt class="hdlist1">Operation</dt>
 <dd>
 <p>What a request asks for, e.g. Push or <code>-openproject</code>. In the code it is
-<code>options.serverOperation</code>, an <code>OP_</code> value. A request asks for one operation.</p>
+<code>options.serverOperation</code>, an <code>OP_</code> value. A request asks for one operation.
+Only the server has operations. A parse has a purpose.</p>
 </dd>
 <dt class="hdlist1">Operation on a position / on a name</dt>
 <dd>
@@ -1561,6 +1563,11 @@ existing buffer&#8217;s to decide whether to reload content. Entry refresh then 
 any buffer whose mtime has advanced past <code>lastParsedMtime</code>. Unmodified files are not
 preloaded — the server reads disk directly.</p>
 </dd>
+<dt class="hdlist1">Parse purpose</dt>
+<dd>
+<p>What a parse is for, e.g. to create references or to complete at the cursor. In the code
+it is <code>parsingConfig.purpose</code>, a <code>PARSE_TO_</code> value of <code>ParsePurpose</code>.</p>
+</dd>
 <dt class="hdlist1">Prerequisite</dt>
 <dd>
 <p>A file or setting that a CU&#8217;s knowledge depends on, i.e. the CU, every file in its
@@ -1572,11 +1579,16 @@ include closure, and the project config (ADR-0032).</p>
 which files are parsed, which include paths are searched, and where the persisted
 snapshot is stored. Identified by its project root (ADR-0029).</p>
 </dd>
+<dt class="hdlist1">Project configuration</dt>
+<dd>
+<p>The <code>.c-xrefrc</code> of a project, and what the server read from it. In the code it is
+<code>ProjectConfig</code>. The man page <code>c-xrefrc(5)</code> describes it.</p>
+</dd>
 <dt class="hdlist1">Project request</dt>
 <dd>
 <p>A request whose answer is read from the project and the server, i.e. the config, the
 paths and the server&#8217;s own state. It reads no references. These are <code>-openproject</code>,
-<code>-get-membership</code>, <code>-get</code> and <code>-about</code> (ADR-0039).</p>
+<code>-get-membership</code>, <code>-get</code> and <code>-about</code>, and <code>-dump</code> for debugging (ADR-0039).</p>
 </dd>
 <dt class="hdlist1">Project root</dt>
 <dd>
@@ -1818,10 +1830,12 @@ to describe essential algorithms used by <em>c-xrefactory</em>.</p>
 <div class="sect2">
 <h3 id="entry-refresh">8.1. The Shape of a Request</h3>
 <div class="paragraph">
-<p>Every request brings the knowledge its answer reads up to date before it answers.
+<p>Every code request brings the knowledge its answer reads up to date before it answers.
 This is the entry refresh, the steps of the shape from <em>discover</em> to <em>build</em>, at the top of <code>callServer()</code>, before the operation dispatches.
 So a request has two halves.
-The first half, from <em>discover</em> to <em>build</em>, keeps the table current. It is the same for every request, except for the goal.
+The first half, from <em>discover</em> to <em>build</em>, keeps the table current. It is the same for every code request, except for the goal.
+A project request has no references to read, and it skips the shape (ADR-0039).
+Only <code>-openproject</code> scans, since the membership reads the include graph.
 The second half, the answer, is the operation&#8217;s own. It reads the table, and it can read more where the table does not hold what it needs (<a href="#what-an-answer-reads">What an Answer Reads</a>).
 See <a href="/workspace/1/documentation/C-xrefactory#principles">Principles</a> for why this is necessary.
 This section is the shape, where each of its lines stands today, and how a request follows it.</p>
@@ -1956,7 +1970,7 @@ The answer reads the table, and it can read two other sources for what the table
 </tbody>
 </table>
 <div class="paragraph">
-<p><code>ParserOperation</code> tells the two kinds of parse apart.
+<p><code>ParsePurpose</code> tells the two kinds of parse apart.
 <code>PARSE_TO_CREATE_REFERENCES</code> is a build. Every other value is a directed parse.
 A directed parse answers one question about one buffer.
 It runs each time an answer needs it, once for each pass.</p>
@@ -2238,7 +2252,7 @@ A line is done when both say yes in every row, or the row says why the line does
 </tbody>
 </table>
 <div class="paragraph">
-<p>The requests about the project (<code>answeredWithoutReferences()</code>) have no goal.</p>
+<p>The project requests (<code>isAProjectRequest()</code>) have no goal. They return before the entry refresh.</p>
 </div>
 </div>
 <div class="sect4">
@@ -2326,7 +2340,7 @@ The other requests parse the request file for the cursor every time (<code>symbo
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Search and Push by Name</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Yes</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Yes, the request file is opened but not parsed (<code>operationParsesRequestFile()</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Yes, the name is looked up in the table, and nothing is parsed (<code>looksUpTheSymbolByName()</code>)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Unused in Project</p></td>
@@ -2430,7 +2444,8 @@ But the predicate itself does not read the config (<code>out-of-date</code>).</p
 <div class="sect3">
 <h4 id="_a_request_step_by_step">8.1.5. A Request, Step by Step</h4>
 <div class="paragraph">
-<p>What <code>callServer()</code> does with every request today, in order, with the line of the shape each step belongs to.
+<p>What <code>callServer()</code> does with every code request today, in order, with the line of the shape each step belongs to.
+A project request stops after the second row.
 The first column is what <code>callServer()</code> calls, the second what that does and calls in turn.
 Names only, so that the list stays true when the code moves, and so that it shows whether the names say what happens.</p>
 </div>
@@ -2457,6 +2472,12 @@ Names only, so that the list stays true when the code moves, and so that it show
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>setUpProject()</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">On the first open: finds the project and loads the snapshot.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>Setup Ladder</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>isAProjectRequest()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A project request: the open scans, since the membership reads the include graph (<code>scanIncludesOfChangedFiles()</code>).
+Then a changed project configuration is read again (<code>rereadTheProjectConfiguration()</code>), and the request returns.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">changed, scan</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>findChangedFiles()</code></p></td>
@@ -5343,11 +5364,11 @@ protocol limits, and <a href="/workspace/1/documentation/C-xrefactory#planned-fe
 steps.</p>
 </div>
 <div class="paragraph">
-<p>The one durable design point: <strong>LSP document events are entry-refresh sync points.</strong>
+<p>The one durable design point: <strong>LSP document notifications are entry-refresh sync points.</strong>
 <code>didOpen</code> / <code>didChange</code> / <code>didSave</code> correspond exactly to the native path&#8217;s preload and
 un-preload staleness signals, and <code>definition</code> / <code>references</code> are operations over a table
-those events have already made current. So the LSP path needs no architecture of its own —
-it reuses entry refresh (<a href="/workspace/1/documentation/C-xrefactory#algorithms">Algorithms</a>), triggered by different events.</p>
+those notifications have already made current. So the LSP path needs no architecture of its own —
+it reuses entry refresh (<a href="/workspace/1/documentation/C-xrefactory#algorithms">Algorithms</a>), triggered by notifications.</p>
 </div>
 <div class="sect3">
 <h4 id="lsp-refactoring-reach">10.7.1. Reaching refactorings: three tiers</h4>
@@ -7348,9 +7369,9 @@ A new refactoring that needs F or T adds to the reasons to keep that parse, or t
 </div>
 </div>
 <div class="sect3">
-<h4 id="_parser_operations">13.1.3. Parser Operations</h4>
+<h4 id="_parse_purposes">13.1.3. Parse Purposes</h4>
 <div class="paragraph">
-<p>The parser&#8217;s behavior is configured through <code>ParserOperation</code>, decoupling parsing from server-level concerns:</p>
+<p>The parser&#8217;s behavior is configured through <code>ParsePurpose</code>, decoupling parsing from server-level concerns:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -7359,8 +7380,8 @@ A new refactoring that needs F or T adds to the reasons to keep that parse, or t
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Operation</th>
 <th class="tableblock halign-left valign-top">Purpose</th>
+<th class="tableblock halign-left valign-top">What the parse does</th>
 </tr>
 </thead>
 <tbody>
@@ -7391,7 +7412,7 @@ A new refactoring that needs F or T adds to the reasons to keep that parse, or t
 </tbody>
 </table>
 <div class="paragraph">
-<p>The server maps its <code>ServerOperation</code> to a <code>ParserOperation</code> via <code>getParserOperation()</code>, so the parser never needs to know about server-level operation enums.</p>
+<p>The server maps its <code>ServerOperation</code> to a <code>ParsePurpose</code> via <code>getParserPurpose()</code>, so the parser never needs to know about server-level operation enums.</p>
 </div>
 </div>
 <div class="sect3">
@@ -7551,7 +7572,10 @@ void callParser(int fileNumber, Language language);</code></pre>
 <p><strong>Needs the whole project parsed</strong> (<code>needsWholeProjectParsed</code>): search, unused globals, push by name — these parse every out-of-date compilation unit first, and ask when there are more than <code>MAX_CUS_TO_REPARSE</code> (128)</p>
 </li>
 <li>
-<p><strong>Answered without references</strong> (<code>answeredWithoutReferences</code>): <code>-openproject</code>, <code>-get-membership</code>, <code>-get</code> and <code>-dump</code> — entry refresh skips Pass 3 for them</p>
+<p><strong>Looks up by name</strong> (<code>looksUpTheSymbolByName</code>): search, push by name — these look the name up in the table and parse nothing</p>
+</li>
+<li>
+<p><strong>Project requests</strong> (<code>isAProjectRequest</code>): <code>-openproject</code>, <code>-get-membership</code>, <code>-get</code>, <code>-about</code> and <code>-dump</code> — these skip all of the entry refresh, and only <code>-openproject</code> scans</p>
 </li>
 <li>
 <p><strong>None of these</strong>: filter changes, browsing stack manipulation — these operate on existing session state</p>
@@ -8508,7 +8532,7 @@ the client between requests.</p>
 <ul>
 <li>
 <p><code>-openproject &lt;root&gt;</code> opens the project. The Emacs client sends it once for each server,
-with the directory of the nearest <code>.c-xrefrc</code> above the file. Every other request needs
+with the directory of the nearest <code>.c-xrefrc</code> above the file. Every other request but <code>-about</code> needs
 an open project (<a href="/workspace/1/decisions/C-xrefactory#30">ADR-0030</a>).</p>
 </li>
 <li>
@@ -8543,7 +8567,10 @@ size of the project. The Emacs client does not send it, so a user still gets the
 <p>A request with only an answer, and no operation, is ignored.</p>
 </li>
 <li>
-<p><code>-about</code> and <code>-exit</code>.</p>
+<p><code>-about</code> answers the version and the git revision of the server.</p>
+</li>
+<li>
+<p><code>-exit</code> is a notification. The server answers nothing, and stops.</p>
 </li>
 </ul>
 </div>
@@ -8659,7 +8686,7 @@ project request has no such side effect, so the client can send one at any time.
 <div class="sect2">
 <h3 id="_compared_with_lsp">14.5. Compared with LSP</h3>
 <div class="paragraph">
-<p>LSP describes the same thing with events. The editor says <code>didOpen</code>, <code>didChange</code> and
+<p>LSP describes the same thing with notifications. The editor says <code>didOpen</code>, <code>didChange</code> and
 <code>didClose</code>, and a request says nothing about documents it does not name.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -8684,7 +8711,7 @@ project request has no such side effect, so the client can send one at any time.
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">How the server learns it</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Every request restates the whole set</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">One event per change</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One notification per change</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A missing file in a request means</p></td>
@@ -8704,7 +8731,7 @@ project request has no such side effect, so the client can send one at any time.
 </tbody>
 </table>
 <div class="paragraph">
-<p>Whether to move towards events is a question for an ADR of its own. One consequence to
+<p>Whether to move towards notifications is a question for an ADR of its own. One consequence to
 weigh is that a change could be analysed when it arrives, before any request asks for it.</p>
 </div>
 </div>
@@ -15286,7 +15313,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-22 17:05:51 UTC
+Last updated 2026-12-23 10:41:07 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
