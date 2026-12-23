@@ -1,0 +1,47 @@
+CXREF -server -o server-buffer
+-openproject CURDIR/main.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-browse-push -cursor=87 CURDIR/main.c
+end-of-options
+
+<sync>
+<goto>
+ <position-lc line=1 col=11 len=<n>>CURDIR/main.c</position-lc>
+</goto>
+-rfct-add-param -parameter=2 "-rfct-parameter-name=int unused" -rfct-parameter-value=0 -cursor=11 CURDIR/main.c
+end-of-options
+
+<sync>
+<goto>
+ <position-off off=11 len=<n>>CURDIR/main.c</position-off>
+</goto>
+<goto>
+ <position-off off=26 len=<n>>CURDIR/main.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>></str>  <str len=<n>>, int unused</str>
+</replacement>
+<goto>
+ <position-off off=107 len=<n>>CURDIR/main.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>></str>  <str len=<n>>, 0</str>
+</replacement>
+<goto>
+ <position-off off=11 len=<n>>CURDIR/main.c</position-off>
+</goto>
+shell: cp CURDIR/main.c.edited CURDIR/main.c
+-browse-pop
+end-of-options
+
+<sync>
+<goto>
+ <position-lc line=6 col=11 len=<n>>CURDIR/main.c</position-lc>
+</goto>
+<bottom-information len=<n>>stack is now empty</bottom-information>
+-exit
+end-of-options
+

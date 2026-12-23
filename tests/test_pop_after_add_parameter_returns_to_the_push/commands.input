@@ -1,0 +1,11 @@
+CXREF -server
+-openproject CURDIR/main.c
+<sync>
+-browse-push -cursor=87 CURDIR/main.c
+<sync>
+-rfct-add-param -parameter=2 "-rfct-parameter-name=int unused" -rfct-parameter-value=0 -cursor=11 CURDIR/main.c
+<sync>
+!cp CURDIR/main.c.edited CURDIR/main.c
+-browse-pop
+<sync>
+<exit>

@@ -1783,7 +1783,12 @@ void answerEditorAction(void) {
     case OP_REFACTORY: {
         SessionStackEntry *requestSession = browsingStack.top;
         serverPerformRefactoring();
-        /* The session of the request parse, under any session the refactoring left on top */
+        /* A refactoring leaves the stack as before the request, so the sessions it
+         * left on top go, and then the session of the request parse */
+        while (browsingStack.top != requestSession) {
+            assert(browsingStack.top != NULL); /* A refactoring popped below the request */
+            deleteSession(&browsingStack, browsingStack.top);
+        }
         deleteSession(&browsingStack, requestSession);
         /* A pop leaves a session for a re-push, so the popped ones are deleted */
         freePoppedSessionStackEntries(&browsingStack);

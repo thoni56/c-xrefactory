@@ -266,7 +266,7 @@ The entries from `root` down to just above `top` are the popped sessions.
 * A Pop only moves `top` down. `popReference()` goes to `callerPosition` first. The popped session stays for a Re-push.
 * A Re-push moves `top` up one entry, `rePush()` with `getNextTopStackItem()`, and goes to that session's `current`. It undoes a Pop.
 * Every request that opens a session goes through `pushEmptySession()`, not only a Push. These are the operations in `opensBrowsingSession()` (`src/server.c`), e.g. F11 (`OP_GET_AVAILABLE_REFACTORINGS`) and a refactoring (`OP_REFACTORY`). So F11 or a refactoring frees the popped sessions, and a Re-push after it has nothing.
-* Some sessions are temporary and are deleted when the request is done. `OP_GET_AVAILABLE_REFACTORINGS` deletes its session, and so does `OP_INTERNAL_LIST` when it finds no symbol. A refactoring deletes the session of its request parse, and a rename deletes the three sessions of its safety check (`makeSafetyCheckAndUndo()`). These deletes can be below `top`, so they use `deleteEntryFromSessionStack()`, not a Pop.
+* Some sessions are temporary and are deleted when the request is done. `OP_GET_AVAILABLE_REFACTORINGS` deletes its session, and so does `OP_INTERNAL_LIST` when it finds no symbol. A refactoring deletes every session it left on top, and then the session of its request parse (`OP_REFACTORY` in `answerEditorAction()`). A rename deletes the sessions of its safety check itself (`makeSafetyCheckAndUndo()`). These deletes can be below `top`, so they use `deleteSession()`, not a Pop.
 * `findAndGotoDefinition()` keeps the popped sessions: `pushSession()` sets `top` to `root` before it pushes, and `popAndFreeSessionsUntil()` deletes only the temporary session.
 
 ==== Refresh

@@ -831,17 +831,6 @@ the same browser, so this goes with the format of the conflicts in
 
 After: refactoring-own-stack
 
-### (#130) Other refactorings may leave sessions on the browsing stack `refactorings-leave-sessions`
-
-The `OP_REFACTORY` case in `src/cxref.c` deletes the session of the request parse for every
-refactoring. A rename deletes the sessions of its safety check in `makeSafetyCheckAndUndo()`.
-The other refactorings push sessions too, with `pushReferences()` and `pushEmptySession()`.
-Nobody has checked that a Pop after them goes back to the push. A test like
-`test_pop_after_a_rename_returns_to_the_push` for each refactoring would show it
-(WSL, session `d25255b8`, 2026-11-24).
-
-After: rename-partial-in-broken-code
-
 ### (#167) After a rename, the pushed session of the symbol finds nothing `rename-updates-pushed-session`
 
 Seen in daily use: push a symbol, rename it, and Next or Previous on that session answers that
@@ -1271,8 +1260,7 @@ After: symbol-at-cursor-from-table
 ### (#135) A refactoring gets a stack of its own `refactoring-own-stack`
 
 The browsing stack then holds only the user's pushes, so F11 and a refactoring no longer
-free the popped sessions, and a refactoring cannot leave sessions on it
-(`refactorings-leave-sessions`). The steps, and the open format of a rename's conflicts,
+free the popped sessions. The steps, and the open format of a rename's conflicts,
 are in 11-planned-features → Index-based Sessions → A refactoring's own stack.
 
 After: refactoring-session-kinds
