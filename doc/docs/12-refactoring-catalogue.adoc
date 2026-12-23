@@ -311,7 +311,7 @@ A row marked "?" applies to C only in a C reading, which is given in parentheses
 |Replace Parameter with Query
 |Not planned
 |F R B
-|
+|A parameter whose argument is the same at every call is the simplest case. It is refused when the arguments differ.
 
 |Replace Primitive with Object ?
 |Not planned
