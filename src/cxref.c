@@ -227,11 +227,11 @@ static void printAvailableRefactorings(void) {
 }
 
 
-static bool operationRequiresOnlyParsingNoPushing(int operation) {
+static bool operationRequiresOnlyParsingNoPushing(ServerOperation operation) {
     return operation==OP_UNUSED_IN_PROJECT || operation==OP_UNUSED_IN_FILE;
 }
 
-static bool operationShouldUpdateCallerPosition(int operation) {
+static bool operationShouldUpdateCallerPosition(ServerOperation operation) {
     return operation == OP_BROWSE_PUSH
         || operation == OP_BROWSE_PUSH_AND_CALL_MACRO
         || operation == OP_INTERNAL_PUSH_FOR_USAGE_CHECK
