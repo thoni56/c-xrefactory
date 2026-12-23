@@ -169,8 +169,9 @@ all. The Setup Ladder's step 1 answers it in principle; this makes it concrete.
   `main()` before the mode is even known); and `-statistics`. `-errors` means two
   things: the client wants parse messages (`src/commons.c`), and `main()` makes it the
   console log level. One of them should get a name of its own.
-- Everything project-scoped — `-p`, `-I`, `-D`, `-optinclude` — belongs to
-  the config and binds at `-openproject`, not here.
+- Everything project-scoped — `-I`, `-D`, `-optinclude` — belongs to
+  the config and binds at `-openproject`, not here. Today `callServer()` still gives
+  the startup options to `setUpProject()` and `rereadTheProjectConfiguration()`.
 - **`-exactpositionresolve` goes, and each kind of symbol gets one rule.** The option
   changes link names (`src/semact.c`) and goes into the snapshot's check number
   (`src/cxfile.c`). A Rename decides which identity is right, and Off is right for some
@@ -204,15 +205,6 @@ all. The Setup Ladder's step 1 answers it in principle; this makes it concrete.
   `dirInputFile()`, is gone, and an `-I` is one directory. Left: two
   operands in a request are not reported, which the operands `processOptions()`
   hands back make easy.
-- `.c-xrefrc` also lists source directories, as its operands
-  (`loadProjectSettings()`). Do not assume that list is legacy. What dies with `-p` is the
-  *registry*: several `[project]` sections, each covering directories, one selected by
-  name. Saying "these directories are also part of my project" is a different need and
-  it survives — a project using a library you have the source for, which you want to
-  navigate into, is not covered by `-I`, which only tells the preprocessor where to
-  look. Auto-discovery gives you the tree under the config; anything outside it still
-  has to be named. Likely home: the config, or the machine-specific sibling, since an
-  external source tree is usually a local path.
 
 ### (#78) Each option carries its scope, and `processOptions` refuses one outside it `options-carry-scope`
 
@@ -288,16 +280,15 @@ After: refactoring-refusals
 ### (#111) Files that appear or vanish between requests are not seen `files-appear-vanish`
 
 An accepted gap, `doc/docs/13-components.adoc` ("Design boundary"), to be looked at
-again. Files are found only by the walk on the first request and on a config change,
-by a request naming one, and by an include a scan or parse resolves. So a new CU that
+again. Files are found only by the walk at `-openproject` and on a config change, by
+a request naming one, and by an include a scan or parse resolves. So a new CU that
 nothing includes and no request names is missing until a restart, also from an
 operation on a name, and nothing says so. Deletion is seen for CUs only:
 `markMissingFilesAsDeleted()` at the walk, or when a CU is about to be built. A
 deleted header loses its references (ADR-0036), but is not marked
 deleted, so it stays in the file table and is saved in the snapshot, a file that does
-not exist and has no references. Its includers' scan edges to it stay. Once setup moves into
-`-openproject` the request loop sees only changes to files it knows, so "until a
-restart" becomes "until the next open". One way to see both: a directory's
+not exist and has no references. Its includers' scan edges to it stay. A second `-openproject` answers an error, so
+the server sees a new file only after a restart or a config change. One way to see both: a directory's
 modification time moves when an entry is added, removed or renamed, so stamp the
 directories the walk visits and list again those whose time moved; a vanished file is
 a change. `06-principles` (New files and deleted files) and `08-algorithms` (Deletion
@@ -543,7 +534,8 @@ which includes `<libavcodec/avcodec.h>`: 16 references to `avcodec_open2` are mi
 (WSL, session `d25255b8`, 2026-11-22). cgreen's own
 sources are the large case, `<cgreen/...>` throughout. Resolving `<...>` against the
 `-I` directories only, not the compiler's, might leave the system headers out and
-lift the block. Which headers are the project's own is ADR-0031's question.
+lift the block. ADR-0031 says which headers are the project's own: those under the
+root and the listed directories (`isAnOwnFile()`).
 
 Waits for: header-filtered-siblings
 
