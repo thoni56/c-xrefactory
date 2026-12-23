@@ -5218,14 +5218,12 @@ next invocation of any of its functions.
   "Show C-xref version."
   (interactive "P")
   (c-xref-entry-point-make-initialisations-no-project-required)
-  ;; if called with prefix argument, exit server task
-  ;; to be used for profiler informations
   (setq c-xref-global-dispatch-data (c-xref-get-basic-server-dispatch-data 'c-xref-server-process))
-  (if current-prefix-arg
-      (c-xref-send-project-request-and-dispatch "-about -exit" c-xref-global-dispatch-data)
-    (c-xref-send-project-request-and-dispatch "-about" c-xref-global-dispatch-data)
-    )
-  )
+  (c-xref-send-project-request-and-dispatch "-about" c-xref-global-dispatch-data)
+  ;; With a prefix argument the server also exits, e.g. for profiler information.
+  ;; -exit is a notification, so it is sent alone, after the answer
+  (when current-prefix-arg
+    (c-xref-stop-server)))
 
 (defvar c-xref-elisp-directory
   (file-name-directory (or load-file-name (buffer-file-name)))

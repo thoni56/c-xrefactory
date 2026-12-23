@@ -58,4 +58,15 @@
     (c-xref-about nil)
     (should (equal "-about" c-xref-test-sent))))
 
+;; -exit is a notification, sent alone, so with a prefix the about is a request
+;; of its own and the server is stopped after its answer
+(ert-deftest c-xref-about-with-a-prefix-stops-the-server-after-the-about ()
+  (c-xref-test-with-a-modified-header
+    (let ((sent-before-the-stop 'not-stopped))
+      (cl-letf (((symbol-function 'c-xref-stop-server)
+                 (lambda () (setq sent-before-the-stop c-xref-test-sent) t)))
+        (let ((current-prefix-arg '(4)))
+          (c-xref-about '(4))))
+      (should (equal "-about" sent-before-the-stop)))))
+
 ;;; c-xref-preload-tests.el ends here
