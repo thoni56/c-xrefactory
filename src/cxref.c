@@ -1636,6 +1636,13 @@ static void answerMembership(void) {
     ppcGenRecord(PPC_MEMBERSHIP, membership);
 }
 
+static void deleteSessionsAbove(SessionStackEntry *session) {
+    while (browsingStack.top != session) {
+        assert(browsingStack.top != NULL); /* A refactoring popped below the request */
+        deleteSession(&browsingStack, browsingStack.top);
+    }
+}
+
 void answerEditorAction(void) {
     ENTER();
     assert(outputFile);
@@ -1785,10 +1792,7 @@ void answerEditorAction(void) {
         serverPerformRefactoring();
         /* A refactoring leaves the stack as before the request, so the sessions it
          * left on top go, and then the session of the request parse */
-        while (browsingStack.top != requestSession) {
-            assert(browsingStack.top != NULL); /* A refactoring popped below the request */
-            deleteSession(&browsingStack, browsingStack.top);
-        }
+        deleteSessionsAbove(requestSession);
         deleteSession(&browsingStack, requestSession);
         /* A pop leaves a session for a re-push, so the popped ones are deleted */
         freePoppedSessionStackEntries(&browsingStack);
