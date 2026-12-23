@@ -579,9 +579,10 @@ static int readOptionChar(FILE *file, Position *position) {
 }
 
 /* Return EOF if at EOF, but can still return option text, return something else if not.
- * With a position, which is where the next character is read, a syntax error is reported. */
+ * With a position, which is where the next character is read, a syntax error is reported,
+ * and a start, if given, is where the option text begins. */
 /* TODO: improve contract - return true/false instead of EOF or 'A' */
-int getOptionFromFile(FILE *file, Position *position, char *foundText, int *chars_read) {
+int getOptionFromFile(FILE *file, Position *position, Position *start, char *foundText, int *chars_read) {
     int count, ch;
     int lastCharacter;
     bool inComment;
@@ -594,6 +595,11 @@ int getOptionFromFile(FILE *file, Position *position, char *foundText, int *char
         /* Skip all white space? */
         while ((ch>=0 && ch<=' ') || ch=='\n' || ch=='\t')
             ch=readOptionChar(file, position);
+        /* The position is past the first character, which is read already */
+        if (start != NULL && position != NULL) {
+            *start = *position;
+            start->col--;
+        }
 
         if (ch==EOF) {
             lastCharacter = EOF;
@@ -715,6 +721,17 @@ static int handleSetOption(int i, ArgumentsVector args) {
     return i;
 }
 
+/* A -prune is relative to the config's directory, so a path that is no directory there prunes nothing */
+static void reportAPruneThatPointsToNoDirectory(char *path, Position start) {
+    char configDirectory[MAX_FILE_NAME_SIZE];
+    strcpy(configDirectory, directoryName_static(getFileItemWithFileNumber(start.file)->name));
+    if (!isDirectory(normalizeFileName_static(path, configDirectory))) {
+        char message[TMP_BUFF_SIZE];
+        snprintf(message, sizeof(message), "-prune %s points to no directory", path);
+        parsingMessageAt(start, ERR_ST, message);
+    }
+}
+
 bool readOptionsIntoArgs(FILE *file, Position *position, ArgumentsVector *outArgs, Memory *memory) {
     char optionText[MAX_OPTION_LEN];
     int len, ch, passNumber=0;
@@ -732,10 +749,12 @@ bool readOptionsIntoArgs(FILE *file, Position *position, ArgumentsVector *outArg
         memoryInit(&optMemory, "argument options", OptionsMemorySize);
 
     bool found = false;
+    bool afterAPrune = false;
+    Position start;
 
     ch = 'a';                    /* Something not EOF */
     while (ch!=EOF) {
-        ch = getOptionFromFile(file, position, optionText, &len);
+        ch = getOptionFromFile(file, position, &start, optionText, &len);
         assert(strlen(optionText) == len);
         if (ch==EOF) {
             log_debug("got option from file (@EOF): '%s'", optionText);
@@ -756,12 +775,12 @@ bool readOptionsIntoArgs(FILE *file, Position *position, ArgumentsVector *outArg
             if (memory != NULL) {
                 argc = addOptionToArgsInMemory(memory, optionText, argc, argv);
             }
-            ch = getOptionFromFile(file, position, optionText, &len);
+            ch = getOptionFromFile(file, position, NULL, optionText, &len);
             expandEnvironmentVariables(optionText, MAX_OPTION_LEN, &len, false);
             if (memory != NULL) {
                 argc = addOptionToArgsInMemory(memory, optionText, argc, argv);
             }
-            ch = getOptionFromFile(file, position, optionText, &len);
+            ch = getOptionFromFile(file, position, NULL, optionText, &len);
             expandEnvironmentVariables(optionText, MAX_OPTION_LEN, &len, false);
             if (memory != NULL) {
                 argc = addOptionToArgsInMemory(memory, optionText, argc, argv);
@@ -774,6 +793,9 @@ bool readOptionsIntoArgs(FILE *file, Position *position, ArgumentsVector *outArg
         } else if (ch != EOF && isActivePass) {
             found = true;
             expandEnvironmentVariables(optionText, MAX_OPTION_LEN, &len, false);
+            if (afterAPrune && position != NULL)
+                reportAPruneThatPointsToNoDirectory(optionText, start);
+            afterAPrune = strcmp(optionText, "-prune") == 0;
             if (memory != NULL) {
                 argc = addOptionToArgsInMemory(memory, optionText, argc, argv);
             }

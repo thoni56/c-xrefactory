@@ -62,8 +62,8 @@ char *expandPredefinedSpecialVariables_static(char *variable, char *inputFilenam
   return (char *) mock(variable);
 }
 
-int getOptionFromFile(FILE *file, Position *position, char *foundText, int *chars_read) {
-    return (int)mock(file, foundText, chars_read);
+int getOptionFromFile(FILE *file, Position *position, Position *start, char *foundText, int *chars_read) {
+    return (int)mock(file, start, foundText, chars_read);
 }
 
 bool readOptionsIntoArgs(FILE *file, Position *position, ArgumentsVector *outArgs, Memory *memory) {

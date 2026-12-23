@@ -335,16 +335,6 @@ Their order is not
 known. Each has a `.suspended` note or a `20-known-bugs.adoc` entry,
 or says it has no repo home yet:
 
-#### b. A `-prune` that names no directory is silently ignored `prune-names-nothing`
-
-*no repo home yet*. A `-prune` resolves against the root. With the config in
-`tests/test_ffmpeg/ffmpeg`, `-prune ffmpeg/compat/atomics` names
-`ffmpeg/ffmpeg/compat/atomics`, which does not exist, and nothing says so (WSL,
-session `d25255b8`, 2026-10-09). A relative `-I` resolves against the config's
-directory, in the scan and in the parser (WSL, session `1b9c4a62`, 2026-12-22).
-`-prune` follows the same rule (ADR-0031), so a prune that names nothing is the user's
-mistake, and a warning should say so.
-
 #### g. GlobalUnused gives a false positive for statics in `.y` files `unused-yacc-statics`
 
 `20-known-bugs.adoc`.

@@ -61,7 +61,7 @@ void readOptionSets(FILE *file, OptionSets *resultingDeltas) {
 
     int passN = 0;
     bool seen[MAX_PASS_COUNT+1] = {false};
-    int ch = getOptionFromFile(file, NULL, optionsText, &charsRead);
+    int ch = getOptionFromFile(file, NULL, NULL, optionsText, &charsRead);
     while (ch != EOF) {
         int markerPassNumber;
         PassMarker marker = readPassMarker(optionsText, &markerPassNumber);
@@ -85,7 +85,7 @@ void readOptionSets(FILE *file, OptionSets *resultingDeltas) {
             assert(passN >= 0 && passN <= MAX_PASS_COUNT);
             LIST_APPEND(StringList, resultingDeltas->set[passN], newStringList(optionsText, NULL));
         }
-        ch = getOptionFromFile(file, NULL, optionsText, &charsRead);
+        ch = getOptionFromFile(file, NULL, NULL, optionsText, &charsRead);
     }
 }
 

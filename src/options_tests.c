@@ -36,7 +36,7 @@ BeforeEach(Options) {
 AfterEach(Options) {}
 
 
-extern int getOptionFromFile(FILE *file, Position *position, char *foundText, int *chars_read);
+extern int getOptionFromFile(FILE *file, Position *position, Position *start, char *foundText, int *chars_read);
 
 Ensure(Options, will_return_eof_when_end_of_file_and_nothing_read) {
     FILE *someFile = NULL;
@@ -45,7 +45,7 @@ Ensure(Options, will_return_eof_when_end_of_file_and_nothing_read) {
 
     expect(readChar, will_return(EOF));
 
-    assert_that(getOptionFromFile(someFile, NULL, option_string_read, &chars_read), is_equal_to(EOF));
+    assert_that(getOptionFromFile(someFile, NULL, NULL, option_string_read, &chars_read), is_equal_to(EOF));
     assert_that(strlen(option_string_read), is_equal_to(0));
     assert_that(chars_read, is_equal_to(0));
 }
@@ -59,7 +59,7 @@ Ensure(Options, can_read_a_normal_option_string_delimited_by_a_space) {
     for (int i = 0; i <= 4; i++)
         expect(readChar, will_return(option_string[i]));
 
-    assert_that(getOptionFromFile(NULL, NULL, option_string_read, &length), is_not_equal_to(EOF));
+    assert_that(getOptionFromFile(NULL, NULL, NULL, option_string_read, &length), is_not_equal_to(EOF));
     assert_that(length, is_equal_to(strlen(expected_option_value)));
     assert_that(option_string_read, is_equal_to_string(expected_option_value));
 }
@@ -73,7 +73,7 @@ Ensure(Options, can_read_double_quoted_option_string) {
     for (int i = 0; i <= strlen(option_string) - 1; i++)
         expect(readChar, will_return(option_string[i]));
 
-    getOptionFromFile(NULL, NULL, option_string_read, &len);
+    getOptionFromFile(NULL, NULL, NULL, option_string_read, &len);
 
     assert_that(len, is_equal_to(strlen(expected_option_value)));
     assert_that(option_string_read, is_equal_to_string(expected_option_value));
@@ -87,7 +87,7 @@ Ensure(Options, can_read_backquoted_option_string) {
     for (int i = 0; i <= strlen(expected_option_value) - 1; i++)
         expect(readChar, will_return(expected_option_value[i]));
 
-    getOptionFromFile(NULL, NULL, option_string_read, &len);
+    getOptionFromFile(NULL, NULL, NULL, option_string_read, &len);
 
     assert_that(len, is_equal_to(strlen(expected_option_value)));
     assert_that(option_string_read, is_equal_to_string(expected_option_value));
@@ -101,7 +101,7 @@ Ensure(Options, can_read_square_bracketed_option_strings) {
     for (int i = 0; i <= strlen(expected_option_value) - 1; i++)
         expect(readChar, will_return(expected_option_value[i]));
 
-    getOptionFromFile(NULL, NULL, option_string_read, &len);
+    getOptionFromFile(NULL, NULL, NULL, option_string_read, &len);
 
     assert_that(len, is_equal_to(strlen(expected_option_value)));
     assert_that(option_string_read, is_equal_to_string(expected_option_value));
@@ -722,7 +722,7 @@ Ensure(Options, getOptionFromFile_returns_eof_when_readChar_returns_eof) {
 
     expect(readChar, will_return(EOF));
 
-    assert_that(getOptionFromFile(NULL, NULL, foundText, &charsRead), is_equal_to(EOF));
+    assert_that(getOptionFromFile(NULL, NULL, NULL, foundText, &charsRead), is_equal_to(EOF));
 }
 
 Ensure(Options, getOptionFromFile_returns_text_without_eof_if_delimited_by_whitespace) {
@@ -731,9 +731,9 @@ Ensure(Options, getOptionFromFile_returns_text_without_eof_if_delimited_by_white
 
     expect_characters("text\n", true);
 
-    assert_that(getOptionFromFile(NULL, NULL, foundText, &charsRead), is_not_equal_to(EOF));
+    assert_that(getOptionFromFile(NULL, NULL, NULL, foundText, &charsRead), is_not_equal_to(EOF));
     assert_that(foundText, is_equal_to_string("text"));
-    assert_that(getOptionFromFile(NULL, NULL, foundText, &charsRead), is_equal_to(EOF));
+    assert_that(getOptionFromFile(NULL, NULL, NULL, foundText, &charsRead), is_equal_to(EOF));
 }
 
 Ensure(Options, getOptionFromFile_does_not_return_eof_if_there_is_text) {
@@ -743,14 +743,14 @@ Ensure(Options, getOptionFromFile_does_not_return_eof_if_there_is_text) {
     expect_characters("text", true);
     expect(readChar, will_return(EOF));
 
-    int ch = getOptionFromFile(NULL, NULL, foundText, &charsRead);
+    int ch = getOptionFromFile(NULL, NULL, NULL, foundText, &charsRead);
     assert_that(ch, is_not_equal_to(EOF));
     assert_that(foundText, is_equal_to_string("text"));
     assert_that(charsRead, is_equal_to(4));
 
 
     foundText[0] = '\0';
-    ch = getOptionFromFile(NULL, NULL, foundText, &charsRead);
+    ch = getOptionFromFile(NULL, NULL, NULL, foundText, &charsRead);
     assert_that(ch, is_equal_to(EOF));
     assert_that(foundText, is_equal_to_string(""));
     assert_that(charsRead, is_equal_to(0));

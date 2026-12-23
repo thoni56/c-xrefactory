@@ -162,7 +162,7 @@ extern void deepCopyOptionsFromTo(Options *src, Options *dest);
 extern char *expandPredefinedSpecialVariables_static(char *output, char *inputFilename);
 
 extern bool readOptionsIntoArgs(FILE *file, Position *position, ArgumentsVector *outArgs, Memory *memory);
-extern int getOptionFromFile(FILE *file, Position *position, char *foundText, int *chars_read);
+extern int getOptionFromFile(FILE *file, Position *position, Position *start, char *foundText, int *chars_read);
 extern ArgumentsVector readOptionsFromFile(char *fileName);
 extern ArgumentsVector readOptionsFromPipe(void);
 
