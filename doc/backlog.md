@@ -271,6 +271,20 @@ reading the code (Mac, session `05984816`, 2026-10-06), not tested.
 
 Waits for: adr-0035
 
+### (#172) A parameter refactoring asks about a use that is not a call `parameter-non-call-use`
+
+Add Parameter on `getOptionFromFile()` stopped with "Internal error, Can't get end of
+parameter." at `expect(getOptionFromFile, ...)` in `src/optionsets_tests.c` (WSL, session
+`1b9c4a62`, 2026-12-23). A use that is not a call has no argument list: a function pointer
+value, or a macro argument as there. `applyParameterManipulationToFunction()`
+(`src/refactory.c`) looks for the parameter positions only in the editing loop, so earlier
+uses may already have their edit. Before any edit, every use that is not a definition or a
+declaration should have an argument list. If one has none, ask: "Needs the parameter by
+hand here: add a TODO and proceed, or abort?" Add, Delete and Move Parameter have the
+same loop.
+
+After: refactoring-refusals
+
 ### (#111) Files that appear or vanish between requests are not seen `files-appear-vanish`
 
 An accepted gap, `doc/docs/13-components.adoc` ("Design boundary"), to be looked at
