@@ -4591,13 +4591,13 @@ break;
 case 448:
 #line 1655 "yacc_parser.y"
 {/*6*/
-        yyval.symbol = addContinueBreakLabelSymbol(1000*yyvsp[0].ast_integer.data);
+        yyval.symbol = addContinueBreakLabelSymbol(1000*yyvsp[0].ast_integer.data, SWITCH_LABEL_NAME);
     }
 break;
 case 449:
 #line 1657 "yacc_parser.y"
 {/*7*/
-        yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data);
+        yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data, BREAK_LABEL_NAME);
         generateInternalLabelReference(yyvsp[-1].ast_integer.data, UsageFork);
     }
 break;
@@ -4625,13 +4625,13 @@ break;
 case 456:
 #line 1685 "yacc_parser.y"
 {/*7*/
-        yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-4].ast_integer.data);
+        yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-4].ast_integer.data, CONTINUE_LABEL_NAME);
     }
 break;
 case 457:
 #line 1687 "yacc_parser.y"
 {/*8*/
-        yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data);
+        yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data, BREAK_LABEL_NAME);
     }
 break;
 case 458:
@@ -4646,13 +4646,13 @@ break;
 case 459:
 #line 1696 "yacc_parser.y"
 { /*5*/
-        yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data);
+        yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data, CONTINUE_LABEL_NAME);
     }
 break;
 case 460:
 #line 1698 "yacc_parser.y"
 {/*6*/
-        yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data);
+        yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data, BREAK_LABEL_NAME);
     }
 break;
 case 461:
@@ -4675,13 +4675,13 @@ case 463:
 { /*13*/
             generateInternalLabelReference(yyvsp[-7].ast_integer.data, UsageUsed);
             generateInternalLabelReference(yyvsp[-4].ast_integer.data, UsageDefined);
-            yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-3].ast_integer.data);
+            yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-3].ast_integer.data, CONTINUE_LABEL_NAME);
         }
 break;
 case 464:
 #line 1717 "yacc_parser.y"
 { /*14*/
-            yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data);
+            yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data, BREAK_LABEL_NAME);
         }
 break;
 case 465:
@@ -4698,13 +4698,13 @@ case 466:
 { /*13*/
             generateInternalLabelReference(yyvsp[-7].ast_integer.data, UsageUsed);
             generateInternalLabelReference(yyvsp[-4].ast_integer.data, UsageDefined);
-            yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-3].ast_integer.data);
+            yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-3].ast_integer.data, CONTINUE_LABEL_NAME);
         }
 break;
 case 467:
 #line 1736 "yacc_parser.y"
 { /*14*/
-            yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data);
+            yyval.symbol = addContinueBreakLabelSymbol(yyvsp[-1].ast_integer.data, BREAK_LABEL_NAME);
         }
 break;
 case 468:
@@ -4719,13 +4719,13 @@ break;
 case 474:
 #line 1755 "yacc_parser.y"
 {
-        generateContinueBreakReference();
+        generateContinueBreakReference(CONTINUE_LABEL_NAME);
     }
 break;
 case 475:
 #line 1758 "yacc_parser.y"
 {
-        generateContinueBreakReference();
+        generateContinueBreakReference(BREAK_LABEL_NAME);
     }
 break;
 case 476:

@@ -1442,9 +1442,9 @@ selection_statement
         generateInternalLabelReference($8.data, UsageDefined);
     }
     | SWITCH '(' expr ')' /*5*/ _ncounter_  {/*6*/
-        $<symbol>$ = addContinueBreakLabelSymbol(1000*$5.data);
+        $<symbol>$ = addContinueBreakLabelSymbol(1000*$5.data, SWITCH_LABEL_NAME);
     } {/*7*/
-        $<symbol>$ = addContinueBreakLabelSymbol($5.data);
+        $<symbol>$ = addContinueBreakLabelSymbol($5.data, BREAK_LABEL_NAME);
         generateInternalLabelReference($5.data, UsageFork);
     } statement                 {
         generateSwitchCaseFork(true);
@@ -1472,9 +1472,9 @@ optional_semicolon
 iteration_statement
     : WHILE _nlabel_ '(' expr ')' /*6*/ _nfork_
     {/*7*/
-        $<symbol>$ = addContinueBreakLabelSymbol($2.data);
+        $<symbol>$ = addContinueBreakLabelSymbol($2.data, CONTINUE_LABEL_NAME);
     } {/*8*/
-        $<symbol>$ = addContinueBreakLabelSymbol($6.data);
+        $<symbol>$ = addContinueBreakLabelSymbol($6.data, BREAK_LABEL_NAME);
     } statement                 {
         deleteContinueBreakSymbol($<symbol>8);
         deleteContinueBreakSymbol($<symbol>7);
@@ -1483,9 +1483,9 @@ iteration_statement
     }
 
     | DO _nlabel_ _ncounter_ _ncounter_ { /*5*/
-        $<symbol>$ = addContinueBreakLabelSymbol($3.data);
+        $<symbol>$ = addContinueBreakLabelSymbol($3.data, CONTINUE_LABEL_NAME);
     } {/*6*/
-        $<symbol>$ = addContinueBreakLabelSymbol($4.data);
+        $<symbol>$ = addContinueBreakLabelSymbol($4.data, BREAK_LABEL_NAME);
     } statement WHILE {
         deleteContinueBreakSymbol($<symbol>6);
         deleteContinueBreakSymbol($<symbol>5);
@@ -1501,10 +1501,10 @@ iteration_statement
         { /*13*/
             generateInternalLabelReference($5.data, UsageUsed);
             generateInternalLabelReference($8.data, UsageDefined);
-            $<symbol>$ = addContinueBreakLabelSymbol($9.data);
+            $<symbol>$ = addContinueBreakLabelSymbol($9.data, CONTINUE_LABEL_NAME);
         }
         { /*14*/
-            $<symbol>$ = addContinueBreakLabelSymbol($12.data);
+            $<symbol>$ = addContinueBreakLabelSymbol($12.data, BREAK_LABEL_NAME);
         }
             statement
         {
@@ -1520,10 +1520,10 @@ iteration_statement
         { /*13*/
             generateInternalLabelReference($5.data, UsageUsed);
             generateInternalLabelReference($8.data, UsageDefined);
-            $<symbol>$ = addContinueBreakLabelSymbol($9.data);
+            $<symbol>$ = addContinueBreakLabelSymbol($9.data, CONTINUE_LABEL_NAME);
         }
         { /*14*/
-            $<symbol>$ = addContinueBreakLabelSymbol($12.data);
+            $<symbol>$ = addContinueBreakLabelSymbol($12.data, BREAK_LABEL_NAME);
         }
             statement
         {
@@ -1542,10 +1542,10 @@ iteration_statement
 jump_statement
     : GOTO label_name ';'
     | CONTINUE ';'          {
-        generateContinueBreakReference();
+        generateContinueBreakReference(CONTINUE_LABEL_NAME);
     }
     | BREAK ';'             {
-        generateContinueBreakReference();
+        generateContinueBreakReference(BREAK_LABEL_NAME);
     }
     | RETURN ';'            {
         generateInternalLabelReference(-1, UsageUsed);

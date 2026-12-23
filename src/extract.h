@@ -37,12 +37,16 @@ typedef enum extractModes {
     EXTRACT_VARIABLE
 } ExtractMode;
 
+/* The labels Extract makes for the jumps of a switch and a loop */
+#define CONTINUE_LABEL_NAME " %cntl%"
+#define BREAK_LABEL_NAME " %brkl%"
+#define SWITCH_LABEL_NAME " %swtl%"
 
-extern Symbol *addContinueBreakLabelSymbol(int labn);
+extern Symbol *addContinueBreakLabelSymbol(int labn, char *name);
 extern void actionsBeforeAfterExternalDefinition(void);
 extern void extractActionOnBlockMarker(void);
 extern void resetExtraction(void);
-extern void generateContinueBreakReference(void);
+extern void generateContinueBreakReference(char *name);
 extern void generateSwitchCaseFork(bool isLast);
 extern void deleteContinueBreakSymbol(Symbol *symbol);
 

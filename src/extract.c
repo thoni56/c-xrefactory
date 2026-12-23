@@ -26,10 +26,6 @@
 #define EXTRACT_REFERENCE_ARG_STRING "&"
 #define EXTRACT_OUTPUT_PARAM_PREFIX "*_"
 
-#define CONTINUE_LABEL_NAME " %cntl%"
-#define BREAK_LABEL_NAME " %brkl%"
-#define SWITCH_LABEL_NAME " %swtl%"
-
 
 /* Where the region and the function around it are, found during the parse */
 typedef struct {
@@ -159,13 +155,13 @@ void dumpProgram(ProgramGraphNode *program) {
     printf("[ProgramDump end]\n");
 }
 
-Symbol *addContinueBreakLabelSymbol(int labn) {
+Symbol *addContinueBreakLabelSymbol(int labn, char *name) {
     Symbol *symbol;
 
     if (parsingConfig.purpose != PARSE_TO_EXTRACT)
         return NULL;
 
-    symbol = newSymbolAsLabel(CONTINUE_LABEL_NAME, CONTINUE_LABEL_NAME, NO_POSITION, labn);
+    symbol = newSymbolAsLabel(name, name, NO_POSITION, labn);
     symbol->type = TypeLabel;
     symbol->storage = StorageAuto;
 
@@ -174,13 +170,13 @@ Symbol *addContinueBreakLabelSymbol(int labn) {
 }
 
 
-void generateContinueBreakReference(void) {
+void generateContinueBreakReference(char *name) {
     Symbol symbol, *foundSymbol;
 
     if (parsingConfig.purpose != PARSE_TO_EXTRACT)
         return;
 
-    fillSymbolWithLabel(&symbol, CONTINUE_LABEL_NAME, CONTINUE_LABEL_NAME, NO_POSITION, 0);
+    fillSymbolWithLabel(&symbol, name, name, NO_POSITION, 0);
     symbol.type = TypeLabel;
     symbol.storage = StorageAuto;
 

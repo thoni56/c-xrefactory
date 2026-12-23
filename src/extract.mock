@@ -2,8 +2,8 @@
 #include "extract.h"
 #include <cgreen/mocks.h>
 
-Symbol *addContinueBreakLabelSymbol(int labelNumber) {
-    return (Symbol *) mock(labelNumber);
+Symbol *addContinueBreakLabelSymbol(int labelNumber, char *name) {
+    return (Symbol *) mock(labelNumber, name);
 }
 
 void actionsBeforeAfterExternalDefinition(void) {
@@ -18,8 +18,8 @@ void resetExtraction(void) {
     mock();
 }
 
-void generateContinueBreakReference(void) {
-    mock();
+void generateContinueBreakReference(char *name) {
+    mock(name);
 }
 
 void generateSwitchCaseFork(bool isLast) {
