@@ -285,6 +285,14 @@ same loop.
 
 After: refactoring-refusals
 
+### (#173) Extract in a switch stops the server `extract-in-a-switch`
+
+`tests/test_extract_a_loop_from_a_later_case_of_a_switch/.suspended`. Extract made a
+label for a `case` that has no definition, and the server stops at the assert in
+`areThereJumpsInOrOutOfBlock()` (`src/extract.c`) (WSL, session `1b9c4a62`, 2026-12-23).
+
+After: parameter-non-call-use
+
 ### (#111) Files that appear or vanish between requests are not seen `files-appear-vanish`
 
 An accepted gap, `doc/docs/13-components.adoc` ("Design boundary"), to be looked at
