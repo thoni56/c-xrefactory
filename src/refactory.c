@@ -389,7 +389,7 @@ static void putConflictsInSession(EditorMarkerList *diff1, EditorMarkerList *dif
     freeEditorMarkerListButNotMarkers(diff2);
 }
 
-static void displayConflicts(void) {
+static void askAboutTheConflicts(void) {
     if (refactoringOptions.theRefactoring == AVR_RENAME_MODULE) {
         /* TODO: Handle whatever this for C! Does it even happen!?!? */
         displayResolutionDialog("The module already exists and is referenced in the original"
@@ -425,17 +425,13 @@ static bool makeSafetyCheckAndUndo(EditorMarker *point, EditorMarkerList **occs,
     assert(origrefs != NULL && newrefs != NULL && diffrefs != NULL);
 
     deleteSession(&browsingStack, newrefs);
-    deleteSession(&browsingStack, origrefs);
     if (diff1 == NULL && diff2 == NULL) {
-        /* No conflicts, so the browsing stack is as before the rename */
-        deleteSession(&browsingStack, diffrefs);
+        /* No conflicts */
         return true;
     }
     /* The conflicts are on top while the dialog shows them */
     putConflictsInSession(diff1, diff2, diffrefs);
-    displayConflicts();
-    /* The dialog is closed, so the stack is as before the rename */
-    deleteSession(&browsingStack, diffrefs);
+    askAboutTheConflicts();
     return false;
 }
 
