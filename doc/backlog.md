@@ -521,6 +521,10 @@ file. Each follows once `symbol-at-cursor-from-table` gives it the lookup.
 `index-based-sessions` does the same for Next, Previous and Pop. A CU that includes the
 declaring file only with `<...>` is missed, also when another header brings it in
 (`scan-angle-includes`).
+A CU that stopped reaching a declaring file is out of date, but not in the reach, and the
+answer reads its old references. With `#define f g` in a deleted `header.h`, the use
+`f()` in the includer `user.c` is not listed on a Push of `f` (WSL, session `1b9c4a62`,
+2026-12-23). The use has no declaration then, as any implicit use of `f`.
 A cold Push shows two progress runs, one for the request CU and one for the reach
 (`test_analysing_ends_with_done`). One run whose total grows when the reach is known is
 probably the better look, like the time left for an install. That is still to decide.
@@ -810,6 +814,10 @@ since it decides what a push sees once those change what is built. It removes
 `needsBrowsingStackRefresh`, which is set in only some of the places that change the
 table and is cleared by the first session that reads it (stale-POP). With `session-symbol-reach` it answers
 `held-cus-on-first-request` for Next, Previous, Pop and Re-push.
+A session pushed before a header is deleted still holds a copy of the references in that
+header. Pop to it probably moves to a file that is gone. Next should drop them when it
+refreshes, but no test has a deleted file. Read from the code, not tried (WSL, session
+`1b9c4a62`, 2026-12-23).
 
 After: session-symbol-reach
 
@@ -1210,19 +1218,6 @@ what they read from the build. 08-algorithms → What an Answer Reads (Mac
 (Thomas-MBP-M1), session `f5b5c93a`, 2026-12-11).
 
 After: symbol-at-cursor-from-table
-
-### (#162) Investigate: a header deleted while no server runs keeps its references `deleted-header-keeps-references`
-
-`markMissingFilesAsDeleted()` (`src/projectstructure.c`) marks only a CU that discovery did
-not find. 08-algorithms → Deletion Detection gives the reason: a header can be absent
-because it is generated, or outside the project tree. ADR-0036 covers the header anyway: a
-file that vanished has changed, since `contentTokenOf()` gives the missing token, which is
-not the seen token. `test_a_deleted_header_leaves_no_references` shows it within a session.
-Left: a header deleted, or an extra `-I` or source directory moved, while no server runs.
-The seen token comes from the snapshot, so the same rule should hold. A test across a
-restart first. When it passes, a move of the project or of an extra directory heals by
-itself, as a delete and a create (ADR-0038) (Mac (Thomas-MBP-M1), session `f5b5c93a`,
-2026-12-11).
 
 ### (#165) `_Generic` is parsed `generic-selection`
 
