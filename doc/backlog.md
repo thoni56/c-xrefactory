@@ -270,6 +270,13 @@ before any edit (`applyParameterManipulationToFunction()`, `src/refactory.c`,
 `tests/test_parameter_add_at_a_use_that_is_not_a_call`). Left: ask instead of refusing,
 i.e. "add a TODO there and proceed, or abort?"
 
+A call with too few arguments is also refused before any edit, but not a macro call.
+The parse counts the arguments of a function call only (`parameterCount`, `src/semact.c`).
+The macro path in `src/yylex.c` sets only the positions, so a macro call is refused
+inside the editing loop, and earlier uses may already have their edit. Set
+`parameterCount` there, test it with a macro call that has too few arguments, and
+remove `!isMacro` from the check in `applyParameterManipulationToFunction()`.
+
 After: refactoring-refusals
 
 ### (#174) Add Parameter edits the body of a macro that calls the function `parameter-macro-body-call`
