@@ -11,8 +11,9 @@ end-of-options
 <goto>
  <position-off off=16 len=<n>>CURDIR/hello.c</position-off>
 </goto>
-<error len=<n>>Parameter number out of limits
-</error>
+<goto>
+ <position-off off=71 len=<n>>CURDIR/hello.c</position-off>
+</goto>
 <error len=<n>>Parameter number out of limits
 </error>
 <goto>

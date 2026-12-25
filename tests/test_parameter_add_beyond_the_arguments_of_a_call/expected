@@ -1,0 +1,24 @@
+CXREF -server -o server-buffer
+-openproject CURDIR/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-rfct-add-param -parameter=3 "-rfct-parameter-name=int c" -rfct-parameter-value=3 -cursor=5 CURDIR/source.c
+end-of-options
+
+<sync>
+<goto>
+ <position-off off=5 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<goto>
+ <position-off off=63 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<error len=<n>>Parameter number out of limits
+</error>
+<goto>
+ <position-off off=5 len=<n>>CURDIR/source.c</position-off>
+</goto>
+-exit
+end-of-options
+

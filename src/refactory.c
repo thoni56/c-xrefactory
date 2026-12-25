@@ -1321,6 +1321,11 @@ static bool hasAnArgumentList(EditorMarker *marker, int argn) {
     return parameterLimitsAreKnown();
 }
 
+static void refuseThisUse(EditorMarker *marker, char message[]) {
+    ppcGotoMarker(marker);
+    errorMessage(ERR_ST, message);
+}
+
 static void applyParameterManipulationToFunction(char *functionName, EditorMarkerList *occurrences,
                                                  int manipulation, int argn1, int argn2, bool isMacro) {
     int progress, count;
@@ -1335,10 +1340,15 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
             continue;
         if (validateReferencePointsToFunction(l->marker, functionName) != RESULT_OK)
             return;
-        if (!isDefinitionOrDeclarationUsage(l->usage) && !hasAnArgumentList(l->marker, argn1)) {
-            ppcGotoMarker(l->marker);
-            errorMessage(ERR_ST, "This use is not a call, you need to manually change how its arguments are built.");
-            return;
+        if (!isDefinitionOrDeclarationUsage(l->usage)) {
+            if (!hasAnArgumentList(l->marker, argn1)) {
+                refuseThisUse(l->marker, "This use is not a call, you need to manually change how its arguments are built.");
+                return;
+            }
+            if (manipulation == PPC_AVR_ADD_PARAMETER && argn1 > parameterCount + 1) {
+                refuseThisUse(l->marker, "Parameter number out of limits");
+                return;
+            }
         }
     }
     if (manipulation == PPC_AVR_DEL_PARAMETER && !isMacro
