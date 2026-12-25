@@ -1020,6 +1020,10 @@ static Result validateReferencePointsToFunction(EditorMarker *marker, char *func
     return RESULT_OK;
 }
 
+static bool parameterLimitsAreKnown(void) {
+    return parameterBeginPosition.file != NO_FILE_NUMBER && parameterEndPosition.file != NO_FILE_NUMBER;
+}
+
 static Result getParameterPosition(EditorMarker *point, char *functionOrMacroName, int argn) {
     char *nameOnPoint;
 
@@ -1035,8 +1039,7 @@ static Result getParameterPosition(EditorMarker *point, char *functionOrMacroNam
     parseToTrackParameter(point, argn);
 
     Result result = RESULT_OK;
-    if (parameterBeginPosition.file == NO_FILE_NUMBER || parameterEndPosition.file == NO_FILE_NUMBER ||
-        parameterBeginPosition.file == -1 || parameterEndPosition.file == -1) {
+    if (!parameterLimitsAreKnown() || parameterBeginPosition.file == -1 || parameterEndPosition.file == -1) {
         ppcGotoMarker(point);
         errorMessage(ERR_INTERNAL, "Can't get end of parameter.");
         result = RESULT_ERR;
@@ -1315,7 +1318,7 @@ static bool hasParameterToDelete(EditorMarkerList *occurrences, char *functionNa
 /* A use that is not a call, e.g. a function pointer value, has no argument list */
 static bool hasAnArgumentList(EditorMarker *marker, int argn) {
     parseToTrackParameter(marker, argn);
-    return parameterBeginPosition.file != NO_FILE_NUMBER && parameterEndPosition.file != NO_FILE_NUMBER;
+    return parameterLimitsAreKnown();
 }
 
 static void applyParameterManipulationToFunction(char *functionName, EditorMarkerList *occurrences,
