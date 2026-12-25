@@ -265,17 +265,22 @@ Waits for: adr-0035
 
 ### (#172) A parameter refactoring asks about a use that is not a call `parameter-non-call-use`
 
-Add Parameter on `getOptionFromFile()` stopped with "Internal error, Can't get end of
-parameter." at `expect(getOptionFromFile, ...)` in `src/optionsets_tests.c` (WSL, session
-`1b9c4a62`, 2026-12-23). A use that is not a call has no argument list: a function pointer
-value, or a macro argument as there. `applyParameterManipulationToFunction()`
-(`src/refactory.c`) looks for the parameter positions only in the editing loop, so earlier
-uses may already have their edit. Before any edit, every use that is not a definition or a
-declaration should have an argument list. If one has none, ask: "Needs the parameter by
-hand here: add a TODO and proceed, or abort?" Add, Delete and Move Parameter have the
-same loop.
+A parameter refactoring refuses a use that is not a call, e.g. a function pointer value,
+before any edit (`applyParameterManipulationToFunction()`, `src/refactory.c`,
+`tests/test_parameter_add_at_a_use_that_is_not_a_call`). Left: ask instead of refusing,
+i.e. "add a TODO there and proceed, or abort?"
 
 After: refactoring-refusals
+
+### (#174) Add Parameter edits the body of a macro that calls the function `parameter-macro-body-call`
+
+With `#define CALL(function) function(0)` and a use `CALL(f);`, Add Parameter on `f`
+inserts `, 42` into the macro body, i.e. `function(0, 42)` (WSL, session `1b9c4a62`,
+2026-12-25). Every other use of `CALL` then gets the argument too, also for another
+function. The use is a macro argument, and the call that the argument search finds is in
+the macro body. This use should probably be refused, as a use that is not a call is.
+
+After: parameter-non-call-use
 
 ### (#111) Files that appear or vanish between requests are not seen `files-appear-vanish`
 

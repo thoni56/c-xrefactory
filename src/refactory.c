@@ -1312,11 +1312,18 @@ static bool hasParameterToDelete(EditorMarkerList *occurrences, char *functionNa
     return true;
 }
 
+/* A use that is not a call, e.g. a function pointer value, has no argument list */
+static bool hasAnArgumentList(EditorMarker *marker, int argn) {
+    parseToTrackParameter(marker, argn);
+    return parameterBeginPosition.file != NO_FILE_NUMBER && parameterEndPosition.file != NO_FILE_NUMBER;
+}
+
 static void applyParameterManipulationToFunction(char *functionName, EditorMarkerList *occurrences,
                                                  int manipulation, int argn1, int argn2, bool isMacro) {
     int progress, count;
 
-    /* Pass 1: validate every occurrence resolves to the expected function name.
+    /* Pass 1: validate every occurrence resolves to the expected function name,
+     * and that every use that is not a definition or declaration is a call.
      * A mismatch means the reference position is stale or composed - refactoring
      * any subset would leave the program in a partially-edited state. Abort early
      * so no undo records get queued. */
@@ -1325,6 +1332,11 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
             continue;
         if (validateReferencePointsToFunction(l->marker, functionName) != RESULT_OK)
             return;
+        if (!isDefinitionOrDeclarationUsage(l->usage) && !hasAnArgumentList(l->marker, argn1)) {
+            ppcGotoMarker(l->marker);
+            errorMessage(ERR_ST, "This use is not a call, you need to manually change how its arguments are built.");
+            return;
+        }
     }
     if (manipulation == PPC_AVR_DEL_PARAMETER && !isMacro
         && !hasParameterToDelete(occurrences, functionName, argn1))
