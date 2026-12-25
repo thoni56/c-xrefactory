@@ -1321,6 +1321,19 @@ static bool hasAnArgumentList(EditorMarker *marker, int argn) {
     return parameterLimitsAreKnown();
 }
 
+/* The argument that the manipulation needs is beyond the call's arguments */
+static bool isBeyondTheArguments(int manipulation, int argn1, int argn2) {
+    switch (manipulation) {
+    case AVR_ADD_PARAMETER:
+        return argn1 > parameterCount + 1;
+    case AVR_DEL_PARAMETER:
+        return argn1 > parameterCount;
+    case AVR_MOVE_PARAMETER:
+        return argn1 > parameterCount || argn2 > parameterCount;
+    }
+    return false;
+}
+
 static void refuseThisUse(EditorMarker *marker, char message[]) {
     ppcGotoMarker(marker);
     errorMessage(ERR_ST, message);
@@ -1345,7 +1358,8 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
                 refuseThisUse(l->marker, "This use is not a call, you need to manually change how its arguments are built.");
                 return;
             }
-            if (manipulation == PPC_AVR_ADD_PARAMETER && argn1 > parameterCount + 1) {
+            /* The parse counts the arguments of a function call only */
+            if (!isMacro && isBeyondTheArguments(manipulation, argn1, argn2)) {
                 refuseThisUse(l->marker, "Parameter number out of limits");
                 return;
             }
