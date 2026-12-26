@@ -1311,6 +1311,10 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
             }
         } else {
             parseToTrackParameter(l->marker, argn1);
+            if (!parameterLimitsAreKnown()) {
+                refuseThisUse(l->marker, "This declaration has no parameter list, e.g. through a typedef.");
+                return;
+            }
         }
         if (isBeyondTheList(manipulation, argn1, argn2)) {
             refuseThisUse(l->marker, "Parameter number out of limits");

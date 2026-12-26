@@ -1,0 +1,6 @@
+CXREF -server
+-openproject CURDIR/source.c
+<sync>
+-rfct-add-param -parameter=1 "-rfct-parameter-name=int b" -rfct-parameter-value=2 -cursor=40 CURDIR/source.c
+<sync>
+<exit>

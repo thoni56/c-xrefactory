@@ -1,0 +1,24 @@
+CXREF -server -o server-buffer
+-openproject CURDIR/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-rfct-add-param -parameter=1 "-rfct-parameter-name=int b" -rfct-parameter-value=2 -cursor=40 CURDIR/source.c
+end-of-options
+
+<sync>
+<goto>
+ <position-off off=40 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<goto>
+ <position-off off=31 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<error len=<n>>This declaration has no parameter list, e.g. through a typedef.
+</error>
+<goto>
+ <position-off off=40 len=<n>>CURDIR/source.c</position-off>
+</goto>
+-exit
+end-of-options
+
