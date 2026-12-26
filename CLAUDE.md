@@ -90,6 +90,13 @@ cat src/unittests.log       # the same for the unit tests
 Check each log is newer than the change before believing it, and judge the run by
 `utils/failing` and the log rather than by rerunning anything.
 
+To wait for a result, use `utils/wait_for_watchers FILE`, with the file you changed. Do
+not write a wait loop of your own. A loop that waits for `src/systemtests.log` alone waits
+forever when the build or a unit test fails, because the system tests then do not start.
+The script waits for a unit test run that started after the change, and stops with the
+errors if it failed. Then it waits for the system tests and ends with `utils/failing`.
+Its exit status says which part failed. Use `--system` after `touch src/.unittests.done`.
+
 **Never build yourself. The watchers build.** If they are not up, or only one of them is,
 say so and ask. Restarting a watcher takes a second. A build of yours races the watchers: it
 relinks `c-xref` under a running suite, and tests fail with `Permission denied`, in a

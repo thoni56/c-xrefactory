@@ -1,0 +1,96 @@
+#!/bin/bash
+# Wait for the watchers to finish a run that started after FILE was changed, and say how it went
+#
+# Usage: wait_for_watchers [--system] [--timeout SECONDS] FILE
+#
+# FILE is the file you changed, e.g. src/refactory.c. The unit test run must start after
+# FILE was changed. If it fails to build or a unit test fails, the system tests do not
+# start, so the script stops there and shows the errors. Then it waits for the system
+# test run that started after it, and ends with what utils/failing says.
+#
+# --system skips the unit tests, for a change that only the system tests see, e.g. after
+# 'touch src/.unittests.done'.
+#
+# Exit status: 0 all passed, 1 the build or a unit test failed, 2 a system test failed,
+# 3 a timeout, 4 wrong usage.
+
+PROJECT_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || echo "")
+if [[ -z "$PROJECT_ROOT" || "$(basename "$PROJECT_ROOT")" != "c-xrefactory" ]]; then
+    echo "Error: Script must be run from within the c-xrefactory project tree." >&2
+    exit 4
+fi
+
+UNIT_LOG="$PROJECT_ROOT/src/unittests.log"
+SYSTEM_LOG="$PROJECT_ROOT/src/systemtests.log"
+timeout=600
+unit=true
+
+while [ $# -gt 1 ]; do
+    case "$1" in
+        --system) unit=false; shift ;;
+        --timeout) timeout="$2"; shift 2 ;;
+        *) break ;;
+    esac
+done
+if [ $# -ne 1 ] || [ ! -e "$1" ]; then
+    echo "Usage: $(basename "$0") [--system] [--timeout SECONDS] FILE" >&2
+    exit 4
+fi
+file="$1"
+
+if ! pgrep -f "watch-for-unittests" >/dev/null || ! pgrep -f "watch-for-systemtests" >/dev/null; then
+    echo "wait_for_watchers: both watchers must run: make -C src watch-for-unittests, watch-for-systemtests" >&2
+    exit 4
+fi
+
+modificationTime() {
+    stat -c %Y "$1" 2>/dev/null || stat -f %m "$1"
+}
+
+# The time on the log's "Started" line, in seconds, or 0 if it has none yet
+startTime() {
+    local started
+    started=$(sed -n 's/^Started //p' "$1" 2>/dev/null | head -1)
+    if [ -z "$started" ]; then
+        echo 0
+    else
+        date -d "$started" +%s 2>/dev/null || date -j -f "%Y-%m-%d %H:%M:%S" "$started" +%s
+    fi
+}
+
+deadline=$(( $(date +%s) + timeout ))
+
+# Wait for a run in LOG that started at or after the time AFTER, and that has finished
+waitForRun() {
+    local log="$1" after="$2"
+    while true; do
+        if [ "$(startTime "$log")" -ge "$after" ] && grep -q '^Finished ' "$log"; then
+            return 0
+        fi
+        if [ "$(date +%s)" -ge "$deadline" ]; then
+            echo "wait_for_watchers: timeout after ${timeout}s, see $log" >&2
+            exit 3
+        fi
+        sleep 2
+    done
+}
+
+after=$(modificationTime "$file")
+
+if $unit; then
+    waitForRun "$UNIT_LOG" "$after"
+    errors=$(grep -E 'error:|\*\*\* .*Error [0-9]|checksum' "$UNIT_LOG")
+    if [ -n "$errors" ]; then
+        echo "$errors"
+        echo "wait_for_watchers: the build or the unit tests failed, see $UNIT_LOG" >&2
+        exit 1
+    fi
+    grep '^Completed ' "$UNIT_LOG" | tail -1
+    after=$(startTime "$UNIT_LOG")
+fi
+
+waitForRun "$SYSTEM_LOG" "$after"
+grep '^Summary: ' "$SYSTEM_LOG"
+if ! "$PROJECT_ROOT/utils/failing" || grep -q '^Summary: .* [1-9][0-9]* failed' "$SYSTEM_LOG"; then
+    exit 2
+fi
