@@ -873,6 +873,7 @@ static void handleMacroDefinitionParameterPositions(int argi, Position macroPosi
     if (parsingConfig.purpose == PARSE_TO_TRACK_PARAMETERS
         && positionsAreEqual(macroPosition, parsingConfig.positionOfSelectedReference)) {
         if (final) {
+            parameterCount = argi;
             if (argi==0) {
                 setParamPositionForFunctionWithoutParams(beginPosition);
             } else if (argi < parsingConfig.targetParameterIndex) {
@@ -895,6 +896,7 @@ static void handleMacroUsageParameterPositions(int argumentIndex, Position macro
         log_debug("checking param %d at %d,%d, final==%d", argumentIndex, beginPosition.col, endPosition.col,
                   final);
         if (final) {
+            parameterCount = argumentIndex;
             if (argumentIndex==0) {
                 setParamPositionForFunctionWithoutParams(beginPosition);
             } else if (argumentIndex < parsingConfig.targetParameterIndex) {
@@ -2491,6 +2493,10 @@ static LexemCode getActualMacroArgument(char *previousLexemP, LexemCode lexem, P
             handleMacroUsageParameterPositions(actualArgumentIndex + offset, macroPosition,
                                                *beginPositionP,
                                                *endPositionP, 0);
+            /* The count is of the arguments written, which the last parameter can collect more of */
+            if (lexem == ')')
+                handleMacroUsageParameterPositions(actualArgumentIndex + offset, macroPosition,
+                                                   *endPositionP, *endPositionP, true);
             *beginPositionP = *endPositionP;
         }
     }
