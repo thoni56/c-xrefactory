@@ -40,7 +40,6 @@ void syncParsingConfigFromOptions(Options options) {
 
     parsingConfig.cursorOffset = options.cursorOffset;
     parsingConfig.markOffset = options.markOffset;
-    parsingConfig.targetParameterIndex = options.index;
 
     parsingConfig.positionOfSelectedReference = NO_POSITION;
 }
@@ -98,14 +97,10 @@ bool isValidMoveTarget(EditorMarker *target) {
     return parsingResult.moveTargetAccepted;
 }
 
-void parseForParameterList(EditorMarker *point, int argn) {
-    startCompilationUnit();
-    startParsingBuffer(point->buffer, PARSE_TO_TRACK_PARAMETERS);
+void parseForParameterList(EditorMarker *marker, int argn) {
     parsingConfig.targetParameterIndex = argn;
-    parsingConfig.cursorOffset = point->offset;
-
     clearParameterPositions();
-    callParser();
+    parseFor(marker, PARSE_TO_TRACK_PARAMETERS);
 }
 
 DefinitionBoundariesResult parseForFunctionBoundaries(EditorMarker *marker) {
