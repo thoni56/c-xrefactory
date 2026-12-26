@@ -35,7 +35,7 @@
     ENUM(OP_INTERNAL_LIST)                              \
     ENUM(OP_INTERNAL_PUSH_FOR_ARGUMENT_MANIPULATION)    \
     ENUM(OP_INTERNAL_PUSH_FOR_USAGE_CHECK)              \
-    ENUM(OP_INTERNAL_PUSH_FOR_RENAME)                   \
+    ENUM(OP_INTERNAL_PUSH_FOR_REFACTORING)              \
     ENUM(OP_INTERNAL_SAFETY_CHECK)                      \
     ENUM(OP_MENU_FILTER)                                \
     ENUM(OP_MENU_SELECT_ALL)                            \

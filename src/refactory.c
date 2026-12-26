@@ -581,7 +581,7 @@ static void simpleRename(EditorMarkerList *markerList, EditorMarker *marker, cha
 
 static EditorMarkerList *getReferences(EditorMarker *marker, char *resolveMessage, int messageType) {
     EditorMarkerList *occs;
-    pushReferences(marker, OP_INTERNAL_PUSH_FOR_RENAME, resolveMessage, messageType); /* TODO: WTF do we use "rename"?!? */
+    pushReferences(marker, OP_INTERNAL_PUSH_FOR_REFACTORING, resolveMessage, messageType);
     if (browsingStack.top->hkSelectedSym == NULL)
         return NULL;
     occs = convertReferencesToEditorMarkers(browsingStack.top->references);

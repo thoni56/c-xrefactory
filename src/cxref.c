@@ -1051,8 +1051,8 @@ static void setDefaultSelectedVisibleItems(BrowsingMenu *menu,
     }
 }
 
-static bool isRenameMenuSelection(int command) {
-    return command == OP_INTERNAL_PUSH_FOR_RENAME
+static bool selectsWithoutAsking(int command) {
+    return command == OP_INTERNAL_PUSH_FOR_REFACTORING
         || command == OP_INTERNAL_PUSH_FOR_ARGUMENT_MANIPULATION
         || command == OP_INTERNAL_PUSH_FOR_USAGE_CHECK
         || command == OP_INTERNAL_SAFETY_CHECK
@@ -1070,7 +1070,7 @@ static void setSelectedVisibleItems(BrowsingMenu *menu, ServerOperation command,
     if (command == OP_BROWSE_PUSH_NAME) {
         visible = 0;
         selected = 0;
-    } else if (isRenameMenuSelection(command)) {
+    } else if (selectsWithoutAsking(command)) {
         visible = RENAME_FILTER_LEVEL;
         selected = RENAME_SELECTION_FILTER;
     } else {
@@ -1252,12 +1252,9 @@ bool showSelectionMenu(ServerOperation operation) {
         return false; // no visible
     }
     first = NULL;
-    if (   operation==OP_BROWSE_PUSH
-        || operation==OP_BROWSE_PUSH_ONLY
-        || operation==OP_BROWSE_PUSH_AND_CALL_MACRO
-        || operation==OP_INTERNAL_PUSH_FOR_RENAME
-        || operation==OP_INTERNAL_PUSH_FOR_ARGUMENT_MANIPULATION
-    ) {
+    if (operation == OP_BROWSE_PUSH || operation == OP_BROWSE_PUSH_ONLY
+        || operation == OP_BROWSE_PUSH_AND_CALL_MACRO || operation == OP_INTERNAL_PUSH_FOR_REFACTORING
+        || operation == OP_INTERNAL_PUSH_FOR_ARGUMENT_MANIPULATION) {
         // manually only if different
         for (BrowsingMenu *ss=browsingStack.top->menu; ss!=NULL; ss=ss->next) {
             if (ss->selected) {
