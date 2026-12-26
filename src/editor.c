@@ -359,8 +359,7 @@ EditorMarkerList *convertReferencesToEditorMarkers(Reference *references) {
     }
     // get markers in the same order as were references
     // ?? is this still needed?
-    LIST_REVERSE(EditorMarkerList, markerList);
-    return markerList;
+    return reverseEditorMarkerList(markerList);
 }
 
 static int referencePositionComparer(Reference *r1, Reference *r2) {

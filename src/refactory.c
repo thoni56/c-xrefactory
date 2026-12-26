@@ -1319,7 +1319,7 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
 
     /* The last occurrence first, so that a call in an argument is edited before the
      * argument is moved or deleted, and its marker goes with the text */
-    LIST_REVERSE(EditorMarkerList, occurrences);
+    occurrences = reverseEditorMarkerList(occurrences);
     LIST_LEN(count, EditorMarkerList, occurrences);
     progress = 0;
     for (EditorMarkerList *l = occurrences; l != NULL; l = l->next) {
@@ -1339,7 +1339,7 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
     }
     writeRelativeProgress(100);
     /* The caller frees the list from its head */
-    LIST_REVERSE(EditorMarkerList, occurrences);
+    occurrences = reverseEditorMarkerList(occurrences);
 }
 
 // -------------------------------------- ParameterManipulations
