@@ -823,6 +823,17 @@ the same browser, so this goes with the format of the conflicts in
 
 After: refactoring-own-stack
 
+### (#175) Push Symbol and Apply Macro on All References is documented, and can leave out the definition `apply-macro`
+
+The user manual does not mention the command. An example from daily use: a keyboard macro
+changed each call of `parseToTrackParameter()` to `parameterList = parseToTrackParameter(...)`.
+The command applies the macro to every reference, the definition and declarations too
+(`c-xref-push-and-apply-macro`, `src/cxref.c`). For a change at the calls of a function, the
+definition then needs a manual undo. Decide how to leave it out, e.g. by the browser's
+reference filter (WSL, session `1b9c4a62`, 2026-12-26).
+
+After: browser-menu-selection
+
 ### (#167) After a rename, the pushed session of the symbol finds nothing `rename-updates-pushed-session`
 
 Seen in daily use: push a symbol, rename it, and Next or Previous on that session answers that
