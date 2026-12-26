@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.26">
-<meta name="author" content="v{VERSION} - Generated 2026-12-23">
+<meta name="author" content="v{VERSION} - Generated 2026-12-26">
 <title>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
 <style>
@@ -441,7 +441,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div id="header">
 <h1>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</h1>
 <div class="details">
-<span id="author" class="author">v{VERSION} - Generated 2026-12-23</span><br>
+<span id="author" class="author">v{VERSION} - Generated 2026-12-26</span><br>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -6820,7 +6820,7 @@ A new refactoring that needs F or T adds to the reasons to keep that parse, or t
 <td class="tableblock halign-left valign-top"><p class="tableblock">Change Function Declaration: Add, Remove and Move Parameter</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Done</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">K F R</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Also for a macro, where K is enough</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Also for a macro, where K is enough. Refuses a use that is not a call, e.g. a function pointer value, and a call with too few arguments.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Change Function Declaration: Rename Function</p></td>
@@ -7138,7 +7138,7 @@ A new refactoring that needs F or T adds to the reasons to keep that parse, or t
 <td class="tableblock halign-left valign-top"><p class="tableblock">Replace Parameter with Query</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Not planned</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">F R B</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A parameter whose argument is the same at every call is the simplest case. It is refused when the arguments differ.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Replace Primitive with Object ?</p></td>
@@ -15313,7 +15313,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-23 21:36:57 UTC
+Last updated 2026-12-26 09:40:10 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
