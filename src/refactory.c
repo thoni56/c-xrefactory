@@ -1140,9 +1140,8 @@ typedef enum {
     CHECK_FOR_DEL_PARAM
 } ParameterCheckKind;
 
-static void checkThatParameterIsUnused(EditorMarker *marker, char *functionName, int argn,
-                                       ParameterCheckKind checkKind) {
-    parameterList = parseToTrackParameter(marker, argn);
+static void checkThatParameterIsUnused(EditorMarker *marker, int argn, ParameterCheckKind checkKind) {
+    ParameterList parameterList = parseToTrackParameter(marker, argn);
 
     if (parameterList.position.file == NO_FILE_NUMBER) {
         ppcAskConfirmation("Can not parse parameter definition, continue anyway?");
@@ -1173,7 +1172,7 @@ static void addParameter(EditorMarker *pos, char *fname, int argumentNumber, Usa
         if (addStringAsParameter(pos, NULL, fname, argumentNumber, refactoringOptions.refactorParameterName) != -1)
             // now check that there is no conflict
             if (isDefinitionUsage(usage))
-                checkThatParameterIsUnused(pos, fname, argumentNumber, CHECK_FOR_ADD_PARAM);
+                checkThatParameterIsUnused(pos, argumentNumber, CHECK_FOR_ADD_PARAM);
     } else {
         addStringAsParameter(pos, NULL, fname, argumentNumber, refactoringOptions.refactorParameterValue);
     }
@@ -1210,7 +1209,7 @@ static void deleteParameter(EditorMarker *marker, char *fname, int argumentNumbe
     if (isDefinitionUsage(usage)) {
         // this must be at the end, because it discards values
         // of parameterList.begin and parameterList.end
-        checkThatParameterIsUnused(marker, fname, argumentNumber, CHECK_FOR_DEL_PARAM);
+        checkThatParameterIsUnused(marker, argumentNumber, CHECK_FOR_DEL_PARAM);
     }
 
     assert(m1->offset <= m2->offset);
