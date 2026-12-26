@@ -732,7 +732,7 @@ static void pushAndCallMacro(void) {
     if (!sessionHasReferencesValidForOperation(&sessionEntry))
         return;
     LIST_MERGE_SORT(Reference, sessionEntry->references, referenceIsLessThan);
-    LIST_REVERSE(Reference, sessionEntry->references);
+    sessionEntry->references = reverseReferenceList(sessionEntry->references);
     assert(options.cxrefProtocol);
     symbolHighlightNameSprint(symbol, sessionEntry->hkSelectedSym);
     // precheck first
@@ -743,7 +743,7 @@ static void pushAndCallMacro(void) {
         ppcReferencePreCheck(rr, symbol);
         ppcGenRecord(PPC_CALL_MACRO, "");
     }
-    LIST_REVERSE(Reference, sessionEntry->references);
+    sessionEntry->references = reverseReferenceList(sessionEntry->references);
 }
 
 static void gotoReferenceWithIndex(int referenceIndex) {
