@@ -270,11 +270,7 @@ before any edit (`applyParameterManipulationToFunction()`, `src/refactory.c`,
 `tests/test_parameter_add_at_a_use_that_is_not_a_call`). Left: ask instead of refusing,
 i.e. "add a TODO there and proceed, or abort?"
 
-A call with too few arguments is also refused before any edit, but not a macro call.
-A macro call is refused inside the editing loop, so earlier uses may already have their
-edit. The parse now counts a macro's arguments too (`parameterCount`, `src/yylex.c`).
-Test it with a macro call that has too few arguments, and remove `!isMacro` from the
-check in `applyParameterManipulationToFunction()`.
+A call with too few arguments is also refused before any edit, a macro call too.
 
 Varargs are not handled, read from the code and not tested (WSL, session `1b9c4a62`,
 2026-12-26). The `...` counts as a parameter, in `f(int a, ...)` and in `LOG(fmt, ...)`.
@@ -282,7 +278,7 @@ Add Parameter after it gives `f(int a, ..., int c)`, and a call gets a variadic 
 as the new one. A call `f(1)` is refused as too short, but it is valid, and so is
 `LOG("x")` in C23. Probably: a parameter at or after the `...` is refused, and a variadic
 call is too short only with fewer arguments than the named parameters. This applies to
-the macro check above as well.
+the macro calls as well.
 
 After: refactoring-refusals
 

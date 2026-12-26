@@ -1361,8 +1361,7 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
                 refuseThisUse(l->marker, "This use is not a call, you need to manually change how its arguments are built.");
                 return;
             }
-            /* The parse counts the arguments of a function call only */
-            if (!isMacro && isBeyondTheArguments(manipulation, argn1, argn2)) {
+            if (isBeyondTheArguments(manipulation, argn1, argn2)) {
                 refuseThisUse(l->marker, "Parameter number out of limits");
                 return;
             }
