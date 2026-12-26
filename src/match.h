@@ -25,5 +25,6 @@ extern Match *prependToMatches(Match *matches, char *name, char *fullText, Symbo
 
 extern Match *getMatchOnNthLine(Match *matches, int n);
 extern void sortMatchListByName(Match **matches);
+extern Match *reverseMatchList(Match *list);
 
 #endif

@@ -23,3 +23,7 @@ Match *getMatchOnNthLine(Match *matches, int n) {
 void sortMatchListByName(Match **matches) {
     mock(matches);
 }
+
+Match *reverseMatchList(Match *list) {
+    return (Match *)mock(list);
+}

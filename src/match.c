@@ -115,6 +115,17 @@ void sortMatchListByName(Match **matches) {
     sortMatchList(matches, matchNameIsLessThan);
 }
 
+Match *reverseMatchList(Match *list) {
+    Match *reversed = NULL;
+    while (list != NULL) {
+        Match *next = list->next;
+        list->next = reversed;
+        reversed = list;
+        list = next;
+    }
+    return reversed;
+}
+
 Match *getMatchOnNthLine(Match *matches, int n) {
     Match *last = NULL;
     Match *this = matches;

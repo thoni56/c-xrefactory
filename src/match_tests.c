@@ -36,3 +36,16 @@ Ensure(Match, can_allocate_and_free_completions) {
 
     freeMatches(l);
 }
+
+Ensure(Match, reverses_a_list_and_gives_its_new_head) {
+    Match third  = {.next = NULL};
+    Match second = {.next = &third};
+    Match first  = {.next = &second};
+
+    Match *reversed = reverseMatchList(&first);
+
+    assert_that(reversed, is_equal_to(&third));
+    assert_that(third.next, is_equal_to(&second));
+    assert_that(second.next, is_equal_to(&first));
+    assert_that(first.next, is_null);
+}
