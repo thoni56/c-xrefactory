@@ -82,3 +82,12 @@
 (ert-deftest c-xref-re-push-without-a-server-refuses-without-sending ()
   (should (equal (c-xref-test-refusal-without-a-server #'c-xref-re-push)
                  "No browsing session, push a symbol to start one")))
+
+(ert-deftest c-xref-apply-macro-without-a-keyboard-macro-refuses-without-sending ()
+  (let ((last-kbd-macro nil))
+    (cl-letf (((symbol-function 'c-xref-entry-point-make-initialisations) #'ignore)
+              ((symbol-function 'c-xref-send-data-to-running-process)
+               (lambda (data _proc) (error "Nothing should be sent, sent: %s" data))))
+      (with-temp-buffer
+        (should (equal (cadr (should-error (c-xref-push-and-apply-macro) :type 'user-error))
+                       "No keyboard macro, define one to apply on the references"))))))

@@ -4291,6 +4291,8 @@ refactoring, changes made by this function can be undone with the
 `undo last refactoring' function.
 "
   (interactive "")
+  (unless last-kbd-macro
+    (user-error "No keyboard macro, define one to apply on the references"))
   (let ((oldwins))
     (c-xref-entry-point-make-initialisations)
     (c-xref-multifile-undo-set-buffer-switch-point "mapping of a macro on all occurences")
