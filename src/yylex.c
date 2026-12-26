@@ -869,12 +869,12 @@ static void setMacroArgumentName(MacroArgumentTableElement *arg, void *at) {
 static void handleMacroDefinitionParameterPositions(int argi, Position macroPosition,
                                                     Position beginPosition,
                                                     Position position, Position endPosition,
-                                                    bool final) {
+                                                    bool final, bool hasEllipsis) {
     if (parsingConfig.purpose == PARSE_TO_TRACK_PARAMETERS
         && positionsAreEqual(macroPosition, parsingConfig.positionOfSelectedReference)) {
         if (final) {
             parameterCount = argi;
-            parameterListHasEllipsis = false;
+            parameterListHasEllipsis = hasEllipsis;
             if (argi==0) {
                 setParamPositionForFunctionWithoutParams(beginPosition);
             } else if (argi < parsingConfig.targetParameterIndex) {
@@ -1021,6 +1021,7 @@ protected void processDefineDirective(bool hasArguments) {
         ON_LEXEM_EXCEPTION_GOTO(lexem, endOfFile, endOfMacroArgument); /* CAUTION! Contains goto:s! */
 
         if (lexem != ')') {
+            bool hasEllipsis = false;
             for(;;) {
                 Position position;
                 char *argumentName = currentLexemStart = currentInput.read;
@@ -1033,6 +1034,7 @@ protected void processDefineDirective(bool hasArguments) {
                     argumentName = cppVarArgsName;
                     position = macroPosition;					// hack !!!
                     ellipsis = true;
+                    hasEllipsis = true;
                 } else
                     goto errorlabel;
 
@@ -1056,9 +1058,11 @@ protected void processDefineDirective(bool hasArguments) {
                                           StorageDefault, position, UsageDefined);
                     handleMacroDefinitionParameterPositions(argumentCount, macroPosition,
                                                             previousDelimiterPosition, position,
-                                                            currentDelimiterPosition, false);
+                                                            currentDelimiterPosition, false, false);
                 }
                 if (lexem == ELLIPSIS) {
+                    /* A named variadic parameter, as GNU allows: args... */
+                    hasEllipsis = true;
                     lexem = getNonBlankLexemAndData(NULL, &position, NULL, NULL, NULL);
                     ON_LEXEM_EXCEPTION_GOTO(lexem, endOfFile, endOfMacroArgument); /* CAUTION! Contains goto:s! */
                     getExtraLexemInformationFor(lexem, &currentInput.read, NULL, NULL,
@@ -1075,13 +1079,13 @@ protected void processDefineDirective(bool hasArguments) {
             handleMacroDefinitionParameterPositions(argumentCount, macroPosition,
                                                     previousDelimiterPosition, NO_POSITION,
                                                     currentDelimiterPosition,
-                                                    true);
+                                                    true, hasEllipsis);
         } else {
             getExtraLexemInformationFor(lexem, &currentInput.read, NULL, NULL,
                                         &currentDelimiterPosition, NULL, NULL, true);
             handleMacroDefinitionParameterPositions(argumentCount, macroPosition,
                                                     previousDelimiterPosition, NO_POSITION,
-                                                    currentDelimiterPosition, true);
+                                                    currentDelimiterPosition, true, false);
         }
     }
 

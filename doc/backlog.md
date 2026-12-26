@@ -272,10 +272,8 @@ i.e. "add a TODO there and proceed, or abort?"
 
 A call with too few arguments is also refused before any edit, a macro call too.
 
-For a function with `...`, a parameter after it, and a delete or move of it, are refused
-(`parameterListHasEllipsis`). A variadic macro, `LOG(fmt, ...)`, is not handled yet: the
-macro path sets `parameterListHasEllipsis` to false. A macro call `LOG("x")` is valid in
-C23, so it should be too short only with fewer arguments than the named parameters.
+For a function or a macro with `...`, a parameter after it, and a delete or move of it,
+are refused (`parameterListHasEllipsis`).
 
 After: refactoring-refusals
 

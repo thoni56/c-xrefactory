@@ -1,0 +1,24 @@
+CXREF -server -o server-buffer
+-openproject CURDIR/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-rfct-add-param -parameter=3 "-rfct-parameter-name=c" -rfct-parameter-value=3 -cursor=45 CURDIR/source.c
+end-of-options
+
+<sync>
+<goto>
+ <position-off off=45 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<goto>
+ <position-off off=45 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<error len=<n>>A parameter cannot come after the '...'.
+</error>
+<goto>
+ <position-off off=45 len=<n>>CURDIR/source.c</position-off>
+</goto>
+-exit
+end-of-options
+

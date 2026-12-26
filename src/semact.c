@@ -817,7 +817,7 @@ static void handleParameterPositions(Position lparPosition, PositionList *commaP
 
     /* Sets the following global variables as "answer":
        - parameterListIsVoid
-       - parameterListHasEllipsis, which only a declarator can have
+       - parameterListHasEllipsis, which a call never has
        - parameterCount
        - parameterBeginPosition
        - parameterEndPosition
