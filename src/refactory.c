@@ -986,39 +986,27 @@ static ParameterList parseToTrackParameter(EditorMarker *marker, int argn) {
     return parameterList;
 }
 
-static Result validateReferencePointsToFunction(EditorMarker *marker, char *functionName) {
+static bool validateReferencePointsToFunction(EditorMarker *marker, char *functionName) {
     char *nameAtMarker = getIdentifierOnMarker_static(marker);
     if (strcmp(nameAtMarker, functionName) != 0) {
         char tmpBuff[TMP_BUFF_SIZE];
         ppcGotoMarker(marker);
         sprintf(tmpBuff, "This reference is not pointing to the function name.");
         errorMessage(ERR_ST, tmpBuff);
-        return RESULT_ERR;
+        return false;
     }
-    return RESULT_OK;
+    return true;
 }
 
 static bool parameterLimitsAreKnown(ParameterList parameterList) {
     return parameterList.begin.file != NO_FILE_NUMBER && parameterList.end.file != NO_FILE_NUMBER;
 }
 
-static Result checkParameterLimits(EditorMarker *marker, char *functionOrMacroName, ParameterList parameterList) {
-    char *nameOnPoint;
-
-    nameOnPoint = getIdentifierOnMarker_static(marker);
-    if (strcmp(nameOnPoint, functionOrMacroName) != 0) {
-        char tmpBuff[TMP_BUFF_SIZE];
-        ppcGotoMarker(marker);
-        sprintf(tmpBuff, "This reference is not pointing to the function name.");
-        errorMessage(ERR_ST, tmpBuff);
-        return RESULT_ERR;
-    }
-
-    Result result = RESULT_OK;
+static bool validateParameterLimits(EditorMarker *marker, char *functionOrMacroName, ParameterList parameterList) {
     if (!parameterLimitsAreKnown(parameterList) || parameterList.begin.file == -1 || parameterList.end.file == -1) {
         ppcGotoMarker(marker);
         errorMessage(ERR_INTERNAL, "Can't get end of parameter.");
-        result = RESULT_ERR;
+        return false;
     }
     // check some logical preconditions,
     if (parameterList.begin.file != parameterList.end.file ||
@@ -1029,14 +1017,14 @@ static Result checkParameterLimits(EditorMarker *marker, char *functionOrMacroNa
         ppcGotoMarker(marker);
         sprintf(tmpBuff, "Something went wrong analysing this parameter, can't get reasonable parameter limits.");
         errorMessage(ERR_ST, tmpBuff);
-        result = RESULT_ERR;
+        return false;
     }
 
-    return result;
+    return true;
 }
 
 // !!!!!!!!! point and endMarker can be the same marker !!!!!!
-static int addStringAsParameter(EditorMarker *marker, EditorMarker *endMarkerOrMark, char *fileName,
+static int addStringAsParameter(EditorMarker *marker, EditorMarker *endMarkerOrMark, char *functionName,
                                 int argumentNumber, char *parameterDeclaration) {
     char         *text;
     char          insertionText[REFACTORING_TMP_STRING_SIZE];
@@ -1045,10 +1033,10 @@ static int addStringAsParameter(EditorMarker *marker, EditorMarker *endMarkerOrM
     EditorMarker *beginMarker;
 
     insertionOffset = -1;
+    if (!validateReferencePointsToFunction(marker, functionName))
+        return insertionOffset;
     ParameterList parameterList = parseToTrackParameter(marker, argumentNumber);
-    Result rr = checkParameterLimits(marker, fileName, parameterList);
-    if (rr != RESULT_OK) {
-        errorMessage(ERR_INTERNAL, "Problem while adding parameter");
+    if (!validateParameterLimits(marker, functionName, parameterList)) {
         return insertionOffset;
     }
     /* Pass 1 refuses a parameter beyond the list */
@@ -1162,27 +1150,28 @@ static void checkThatParameterIsUnused(EditorMarker *marker, int argn, Parameter
     freeEditorMarker(positionMarker);
 }
 
-static void addParameter(EditorMarker *marker, char *fname, int argumentNumber, Usage usage) {
+static void addParameter(EditorMarker *marker, char *functionName, int argumentNumber, Usage usage) {
     if (isDefinitionOrDeclarationUsage(usage)) {
-        if (addStringAsParameter(marker, NULL, fname, argumentNumber, refactoringOptions.refactorParameterName) != -1)
+        if (addStringAsParameter(marker, NULL, functionName, argumentNumber, refactoringOptions.refactorParameterName) != -1)
             // now check that there is no conflict
             if (isDefinitionUsage(usage))
                 checkThatParameterIsUnused(marker, argumentNumber, CHECK_FOR_ADD_PARAM);
     } else {
-        addStringAsParameter(marker, NULL, fname, argumentNumber, refactoringOptions.refactorParameterValue);
+        addStringAsParameter(marker, NULL, functionName, argumentNumber, refactoringOptions.refactorParameterValue);
     }
 }
 
 /* A function's only parameter leaves (void), since before C23 () declares a
  * function without a prototype. A macro's () is right */
-static void deleteParameter(EditorMarker *marker, char *fname, int argumentNumber, Usage usage,
+static void deleteParameter(EditorMarker *marker, char *functionName, int argumentNumber, Usage usage,
                             bool isMacro) {
     char         *text;
     EditorMarker *m1, *m2;
 
+    if (!validateReferencePointsToFunction(marker, functionName))
+        return;
     ParameterList parameterList = parseToTrackParameter(marker, argumentNumber);
-    Result res = checkParameterLimits(marker, fname, parameterList);
-    if (res != RESULT_OK)
+    if (!validateParameterLimits(marker, functionName, parameterList))
         return;
 
     m1 = newEditorMarkerForPosition(parameterList.begin);
@@ -1214,14 +1203,16 @@ static void deleteParameter(EditorMarker *marker, char *fname, int argumentNumbe
     freeEditorMarker(m2);
 }
 
-static void moveParameter(EditorMarker *marker, char *fname, int argFrom, int argTo) {
+static void moveParameter(EditorMarker *marker, char *functionName, int argFrom, int argTo) {
     char          par[REFACTORING_TMP_STRING_SIZE];
     int           plen;
     EditorMarker *m1, *m2;
 
+    if (!validateReferencePointsToFunction(marker, functionName))
+        return;
+
     ParameterList parameterList = parseToTrackParameter(marker, argFrom);
-    Result res = checkParameterLimits(marker, fname, parameterList);
-    if (res != RESULT_OK)
+    if (!validateParameterLimits(marker, functionName, parameterList))
         return;
 
     m1 = newEditorMarkerForPosition(parameterList.begin);
@@ -1242,8 +1233,8 @@ static void moveParameter(EditorMarker *marker, char *fname, int argFrom, int ar
     plen = m2->offset - m1->offset;
     strncpy(par, MARKER_TO_POINTER(m1), plen);
     par[plen] = 0;
-    deleteParameter(marker, fname, argFrom, UsageUsed, false);
-    addStringAsParameter(marker, NULL, fname, argTo, par);
+    deleteParameter(marker, functionName, argFrom, UsageUsed, false);
+    addStringAsParameter(marker, NULL, functionName, argTo, par);
 
     freeEditorMarker(m1);
     freeEditorMarker(m2);
@@ -1291,7 +1282,7 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
         ParameterList parameterList = parseToTrackParameter(l->marker, argn1);
         if (l->usage == UsageUndefinedMacro)
             continue;
-        if (validateReferencePointsToFunction(l->marker, functionName) != RESULT_OK)
+        if (!validateReferencePointsToFunction(l->marker, functionName))
             return;
         if (!isDefinitionOrDeclarationUsage(l->usage)) {
             if (!hasAnArgumentList(l->marker, parameterList)) {
