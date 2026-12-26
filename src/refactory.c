@@ -1338,6 +1338,11 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
                 refuseThisUse(l->marker, "The '...' cannot be deleted.");
                 return;
             }
+            if (manipulation == AVR_MOVE_PARAMETER
+                && (argn1 == parameterCount || argn2 == parameterCount)) {
+                refuseThisUse(l->marker, "The '...' cannot be moved.");
+                return;
+            }
         }
     }
 

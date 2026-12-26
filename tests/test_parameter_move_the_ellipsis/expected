@@ -1,0 +1,24 @@
+CXREF -server -o server-buffer
+-openproject CURDIR/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-rfct-move-param -parameter=1 -to-parameter=2 -cursor=5 CURDIR/source.c
+end-of-options
+
+<sync>
+<goto>
+ <position-off off=5 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<goto>
+ <position-off off=5 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<error len=<n>>The '...' cannot be moved.
+</error>
+<goto>
+ <position-off off=5 len=<n>>CURDIR/source.c</position-off>
+</goto>
+-exit
+end-of-options
+
