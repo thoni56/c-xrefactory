@@ -1002,7 +1002,7 @@ static bool parameterLimitsAreKnown(ParameterList parameterList) {
     return parameterList.begin.file != NO_FILE_NUMBER && parameterList.end.file != NO_FILE_NUMBER;
 }
 
-static bool validateParameterLimits(EditorMarker *marker, char *functionOrMacroName, ParameterList parameterList) {
+static bool validateParameterLimits(EditorMarker *marker, ParameterList parameterList) {
     if (!parameterLimitsAreKnown(parameterList) || parameterList.begin.file == -1 || parameterList.end.file == -1) {
         ppcGotoMarker(marker);
         errorMessage(ERR_INTERNAL, "Can't get end of parameter.");
@@ -1036,7 +1036,7 @@ static int addStringAsParameter(EditorMarker *marker, EditorMarker *endMarkerOrM
     if (!validateReferencePointsToFunction(marker, functionName))
         return insertionOffset;
     ParameterList parameterList = parseToTrackParameter(marker, argumentNumber);
-    if (!validateParameterLimits(marker, functionName, parameterList)) {
+    if (!validateParameterLimits(marker, parameterList)) {
         return insertionOffset;
     }
     /* Pass 1 refuses a parameter beyond the list */
@@ -1171,7 +1171,7 @@ static void deleteParameter(EditorMarker *marker, char *functionName, int argume
     if (!validateReferencePointsToFunction(marker, functionName))
         return;
     ParameterList parameterList = parseToTrackParameter(marker, argumentNumber);
-    if (!validateParameterLimits(marker, functionName, parameterList))
+    if (!validateParameterLimits(marker, parameterList))
         return;
 
     m1 = newEditorMarkerForPosition(parameterList.begin);
@@ -1212,7 +1212,7 @@ static void moveParameter(EditorMarker *marker, char *functionName, int argFrom,
         return;
 
     ParameterList parameterList = parseToTrackParameter(marker, argFrom);
-    if (!validateParameterLimits(marker, functionName, parameterList))
+    if (!validateParameterLimits(marker, parameterList))
         return;
 
     m1 = newEditorMarkerForPosition(parameterList.begin);
