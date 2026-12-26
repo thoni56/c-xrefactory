@@ -1,0 +1,6 @@
+
+{"jsonrpc":"2.0","method":"window/showMessage","params":{"type":1,"message":"No project configuration (.c-xrefrc) found for this file"}}
+
+{"jsonrpc":"2.0","id":2,"result":null}
+
+{"jsonrpc":"2.0","id":3,"result":null}

@@ -94,17 +94,33 @@ void handle_execute_command(JSON *request) {
     send_message_and_delete(response);
 }
 
+/* An error from a notification has no response to go in, so the client shows it */
+static void showErrorMessage(const char *text) {
+    JSON *message = cJSON_CreateObject();
+    add_json_string(message, "jsonrpc", "2.0");
+    add_json_string(message, "method", "window/showMessage");
+    JSON *params = add_json_item(message, "params");
+    cJSON_AddNumberToObject(params, "type", 1); /* MessageType.Error */
+    add_json_string(params, "message", text);
+    send_message_and_delete(message);
+}
+
 static bool projectIsSetUp = false;
 
 /* The project is the one whose .c-xrefrc is found upwards from the file, as in the
  * native server, not the client's rootUri */
-static void setUpProjectFor(char *fileName) {
+static bool setUpProjectFor(char *fileName) {
     char *noArguments[] = {"c-xref"};
     ArgumentsVector arguments = {.argc = 1, .argv = noArguments};
-    initializeProjectContext(fileName, arguments, arguments);
+    projectIsSetUp = true;
+    if (!initializeProjectContext(fileName, arguments, arguments)) {
+        showErrorMessage("No project configuration (.c-xrefrc) found for this file");
+        return false;
+    }
     /* The config's options start from the presets, and the parser needs the mode */
     options.mode = ServerMode;
     projectIsSetUp = true;
+    return true;
 }
 
 void handle_did_open(JSON *notification) {
@@ -119,8 +135,8 @@ void handle_did_open(JSON *notification) {
     log_trace("LSP: Opened file '%s', text = '%s'", uri, text);
 
     char *fileName = filename_from_uri(uri);
-    if (!projectIsSetUp)
-        setUpProjectFor(fileName);
+    if (!projectIsSetUp && !setUpProjectFor(fileName))
+        return;
     EditorBuffer *buffer = createNewEditorBuffer(fileName, NULL, fileTimestampNow(), strlen(text));
     loadTextIntoEditorBuffer(buffer, fileTimestampNow(), text);
     buffer->textLoaded = true;  /* Mark text as loaded for getOpenedAndLoadedEditorBuffer() */

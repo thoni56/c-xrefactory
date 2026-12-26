@@ -14,7 +14,7 @@
         "method": "textDocument/didOpen",
         "params": {
             "textDocument": {
-                "uri": "file:///path/to/file.txt",
+                "uri": "file://CURDIR/file.txt",
                 "languageId": "plaintext",
                 "version": 1,
                 "text": "This is the content of the file."

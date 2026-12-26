@@ -203,6 +203,39 @@ Ensure(LspHandler, sets_up_the_project_only_for_the_first_opened_file) {
     delete_json(second);
 }
 
+/* As the native server, a file without a .c-xrefrc is refused */
+Ensure(LspHandler, does_not_parse_a_file_without_a_project) {
+    JSON *did_open = create_did_open_notification("file:///nowhere/file.c");
+
+    expect(initializeProjectContext, will_return(false));
+    expect(send_message_and_delete);
+    never_expect(createNewEditorBuffer);
+    never_expect(parseToCreateReferences);
+
+    handle_did_open(did_open);
+
+    delete_json(did_open);
+}
+
+Ensure(LspHandler, shows_an_error_for_a_file_without_a_project) {
+    JSON *did_open = create_did_open_notification("file:///nowhere/file.c");
+    JSON *expected_message = parse_json(
+        "{\"jsonrpc\":\"2.0\",\"method\":\"window/showMessage\","
+        "\"params\":{\"type\":1,\"message\":\"No project configuration (.c-xrefrc) found for this file\"}}");
+    JSON *captured_message = NULL;
+
+    expect(initializeProjectContext, will_return(false));
+    expect(send_message_and_delete, will_capture_parameter(message, captured_message));
+
+    handle_did_open(did_open);
+
+    assert_that(captured_message, is_equal_to_json(expected_message));
+
+    delete_json(expected_message);
+    delete_json(captured_message);
+    delete_json(did_open);
+}
+
 Ensure(LspHandler, handles_definition) {
     // Define the expected request
     const char *definition_request_text =

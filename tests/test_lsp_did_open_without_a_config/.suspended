@@ -1,0 +1,14 @@
+Missing: the LSP server refuses a file without a .c-xrefrc, with a window/showMessage
+
+Without a config, initializeProjectContext() returns false, and setUpProjectFor() in
+src/lsp_handler.c ignores that. The file is parsed without the config's options and
+without the compiler's include paths, and projectIsSetUp stops a later didOpen from
+trying again.
+
+Decided 2026-12-26 (session 1b9c4a62, WSL): behave as the native server's
+setUpProject() in src/server.c. That means:
+- send a window/showMessage, type 1 (Error), with the native text
+- do not parse the file
+- do not set projectIsSetUp, so that the next didOpen tries again
+
+The LSP server sends no notifications yet, so window/showMessage is new.
