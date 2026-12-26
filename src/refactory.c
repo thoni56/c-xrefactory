@@ -1283,8 +1283,8 @@ static bool hasAnArgumentList(EditorMarker *marker, int argn) {
         && positionIsLessThan(use, parameterBeginPosition);
 }
 
-/* The argument that the manipulation needs is beyond the call's arguments */
-static bool isBeyondTheArguments(int manipulation, int argn1, int argn2) {
+/* The parameter that the manipulation needs is beyond the list, of a call or a declaration */
+static bool isBeyondTheList(int manipulation, int argn1, int argn2) {
     switch (manipulation) {
     case AVR_ADD_PARAMETER:
         return argn1 > parameterCount + 1;
@@ -1324,7 +1324,7 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
         } else {
             parseToTrackParameter(l->marker, argn1);
         }
-        if (isBeyondTheArguments(manipulation, argn1, argn2)) {
+        if (isBeyondTheList(manipulation, argn1, argn2)) {
             refuseThisUse(l->marker, "Parameter number out of limits");
             return;
         }
