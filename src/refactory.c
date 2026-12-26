@@ -121,15 +121,15 @@ static void displayResolutionDialog(char *message, int messageType) {
     "There are several symbols referred from this place. Continuing this refactoring will process the selected "  \
     "symbols all at once."
 
-static void pushReferences(EditorMarker *point, ServerOperation operation, char *resolveMessage,
+static void pushReferences(EditorMarker *marker, ServerOperation operation, char *resolveMessage,
                            int messageType) {
     pushEmptySession(&browsingStack);
     browsingStack.top->operation = operation;
 
     for (int pass = 1; pass <= numberOfPasses(); pass++) {
         startCompilationUnitForPass(pass);
-        startParsingBuffer(point->buffer, PARSE_TO_CREATE_REFERENCES);
-        parsingConfig.cursorOffset = point->offset;
+        startParsingBuffer(marker->buffer, PARSE_TO_CREATE_REFERENCES);
+        parsingConfig.cursorOffset = marker->offset;
         callParser();
     }
 
@@ -143,7 +143,7 @@ static void pushReferences(EditorMarker *point, ServerOperation operation, char 
     }
 }
 
-static void safetyCheck(EditorMarker *point) {
+static void safetyCheck(EditorMarker *marker) {
     ArgumentsVector startupOptions = {
         .argc = argumentCount(serverDefaultArguments),
         .argv = serverDefaultArguments
@@ -155,7 +155,7 @@ static void safetyCheck(EditorMarker *point) {
     buildKnowledgeOfAll(buildList, startupOptions);
     freeBuildList(buildList);
     freePrerequisites(prerequisites);
-    pushReferences(point, OP_INTERNAL_SAFETY_CHECK, NULL, 0);
+    pushReferences(marker, OP_INTERNAL_SAFETY_CHECK, NULL, 0);
 }
 
 static char *getIdentifierOnMarker_static(EditorMarker *marker) {
@@ -402,9 +402,9 @@ static void askAboutTheConflicts(void) {
     }
 }
 
-static bool makeSafetyCheckAndUndo(EditorMarker *point, EditorMarkerList **occs, EditorUndo *startPoint,
+static bool makeSafetyCheckAndUndo(EditorMarker *marker, EditorMarkerList **occs, EditorUndo *startPoint,
                                    EditorUndo **redoTrack) {
-    EditorMarker *defin = point;
+    EditorMarker *defin = marker;
 
     olcxPushSpecialCheckMenuSym(LINK_NAME_SAFETY_CHECK_MISSED);
     safetyCheck(defin);
@@ -579,20 +579,19 @@ static void simpleRename(EditorMarkerList *markerList, EditorMarker *marker, cha
     ppcGotoMarker(marker);
 }
 
-static EditorMarkerList *getReferences(EditorMarker *point, char *resolveMessage,
-                                       int messageType) {
+static EditorMarkerList *getReferences(EditorMarker *marker, char *resolveMessage, int messageType) {
     EditorMarkerList *occs;
-    pushReferences(point, OP_INTERNAL_PUSH_FOR_RENAME, resolveMessage, messageType); /* TODO: WTF do we use "rename"?!? */
+    pushReferences(marker, OP_INTERNAL_PUSH_FOR_RENAME, resolveMessage, messageType); /* TODO: WTF do we use "rename"?!? */
     if (browsingStack.top->hkSelectedSym == NULL)
         return NULL;
     occs = convertReferencesToEditorMarkers(browsingStack.top->references);
     return occs;
 }
 
-static EditorMarkerList *getAndPreCheckReferences(EditorMarker *point, char *nameOnPoint,
-                                                      char *resolveMessage, int messageType) {
+static EditorMarkerList *getAndPreCheckReferences(EditorMarker *marker, char *nameOnPoint,
+                                                  char *resolveMessage, int messageType) {
     EditorMarkerList *occs;
-    occs = getReferences(point, resolveMessage, messageType);
+    occs = getReferences(marker, resolveMessage, messageType);
     if (occs == NULL)
         return NULL;
     if (precheckThatSymbolRefsCorresponds(nameOnPoint, occs) != RESULT_OK) {
@@ -639,7 +638,7 @@ static void multipleOccurrencesSafetyCheck(void) {
 
 // -------------------------------------------- Rename
 
-static void renameAtPoint(EditorMarker *point) {
+static void renameAtPoint(EditorMarker *marker) {
     assert(refactoringOptions.theRefactoring == AVR_RENAME_SYMBOL);
     if (refactoringOptions.renameTo == NULL) {
         errorMessage(ERR_ST, "this refactoring requires -renameto=<new name> option");
@@ -649,9 +648,9 @@ static void renameAtPoint(EditorMarker *point) {
 
     char nameOnPoint[TMP_STRING_SIZE];
     EditorMarkerList *occurrences;
-    strcpy(nameOnPoint, getIdentifierOnMarker_static(point));
+    strcpy(nameOnPoint, getIdentifierOnMarker_static(marker));
     assert(strlen(nameOnPoint) < TMP_STRING_SIZE - 1);
-    occurrences = getAndPreCheckReferences(point, nameOnPoint, message, PPCV_BROWSER_TYPE_INFO);
+    occurrences = getAndPreCheckReferences(marker, nameOnPoint, message, PPCV_BROWSER_TYPE_INFO);
     if (occurrences == NULL)
         return;
 
@@ -659,17 +658,17 @@ static void renameAtPoint(EditorMarker *point) {
 
     multipleOccurrencesSafetyCheck();
 
-    simpleRename(occurrences, point, nameOnPoint);
+    simpleRename(occurrences, marker, nameOnPoint);
     //&dumpEditorBuffers();
 
     EditorUndo *redoTrack = NULL;
-    if (!makeSafetyCheckAndUndo(point, &occurrences, undoStartPoint, &redoTrack)) {
+    if (!makeSafetyCheckAndUndo(marker, &occurrences, undoStartPoint, &redoTrack)) {
         askForReallyContinueConfirmation();
     }
 
     editorApplyUndos(redoTrack, NULL, NULL, GENERATE_FULL_OUTPUT);
 
-    ppcGotoMarker(point);
+    ppcGotoMarker(marker);
 
     freeEditorMarkerListAndMarkers(occurrences); // O(n^2)!
 }
@@ -739,11 +738,11 @@ static char *whyTheDeclarationPreventsInlining(int useCount, DeclarationResult d
     return NULL;              /* No reason */
 }
 
-static void inlineVariable(EditorMarker *point) {
+static void inlineVariable(EditorMarker *marker) {
     char name[TMP_STRING_SIZE];
-    strcpy(name, getIdentifierOnMarker_static(point));
+    strcpy(name, getIdentifierOnMarker_static(marker));
 
-    EditorMarkerList *occurrences = getReferences(point, STANDARD_C_SELECT_SYMBOLS_MESSAGE, PPCV_BROWSER_TYPE_INFO);
+    EditorMarkerList *occurrences = getReferences(marker, STANDARD_C_SELECT_SYMBOLS_MESSAGE, PPCV_BROWSER_TYPE_INFO);
     if (occurrences == NULL)
         return;
 
@@ -905,7 +904,7 @@ static void appendSuffixToModuleName(char *moduleName, char *includeFileName, ch
     sprintf(result, "%s%s", moduleName, suffix);
 }
 
-static void renameAtInclude(EditorMarker *point) {
+static void renameAtInclude(EditorMarker *marker) {
     assert(refactoringOptions.theRefactoring == AVR_RENAME_INCLUDED_FILE
            || refactoringOptions.theRefactoring == AVR_RENAME_MODULE);
 
@@ -918,10 +917,10 @@ static void renameAtInclude(EditorMarker *point) {
 
     char includedFileName[TMP_STRING_SIZE];
     EditorMarkerList *occurrences;
-    occurrences = getReferences(point, message, PPCV_BROWSER_TYPE_INFO);
+    occurrences = getReferences(marker, message, PPCV_BROWSER_TYPE_INFO);
     if (occurrences == NULL)
         return;
-    strcpy(includedFileName, getStringInInclude_static(point));
+    strcpy(includedFileName, getStringInInclude_static(marker));
 
     EditorUndo *undoStartPoint = editorUndo;
 
@@ -973,15 +972,15 @@ static void renameAtInclude(EditorMarker *point) {
     editorUndoUntil(undoStartPoint, &redoTrack);
     editorApplyUndos(redoTrack, NULL, NULL, GENERATE_FULL_OUTPUT);
 
-    ppcGotoMarker(point);
+    ppcGotoMarker(marker);
 
     freeEditorMarkerListAndMarkers(occurrences); // O(n^2)!
 }
 
-static ParameterList parseToTrackParameter(EditorMarker *point, int argn) {
+static ParameterList parseToTrackParameter(EditorMarker *marker, int argn) {
     pushEmptySession(&browsingStack);
 
-    ParameterList parameterList = parseForParameterList(point, argn);
+    ParameterList parameterList = parseForParameterList(marker, argn);
 
     popReferenceOnly();
     return parameterList;
@@ -1003,13 +1002,13 @@ static bool parameterLimitsAreKnown(ParameterList parameterList) {
     return parameterList.begin.file != NO_FILE_NUMBER && parameterList.end.file != NO_FILE_NUMBER;
 }
 
-static Result checkParameterLimits(EditorMarker *point, char *functionOrMacroName, ParameterList parameterList) {
+static Result checkParameterLimits(EditorMarker *marker, char *functionOrMacroName, ParameterList parameterList) {
     char *nameOnPoint;
 
-    nameOnPoint = getIdentifierOnMarker_static(point);
+    nameOnPoint = getIdentifierOnMarker_static(marker);
     if (strcmp(nameOnPoint, functionOrMacroName) != 0) {
         char tmpBuff[TMP_BUFF_SIZE];
-        ppcGotoMarker(point);
+        ppcGotoMarker(marker);
         sprintf(tmpBuff, "This reference is not pointing to the function name.");
         errorMessage(ERR_ST, tmpBuff);
         return RESULT_ERR;
@@ -1017,7 +1016,7 @@ static Result checkParameterLimits(EditorMarker *point, char *functionOrMacroNam
 
     Result result = RESULT_OK;
     if (!parameterLimitsAreKnown(parameterList) || parameterList.begin.file == -1 || parameterList.end.file == -1) {
-        ppcGotoMarker(point);
+        ppcGotoMarker(marker);
         errorMessage(ERR_INTERNAL, "Can't get end of parameter.");
         result = RESULT_ERR;
     }
@@ -1027,7 +1026,7 @@ static Result checkParameterLimits(EditorMarker *point, char *functionOrMacroNam
         (parameterList.begin.line == parameterList.end.line &&
          parameterList.begin.col > parameterList.end.col)) {
         char tmpBuff[TMP_BUFF_SIZE];
-        ppcGotoMarker(point);
+        ppcGotoMarker(marker);
         sprintf(tmpBuff, "Something went wrong analysing this parameter, can't get reasonable parameter limits.");
         errorMessage(ERR_ST, tmpBuff);
         result = RESULT_ERR;
@@ -1037,7 +1036,7 @@ static Result checkParameterLimits(EditorMarker *point, char *functionOrMacroNam
 }
 
 // !!!!!!!!! point and endMarker can be the same marker !!!!!!
-static int addStringAsParameter(EditorMarker *point, EditorMarker *endMarkerOrMark, char *fileName,
+static int addStringAsParameter(EditorMarker *marker, EditorMarker *endMarkerOrMark, char *fileName,
                                 int argumentNumber, char *parameterDeclaration) {
     char         *text;
     char          insertionText[REFACTORING_TMP_STRING_SIZE];
@@ -1046,8 +1045,8 @@ static int addStringAsParameter(EditorMarker *point, EditorMarker *endMarkerOrMa
     EditorMarker *beginMarker;
 
     insertionOffset = -1;
-    ParameterList parameterList = parseToTrackParameter(point, argumentNumber);
-    Result rr = checkParameterLimits(point, fileName, parameterList);
+    ParameterList parameterList = parseToTrackParameter(marker, argumentNumber);
+    Result rr = checkParameterLimits(marker, fileName, parameterList);
     if (rr != RESULT_OK) {
         errorMessage(ERR_INTERNAL, "Problem while adding parameter");
         return insertionOffset;
@@ -1055,7 +1054,7 @@ static int addStringAsParameter(EditorMarker *point, EditorMarker *endMarkerOrMa
     /* Pass 1 refuses a parameter beyond the list */
     assert(argumentNumber <= parameterList.count + 1);
 
-    text = point->buffer->allocation.text;
+    text = marker->buffer->allocation.text;
 
     if (endMarkerOrMark == NULL) {
         beginMarker = newEditorMarkerForPosition(parameterList.begin);
@@ -1080,7 +1079,7 @@ static int addStringAsParameter(EditorMarker *point, EditorMarker *endMarkerOrMa
             separator2 = "";
         } else {
             char tmpBuff[TMP_BUFF_SIZE];
-            ppcGotoMarker(point);
+            ppcGotoMarker(marker);
             sprintf(tmpBuff,
                     "Something went wrong here, probably different parameter coordinates at different cpp passes.");
             FATAL_ERROR(ERR_INTERNAL, tmpBuff, EXIT_FAILURE);
@@ -1350,41 +1349,41 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
 
 // -------------------------------------- ParameterManipulations
 
-static void applyParameterManipulation(EditorMarker *point, Refactoring manipulation, int argn1,
+static void applyParameterManipulation(EditorMarker *marker, Refactoring manipulation, int argn1,
                                        int argn2) {
     char              nameOnPoint[TMP_STRING_SIZE];
     EditorMarkerList *occurrences;
 
-    strcpy(nameOnPoint, getIdentifierOnMarker_static(point));
-    pushReferences(point, OP_INTERNAL_PUSH_FOR_ARGUMENT_MANIPULATION, STANDARD_SELECT_SYMBOLS_MESSAGE, PPCV_BROWSER_TYPE_INFO);
+    strcpy(nameOnPoint, getIdentifierOnMarker_static(marker));
+    pushReferences(marker, OP_INTERNAL_PUSH_FOR_ARGUMENT_MANIPULATION, STANDARD_SELECT_SYMBOLS_MESSAGE, PPCV_BROWSER_TYPE_INFO);
     occurrences = convertReferencesToEditorMarkers(browsingStack.top->references);
     bool isMacro = browsingStack.top->hkSelectedSym != NULL
         && browsingStack.top->hkSelectedSym->referenceable.type == TypeMacro;
 
-    ppcGotoMarker(point);
+    ppcGotoMarker(marker);
 
     applyParameterManipulationToFunction(nameOnPoint, occurrences, manipulation, argn1, argn2, isMacro);
     freeEditorMarkerListAndMarkers(occurrences); // O(n^2)!
 }
 
-static void parameterManipulation(EditorMarker *point, Refactoring manipulation, int argn1, int argn2) {
-    applyParameterManipulation(point, manipulation, argn1, argn2);
+static void parameterManipulation(EditorMarker *marker, Refactoring manipulation, int argn1, int argn2) {
+    applyParameterManipulation(marker, manipulation, argn1, argn2);
     // and generate output
     applyWholeRefactoringFromUndo();
-    ppcGotoMarker(point);
+    ppcGotoMarker(marker);
 }
 
 // -------------------  Extract
 
-static bool mayExtractDifferentlyInPasses(EditorMarker *point) {
+static bool mayExtractDifferentlyInPasses(EditorMarker *marker) {
     if (numberOfPasses() <= 1)
         return false;
-    DefinitionBoundariesResult bounds = parseForFunctionBoundaries(point);
+    DefinitionBoundariesResult bounds = parseForFunctionBoundaries(marker);
     if (!bounds.found)
         return false;
     EditorMarker *begin = newEditorMarkerForPosition(bounds.begin);
     EditorMarker *end = newEditorMarkerForPosition(bounds.end);
-    bool found = containsCppConditional(point->buffer->allocation.text, begin->offset, end->offset);
+    bool found = containsCppConditional(marker->buffer->allocation.text, begin->offset, end->offset);
     freeEditorMarker(begin);
     freeEditorMarker(end);
     return found;
