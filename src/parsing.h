@@ -249,5 +249,7 @@ extern void initializeParsingSubsystem(void);
 extern void parseToCreateReferences(const char *fileName);
 extern void setupParsingConfig(int fileNumber);
 extern void startParsingBuffer(EditorBuffer *buffer, ParsePurpose purpose);
+extern void clearParameterPositions(void);
+extern void parseForParameterList(EditorMarker *point, int argn);
 
 #endif

@@ -22,6 +22,10 @@ void setupParsingConfig(int fileNumber) {
     mock();
 }
 
+void clearParameterPositions(void) {
+    mock();
+}
+
 ParsePurpose getParserPurpose(ServerOperation serverOp) {
     return (ParsePurpose)mock(serverOp);
 }
@@ -36,6 +40,10 @@ bool allowsDuplicateReferences(ParsePurpose purpose) {
 
 bool parseForValidMoveTarget(EditorMarker *target) {
     return (bool)mock(target);
+}
+
+void parseForParameterList(EditorMarker *point, int argn) {
+    mock(point, argn);
 }
 
 DefinitionBoundariesResult parseForFunctionBoundaries(EditorMarker *marker) {

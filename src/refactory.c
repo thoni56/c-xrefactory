@@ -978,22 +978,10 @@ static void renameAtInclude(EditorMarker *point) {
     freeEditorMarkerListAndMarkers(occurrences); // O(n^2)!
 }
 
-static void clearParameterPositions(void) {
-    parameterPosition      = NO_POSITION;
-    parameterBeginPosition = NO_POSITION;
-    parameterEndPosition   = NO_POSITION;
-}
-
 static void parseToTrackParameter(EditorMarker *point, int argn) {
-    startCompilationUnit();
-    startParsingBuffer(point->buffer, PARSE_TO_TRACK_PARAMETERS);
-    parsingConfig.targetParameterIndex = argn;
-    parsingConfig.cursorOffset = point->offset;
-
     pushEmptySession(&browsingStack);
 
-    clearParameterPositions();
-    callParser();
+    parseForParameterList(point, argn);
 
     popReferenceOnly();
 }
