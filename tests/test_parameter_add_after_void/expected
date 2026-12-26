@@ -12,7 +12,7 @@ end-of-options
  <position-off off=16 len=<n>>CURDIR/hello.c</position-off>
 </goto>
 <goto>
- <position-off off=71 len=<n>>CURDIR/hello.c</position-off>
+ <position-off off=12 len=<n>>CURDIR/hello.c</position-off>
 </goto>
 <error len=<n>>Parameter number out of limits
 </error>

@@ -1347,7 +1347,8 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
     int progress, count;
 
     /* Pass 1: validate every occurrence resolves to the expected function name,
-     * and that every use that is not a definition or declaration is a call.
+     * that every use that is not a definition or declaration is a call, and that
+     * every list has the parameter.
      * A mismatch means the reference position is stale or composed - refactoring
      * any subset would leave the program in a partially-edited state. Abort early
      * so no undo records get queued. */
@@ -1361,10 +1362,12 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
                 refuseThisUse(l->marker, "This use is not a call, you need to manually change how its arguments are built.");
                 return;
             }
-            if (isBeyondTheArguments(manipulation, argn1, argn2)) {
-                refuseThisUse(l->marker, "Parameter number out of limits");
-                return;
-            }
+        } else {
+            parseToTrackParameter(l->marker, argn1);
+        }
+        if (isBeyondTheArguments(manipulation, argn1, argn2)) {
+            refuseThisUse(l->marker, "Parameter number out of limits");
+            return;
         }
     }
     if (manipulation == PPC_AVR_DEL_PARAMETER && !isMacro
