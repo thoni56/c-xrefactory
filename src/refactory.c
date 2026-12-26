@@ -1275,7 +1275,7 @@ static bool hasAnArgumentList(EditorMarker *marker, int argn) {
 }
 
 /* The parameter that the manipulation needs is beyond the list, of a call or a declaration */
-static bool isBeyondTheList(int manipulation, int argn1, int argn2) {
+static bool isBeyondTheList(Refactoring manipulation, int argn1, int argn2) {
     switch (manipulation) {
     case AVR_ADD_PARAMETER:
         return argn1 > parameterList.count + 1;
@@ -1283,6 +1283,8 @@ static bool isBeyondTheList(int manipulation, int argn1, int argn2) {
         return argn1 > parameterList.count;
     case AVR_MOVE_PARAMETER:
         return argn1 > parameterList.count || argn2 > parameterList.count;
+    default:
+        errorMessage(ERR_INTERNAL, "Unexpected parameter manipulation");
     }
     return false;
 }
@@ -1293,7 +1295,7 @@ static void refuseThisUse(EditorMarker *marker, char message[]) {
 }
 
 static void applyParameterManipulationToFunction(char *functionName, EditorMarkerList *occurrences,
-                                                 int manipulation, int argn1, int argn2, bool isMacro) {
+                                                 Refactoring manipulation, int argn1, int argn2, bool isMacro) {
     int progress, count;
 
     /* Pass 1: validate every occurrence resolves to the expected function name,
@@ -1364,7 +1366,7 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
 
 // -------------------------------------- ParameterManipulations
 
-static void applyParameterManipulation(EditorMarker *point, int manipulation, int argn1,
+static void applyParameterManipulation(EditorMarker *point, Refactoring manipulation, int argn1,
                                        int argn2) {
     char              nameOnPoint[TMP_STRING_SIZE];
     EditorMarkerList *occurrences;
@@ -1381,8 +1383,8 @@ static void applyParameterManipulation(EditorMarker *point, int manipulation, in
     freeEditorMarkerListAndMarkers(occurrences); // O(n^2)!
 }
 
-static void parameterManipulation(EditorMarker *point, int manip, int argn1, int argn2) {
-    applyParameterManipulation(point, manip, argn1, argn2);
+static void parameterManipulation(EditorMarker *point, Refactoring manipulation, int argn1, int argn2) {
+    applyParameterManipulation(point, manipulation, argn1, argn2);
     // and generate output
     applyWholeRefactoringFromUndo();
     ppcGotoMarker(point);
