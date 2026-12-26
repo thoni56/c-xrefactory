@@ -1,0 +1,37 @@
+CXREF -server -o server-buffer
+-openproject CURDIR/a.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-rfct-add-param -parameter=2 "-rfct-parameter-name=int b" -rfct-parameter-value=2 -cursor=26 CURDIR/a.c
+end-of-options
+
+<sync>
+<goto>
+ <position-off off=26 len=<n>>CURDIR/a.c</position-off>
+</goto>
+<goto>
+ <position-off off=33 len=<n>>CURDIR/a.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>></str>  <str len=<n>>, int b</str>
+</replacement>
+<goto>
+ <position-off off=48 len=<n>>CURDIR/b.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>></str>  <str len=<n>>, 2</str>
+</replacement>
+<goto>
+ <position-off off=46 len=<n>>CURDIR/header.h</position-off>
+</goto>
+<replacement>
+ <str len=<n>></str>  <str len=<n>>, int b</str>
+</replacement>
+<goto>
+ <position-off off=26 len=<n>>CURDIR/a.c</position-off>
+</goto>
+-exit
+end-of-options
+
