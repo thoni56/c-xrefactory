@@ -1315,10 +1315,13 @@ static bool hasParameterToDelete(EditorMarkerList *occurrences, char *functionNa
     return true;
 }
 
-/* A use that is not a call, e.g. a function pointer value, has no argument list */
+/* A use that is not a call, e.g. a function pointer value, has no argument list. An
+ * argument of a macro that calls it gets the list in the macro body, which is before the use */
 static bool hasAnArgumentList(EditorMarker *marker, int argn) {
     parseToTrackParameter(marker, argn);
-    return parameterLimitsAreKnown();
+    Position use = makePositionFromEditorMarker(marker);
+    return parameterLimitsAreKnown() && parameterBeginPosition.file == use.file
+        && positionIsLessThan(use, parameterBeginPosition);
 }
 
 /* The argument that the manipulation needs is beyond the call's arguments */

@@ -1,0 +1,24 @@
+CXREF -server -o server-buffer
+-openproject CURDIR/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-rfct-add-param -parameter=2 "-rfct-parameter-name=int b" -rfct-parameter-value=42 -cursor=41 CURDIR/source.c
+end-of-options
+
+<sync>
+<goto>
+ <position-off off=41 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<goto>
+ <position-off off=94 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<error len=<n>>This use is not a call, you need to manually change how its arguments are built.
+</error>
+<goto>
+ <position-off off=41 len=<n>>CURDIR/source.c</position-off>
+</goto>
+-exit
+end-of-options
+

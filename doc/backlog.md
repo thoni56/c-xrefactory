@@ -279,16 +279,6 @@ remove `!isMacro` from the check in `applyParameterManipulationToFunction()`.
 
 After: refactoring-refusals
 
-### (#174) Add Parameter edits the body of a macro that calls the function `parameter-macro-body-call`
-
-With `#define CALL(function) function(0)` and a use `CALL(f);`, Add Parameter on `f`
-inserts `, 42` into the macro body, i.e. `function(0, 42)` (WSL, session `1b9c4a62`,
-2026-12-25). Every other use of `CALL` then gets the argument too, also for another
-function. The use is a macro argument, and the call that the argument search finds is in
-the macro body. This use should probably be refused, as a use that is not a call is.
-
-After: parameter-non-call-use
-
 ### (#111) Files that appear or vanish between requests are not seen `files-appear-vanish`
 
 An accepted gap, `doc/docs/13-components.adoc` ("Design boundary"), to be looked at
