@@ -1328,6 +1328,11 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
             refuseThisUse(l->marker, "Parameter number out of limits");
             return;
         }
+        /* The "..." is the last parameter */
+        if (parameterListHasEllipsis && manipulation == AVR_ADD_PARAMETER && argn1 > parameterCount) {
+            refuseThisUse(l->marker, "A parameter cannot come after the '...'.");
+            return;
+        }
     }
 
     /* TODO Is it guaranteed that the occurrences always starts with Defined/Declared? */

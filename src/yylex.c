@@ -874,6 +874,7 @@ static void handleMacroDefinitionParameterPositions(int argi, Position macroPosi
         && positionsAreEqual(macroPosition, parsingConfig.positionOfSelectedReference)) {
         if (final) {
             parameterCount = argi;
+            parameterListHasEllipsis = false;
             if (argi==0) {
                 setParamPositionForFunctionWithoutParams(beginPosition);
             } else if (argi < parsingConfig.targetParameterIndex) {
@@ -897,6 +898,7 @@ static void handleMacroUsageParameterPositions(int argumentIndex, Position macro
                   final);
         if (final) {
             parameterCount = argumentIndex;
+            parameterListHasEllipsis = false;
             if (argumentIndex==0) {
                 setParamPositionForFunctionWithoutParams(beginPosition);
             } else if (argumentIndex < parsingConfig.targetParameterIndex) {

@@ -817,12 +817,14 @@ static void handleParameterPositions(Position lparPosition, PositionList *commaP
 
     /* Sets the following global variables as "answer":
        - parameterListIsVoid
+       - parameterListHasEllipsis, which only a declarator can have
        - parameterCount
        - parameterBeginPosition
        - parameterEndPosition
     */
 
     parameterListIsVoid = isVoid;
+    parameterListHasEllipsis = false;
     parameterCount = 0;
 
     if (!hasParameters) {
@@ -870,6 +872,22 @@ Symbol *createEmptyField(void) {
     return newSymbolAsType("", "", NO_POSITION, typeModifier);
 }
 
+/* The declarator's last type modifier is the function, and the grammar ends its
+ * parameters with a TypeEllipsis symbol for a "..." */
+static bool endsWithEllipsis(Symbol *declarator) {
+    TypeModifier *function = declarator->typeModifier;
+    if (function == NULL)
+        return false;
+    while (function->next != NULL)
+        function = function->next;
+    if (function->type != TypeFunction || function->args == NULL)
+        return false;
+    Symbol *parameter = function->args;
+    while (parameter->next != NULL)
+        parameter = parameter->next;
+    return parameter->type == TypeEllipsis;
+}
+
 void handleDeclaratorParamPositions(Symbol *symbol, Position lparPosition,
                                     PositionList *commaPositions, Position rparPositions,
                                     bool hasParameters, bool isVoid) {
@@ -878,6 +896,7 @@ void handleDeclaratorParamPositions(Symbol *symbol, Position lparPosition,
     if (positionsAreNotEqual(symbol->position, parsingConfig.positionOfSelectedReference))
         return;
     handleParameterPositions(lparPosition, commaPositions, rparPositions, hasParameters, isVoid);
+    parameterListHasEllipsis = endsWithEllipsis(symbol);
 }
 
 void handleInvocationParameterPositions(Reference *reference, Position lparPosition,

@@ -46,7 +46,7 @@ A row marked "?" applies to C only in a C reading, which is given in parentheses
 |Change Function Declaration: Add, Remove and Move Parameter
 |Done
 |K F R
-|Also for a macro, where K is enough. Refuses a use that is not a call, e.g. a function pointer value, and a call with too few arguments.
+|Also for a macro, where K is enough. Refuses a use that is not a call, e.g. a function pointer value, a call with too few arguments, and a parameter after the `...`.
 
 |Change Function Declaration: Rename Function
 |Done

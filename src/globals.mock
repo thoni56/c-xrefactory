@@ -48,6 +48,7 @@ Completions collectedCompletions;
 unsigned memberFindCount = 1;
 
 bool parameterListIsVoid;           /* Is what looks like a parameter actually "void" */
+bool parameterListHasEllipsis;      /* Does the parameter list end with "..." */
 int parameterCount;
 Position parameterPosition;
 Position parameterBeginPosition;
