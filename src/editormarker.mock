@@ -54,6 +54,10 @@ bool editorMarkerListBefore(EditorMarkerList *l1, EditorMarkerList *l2) {
     return (bool)mock(l1, l2);
 }
 
+EditorMarkerList *reverseEditorMarkerList(EditorMarkerList *list) {
+    return (EditorMarkerList *)mock(list);
+}
+
 int moveEditorMarkerToNewline(EditorMarker *m, int direction) {
   return (int) mock(m, direction);
 }

@@ -73,3 +73,16 @@ Ensure(EditorMarker, gives_the_position_of_the_identifier_after_a_dollar_in_c) {
 
     assert_that(position.col, is_equal_to(2));
 }
+
+Ensure(EditorMarker, reverses_a_list_and_gives_its_new_head) {
+    EditorMarkerList third  = {.next = NULL};
+    EditorMarkerList second = {.next = &third};
+    EditorMarkerList first  = {.next = &second};
+
+    EditorMarkerList *reversed = reverseEditorMarkerList(&first);
+
+    assert_that(reversed, is_equal_to(&third));
+    assert_that(third.next, is_equal_to(&second));
+    assert_that(second.next, is_equal_to(&first));
+    assert_that(first.next, is_null);
+}

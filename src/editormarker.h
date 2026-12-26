@@ -42,6 +42,7 @@ extern void moveEditorMarkerToLineAndColumn(EditorMarker *marker, int line, int 
 
 extern bool editorMarkerBefore(EditorMarker *m1, EditorMarker *m2);
 extern bool editorMarkerListBefore(EditorMarkerList *l1, EditorMarkerList *l2);
+extern EditorMarkerList *reverseEditorMarkerList(EditorMarkerList *list);
 
 extern int moveEditorMarkerToNewline(EditorMarker *m, int direction);
 extern int moveEditorMarkerToNonBlank(EditorMarker *m, int direction);

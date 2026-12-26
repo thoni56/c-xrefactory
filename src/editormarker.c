@@ -163,6 +163,17 @@ bool editorMarkerListBefore(EditorMarkerList *l1, EditorMarkerList *l2) {
     return editorMarkerBefore(l1->marker, l2->marker);
 }
 
+EditorMarkerList *reverseEditorMarkerList(EditorMarkerList *list) {
+    EditorMarkerList *reversed = NULL;
+    while (list != NULL) {
+        EditorMarkerList *next = list->next;
+        list->next = reversed;
+        reversed = list;
+        list = next;
+    }
+    return reversed;
+}
+
 static bool runWithEditorMarkerUntil(EditorMarker *marker, int (*until)(int), int step) {
     int   offset, max;
     char *text;
