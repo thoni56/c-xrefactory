@@ -978,9 +978,6 @@ static void renameAtInclude(EditorMarker *point) {
     freeEditorMarkerListAndMarkers(occurrences); // O(n^2)!
 }
 
-/* What the last parse to track a parameter found */
-static ParameterList parameterList;
-
 static ParameterList parseToTrackParameter(EditorMarker *point, int argn) {
     pushEmptySession(&browsingStack);
 
@@ -1006,7 +1003,7 @@ static bool parameterLimitsAreKnown(ParameterList parameterList) {
     return parameterList.begin.file != NO_FILE_NUMBER && parameterList.end.file != NO_FILE_NUMBER;
 }
 
-static Result getParameterPosition(EditorMarker *point, char *functionOrMacroName, int argn) {
+static Result checkParameterLimits(EditorMarker *point, char *functionOrMacroName, ParameterList parameterList) {
     char *nameOnPoint;
 
     nameOnPoint = getIdentifierOnMarker_static(point);
@@ -1017,8 +1014,6 @@ static Result getParameterPosition(EditorMarker *point, char *functionOrMacroNam
         errorMessage(ERR_ST, tmpBuff);
         return RESULT_ERR;
     }
-
-    parameterList = parseToTrackParameter(point, argn);
 
     Result result = RESULT_OK;
     if (!parameterLimitsAreKnown(parameterList) || parameterList.begin.file == -1 || parameterList.end.file == -1) {
@@ -1051,7 +1046,8 @@ static int addStringAsParameter(EditorMarker *point, EditorMarker *endMarkerOrMa
     EditorMarker *beginMarker;
 
     insertionOffset = -1;
-    Result rr = getParameterPosition(point, fileName, argumentNumber);
+    ParameterList parameterList = parseToTrackParameter(point, argumentNumber);
+    Result rr = checkParameterLimits(point, fileName, parameterList);
     if (rr != RESULT_OK) {
         errorMessage(ERR_INTERNAL, "Problem while adding parameter");
         return insertionOffset;
@@ -1185,7 +1181,8 @@ static void deleteParameter(EditorMarker *marker, char *fname, int argumentNumbe
     char         *text;
     EditorMarker *m1, *m2;
 
-    Result res = getParameterPosition(marker, fname, argumentNumber);
+    ParameterList parameterList = parseToTrackParameter(marker, argumentNumber);
+    Result res = checkParameterLimits(marker, fname, parameterList);
     if (res != RESULT_OK)
         return;
 
@@ -1207,8 +1204,6 @@ static void deleteParameter(EditorMarker *marker, char *fname, int argumentNumbe
         moveEditorMarkerToNonBlank(m2, 1);
     }
     if (isDefinitionUsage(usage)) {
-        // this must be at the end, because it discards values
-        // of parameterList.begin and parameterList.end
         checkThatParameterIsUnused(marker, argumentNumber, CHECK_FOR_DEL_PARAM);
     }
 
@@ -1225,7 +1220,8 @@ static void moveParameter(EditorMarker *marker, char *fname, int argFrom, int ar
     int           plen;
     EditorMarker *m1, *m2;
 
-    Result res = getParameterPosition(marker, fname, argFrom);
+    ParameterList parameterList = parseToTrackParameter(marker, argFrom);
+    Result res = checkParameterLimits(marker, fname, parameterList);
     if (res != RESULT_OK)
         return;
 
