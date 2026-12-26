@@ -1329,9 +1329,15 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
             return;
         }
         /* The "..." is the last parameter */
-        if (parameterListHasEllipsis && manipulation == AVR_ADD_PARAMETER && argn1 > parameterCount) {
-            refuseThisUse(l->marker, "A parameter cannot come after the '...'.");
-            return;
+        if (parameterListHasEllipsis) {
+            if (manipulation == AVR_ADD_PARAMETER && argn1 > parameterCount) {
+                refuseThisUse(l->marker, "A parameter cannot come after the '...'.");
+                return;
+            }
+            if (manipulation == AVR_DEL_PARAMETER && argn1 == parameterCount) {
+                refuseThisUse(l->marker, "The '...' cannot be deleted.");
+                return;
+            }
         }
     }
 
