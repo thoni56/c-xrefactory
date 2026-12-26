@@ -214,7 +214,7 @@ void printCompletionsList(bool noFocus) {
 }
 
 static void reverseCompletionList(void) {
-    LIST_REVERSE(Match, completionStack.top->matches);
+    completionStack.top->matches = reverseMatchList(completionStack.top->matches);
 }
 
 void printCompletions(Completions *completions) {
