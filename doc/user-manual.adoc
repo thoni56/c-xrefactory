@@ -59,31 +59,24 @@ It removes the project's saved references, and the following operations analyse 
 
 The `.c-xrefrc` file marks the root of a source tree.
 The directory containing `.c-xrefrc` and its subdirectories are always scanned for compilation units.
-A minimal config only needs a section header naming the project:
+A minimal config is an empty `.c-xrefrc` in the project root.
+Project > New creates one for you.
 
-[source]
-----
-[my-project]
-----
-
-The section header `[...]` names the project.
-Lines below it configure the project:
+Each line in it configures the project:
 
 Source directories:: The project root (where `.c-xrefrc` lives) and its subdirectories are always scanned automatically.
   Additional source directories only need to be listed for multi-directory projects, e.g. when source files live outside the project root:
 +
 [source]
 ----
-[my-project]
-  ../shared/library
+../shared/library
 ----
 
 Include paths:: `-I` options tell c-xrefactory where to find header files, just like the compiler flag:
 +
 [source]
 ----
-[my-project]
-  -I ../external/headers
+-I ../external/headers
 ----
 
 Preprocessor defines:: `-D` options define macros, equivalent to the compiler flag.
@@ -95,9 +88,8 @@ Excluding subtrees:: `-prune` keeps a directory subtree out of the scan.
 +
 [source]
 ----
-[my-project]
-  -prune build
-  -prune third_party/vendored
+-prune build
+-prune third_party/vendored
 ----
 +
 NOTE: The path is anchored to the project root, not matched by name.
@@ -110,13 +102,14 @@ Subprojects:: A subdirectory with a `.c-xrefrc` of its own is another project.
 +
 [source]
 ----
-[my-project]
-  libs/checked-out-library
+libs/checked-out-library
 ----
 +
 List a directory inside it instead, and only that directory is part of this project.
 
 TIP: Paths in `.c-xrefrc` are resolved relative to the config file's directory, so the configuration is portable and can be checked into version control.
+
+NOTE: A `[name]` line from older versions is reported, and the rest of the file is still read.
 
 === When Something Does Not Parse
 

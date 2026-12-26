@@ -343,10 +343,8 @@ matching files:
 
 [source]
 ----
-[/path/to/project]
-  /path/to/project
-  -unused-exclude *_tests.c
-  -unused-exclude *.y
+-unused-exclude *_tests.c
+-unused-exclude *.y
 ----
 
 Symbols defined in excluded files would be skipped during unused detection. Navigation
