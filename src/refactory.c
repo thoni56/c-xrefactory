@@ -1074,10 +1074,8 @@ static int addStringAsParameter(EditorMarker *point, EditorMarker *endMarkerOrMa
         errorMessage(ERR_INTERNAL, "Problem while adding parameter");
         return insertionOffset;
     }
-    if (argumentNumber > parameterCount + 1) {
-        errorMessage(ERR_ST, "Parameter number out of limits");
-        return insertionOffset;
-    }
+    /* Pass 1 refuses a parameter beyond the list */
+    assert(argumentNumber <= parameterCount + 1);
 
 
     text = point->buffer->allocation.text;
@@ -1216,44 +1214,33 @@ static void deleteParameter(EditorMarker *marker, char *fname, int argumentNumbe
 
     text = marker->buffer->allocation.text;
 
-    if (positionsAreEqual(parameterBeginPosition, parameterEndPosition)) {
-        if (text[m1->offset] == '(') {
-            // function with no parameter
-        } else if (text[m1->offset] == ')') {
-            // beyond limit
-        } else {
-            FATAL_ERROR(ERR_INTERNAL,
-                       "Something goes wrong, probably different parameter coordinates at different cpp passes.",
-                       EXIT_FAILURE);
-            assert(0);
-        }
-        errorMessage(ERR_ST, "Parameter number out of limits");
-    } else {
-        bool onlyParameter = text[m1->offset] == '(' && text[m2->offset] == ')';
-        if (text[m1->offset] == '(') {
-            m1->offset++;
-            if (text[m2->offset] == ',') {
-                m2->offset++;
-                // here pass also blank symbols
-            }
-            moveEditorMarkerToNonBlank(m2, 1);
-        }
-        if (isDefinitionUsage(usage)) {
-            // this must be at the end, because it discards values
-            // of parameterBeginPosition and parameterEndPosition
-            checkThatParameterIsUnused(marker, fname, argumentNumber, CHECK_FOR_DEL_PARAM);
-        }
+    /* Pass 1 refuses a parameter beyond the list */
+    assert(!positionsAreEqual(parameterBeginPosition, parameterEndPosition));
 
-        assert(m1->offset <= m2->offset);
-        bool leavesVoid = onlyParameter && isDefinitionOrDeclarationUsage(usage) && !isMacro;
-        replaceString(m1, m2->offset - m1->offset, leavesVoid ? "void" : "");
+    bool onlyParameter = text[m1->offset] == '(' && text[m2->offset] == ')';
+    if (text[m1->offset] == '(') {
+        m1->offset++;
+        if (text[m2->offset] == ',') {
+            m2->offset++;
+            // here pass also blank symbols
+        }
+        moveEditorMarkerToNonBlank(m2, 1);
     }
+    if (isDefinitionUsage(usage)) {
+        // this must be at the end, because it discards values
+        // of parameterBeginPosition and parameterEndPosition
+        checkThatParameterIsUnused(marker, fname, argumentNumber, CHECK_FOR_DEL_PARAM);
+    }
+
+    assert(m1->offset <= m2->offset);
+    bool leavesVoid = onlyParameter && isDefinitionOrDeclarationUsage(usage) && !isMacro;
+    replaceString(m1, m2->offset - m1->offset, leavesVoid ? "void" : "");
+
     freeEditorMarker(m1);
     freeEditorMarker(m2);
 }
 
 static void moveParameter(EditorMarker *marker, char *fname, int argFrom, int argTo) {
-    char         *text;
     char          par[REFACTORING_TMP_STRING_SIZE];
     int           plen;
     EditorMarker *m1, *m2;
@@ -1265,35 +1252,24 @@ static void moveParameter(EditorMarker *marker, char *fname, int argFrom, int ar
     m1 = newEditorMarkerForPosition(parameterBeginPosition);
     m2 = newEditorMarkerForPosition(parameterEndPosition);
 
-    text      = marker->buffer->allocation.text;
     plen      = 0;
     par[plen] = 0;
 
-    if (positionsAreEqual(parameterBeginPosition, parameterEndPosition)) {
-        if (text[m1->offset] == '(') {
-            // function with no parameter
-        } else if (text[m1->offset] == ')') {
-            // beyond limit
-        } else {
-            FATAL_ERROR(ERR_INTERNAL,
-                       "Something goes wrong, probably different parameter coordinates at different cpp passes.",
-                       EXIT_FAILURE);
-            assert(0);
-        }
-        errorMessage(ERR_ST, "Parameter out of limit");
-    } else {
-        m1->offset++;
-        moveEditorMarkerToNonBlank(m1, 1);
-        m2->offset--;
-        moveEditorMarkerToNonBlank(m2, -1);
-        m2->offset++;
-        assert(m1->offset <= m2->offset);
-        plen = m2->offset - m1->offset;
-        strncpy(par, MARKER_TO_POINTER(m1), plen);
-        par[plen] = 0;
-        deleteParameter(marker, fname, argFrom, UsageUsed, false);
-        addStringAsParameter(marker, NULL, fname, argTo, par);
-    }
+    /* Pass 1 refuses a parameter beyond the list */
+    assert(!positionsAreEqual(parameterBeginPosition, parameterEndPosition));
+
+    m1->offset++;
+    moveEditorMarkerToNonBlank(m1, 1);
+    m2->offset--;
+    moveEditorMarkerToNonBlank(m2, -1);
+    m2->offset++;
+    assert(m1->offset <= m2->offset);
+    plen = m2->offset - m1->offset;
+    strncpy(par, MARKER_TO_POINTER(m1), plen);
+    par[plen] = 0;
+    deleteParameter(marker, fname, argFrom, UsageUsed, false);
+    addStringAsParameter(marker, NULL, fname, argTo, par);
+
     freeEditorMarker(m1);
     freeEditorMarker(m2);
 }
