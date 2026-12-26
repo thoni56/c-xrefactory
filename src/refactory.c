@@ -981,16 +981,17 @@ static void renameAtInclude(EditorMarker *point) {
 /* What the last parse to track a parameter found */
 static ParameterList parameterList;
 
-static void parseToTrackParameter(EditorMarker *point, int argn) {
+static ParameterList parseToTrackParameter(EditorMarker *point, int argn) {
     pushEmptySession(&browsingStack);
 
-    parameterList = parseForParameterList(point, argn);
+    ParameterList parameterList = parseForParameterList(point, argn);
 
     popReferenceOnly();
+    return parameterList;
 }
 
 static Result getParameterNamePosition(EditorMarker *point, char *fileName, int argn) {
-    parseToTrackParameter(point, argn);
+    parameterList = parseToTrackParameter(point, argn);
 
     if (parameterList.position.file != NO_FILE_NUMBER) {
         return RESULT_OK;
@@ -1011,7 +1012,7 @@ static Result validateReferencePointsToFunction(EditorMarker *marker, char *func
     return RESULT_OK;
 }
 
-static bool parameterLimitsAreKnown(void) {
+static bool parameterLimitsAreKnown(ParameterList parameterList) {
     return parameterList.begin.file != NO_FILE_NUMBER && parameterList.end.file != NO_FILE_NUMBER;
 }
 
@@ -1027,10 +1028,10 @@ static Result getParameterPosition(EditorMarker *point, char *functionOrMacroNam
         return RESULT_ERR;
     }
 
-    parseToTrackParameter(point, argn);
+    parameterList = parseToTrackParameter(point, argn);
 
     Result result = RESULT_OK;
-    if (!parameterLimitsAreKnown() || parameterList.begin.file == -1 || parameterList.end.file == -1) {
+    if (!parameterLimitsAreKnown(parameterList) || parameterList.begin.file == -1 || parameterList.end.file == -1) {
         ppcGotoMarker(point);
         errorMessage(ERR_INTERNAL, "Can't get end of parameter.");
         result = RESULT_ERR;
@@ -1267,15 +1268,14 @@ static void moveParameter(EditorMarker *marker, char *fname, int argFrom, int ar
 
 /* A use that is not a call, e.g. a function pointer value, has no argument list. An
  * argument of a macro that calls it gets the list in the macro body, which is before the use */
-static bool hasAnArgumentList(EditorMarker *marker, int argn) {
-    parseToTrackParameter(marker, argn);
+static bool hasAnArgumentList(EditorMarker *marker, ParameterList parameterList) {
     Position use = makePositionFromEditorMarker(marker);
-    return parameterLimitsAreKnown() && parameterList.begin.file == use.file
+    return parameterLimitsAreKnown(parameterList) && parameterList.begin.file == use.file
         && positionIsLessThan(use, parameterList.begin);
 }
 
 /* The parameter that the manipulation needs is beyond the list, of a call or a declaration */
-static bool isBeyondTheList(Refactoring manipulation, int argn1, int argn2) {
+static bool isBeyondTheList(Refactoring manipulation, ParameterList parameterList, int argn1, int argn2) {
     switch (manipulation) {
     case AVR_ADD_PARAMETER:
         return argn1 > parameterList.count + 1;
@@ -1305,23 +1305,23 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
      * any subset would leave the program in a partially-edited state. Abort early
      * so no undo records get queued. */
     for (EditorMarkerList *l = occurrences; l != NULL; l = l->next) {
+        parameterList = parseToTrackParameter(l->marker, argn1);
         if (l->usage == UsageUndefinedMacro)
             continue;
         if (validateReferencePointsToFunction(l->marker, functionName) != RESULT_OK)
             return;
         if (!isDefinitionOrDeclarationUsage(l->usage)) {
-            if (!hasAnArgumentList(l->marker, argn1)) {
+            if (!hasAnArgumentList(l->marker, parameterList)) {
                 refuseThisUse(l->marker, "This use is not a call, you need to manually change how its arguments are built.");
                 return;
             }
         } else {
-            parseToTrackParameter(l->marker, argn1);
-            if (!parameterLimitsAreKnown()) {
+            if (!parameterLimitsAreKnown(parameterList)) {
                 refuseThisUse(l->marker, "This declaration has no parameter list, e.g. through a typedef.");
                 return;
             }
         }
-        if (isBeyondTheList(manipulation, argn1, argn2)) {
+        if (isBeyondTheList(manipulation, parameterList, argn1, argn2)) {
             refuseThisUse(l->marker, "Parameter number out of limits");
             return;
         }
