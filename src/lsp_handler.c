@@ -41,7 +41,7 @@ void handle_initialize(JSON *request) {
     /* Initialize parsing subsystem */
     initializeParsingSubsystem();
 
-    send_response_and_delete(response);
+    send_message_and_delete(response);
 }
 
 void handle_initialized(JSON *notification) {
@@ -75,7 +75,7 @@ void handle_code_action(JSON *request) {
 
     add_lsp_new_text(change, "Dummy Text");
 
-    send_response_and_delete(response);
+    send_message_and_delete(response);
 }
 
 void handle_execute_command(JSON *request) {
@@ -91,7 +91,7 @@ void handle_execute_command(JSON *request) {
     }
 
     JSON *response = cJSON_CreateNull();
-    send_response_and_delete(response);
+    send_message_and_delete(response);
 }
 
 static bool projectIsSetUp = false;
@@ -146,7 +146,7 @@ void handle_definition_request(JSON *request) {
 
     JSON *response = create_lsp_response(id_of_request(request), definition);
 
-    send_response_and_delete(response);
+    send_message_and_delete(response);
 }
 
 void handle_cancel(JSON *notification) {
@@ -159,7 +159,7 @@ void handle_shutdown(JSON *request) {
     JSON *response = create_lsp_message_with_id(id_of_request(request));
     cJSON_AddNullToObject(response, "result");
 
-    send_response_and_delete(response);
+    send_message_and_delete(response);
 }
 
 void handle_exit(JSON *request) {
@@ -181,7 +181,7 @@ void handle_method_not_found(JSON *request) {
 
     JSON *response = create_error_response(request, -32601, "Method not found");
 
-    send_response_and_delete(response);
+    send_message_and_delete(response);
 }
 
 void handle_invalid_request(JSON *request) {
@@ -189,5 +189,5 @@ void handle_invalid_request(JSON *request) {
 
     JSON *response = create_error_response(request, -32600, "Server has been shut down");
 
-    send_response_and_delete(response);
+    send_message_and_delete(response);
 }

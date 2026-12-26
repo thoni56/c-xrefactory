@@ -61,13 +61,13 @@ Ensure(LspHandler, sends_correct_initialize_response) {
     const char *expected_response_text =
         "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"capabilities\":{}}}";
     JSON *expected_response = parse_json(expected_response_text);
-    JSON *captured_response; // A copy created by the mock function for send_response_and_delete()
+    JSON *captured_response; // A copy created by the mock function for send_message_and_delete()
 
     /* The same task entry initialisations as the native server */
     expect(totalTaskEntryInitialisations);
     expect(initializeParsingSubsystem);
 
-    expect(send_response_and_delete, will_capture_parameter(response, captured_response));
+    expect(send_message_and_delete, will_capture_parameter(message, captured_response));
 
     JSON *mock_request = create_initialize_request();
 
@@ -112,8 +112,8 @@ Ensure(LspHandler, creates_code_action) {
         "}";
     JSON *expected_code_action_response = parse_json(editable_expected_code_action_response);
 
-    cJSON *captured_response; // A copy created by the mock function for send_response_and_delete()
-    expect(send_response_and_delete, will_capture_parameter(response, captured_response));
+    cJSON *captured_response; // A copy created by the mock function for send_message_and_delete()
+    expect(send_message_and_delete, will_capture_parameter(message, captured_response));
 
     cJSON *mock_request = create_code_action_request(2, "file:///path/to/file.c", 0, 1, 2, 3);
 
@@ -254,7 +254,7 @@ Ensure(LspHandler, handles_definition) {
 
     // Mock response handling
     JSON *captured_response;
-    expect(send_response_and_delete, will_capture_parameter(response, captured_response));
+    expect(send_message_and_delete, will_capture_parameter(message, captured_response));
 
     // Action
     handle_definition_request(definition_request);

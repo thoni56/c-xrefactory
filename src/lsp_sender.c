@@ -8,15 +8,15 @@
 #include "lsp_errors.h"
 
 
-int send_response_and_delete(JSON *response) {
-    char *response_string = print_json(response);
-    log_trace("LSP: Sent response: '%s'", response_string);
+int send_message_and_delete(JSON *message) {
+    char *message_string = print_json(message);
+    log_trace("LSP: Sent message: '%s'", message_string);
 
-    printf("Content-Length: %zu\r\n\r\n%s", strlen(response_string), response_string);
+    printf("Content-Length: %zu\r\n\r\n%s", strlen(message_string), message_string);
     fflush(stdout);
 
-    free(response_string);
-    delete_json(response);
+    free(message_string);
+    delete_json(message);
 
     return LSP_RETURN_OK;
 }

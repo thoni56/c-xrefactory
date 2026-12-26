@@ -4,6 +4,6 @@
 #include "json_utils.h"
 
 
-extern int send_response_and_delete(JSON *response);
+extern int send_message_and_delete(JSON *response);
 
 #endif
