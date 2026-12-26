@@ -11,6 +11,7 @@
 #include "log.h"
 #include "lsp_adapter.h"
 #include "lsp_sender.h"
+#include "options.h"
 #include "startup.h"
 #include "parsing.h"
 #include "timestamp.h"
@@ -34,8 +35,8 @@ void handle_initialize(JSON *request) {
     add_json_bool(capabilities, "definitionProvider", true);
     add_json_string(capabilities, "positionEncoding", "utf-8");
 
-    initFileTable(100);
-    initEditorBufferTable();
+    /* The same task entry initialisations as the native server */
+    totalTaskEntryInitialisations();
 
     /* Initialize parsing subsystem */
     initializeParsingSubsystem();
@@ -93,6 +94,19 @@ void handle_execute_command(JSON *request) {
     send_response_and_delete(response);
 }
 
+static bool projectIsSetUp = false;
+
+/* The project is the one whose .c-xrefrc is found upwards from the file, as in the
+ * native server, not the client's rootUri */
+static void setUpProjectFor(char *fileName) {
+    char *noArguments[] = {"c-xref"};
+    ArgumentsVector arguments = {.argc = 1, .argv = noArguments};
+    initializeProjectContext(fileName, arguments, arguments);
+    /* The config's options start from the presets, and the parser needs the mode */
+    options.mode = ServerMode;
+    projectIsSetUp = true;
+}
+
 void handle_did_open(JSON *notification) {
     log_trace("LSP: Handling 'textDocument/didOpen'");
 
@@ -105,6 +119,8 @@ void handle_did_open(JSON *notification) {
     log_trace("LSP: Opened file '%s', text = '%s'", uri, text);
 
     char *fileName = filename_from_uri(uri);
+    if (!projectIsSetUp)
+        setUpProjectFor(fileName);
     EditorBuffer *buffer = createNewEditorBuffer(fileName, NULL, fileTimestampNow(), strlen(text));
     loadTextIntoEditorBuffer(buffer, fileTimestampNow(), text);
     buffer->textLoaded = true;  /* Mark text as loaded for getOpenedAndLoadedEditorBuffer() */

@@ -18,6 +18,7 @@
 #include "filetable.mock"
 #include "lsp_adapter.mock"
 #include "lsp_sender.mock"
+#include "options.mock"
 #include "parsing.mock"
 #include "startup.mock"
 
@@ -62,8 +63,8 @@ Ensure(LspHandler, sends_correct_initialize_response) {
     JSON *expected_response = parse_json(expected_response_text);
     JSON *captured_response; // A copy created by the mock function for send_response_and_delete()
 
-    expect(initFileTable);
-    expect(initEditorBufferTable);
+    /* The same task entry initialisations as the native server */
+    expect(totalTaskEntryInitialisations);
     expect(initializeParsingSubsystem);
 
     expect(send_response_and_delete, will_capture_parameter(response, captured_response));
@@ -143,6 +144,7 @@ Ensure(LspHandler, handles_did_open) {
     JSON *did_open_request = parse_json(did_open_request_json);
 
     EditorBuffer buffer;
+    expect(initializeProjectContext, will_return(true));
     expect(createNewEditorBuffer, when(fileName, is_equal_to_string("/path/to/file.c")),
         will_return(&buffer));
     expect(loadTextIntoEditorBuffer, when(buffer, is_equal_to(&buffer)), when(text, is_equal_to_string(text)));
@@ -153,6 +155,52 @@ Ensure(LspHandler, handles_did_open) {
     handle_did_open(did_open_request);
 
     delete_json(did_open_request);
+}
+
+static JSON *create_did_open_notification(const char *uri) {
+    char json[1000];
+    sprintf(json,
+            "{\"jsonrpc\": \"2.0\", \"method\": \"textDocument/didOpen\","
+            " \"params\": {\"textDocument\": {\"uri\": \"%s\", \"languageId\": \"c\","
+            " \"text\": \"int x;\"}}}",
+            uri);
+    return parse_json(json);
+}
+
+/* The project is the one whose .c-xrefrc is found upwards from the file, as in the native server */
+Ensure(LspHandler, sets_up_the_project_of_the_first_opened_file) {
+    JSON *did_open = create_did_open_notification("file:///project/src/file.c");
+    EditorBuffer buffer;
+
+    expect(initializeProjectContext, when(fileName, is_equal_to_string("/project/src/file.c")),
+           will_return(true));
+    expect(createNewEditorBuffer, will_return(&buffer));
+    expect(loadTextIntoEditorBuffer);
+    expect(startCompilationUnit);
+    expect(parseToCreateReferences);
+
+    handle_did_open(did_open);
+
+    delete_json(did_open);
+}
+
+Ensure(LspHandler, sets_up_the_project_only_for_the_first_opened_file) {
+    JSON *first = create_did_open_notification("file:///project/src/first.c");
+    JSON *second = create_did_open_notification("file:///project/src/second.c");
+    EditorBuffer buffer;
+
+    expect(initializeProjectContext, when(fileName, is_equal_to_string("/project/src/first.c")),
+           will_return(true), times(1));
+    expect(createNewEditorBuffer, will_return(&buffer), times(2));
+    expect(loadTextIntoEditorBuffer, times(2));
+    expect(startCompilationUnit, times(2));
+    expect(parseToCreateReferences, times(2));
+
+    handle_did_open(first);
+    handle_did_open(second);
+
+    delete_json(first);
+    delete_json(second);
 }
 
 Ensure(LspHandler, handles_definition) {

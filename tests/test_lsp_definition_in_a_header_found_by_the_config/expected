@@ -1,0 +1,4 @@
+
+{"jsonrpc":"2.0","id":2,"result":{"uri":"file://CURDIR/include/point.h","range":{"start":{"line":0,"character":29},"end":{"line":0,"character":34}}}}
+
+{"jsonrpc":"2.0","id":3,"result":null}
