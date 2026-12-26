@@ -272,13 +272,10 @@ i.e. "add a TODO there and proceed, or abort?"
 
 A call with too few arguments is also refused before any edit, a macro call too.
 
-Varargs are not handled, read from the code and not tested (WSL, session `1b9c4a62`,
-2026-12-26). The `...` counts as a parameter, in `f(int a, ...)` and in `LOG(fmt, ...)`.
-Add Parameter after it gives `f(int a, ..., int c)`, and a call gets a variadic argument
-as the new one. A call `f(1)` is refused as too short, but it is valid, and so is
-`LOG("x")` in C23. Probably: a parameter at or after the `...` is refused, and a variadic
-call is too short only with fewer arguments than the named parameters. This applies to
-the macro calls as well.
+For a function with `...`, a parameter after it, and a delete or move of it, are refused
+(`parameterListHasEllipsis`). A variadic macro, `LOG(fmt, ...)`, is not handled yet: the
+macro path sets `parameterListHasEllipsis` to false. A macro call `LOG("x")` is valid in
+C23, so it should be too short only with fewer arguments than the named parameters.
 
 After: refactoring-refusals
 
