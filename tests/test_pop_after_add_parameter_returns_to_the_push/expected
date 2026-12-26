@@ -19,16 +19,16 @@ end-of-options
  <position-off off=11 len=<n>>CURDIR/main.c</position-off>
 </goto>
 <goto>
+ <position-off off=95 len=<n>>CURDIR/main.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>></str>  <str len=<n>>, 0</str>
+</replacement>
+<goto>
  <position-off off=26 len=<n>>CURDIR/main.c</position-off>
 </goto>
 <replacement>
  <str len=<n>></str>  <str len=<n>>, int unused</str>
-</replacement>
-<goto>
- <position-off off=107 len=<n>>CURDIR/main.c</position-off>
-</goto>
-<replacement>
- <str len=<n>></str>  <str len=<n>>, 0</str>
 </replacement>
 <goto>
  <position-off off=11 len=<n>>CURDIR/main.c</position-off>

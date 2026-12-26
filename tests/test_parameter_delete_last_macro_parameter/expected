@@ -13,16 +13,16 @@ end-of-options
 </goto>
 <ask-confirmation len=<n>>parameter 'arg3' is used, delete it anyway?</ask-confirmation>
 <goto>
+ <position-off off=103 len=<n>>CURDIR/macroArgs.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>>, 33</str>  <str len=<n>></str>
+</replacement>
+<goto>
  <position-off off=24 len=<n>>CURDIR/macroArgs.c</position-off>
 </goto>
 <replacement>
  <str len=<n>>, arg3</str>  <str len=<n>></str>
-</replacement>
-<goto>
- <position-off off=97 len=<n>>CURDIR/macroArgs.c</position-off>
-</goto>
-<replacement>
- <str len=<n>>, 33</str>  <str len=<n>></str>
 </replacement>
 <goto>
  <position-off off=10 len=<n>>CURDIR/macroArgs.c</position-off>

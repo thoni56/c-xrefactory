@@ -12,7 +12,7 @@ end-of-options
  <position-off off=26 len=<n>>CURDIR/a.c</position-off>
 </goto>
 <goto>
- <position-off off=33 len=<n>>CURDIR/a.c</position-off>
+ <position-off off=46 len=<n>>CURDIR/header.h</position-off>
 </goto>
 <replacement>
  <str len=<n>></str>  <str len=<n>>, int b</str>
@@ -24,7 +24,7 @@ end-of-options
  <str len=<n>></str>  <str len=<n>>, 2</str>
 </replacement>
 <goto>
- <position-off off=46 len=<n>>CURDIR/header.h</position-off>
+ <position-off off=33 len=<n>>CURDIR/a.c</position-off>
 </goto>
 <replacement>
  <str len=<n>></str>  <str len=<n>>, int b</str>

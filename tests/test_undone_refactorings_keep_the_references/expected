@@ -68,13 +68,25 @@ end-of-options
  <position-off off=52 len=<n>>CURDIR/stack.c</position-off>
 </goto>
 <goto>
- <position-off off=36 len=<n>>CURDIR/stack.c</position-off>
+ <position-off off=89 len=<n>>CURDIR/user.c</position-off>
 </goto>
 <replacement>
- <str len=<n>>void</str>  <str len=<n>>int n</str>
+ <str len=<n>></str>  <str len=<n>>0</str>
 </replacement>
 <goto>
- <position-off off=64 len=<n>>CURDIR/stack.c</position-off>
+ <position-off off=71 len=<n>>CURDIR/user.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>></str>  <str len=<n>>0</str>
+</replacement>
+<goto>
+ <position-off off=53 len=<n>>CURDIR/user.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>></str>  <str len=<n>>0</str>
+</replacement>
+<goto>
+ <position-off off=39 len=<n>>CURDIR/stack.h</position-off>
 </goto>
 <replacement>
  <str len=<n>>void</str>  <str len=<n>>int n</str>
@@ -86,28 +98,16 @@ end-of-options
  <str len=<n>>void</str>  <str len=<n>>int n</str>
 </replacement>
 <goto>
- <position-off off=40 len=<n>>CURDIR/stack.h</position-off>
+ <position-off off=63 len=<n>>CURDIR/stack.c</position-off>
 </goto>
 <replacement>
  <str len=<n>>void</str>  <str len=<n>>int n</str>
 </replacement>
 <goto>
- <position-off off=53 len=<n>>CURDIR/user.c</position-off>
+ <position-off off=36 len=<n>>CURDIR/stack.c</position-off>
 </goto>
 <replacement>
- <str len=<n>></str>  <str len=<n>>0</str>
-</replacement>
-<goto>
- <position-off off=72 len=<n>>CURDIR/user.c</position-off>
-</goto>
-<replacement>
- <str len=<n>></str>  <str len=<n>>0</str>
-</replacement>
-<goto>
- <position-off off=91 len=<n>>CURDIR/user.c</position-off>
-</goto>
-<replacement>
- <str len=<n>></str>  <str len=<n>>0</str>
+ <str len=<n>>void</str>  <str len=<n>>int n</str>
 </replacement>
 <goto>
  <position-off off=53 len=<n>>CURDIR/stack.c</position-off>
@@ -121,10 +121,10 @@ end-of-options
  <position-off off=49 len=<n>>CURDIR/stack.c</position-off>
 </goto>
 <goto>
- <position-off off=60 len=<n>>CURDIR/stack.c</position-off>
+ <position-off off=68 len=<n>>CURDIR/user.c</position-off>
 </goto>
 <replacement>
- <str len=<n>>void</str>  <str len=<n>>int n</str>
+ <str len=<n>></str>  <str len=<n>>0</str>
 </replacement>
 <goto>
  <position-off off=36 len=<n>>CURDIR/stack.h</position-off>
@@ -133,10 +133,10 @@ end-of-options
  <str len=<n>>void</str>  <str len=<n>>int n</str>
 </replacement>
 <goto>
- <position-off off=68 len=<n>>CURDIR/user.c</position-off>
+ <position-off off=60 len=<n>>CURDIR/stack.c</position-off>
 </goto>
 <replacement>
- <str len=<n>></str>  <str len=<n>>0</str>
+ <str len=<n>>void</str>  <str len=<n>>int n</str>
 </replacement>
 <goto>
  <position-off off=49 len=<n>>CURDIR/stack.c</position-off>

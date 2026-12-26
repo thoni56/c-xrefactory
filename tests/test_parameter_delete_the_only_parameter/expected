@@ -12,16 +12,16 @@ end-of-options
  <position-off off=17 len=<n>>CURDIR/hello.c</position-off>
 </goto>
 <goto>
+ <position-off off=83 len=<n>>CURDIR/hello.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>>42</str>  <str len=<n>></str>
+</replacement>
+<goto>
  <position-off off=21 len=<n>>CURDIR/hello.c</position-off>
 </goto>
 <replacement>
  <str len=<n>>int arg</str>  <str len=<n>>void</str>
-</replacement>
-<goto>
- <position-off off=80 len=<n>>CURDIR/hello.c</position-off>
-</goto>
-<replacement>
- <str len=<n>>42</str>  <str len=<n>></str>
 </replacement>
 <goto>
  <position-off off=17 len=<n>>CURDIR/hello.c</position-off>

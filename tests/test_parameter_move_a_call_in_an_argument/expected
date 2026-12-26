@@ -1,0 +1,55 @@
+CXREF -server -o server-buffer
+-openproject CURDIR/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-rfct-move-param -parameter=1 -to-parameter=2 -cursor=4 CURDIR/source.c
+end-of-options
+
+<sync>
+<goto>
+ <position-off off=4 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<goto>
+ <position-off off=67 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>>1, </str>  <str len=<n>></str>
+</replacement>
+<goto>
+ <position-off off=68 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>></str>  <str len=<n>>, 1</str>
+</replacement>
+<goto>
+ <position-off off=65 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>>f(2, 1), </str>  <str len=<n>></str>
+</replacement>
+<goto>
+ <position-off off=66 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>></str>  <str len=<n>>, f(2, 1)</str>
+</replacement>
+<goto>
+ <position-off off=6 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>>int a, </str>  <str len=<n>></str>
+</replacement>
+<goto>
+ <position-off off=11 len=<n>>CURDIR/source.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>></str>  <str len=<n>>, int a</str>
+</replacement>
+<goto>
+ <position-off off=4 len=<n>>CURDIR/source.c</position-off>
+</goto>
+-exit
+end-of-options
+

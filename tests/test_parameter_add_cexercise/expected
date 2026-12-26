@@ -12,16 +12,16 @@ end-of-options
  <position-off off=289 len=<n>>CURDIR/cexercise/refactorings/parameter.c</position-off>
 </goto>
 <goto>
+ <position-off off=696 len=<n>>CURDIR/cexercise/refactorings/parameter.c</position-off>
+</goto>
+<replacement>
+ <str len=<n>></str>  <str len=<n>>0, </str>
+</replacement>
+<goto>
  <position-off off=298 len=<n>>CURDIR/cexercise/refactorings/parameter.c</position-off>
 </goto>
 <replacement>
  <str len=<n>></str>  <str len=<n>>int arg, </str>
-</replacement>
-<goto>
- <position-off off=705 len=<n>>CURDIR/cexercise/refactorings/parameter.c</position-off>
-</goto>
-<replacement>
- <str len=<n>></str>  <str len=<n>>0, </str>
 </replacement>
 <goto>
  <position-off off=289 len=<n>>CURDIR/cexercise/refactorings/parameter.c</position-off>
