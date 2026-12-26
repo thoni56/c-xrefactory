@@ -404,10 +404,10 @@ static void askAboutTheConflicts(void) {
 
 static bool makeSafetyCheckAndUndo(EditorMarker *marker, EditorMarkerList **occs, EditorUndo *startPoint,
                                    EditorUndo **redoTrack) {
-    EditorMarker *defin = marker;
+    EditorMarker *definition = marker;
 
     olcxPushSpecialCheckMenuSym(LINK_NAME_SAFETY_CHECK_MISSED);
-    safetyCheck(defin);
+    safetyCheck(definition);
 
     EditorMarkerList *chks = convertReferencesToEditorMarkers(browsingStack.top->references);
 
@@ -588,13 +588,13 @@ static EditorMarkerList *getReferences(EditorMarker *marker, char *resolveMessag
     return occs;
 }
 
-static EditorMarkerList *getAndPreCheckReferences(EditorMarker *marker, char *nameOnPoint,
+static EditorMarkerList *getAndPreCheckReferences(EditorMarker *marker, char *nameAtMarker,
                                                   char *resolveMessage, int messageType) {
     EditorMarkerList *occs;
     occs = getReferences(marker, resolveMessage, messageType);
     if (occs == NULL)
         return NULL;
-    if (precheckThatSymbolRefsCorresponds(nameOnPoint, occs) != RESULT_OK) {
+    if (precheckThatSymbolRefsCorresponds(nameAtMarker, occs) != RESULT_OK) {
         freeEditorMarkerListAndMarkers(occs);
         return NULL;
     }
@@ -1125,9 +1125,9 @@ static int isThisSymbolUsed(EditorMarker *marker) {
     return refn > 1;
 }
 
-static int isParameterUsedExceptRecursiveCalls(EditorMarker *pmarker) {
+static int isParameterUsedExceptRecursiveCalls(EditorMarker *marker) {
     // TODO: simplification for now - is it used at all?
-    return isThisSymbolUsed(pmarker);
+    return isThisSymbolUsed(marker);
 }
 
 typedef enum {
@@ -1162,14 +1162,14 @@ static void checkThatParameterIsUnused(EditorMarker *marker, int argn, Parameter
     freeEditorMarker(positionMarker);
 }
 
-static void addParameter(EditorMarker *pos, char *fname, int argumentNumber, Usage usage) {
+static void addParameter(EditorMarker *marker, char *fname, int argumentNumber, Usage usage) {
     if (isDefinitionOrDeclarationUsage(usage)) {
-        if (addStringAsParameter(pos, NULL, fname, argumentNumber, refactoringOptions.refactorParameterName) != -1)
+        if (addStringAsParameter(marker, NULL, fname, argumentNumber, refactoringOptions.refactorParameterName) != -1)
             // now check that there is no conflict
             if (isDefinitionUsage(usage))
-                checkThatParameterIsUnused(pos, argumentNumber, CHECK_FOR_ADD_PARAM);
+                checkThatParameterIsUnused(marker, argumentNumber, CHECK_FOR_ADD_PARAM);
     } else {
-        addStringAsParameter(pos, NULL, fname, argumentNumber, refactoringOptions.refactorParameterValue);
+        addStringAsParameter(marker, NULL, fname, argumentNumber, refactoringOptions.refactorParameterValue);
     }
 }
 
@@ -1351,10 +1351,10 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
 
 static void applyParameterManipulation(EditorMarker *marker, Refactoring manipulation, int argn1,
                                        int argn2) {
-    char              nameOnPoint[TMP_STRING_SIZE];
+    char              nameAtMarker[TMP_STRING_SIZE];
     EditorMarkerList *occurrences;
 
-    strcpy(nameOnPoint, getIdentifierOnMarker_static(marker));
+    strcpy(nameAtMarker, getIdentifierOnMarker_static(marker));
     pushReferences(marker, OP_INTERNAL_PUSH_FOR_ARGUMENT_MANIPULATION, STANDARD_SELECT_SYMBOLS_MESSAGE, PPCV_BROWSER_TYPE_INFO);
     occurrences = convertReferencesToEditorMarkers(browsingStack.top->references);
     bool isMacro = browsingStack.top->hkSelectedSym != NULL
@@ -1362,7 +1362,7 @@ static void applyParameterManipulation(EditorMarker *marker, Refactoring manipul
 
     ppcGotoMarker(marker);
 
-    applyParameterManipulationToFunction(nameOnPoint, occurrences, manipulation, argn1, argn2, isMacro);
+    applyParameterManipulationToFunction(nameAtMarker, occurrences, manipulation, argn1, argn2, isMacro);
     freeEditorMarkerListAndMarkers(occurrences); // O(n^2)!
 }
 
