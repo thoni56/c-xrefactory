@@ -41,6 +41,10 @@ Reference *addReferenceToList(Reference *ref, Reference **rlist) {
     return (Reference *) mock(rlist, ref);
 }
 
+Reference *reverseReferenceList(Reference *list) {
+    return (Reference *) mock(list);
+}
+
 int fileNumberOfReference(Reference ref) {
     Reference *reference = &ref;
     return mock(reference);

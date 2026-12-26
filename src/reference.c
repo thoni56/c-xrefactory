@@ -104,6 +104,17 @@ Reference *addReferenceToList(Reference *reference, Reference **listP) {
     return addReferenceToListWithoutUsageCheck(reference, listP);
 }
 
+Reference *reverseReferenceList(Reference *list) {
+    Reference *reversed = NULL;
+    while (list != NULL) {
+        Reference *next = list->next;
+        list->next = reversed;
+        reversed = list;
+        list = next;
+    }
+    return reversed;
+}
+
 int fileNumberOfReference(Reference reference) {
     return reference.position.file;
 }

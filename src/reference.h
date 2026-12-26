@@ -41,6 +41,7 @@ extern void setReferenceUsage(Reference *reference, Usage usage);
 extern Reference **addToReferenceList(Reference **list, Position pos, Usage usage);
 extern bool isReferenceInList(Reference *r, Reference *list);
 extern Reference *addReferenceToList(Reference *ref, Reference **rlist);
+extern Reference *reverseReferenceList(Reference *list);
 extern int fileNumberOfReference(Reference reference);
 
 #endif
