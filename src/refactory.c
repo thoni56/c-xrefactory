@@ -1298,23 +1298,6 @@ static void moveParameter(EditorMarker *marker, char *fname, int argFrom, int ar
     freeEditorMarker(m2);
 }
 
-/* The first definition or declaration says how many parameters there are. A
- * parameter list of (void) has none */
-static bool hasParameterToDelete(EditorMarkerList *occurrences, char *functionName, int argn) {
-    for (EditorMarkerList *l = occurrences; l != NULL; l = l->next) {
-        if (!isDefinitionOrDeclarationUsage(l->usage))
-            continue;
-        if (getParameterPosition(l->marker, functionName, argn) != RESULT_OK)
-            return false;
-        if (argn > parameterCount) {
-            errorMessage(ERR_ST, "Parameter number out of limits");
-            return false;
-        }
-        return true;
-    }
-    return true;
-}
-
 /* A use that is not a call, e.g. a function pointer value, has no argument list. An
  * argument of a macro that calls it gets the list in the macro body, which is before the use */
 static bool hasAnArgumentList(EditorMarker *marker, int argn) {
@@ -1370,9 +1353,6 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
             return;
         }
     }
-    if (manipulation == PPC_AVR_DEL_PARAMETER && !isMacro
-        && !hasParameterToDelete(occurrences, functionName, argn1))
-        return;
 
     /* TODO Is it guaranteed that the occurrences always starts with Defined/Declared? */
     LIST_LEN(count, EditorMarkerList, occurrences);
