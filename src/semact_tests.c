@@ -48,10 +48,10 @@ Ensure(Semact, can_capture_positions_for_empty_parameter_list) {
     /* No position list (commas) for no parameters */
     handleDeclaratorParamPositions(&symbol, lpar, NULL, rpar, false, false);
 
-    assert_that(positionsAreEqual(parameterBeginPosition, lpar));
-    assert_that(positionsAreEqual(parameterEndPosition, lpar));
-    assert_that(!parameterListIsVoid);
-    assert_that(parameterCount, is_equal_to(0));
+    assert_that(positionsAreEqual(parsingResult.parameterList.begin, lpar));
+    assert_that(positionsAreEqual(parsingResult.parameterList.end, lpar));
+    assert_that(!parsingResult.parameterList.isVoid);
+    assert_that(parsingResult.parameterList.count, is_equal_to(0));
 }
 
 Ensure(Semact, can_capture_positions_for_one_parameter) {
@@ -65,10 +65,10 @@ Ensure(Semact, can_capture_positions_for_one_parameter) {
     parsingConfig.positionOfSelectedReference = symbol.position;
     handleDeclaratorParamPositions(&symbol, lpar, NULL, rpar, true, false);
 
-    assert_that(positionsAreEqual(parameterBeginPosition, lpar));
-    assert_that(positionsAreEqual(parameterEndPosition, rpar));
-    assert_that(!parameterListIsVoid);
-    assert_that(parameterCount, is_equal_to(1));
+    assert_that(positionsAreEqual(parsingResult.parameterList.begin, lpar));
+    assert_that(positionsAreEqual(parsingResult.parameterList.end, rpar));
+    assert_that(!parsingResult.parameterList.isVoid);
+    assert_that(parsingResult.parameterList.count, is_equal_to(1));
 }
 
 Ensure(Semact, can_capture_positions_for_two_parameters) {
@@ -84,10 +84,10 @@ Ensure(Semact, can_capture_positions_for_two_parameters) {
     parsingConfig.positionOfSelectedReference = symbol.position;
 
     handleDeclaratorParamPositions(&symbol, lpar, &commas, rpar, true, false);
-    assert_that(positionsAreEqual(parameterBeginPosition, lpar));
-    assert_that(positionsAreEqual(parameterEndPosition, comma));
-    assert_that(!parameterListIsVoid);
-    assert_that(parameterCount, is_equal_to(2));
+    assert_that(positionsAreEqual(parsingResult.parameterList.begin, lpar));
+    assert_that(positionsAreEqual(parsingResult.parameterList.end, comma));
+    assert_that(!parsingResult.parameterList.isVoid);
+    assert_that(parsingResult.parameterList.count, is_equal_to(2));
 }
 
 Ensure(Semact, can_capture_positions_for_void_parameter_list) {
@@ -101,8 +101,8 @@ Ensure(Semact, can_capture_positions_for_void_parameter_list) {
     parsingConfig.positionOfSelectedReference = symbol.position;
 
     handleDeclaratorParamPositions(&symbol, lpar, NULL, rpar, true, true);
-    assert_that(positionsAreEqual(parameterBeginPosition, lpar));
-    assert_that(positionsAreEqual(parameterEndPosition, rpar));
-    assert_that(parameterListIsVoid);
-    assert_that(parameterCount, is_equal_to(0));
+    assert_that(positionsAreEqual(parsingResult.parameterList.begin, lpar));
+    assert_that(positionsAreEqual(parsingResult.parameterList.end, rpar));
+    assert_that(parsingResult.parameterList.isVoid);
+    assert_that(parsingResult.parameterList.count, is_equal_to(0));
 }

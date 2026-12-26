@@ -978,10 +978,13 @@ static void renameAtInclude(EditorMarker *point) {
     freeEditorMarkerListAndMarkers(occurrences); // O(n^2)!
 }
 
+/* What the last parse to track a parameter found */
+static ParameterList parameterList;
+
 static void parseToTrackParameter(EditorMarker *point, int argn) {
     pushEmptySession(&browsingStack);
 
-    parseForParameterList(point, argn);
+    parameterList = parseForParameterList(point, argn);
 
     popReferenceOnly();
 }
@@ -989,7 +992,7 @@ static void parseToTrackParameter(EditorMarker *point, int argn) {
 static Result getParameterNamePosition(EditorMarker *point, char *fileName, int argn) {
     parseToTrackParameter(point, argn);
 
-    if (parameterPosition.file != NO_FILE_NUMBER) {
+    if (parameterList.position.file != NO_FILE_NUMBER) {
         return RESULT_OK;
     } else {
         return RESULT_ERR;
@@ -1009,7 +1012,7 @@ static Result validateReferencePointsToFunction(EditorMarker *marker, char *func
 }
 
 static bool parameterLimitsAreKnown(void) {
-    return parameterBeginPosition.file != NO_FILE_NUMBER && parameterEndPosition.file != NO_FILE_NUMBER;
+    return parameterList.begin.file != NO_FILE_NUMBER && parameterList.end.file != NO_FILE_NUMBER;
 }
 
 static Result getParameterPosition(EditorMarker *point, char *functionOrMacroName, int argn) {
@@ -1027,16 +1030,16 @@ static Result getParameterPosition(EditorMarker *point, char *functionOrMacroNam
     parseToTrackParameter(point, argn);
 
     Result result = RESULT_OK;
-    if (!parameterLimitsAreKnown() || parameterBeginPosition.file == -1 || parameterEndPosition.file == -1) {
+    if (!parameterLimitsAreKnown() || parameterList.begin.file == -1 || parameterList.end.file == -1) {
         ppcGotoMarker(point);
         errorMessage(ERR_INTERNAL, "Can't get end of parameter.");
         result = RESULT_ERR;
     }
     // check some logical preconditions,
-    if (parameterBeginPosition.file != parameterEndPosition.file ||
-        parameterBeginPosition.line > parameterEndPosition.line ||
-        (parameterBeginPosition.line == parameterEndPosition.line &&
-         parameterBeginPosition.col > parameterEndPosition.col)) {
+    if (parameterList.begin.file != parameterList.end.file ||
+        parameterList.begin.line > parameterList.end.line ||
+        (parameterList.begin.line == parameterList.end.line &&
+         parameterList.begin.col > parameterList.end.col)) {
         char tmpBuff[TMP_BUFF_SIZE];
         ppcGotoMarker(point);
         sprintf(tmpBuff, "Something went wrong analysing this parameter, can't get reasonable parameter limits.");
@@ -1063,23 +1066,23 @@ static int addStringAsParameter(EditorMarker *point, EditorMarker *endMarkerOrMa
         return insertionOffset;
     }
     /* Pass 1 refuses a parameter beyond the list */
-    assert(argumentNumber <= parameterCount + 1);
+    assert(argumentNumber <= parameterList.count + 1);
 
 
     text = point->buffer->allocation.text;
 
     if (endMarkerOrMark == NULL) {
-        beginMarker = newEditorMarkerForPosition(parameterBeginPosition);
+        beginMarker = newEditorMarkerForPosition(parameterList.begin);
     } else {
         beginMarker = endMarkerOrMark;
-        assert(beginMarker->buffer->fileNumber == parameterBeginPosition.file);
-        moveEditorMarkerToLineAndColumn(beginMarker, parameterBeginPosition.line,
-                                        parameterBeginPosition.col);
+        assert(beginMarker->buffer->fileNumber == parameterList.begin.file);
+        moveEditorMarkerToLineAndColumn(beginMarker, parameterList.begin.line,
+                                        parameterList.begin.col);
     }
 
     separator1 = "";
     separator2 = "";
-    if (positionsAreEqual(parameterBeginPosition, parameterEndPosition)) {
+    if (positionsAreEqual(parameterList.begin, parameterList.end)) {
         if (text[beginMarker->offset] == '(') {
             // function with no parameter
             beginMarker->offset++;
@@ -1110,9 +1113,9 @@ static int addStringAsParameter(EditorMarker *point, EditorMarker *endMarkerOrMa
 
     int replacementLength = 0;
 
-    if (parameterListIsVoid) {
+    if (parameterList.isVoid) {
         /* Then we neeed to remove the "void", or rather everything between the "()" */
-        replacementLength = parameterEndPosition.col - parameterBeginPosition.col - 1;
+        replacementLength = parameterList.end.col - parameterList.begin.col - 1;
         separator2        = ""; /* And there should be no separator after the new parameter */
     }
 
@@ -1157,7 +1160,7 @@ static void checkThatParameterIsUnused(EditorMarker *marker, char *functionName,
         return;
     }
 
-    EditorMarker *positionMarker = newEditorMarkerForPosition(parameterPosition);
+    EditorMarker *positionMarker = newEditorMarkerForPosition(parameterList.position);
     strncpy(parameterName, getIdentifierOnMarker_static(positionMarker), TMP_STRING_SIZE);
     parameterName[TMP_STRING_SIZE - 1] = 0;
     if (isParameterUsedExceptRecursiveCalls(positionMarker)) {
@@ -1197,13 +1200,13 @@ static void deleteParameter(EditorMarker *marker, char *fname, int argumentNumbe
     if (res != RESULT_OK)
         return;
 
-    m1 = newEditorMarkerForPosition(parameterBeginPosition);
-    m2 = newEditorMarkerForPosition(parameterEndPosition);
+    m1 = newEditorMarkerForPosition(parameterList.begin);
+    m2 = newEditorMarkerForPosition(parameterList.end);
 
     text = marker->buffer->allocation.text;
 
     /* Pass 1 refuses a parameter beyond the list */
-    assert(!positionsAreEqual(parameterBeginPosition, parameterEndPosition));
+    assert(!positionsAreEqual(parameterList.begin, parameterList.end));
 
     bool onlyParameter = text[m1->offset] == '(' && text[m2->offset] == ')';
     if (text[m1->offset] == '(') {
@@ -1216,7 +1219,7 @@ static void deleteParameter(EditorMarker *marker, char *fname, int argumentNumbe
     }
     if (isDefinitionUsage(usage)) {
         // this must be at the end, because it discards values
-        // of parameterBeginPosition and parameterEndPosition
+        // of parameterList.begin and parameterList.end
         checkThatParameterIsUnused(marker, fname, argumentNumber, CHECK_FOR_DEL_PARAM);
     }
 
@@ -1237,14 +1240,14 @@ static void moveParameter(EditorMarker *marker, char *fname, int argFrom, int ar
     if (res != RESULT_OK)
         return;
 
-    m1 = newEditorMarkerForPosition(parameterBeginPosition);
-    m2 = newEditorMarkerForPosition(parameterEndPosition);
+    m1 = newEditorMarkerForPosition(parameterList.begin);
+    m2 = newEditorMarkerForPosition(parameterList.end);
 
     plen      = 0;
     par[plen] = 0;
 
     /* Pass 1 refuses a parameter beyond the list */
-    assert(!positionsAreEqual(parameterBeginPosition, parameterEndPosition));
+    assert(!positionsAreEqual(parameterList.begin, parameterList.end));
 
     m1->offset++;
     moveEditorMarkerToNonBlank(m1, 1);
@@ -1267,19 +1270,19 @@ static void moveParameter(EditorMarker *marker, char *fname, int argFrom, int ar
 static bool hasAnArgumentList(EditorMarker *marker, int argn) {
     parseToTrackParameter(marker, argn);
     Position use = makePositionFromEditorMarker(marker);
-    return parameterLimitsAreKnown() && parameterBeginPosition.file == use.file
-        && positionIsLessThan(use, parameterBeginPosition);
+    return parameterLimitsAreKnown() && parameterList.begin.file == use.file
+        && positionIsLessThan(use, parameterList.begin);
 }
 
 /* The parameter that the manipulation needs is beyond the list, of a call or a declaration */
 static bool isBeyondTheList(int manipulation, int argn1, int argn2) {
     switch (manipulation) {
     case AVR_ADD_PARAMETER:
-        return argn1 > parameterCount + 1;
+        return argn1 > parameterList.count + 1;
     case AVR_DEL_PARAMETER:
-        return argn1 > parameterCount;
+        return argn1 > parameterList.count;
     case AVR_MOVE_PARAMETER:
-        return argn1 > parameterCount || argn2 > parameterCount;
+        return argn1 > parameterList.count || argn2 > parameterList.count;
     }
     return false;
 }
@@ -1321,17 +1324,17 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
             return;
         }
         /* The "..." is the last parameter */
-        if (parameterListHasEllipsis) {
-            if (manipulation == AVR_ADD_PARAMETER && argn1 > parameterCount) {
+        if (parameterList.hasEllipsis) {
+            if (manipulation == AVR_ADD_PARAMETER && argn1 > parameterList.count) {
                 refuseThisUse(l->marker, "A parameter cannot come after the '...'.");
                 return;
             }
-            if (manipulation == AVR_DEL_PARAMETER && argn1 == parameterCount) {
+            if (manipulation == AVR_DEL_PARAMETER && argn1 == parameterList.count) {
                 refuseThisUse(l->marker, "The '...' cannot be deleted.");
                 return;
             }
             if (manipulation == AVR_MOVE_PARAMETER
-                && (argn1 == parameterCount || argn2 == parameterCount)) {
+                && (argn1 == parameterList.count || argn2 == parameterList.count)) {
                 refuseThisUse(l->marker, "The '...' cannot be moved.");
                 return;
             }

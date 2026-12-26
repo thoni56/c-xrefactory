@@ -51,12 +51,6 @@ void setupParsingConfig(int fileNumber) {
   parsingConfig.language = getLanguageFor(parsingConfig.fileName);
 }
 
-void clearParameterPositions(void) {
-    parameterPosition = NO_POSITION;
-    parameterBeginPosition = NO_POSITION;
-    parameterEndPosition = NO_POSITION;
-}
-
 bool needsReferenceAtCursor(ParsePurpose purpose) {
     return purpose != PARSE_TO_EXTRACT
         && purpose != PARSE_TO_COMPLETE
@@ -86,7 +80,8 @@ static void parseFor(EditorMarker *marker, ParsePurpose purpose) {
         .function = {.found = false, .begin = NO_POSITION, .end = NO_POSITION},
         .variable = {.found = false, .begin = NO_POSITION, .end = NO_POSITION},
         .declaration = {.found = false},
-        .moveTargetAccepted = false
+        .moveTargetAccepted = false,
+        .parameterList = {.position = NO_POSITION, .begin = NO_POSITION, .end = NO_POSITION}
     };
 
     callParser();
@@ -97,10 +92,10 @@ bool isValidMoveTarget(EditorMarker *target) {
     return parsingResult.moveTargetAccepted;
 }
 
-void parseForParameterList(EditorMarker *marker, int argn) {
+ParameterList parseForParameterList(EditorMarker *marker, int argn) {
     parsingConfig.targetParameterIndex = argn;
-    clearParameterPositions();
     parseFor(marker, PARSE_TO_TRACK_PARAMETERS);
+    return parsingResult.parameterList;
 }
 
 DefinitionBoundariesResult parseForFunctionBoundaries(EditorMarker *marker) {

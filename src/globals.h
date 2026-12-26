@@ -20,13 +20,6 @@ extern unsigned memberFindCount;
 extern FILE *errOut;
 
 
-/* Variables for capturing parameter positions */
-extern bool parameterListIsVoid; /* Is what looks like a parameter declaration actually "void" */
-extern bool parameterListHasEllipsis; /* Does the parameter list end with "..." */
-extern int parameterCount;
-extern Position parameterPosition;
-extern Position parameterBeginPosition;
-extern Position parameterEndPosition;
 
 extern Id yyIdBuffer[YYIDBUFFER_SIZE];
 extern int yyIdBufferIndex;

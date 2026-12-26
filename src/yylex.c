@@ -873,17 +873,17 @@ static void handleMacroDefinitionParameterPositions(int argi, Position macroPosi
     if (parsingConfig.purpose == PARSE_TO_TRACK_PARAMETERS
         && positionsAreEqual(macroPosition, parsingConfig.positionOfSelectedReference)) {
         if (final) {
-            parameterCount = argi;
-            parameterListHasEllipsis = hasEllipsis;
+            parsingResult.parameterList.count = argi;
+            parsingResult.parameterList.hasEllipsis = hasEllipsis;
             if (argi==0) {
                 setParamPositionForFunctionWithoutParams(beginPosition);
             } else if (argi < parsingConfig.targetParameterIndex) {
                 setParamPositionForParameterBeyondRange(endPosition);
             }
         } else if (argi == parsingConfig.targetParameterIndex) {
-            parameterPosition = position;
-            parameterBeginPosition = beginPosition;
-            parameterEndPosition = endPosition;
+            parsingResult.parameterList.position = position;
+            parsingResult.parameterList.begin = beginPosition;
+            parsingResult.parameterList.end = endPosition;
         }
     }
 }
@@ -897,16 +897,16 @@ static void handleMacroUsageParameterPositions(int argumentIndex, Position macro
         log_debug("checking param %d at %d,%d, final==%d", argumentIndex, beginPosition.col, endPosition.col,
                   final);
         if (final) {
-            parameterCount = argumentIndex;
-            parameterListHasEllipsis = false;
+            parsingResult.parameterList.count = argumentIndex;
+            parsingResult.parameterList.hasEllipsis = false;
             if (argumentIndex==0) {
                 setParamPositionForFunctionWithoutParams(beginPosition);
             } else if (argumentIndex < parsingConfig.targetParameterIndex) {
                 setParamPositionForParameterBeyondRange(endPosition);
             }
         } else if (argumentIndex == parsingConfig.targetParameterIndex) {
-            parameterBeginPosition = beginPosition;
-            parameterEndPosition = endPosition;
+            parsingResult.parameterList.begin = beginPosition;
+            parsingResult.parameterList.end = endPosition;
         }
     }
 }

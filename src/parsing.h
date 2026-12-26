@@ -149,6 +149,18 @@ typedef struct {
 } DeclarationResult;
 
 /**
+ * What a parse to track parameters found about the list at the selected reference.
+ */
+typedef struct {
+    Position position;      /* The parameter's name */
+    Position begin;
+    Position end;
+    int      count;
+    bool     isVoid;        /* What looks like a parameter declaration is "void" */
+    bool     hasEllipsis;   /* The list ends with "...", which a call never has */
+} ParameterList;
+
+/**
  * What a parse found, for the purpose in parsingConfig.
  * The parsers write it and only parsing.c reads it. It is cleared before each parse.
  */
@@ -157,6 +169,7 @@ typedef struct {
     DefinitionBoundariesResult variable;
     DeclarationResult          declaration;
     bool                       moveTargetAccepted;
+    ParameterList              parameterList;
 } ParsingResult;
 
 extern ParsingResult parsingResult;
@@ -249,7 +262,6 @@ extern void initializeParsingSubsystem(void);
 extern void parseToCreateReferences(const char *fileName);
 extern void setupParsingConfig(int fileNumber);
 extern void startParsingBuffer(EditorBuffer *buffer, ParsePurpose purpose);
-extern void clearParameterPositions(void);
-extern void parseForParameterList(EditorMarker *point, int argn);
+extern ParameterList parseForParameterList(EditorMarker *marker, int argn);
 
 #endif

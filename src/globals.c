@@ -11,13 +11,6 @@ unsigned memberFindCount = 1;
 ParsedInfo parsedInfo;
 
 
-/* Variables for capturing parameter positions */
-bool parameterListIsVoid; /* Is what looks like a parameter declaration actually "void" */
-bool parameterListHasEllipsis; /* Does the parameter list end with "..." */
-int parameterCount;
-Position parameterPosition;
-Position parameterBeginPosition;
-Position parameterEndPosition;
 
 Id yyIdBuffer[YYIDBUFFER_SIZE];
 int yyIdBufferIndex = 0;

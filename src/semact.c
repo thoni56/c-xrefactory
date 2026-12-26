@@ -433,7 +433,7 @@ void addFunctionParameterToSymbolTable(SymbolTable *table, Symbol *function, Sym
     if (parsingConfig.purpose == PARSE_TO_TRACK_PARAMETERS
         && parameterIndex == parsingConfig.targetParameterIndex
         && positionsAreEqual(function->position, parsingConfig.positionOfSelectedReference)) {
-        parameterPosition = parameter->position;
+        parsingResult.parameterList.position = parameter->position;
     }
 }
 
@@ -796,18 +796,18 @@ void appendPositionToList(PositionList **list, Position position) {
 }
 
 void setParamPositionForFunctionWithoutParams(Position lparPosition) {
-    parameterBeginPosition = lparPosition;
-    parameterEndPosition = lparPosition;
+    parsingResult.parameterList.begin = lparPosition;
+    parsingResult.parameterList.end = lparPosition;
 }
 
 static void setParamPositionForParameter0(Position lparPosition) {
-    parameterBeginPosition = lparPosition;
-    parameterEndPosition = lparPosition;
+    parsingResult.parameterList.begin = lparPosition;
+    parsingResult.parameterList.end = lparPosition;
 }
 
 void setParamPositionForParameterBeyondRange(Position rparPosition) {
-    parameterBeginPosition = rparPosition;
-    parameterEndPosition = rparPosition;
+    parsingResult.parameterList.begin = rparPosition;
+    parsingResult.parameterList.end = rparPosition;
 }
 
 static void handleParameterPositions(Position lparPosition, PositionList *commaPositions,
@@ -815,17 +815,11 @@ static void handleParameterPositions(Position lparPosition, PositionList *commaP
     Position     position1, position2;
     PositionList *list;
 
-    /* Sets the following global variables as "answer":
-       - parameterListIsVoid
-       - parameterListHasEllipsis, which a call never has
-       - parameterCount
-       - parameterBeginPosition
-       - parameterEndPosition
-    */
+    /* Sets isVoid, hasEllipsis, count, begin and end in parsingResult.parameterList */
 
-    parameterListIsVoid = isVoid;
-    parameterListHasEllipsis = false;
-    parameterCount = 0;
+    parsingResult.parameterList.isVoid = isVoid;
+    parsingResult.parameterList.hasEllipsis = false;
+    parsingResult.parameterList.count = 0;
 
     if (!hasParameters) {
         setParamPositionForFunctionWithoutParams(lparPosition);
@@ -833,8 +827,8 @@ static void handleParameterPositions(Position lparPosition, PositionList *commaP
     }
 
     if (!isVoid) {
-        LIST_LEN(parameterCount, PositionList, commaPositions);
-        parameterCount++;
+        LIST_LEN(parsingResult.parameterList.count, PositionList, commaPositions);
+        parsingResult.parameterList.count++;
     }
 
     int argn = parsingConfig.targetParameterIndex;
@@ -859,8 +853,8 @@ static void handleParameterPositions(Position lparPosition, PositionList *commaP
         if (list == NULL && i <= argn) {
             setParamPositionForParameterBeyondRange(rparPosition);
         } else {
-            parameterBeginPosition = position1;
-            parameterEndPosition   = position2;
+            parsingResult.parameterList.begin = position1;
+            parsingResult.parameterList.end   = position2;
         }
     }
 }
@@ -896,7 +890,7 @@ void handleDeclaratorParamPositions(Symbol *symbol, Position lparPosition,
     if (positionsAreNotEqual(symbol->position, parsingConfig.positionOfSelectedReference))
         return;
     handleParameterPositions(lparPosition, commaPositions, rparPositions, hasParameters, isVoid);
-    parameterListHasEllipsis = endsWithEllipsis(symbol);
+    parsingResult.parameterList.hasEllipsis = endsWithEllipsis(symbol);
 }
 
 void handleInvocationParameterPositions(Reference *reference, Position lparPosition,
