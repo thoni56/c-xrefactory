@@ -31,13 +31,18 @@ static bool compare_want_json(Constraint *constraint, CgreenValue actual) {
     return json_equals((JSON*)actual.value.pointer_value, (JSON*)constraint->expected_value.value.pointer_value);
 }
 
+/* A captured value is NULL when the call was never made */
+static char *print_json_or_null(JSON *json) {
+    return json == NULL ? strdup("NULL") : print_json(json);
+}
+
 char *failure_message_for_json(Constraint *constraint, const char *actual_string,
                                       intptr_t actual_value) {
 
     static const char constraint_as_string_format[] = "Expected [%s] to [%s] [%s]";
 
-    char *expected_value_as_string = print_json((JSON*)constraint->expected_value.value.pointer_value);
-    char *actual_value_as_string = print_json((JSON*)actual_value);
+    char *expected_value_as_string = print_json_or_null((JSON*)constraint->expected_value.value.pointer_value);
+    char *actual_value_as_string = print_json_or_null((JSON*)actual_value);
 
     int message_length = strlen(constraint_as_string_format) + strlen(actual_string) +
         strlen(constraint->name) + strlen(constraint->expected_value_name) +
