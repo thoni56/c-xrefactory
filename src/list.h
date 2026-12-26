@@ -29,18 +29,6 @@
         }                                                                                                         \
     }
 
-#define LIST_REVERSE(type, iolist) {                \
-        type *list, *tmp, *revlist;                 \
-        list = iolist;                              \
-        revlist = NULL;                             \
-        while (list != NULL) {                      \
-            tmp = list->next; list->next = revlist; \
-            revlist = list;   list = tmp;           \
-        }                                           \
-        iolist = revlist;                           \
-    }
-
-
 /* SORTED LIST WITH NON_TRIVIAL ORDERING */
 
 /* SORTED_LIST_FIND2(o result, type, i key value, i list) */
