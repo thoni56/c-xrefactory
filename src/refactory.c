@@ -990,16 +990,6 @@ static ParameterList parseToTrackParameter(EditorMarker *point, int argn) {
     return parameterList;
 }
 
-static Result getParameterNamePosition(EditorMarker *point, char *fileName, int argn) {
-    parameterList = parseToTrackParameter(point, argn);
-
-    if (parameterList.position.file != NO_FILE_NUMBER) {
-        return RESULT_OK;
-    } else {
-        return RESULT_ERR;
-    }
-}
-
 static Result validateReferencePointsToFunction(EditorMarker *marker, char *functionName) {
     char *nameAtMarker = getIdentifierOnMarker_static(marker);
     if (strcmp(nameAtMarker, functionName) != 0) {
@@ -1068,7 +1058,6 @@ static int addStringAsParameter(EditorMarker *point, EditorMarker *endMarkerOrMa
     }
     /* Pass 1 refuses a parameter beyond the list */
     assert(argumentNumber <= parameterList.count + 1);
-
 
     text = point->buffer->allocation.text;
 
@@ -1153,14 +1142,14 @@ typedef enum {
 
 static void checkThatParameterIsUnused(EditorMarker *marker, char *functionName, int argn,
                                        ParameterCheckKind checkKind) {
-    char          parameterName[TMP_STRING_SIZE];
+    parameterList = parseToTrackParameter(marker, argn);
 
-    Result result = getParameterNamePosition(marker, functionName, argn);
-    if (result != RESULT_OK) {
+    if (parameterList.position.file == NO_FILE_NUMBER) {
         ppcAskConfirmation("Can not parse parameter definition, continue anyway?");
         return;
     }
 
+    char parameterName[TMP_STRING_SIZE];
     EditorMarker *positionMarker = newEditorMarkerForPosition(parameterList.position);
     strncpy(parameterName, getIdentifierOnMarker_static(positionMarker), TMP_STRING_SIZE);
     parameterName[TMP_STRING_SIZE - 1] = 0;
@@ -1305,7 +1294,7 @@ static void applyParameterManipulationToFunction(char *functionName, EditorMarke
      * any subset would leave the program in a partially-edited state. Abort early
      * so no undo records get queued. */
     for (EditorMarkerList *l = occurrences; l != NULL; l = l->next) {
-        parameterList = parseToTrackParameter(l->marker, argn1);
+        ParameterList parameterList = parseToTrackParameter(l->marker, argn1);
         if (l->usage == UsageUndefinedMacro)
             continue;
         if (validateReferencePointsToFunction(l->marker, functionName) != RESULT_OK)
