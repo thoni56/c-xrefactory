@@ -27,16 +27,19 @@
 
 ReferenceableItemTable referenceableItemTable;
 
-/* Test fixture: the item found at the position of the identifier */
+/* Test fixture: the items found at the position of the identifier */
 static ReferenceableItem *testItem = NULL;
+static ReferenceableItem *secondTestItem = NULL;
 static Position positionAskedFor;
 
 int referenceableItemsAt(Position position, ReferenceableItem *items[], int max) {
     positionAskedFor = position;
-    if (testItem == NULL || max < 1)
-        return 0;
-    items[0] = testItem;
-    return 1;
+    int count = 0;
+    if (testItem != NULL && count < max)
+        items[count++] = testItem;
+    if (secondTestItem != NULL && count < max)
+        items[count++] = secondTestItem;
+    return count;
 }
 
 /* Stubs for other referenceableitemtable functions (not used but needed by linker) */
@@ -58,6 +61,7 @@ Describe(LspAdapter);
 BeforeEach(LspAdapter) {
     log_set_level(LOG_ERROR);
     testItem = NULL;
+    secondTestItem = NULL;
 }
 AfterEach(LspAdapter) {}
 
@@ -174,4 +178,45 @@ Ensure(LspAdapter, findDefinition_builds_the_reach_of_the_symbol_at_the_cursor) 
     findDefinition("file:///project/source.c", position);
 
     cJSON_Delete(position);
+}
+
+/* A Yacc token is a grammar symbol in the .y file, and an enum constant in the header
+ * Bison generates, so two items are at the position, and the answer is a Location for each */
+Ensure(LspAdapter, findDefinition_returns_a_location_for_each_item_at_the_position) {
+    cJSON *position = cJSON_CreateObject();
+    cJSON_AddNumberToObject(position, "line", 4);
+    cJSON_AddNumberToObject(position, "character", 6);
+
+    Reference grammarUse = {.position = {.file = 1, .line = 5, .col = 6}, .usage = UsageUsed};
+    ReferenceableItem grammarSymbol = {.linkName = "NUMBER", .references = &grammarUse};
+    testItem = &grammarSymbol;
+    Reference enumUse = {.position = {.file = 1, .line = 5, .col = 6}, .usage = UsageUsed};
+    ReferenceableItem enumConstant = {.linkName = "NUMBER", .references = &enumUse};
+    secondTestItem = &enumConstant;
+
+    Reference tokenDeclaration = {.position = {.file = 1, .line = 1, .col = 7}, .usage = UsageDefined};
+    FileItem grammarFile = {.name = "/project/grammar.y"};
+    Reference enumDefinition = {.position = {.file = 2, .line = 3, .col = 17}, .usage = UsageDefined};
+    FileItem generatedHeader = {.name = "/project/grammar.tab.h"};
+
+    expect_the_identifier_at_the_cursor_to_start_at(grammarUse.position);
+    expect(buildTheReachOf, when(count, is_equal_to(2)));
+    expect(getDefinitionReference, when(references, is_equal_to(&grammarUse)), will_return(&tokenDeclaration));
+    expect(getFileItemWithFileNumber, when(fileNumber, is_equal_to(1)),
+           will_return_by_value(grammarFile, sizeof(grammarFile)));
+    expect(getDefinitionReference, when(references, is_equal_to(&enumUse)), will_return(&enumDefinition));
+    expect(getFileItemWithFileNumber, when(fileNumber, is_equal_to(2)),
+           will_return_by_value(generatedHeader, sizeof(generatedHeader)));
+
+    cJSON *result = findDefinition("file:///project/grammar.y", position);
+
+    assert_that(cJSON_IsArray(result));
+    assert_that(cJSON_GetArraySize(result), is_equal_to(2));
+    assert_that(cJSON_GetObjectItem(cJSON_GetArrayItem(result, 0), "uri")->valuestring,
+                is_equal_to_string("file:///project/grammar.y"));
+    assert_that(cJSON_GetObjectItem(cJSON_GetArrayItem(result, 1), "uri")->valuestring,
+                is_equal_to_string("file:///project/grammar.tab.h"));
+
+    cJSON_Delete(position);
+    cJSON_Delete(result);
 }

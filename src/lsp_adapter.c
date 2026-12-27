@@ -64,6 +64,24 @@ static cJSON *add_lsp_location_from_position(ReferenceableItem *item, Position d
     return location;
 }
 
+/* The definition of the item, else its declaration, NULL if it has neither */
+static cJSON *locationOfTheDefinitionOf(ReferenceableItem *item) {
+    Reference *reference = getDefinitionReference(item->references);
+    if (reference == NULL) {
+        log_trace("findDefinition: No definition or declaration");
+        return NULL;
+    }
+    Position definition = reference->position;
+
+    FileItem *fileItem = getFileItemWithFileNumber(definition.file);
+    if (fileItem == NULL) {
+        log_trace("findDefinition: Could not get file item for file number %d", definition.file);
+        return NULL;
+    }
+
+    return add_lsp_location_from_position(item, definition, fileItem);
+}
+
 JSON *findDefinition(const char *uri, JSON *positionJson) {
     ENTER();
 
@@ -97,27 +115,18 @@ JSON *findDefinition(const char *uri, JSON *positionJson) {
     ArgumentsVector noStartupOptions = {0};
     buildTheReachOf(items, count, noStartupOptions);
 
-    /* The first of the set, until the answer is a set of Locations */
-    ReferenceableItem *item = items[0];
-
-    /* Find the definition */
-    Reference *reference = getDefinitionReference(item->references);
-    if (reference == NULL) {
-        log_trace("findDefinition: No definition or declaration");
+    /* The answer is a set, its size decides: one item is a Location, several an array */
+    if (count == 1) {
+        cJSON *location = locationOfTheDefinitionOf(items[0]);
         LEAVE();
-        return NULL;
+        return location;
     }
-    Position definition = reference->position;
-
-    FileItem *fileItem = getFileItemWithFileNumber(definition.file);
-    if (fileItem == NULL) {
-        log_trace("findDefinition: Could not get file item for file number %d", definition.file);
-        LEAVE();
-        return NULL;
+    cJSON *locations = cJSON_CreateArray();
+    for (int i = 0; i < count; i++) {
+        cJSON *location = locationOfTheDefinitionOf(items[i]);
+        if (location != NULL)
+            cJSON_AddItemToArray(locations, location);
     }
-
-    cJSON *location = add_lsp_location_from_position(item, definition, fileItem);
-
     LEAVE();
-    return location;
+    return locations;
 }

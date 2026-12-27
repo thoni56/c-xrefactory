@@ -928,8 +928,7 @@ After: refactoring-stale-buffer
 
 11-planned-features → LSP Integration → Implementation Path, step 3: `didChange`,
 `didSave` and `didClose`. Today only `didOpen` is handled, so an edited document is
-answered from its opened text. `definition` answers with the first item at the position,
-not with a Location for each item in the set.
+answered from its opened text.
 
 After: lsp-mode
 
