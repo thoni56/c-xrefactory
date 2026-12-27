@@ -1,0 +1,120 @@
+[
+    {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "rootUri": "file://CURDIR",
+            "capabilities": {}
+        }
+    },
+    {
+        "jsonrpc": "2.0",
+        "method": "initialized"
+    },
+    {
+        "jsonrpc": "2.0",
+        "method": "textDocument/didOpen",
+        "params": {
+            "textDocument": {
+                "uri": "file://CURDIR/a.h",
+                "languageId": "c",
+                "version": 1,
+                "text": "struct point { int x; };\n"
+            }
+        }
+    },
+    {
+        "jsonrpc": "2.0",
+        "method": "textDocument/didOpen",
+        "params": {
+            "textDocument": {
+                "uri": "file://CURDIR/a.c",
+                "languageId": "c",
+                "version": 1,
+                "text": "#include \"a.h\"\nstruct point p;\n"
+            }
+        }
+    },
+    {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "textDocument/definition",
+        "params": {
+            "textDocument": {
+                "uri": "file://CURDIR/a.c"
+            },
+            "position": {
+                "line": 1,
+                "character": 7
+            }
+        }
+    },
+    {
+        "jsonrpc": "2.0",
+        "method": "textDocument/didChange",
+        "params": {
+            "textDocument": {
+                "uri": "file://CURDIR/a.h",
+                "version": 2
+            },
+            "contentChanges": [
+                {
+                    "text": "/* Two lines\n   that move it */\nstruct point { int x; };\n"
+                }
+            ]
+        }
+    },
+    {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "textDocument/definition",
+        "params": {
+            "textDocument": {
+                "uri": "file://CURDIR/a.c"
+            },
+            "position": {
+                "line": 1,
+                "character": 7
+            }
+        }
+    },
+    {
+        "jsonrpc": "2.0",
+        "method": "textDocument/didChange",
+        "params": {
+            "textDocument": {
+                "uri": "file://CURDIR/a.h",
+                "version": 3
+            },
+            "contentChanges": [
+                {
+                    "text": "struct place { int x; };\n"
+                }
+            ]
+        }
+    },
+    {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "textDocument/definition",
+        "params": {
+            "textDocument": {
+                "uri": "file://CURDIR/a.c"
+            },
+            "position": {
+                "line": 1,
+                "character": 7
+            }
+        }
+    },
+    {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "shutdown"
+    },
+    {
+        "jsonrpc": "2.0",
+        "method": "exit"
+    }
+]

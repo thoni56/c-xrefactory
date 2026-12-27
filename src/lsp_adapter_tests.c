@@ -54,6 +54,8 @@ static void expect_the_identifier_at_the_cursor_to_start_at(Position start) {
     expect(getOpenedAndLoadedEditorBuffer, will_return(&buffer));
     expect(moveEditorMarkerToLineAndColumn);
     expect(positionOfIdentifierAtMarker, will_return(&identifierStart));
+    /* The request file is up to date before the items at the position are looked up */
+    expect(prepareTheRequestFile, when(fileNumber, is_equal_to(start.file)));
 }
 
 

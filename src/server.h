@@ -71,6 +71,7 @@ extern void initServer(ArgumentsVector args);
 #define NO_PROJECT_CONFIGURATION_MESSAGE "No project configuration (.c-xrefrc) found for this file"
 extern bool setUpProject(char *fileName, ArgumentsVector startupOptions, ArgumentsVector requestOptions);
 
+extern void prepareTheRequestFile(int fileNumber, ArgumentsVector startupOptions);
 extern void buildTheReachOf(ReferenceableItem *items[], int count, ArgumentsVector startupOptions);
 
 extern void callServer(ArgumentsVector args, ArgumentsVector nargs);

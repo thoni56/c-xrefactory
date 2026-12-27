@@ -81,6 +81,9 @@ void freeTextSpace(char *space, int index) {
 void loadTextIntoEditorBuffer(EditorBuffer *buffer, FileTimestamp modificationTime, const char *text) {
     allocateNewEditorBufferTextSpace(buffer, strlen(text));
     strcpy(buffer->allocation.text, text);
+    /* The time and size make the buffer's content token, so a new text is a change */
+    buffer->modificationTime = modificationTime;
+    buffer->size = strlen(text);
     buffer->textLoaded = true; /* Mark text as loaded for getOpenedAndLoadedEditorBuffer() */
 }
 

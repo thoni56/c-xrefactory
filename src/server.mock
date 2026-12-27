@@ -24,6 +24,10 @@ void server(ArgumentsVector args) {
     mock(args.argc, args.argv);
 }
 
+void prepareTheRequestFile(int fileNumber, ArgumentsVector startupOptions) {
+    mock(fileNumber);
+}
+
 void buildTheReachOf(ReferenceableItem *items[], int count, ArgumentsVector startupOptions) {
     mock(items, count);
 }

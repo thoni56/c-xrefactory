@@ -448,6 +448,18 @@ static void collectCUsReachingItems(BuildList *reach, Prerequisites *prerequisit
     free(declaringFiles);
 }
 
+/* Before the items at a position are looked up. The changed files are rescanned and
+ * their references removed, and the request CU is built if it is out of date */
+void prepareTheRequestFile(int fileNumber, ArgumentsVector startupOptions) {
+    Prerequisites *prerequisites = scanIncludesOfChangedFiles(false);
+    removeReferencesOfChangedFiles(prerequisites);
+    BuildList *requestCU = newBuildList(MAX_FILES);
+    collectRequestCUToBuild(requestCU, prerequisites, fileNumber);
+    buildKnowledgeOfAll(requestCU, startupOptions);
+    freeBuildList(requestCU);
+    freePrerequisites(prerequisites);
+}
+
 /* The CUs that reach the files declaring the items, built when they are out of date. The
  * first call scans the project */
 void buildTheReachOf(ReferenceableItem *items[], int count, ArgumentsVector startupOptions) {

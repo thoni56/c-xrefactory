@@ -114,18 +114,21 @@ JSON *findDefinition(const char *uri, JSON *positionJson) {
     char *filePath = uriToFilePath(uri);
     Position position = positionOfTheIdentifierAt(filePath, positionJson);
 
+    /* The LSP has no startup options, the project's options come from its .c-xrefrc */
+    ArgumentsVector noStartupOptions = {0};
+
     ReferenceableItem *items[MAX_ITEMS_AT_A_POSITION];
     int count = 0;
-    if (position.file != NO_FILE_NUMBER)
+    if (position.file != NO_FILE_NUMBER) {
+        prepareTheRequestFile(position.file, noStartupOptions);
         count = referenceableItemsAt(position, items, MAX_ITEMS_AT_A_POSITION);
+    }
     if (count == 0) {
         log_trace("%s: No referenceable found in %s", __func__, filePath);
         LEAVE();
         return NULL;
     }
-    /* The definition can be in a CU that nothing has parsed yet. The LSP has no startup
-     * options, the project's options come from its .c-xrefrc */
-    ArgumentsVector noStartupOptions = {0};
+    /* The definition can be in a CU that nothing has parsed yet */
     buildTheReachOf(items, count, noStartupOptions);
 
     JSON *answer = locationsOfTheDefinitionsOf(items, count);

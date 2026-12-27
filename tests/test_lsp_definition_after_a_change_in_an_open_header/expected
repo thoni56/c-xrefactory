@@ -1,0 +1,8 @@
+
+{"jsonrpc":"2.0","id":2,"result":{"uri":"file://CURDIR/a.h","range":{"start":{"line":0,"character":7},"end":{"line":0,"character":12}}}}
+
+{"jsonrpc":"2.0","id":3,"result":{"uri":"file://CURDIR/a.h","range":{"start":{"line":2,"character":7},"end":{"line":2,"character":12}}}}
+
+{"jsonrpc":"2.0","id":4,"result":null}
+
+{"jsonrpc":"2.0","id":5,"result":null}
