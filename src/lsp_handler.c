@@ -108,21 +108,6 @@ static void showErrorMessage(const char *text) {
 
 static bool projectIsSetUp = false;
 
-/* The project is the one whose .c-xrefrc is found upwards from the file, as in the
- * native server, not the client's rootUri */
-static bool setUpProjectFor(char *fileName) {
-    char *arguments[] = {"c-xref"};
-    ArgumentsVector noArguments = {.argc = 1, .argv = arguments};
-
-    if (!setUpProject(fileName, noArguments, noArguments))
-        return false;
-
-    projectIsSetUp = true;
-    /* The config's options start from the presets, and the parser needs the mode */
-    options.mode = ServerMode;
-    return true;
-}
-
 void handle_did_open(JSON *notification) {
     log_trace("LSP: Handling 'textDocument/didOpen'");
 
@@ -135,11 +120,18 @@ void handle_did_open(JSON *notification) {
     log_trace("LSP: Opened file '%s', text = '%s'", uri, text);
 
     char *fileName = filename_from_uri(uri);
-    if (!projectIsSetUp)
-        if (!setUpProjectFor(fileName)) {
+    if (!projectIsSetUp) {
+        ArgumentsVector noArguments = {0};
+        /* The project is the one whose .c-xrefrc is found upwards from the file, as in
+         * the native server, not the client's rootUri */
+        if (!setUpProject(fileName, noArguments, noArguments)) {
             showErrorMessage("No project configuration (.c-xrefrc) found for this file");
             return;
         }
+        projectIsSetUp = true;
+        /* The config's options start from the presets, and the parser needs the mode */
+        options.mode = ServerMode;
+    }
     EditorBuffer *buffer = createNewEditorBuffer(fileName, NULL, fileTimestampNow(), strlen(text));
     loadTextIntoEditorBuffer(buffer, fileTimestampNow(), text);
     buffer->textLoaded = true;  /* Mark text as loaded for getOpenedAndLoadedEditorBuffer() */
@@ -151,7 +143,6 @@ void handle_did_open(JSON *notification) {
     parseToCreateReferences(buffer->fileName);
     log_trace("LSP: Finished parsing file '%s'", buffer->fileName);
 }
-
 
 void handle_definition_request(JSON *request) {
     log_trace("LSP: Handling 'textDocument/definition'");
