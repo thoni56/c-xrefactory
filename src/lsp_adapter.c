@@ -28,7 +28,14 @@ static const char *bareNameOf(const char *linkName) {
 }
 
 /* The start of the identifier at the LSP position, as the native server finds it */
-static Position positionOfTheIdentifierAt(char *filePath, int lspLine, int lspCharacter) {
+static Position positionOfTheIdentifierAt(char *filePath, JSON *lspPosition) {
+    JSON *lineJson = cJSON_GetObjectItem(lspPosition, "line");
+    JSON *characterJson = cJSON_GetObjectItem(lspPosition, "character");
+    if (lineJson == NULL || characterJson == NULL)
+        return NO_POSITION;
+    int lspLine = lineJson->valueint;
+    int lspCharacter = characterJson->valueint;
+
     EditorBuffer *buffer = getOpenedAndLoadedEditorBuffer(filePath);
     if (buffer == NULL)
         return NO_POSITION;
@@ -58,8 +65,8 @@ static cJSON *locationAt(char *linkName, Position position, FileItem *fileItem) 
 
     addLspRange(location, line, startCol, line, endCol);
 
-    log_trace("findDefinition: Returning location at %s:%d:%d-%d", definitionFilePath, line,
-              startCol, endCol);
+    log_trace("%s: Returning location at %s:%d:%d-%d", __func__, definitionFilePath, line, startCol,
+              endCol);
 
     return location;
 }
@@ -68,59 +75,25 @@ static cJSON *locationAt(char *linkName, Position position, FileItem *fileItem) 
 static cJSON *locationOfTheDefinitionOf(ReferenceableItem *item) {
     Reference *reference = getDefinitionReference(item->references);
     if (reference == NULL) {
-        log_trace("findDefinition: No definition or declaration");
+        log_trace("%s: No definition or declaration", __func__);
         return NULL;
     }
     Position position = reference->position;
 
     FileItem *fileItem = getFileItemWithFileNumber(position.file);
     if (fileItem == NULL) {
-        log_trace("findDefinition: Could not get file item for file number %d", position.file);
+        log_trace("%s: Could not get file item for file number %d", __func__, position.file);
         return NULL;
     }
 
     return locationAt(item->linkName, position, fileItem);
 }
 
-JSON *findDefinition(const char *uri, JSON *positionJson) {
-    ENTER();
+/* The answer is a set, its size decides: one item is a Location, several an array */
+static JSON *locationsOfTheDefinitionsOf(ReferenceableItem *items[], int count) {
+    if (count == 1)
+        return locationOfTheDefinitionOf(items[0]);
 
-    /* Extract LSP position parameters */
-    JSON *lineJson = cJSON_GetObjectItem(positionJson, "line");
-    JSON *characterJson = cJSON_GetObjectItem(positionJson, "character");
-
-    if (!lineJson || !characterJson) {
-        LEAVE();
-        return NULL;
-    }
-
-    int lspLine = lineJson->valueint;
-    int lspCharacter = characterJson->valueint;
-
-    /* Convert URI to file path */
-    char *filePath = uriToFilePath(uri);
-
-    Position position = positionOfTheIdentifierAt(filePath, lspLine, lspCharacter);
-    ReferenceableItem *items[MAX_ITEMS_AT_A_POSITION];
-    int count = 0;
-    if (position.file != NO_FILE_NUMBER)
-        count = referenceableItemsAt(position, items, MAX_ITEMS_AT_A_POSITION);
-    if (count == 0) {
-        log_trace("findDefinition: No referenceable found at %s %d:%d", filePath, lspLine, lspCharacter);
-        LEAVE();
-        return NULL;
-    }
-    /* The definition can be in a CU that nothing has parsed yet. The LSP has no startup
-     * options, the project's options come from its .c-xrefrc */
-    ArgumentsVector noStartupOptions = {0};
-    buildTheReachOf(items, count, noStartupOptions);
-
-    /* The answer is a set, its size decides: one item is a Location, several an array */
-    if (count == 1) {
-        cJSON *location = locationOfTheDefinitionOf(items[0]);
-        LEAVE();
-        return location;
-    }
     cJSON *locations = cJSON_CreateArray();
     for (int i = 0; i < count; i++) {
         cJSON *location = locationOfTheDefinitionOf(items[i]);
@@ -130,8 +103,32 @@ JSON *findDefinition(const char *uri, JSON *positionJson) {
     /* No definition is no answer, as for one item */
     if (cJSON_GetArraySize(locations) == 0) {
         cJSON_Delete(locations);
-        locations = NULL;
+        return NULL;
     }
-    LEAVE();
     return locations;
+}
+
+JSON *findDefinition(const char *uri, JSON *positionJson) {
+    ENTER();
+
+    char *filePath = uriToFilePath(uri);
+    Position position = positionOfTheIdentifierAt(filePath, positionJson);
+
+    ReferenceableItem *items[MAX_ITEMS_AT_A_POSITION];
+    int count = 0;
+    if (position.file != NO_FILE_NUMBER)
+        count = referenceableItemsAt(position, items, MAX_ITEMS_AT_A_POSITION);
+    if (count == 0) {
+        log_trace("%s: No referenceable found in %s", __func__, filePath);
+        LEAVE();
+        return NULL;
+    }
+    /* The definition can be in a CU that nothing has parsed yet. The LSP has no startup
+     * options, the project's options come from its .c-xrefrc */
+    ArgumentsVector noStartupOptions = {0};
+    buildTheReachOf(items, count, noStartupOptions);
+
+    JSON *answer = locationsOfTheDefinitionsOf(items, count);
+    LEAVE();
+    return answer;
 }
