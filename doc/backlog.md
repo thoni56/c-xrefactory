@@ -932,6 +932,15 @@ answered from its opened text.
 
 After: lsp-mode
 
+### (#178) A Yacc token is one symbol with the enum constant Bison generates `yacc-token-is-the-c-symbol`
+
+A definition from the lexer gives only the enum constant in the generated header, and one
+from the grammar only the `%token`. The native Push does the same. The cause and what to
+decide first are in the `.suspended` note of
+`tests/test_lsp_definition_of_a_yacc_token_from_the_lexer` and its `_from_the_grammar` pair.
+
+After: lsp-implementation-path
+
 ### (#25) LSP tiers 1–2 `lsp-tiers`
 
 Code actions and `workspace/executeCommand` for extract, move
