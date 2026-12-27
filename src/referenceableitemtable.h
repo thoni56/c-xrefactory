@@ -26,7 +26,10 @@ extern bool isMemberInReferenceableItemTable(ReferenceableItem *item, int *index
 extern void mapOverReferenceableItemTable(void (*fun)(ReferenceableItem *));
 extern void mapOverReferenceableItemTableWithPointer(void (*fun)(ReferenceableItem *, void *), void *pointer);
 extern Reference **addReferenceToItem(ReferenceableItem *item, Position position, Usage usage);
+
+#define MAX_ITEMS_AT_A_POSITION 100
 extern int referenceableItemsAt(Position position, ReferenceableItem *items[], int max);
+
 extern void removeReferencesForFile(int fileNumber);
 extern void removeReferencesForFileExceptIncludes(int fileNumber);
 extern void removeAllReferencesExceptIncludes(void);

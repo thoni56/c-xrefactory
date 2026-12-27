@@ -127,8 +127,6 @@ static bool looksUpTheSymbolAtTheCursor(ServerOperation operation) {
     return operation == OP_BROWSE_PUSH;
 }
 
-#define MAX_ITEMS_AT_THE_CURSOR 100
-
 /* Search and push by name look up the name in the table, they parse nothing */
 static bool looksUpTheSymbolByName(ServerOperation operation) {
     return operation == OP_SEARCH || operation == OP_BROWSE_PUSH_NAME;
@@ -413,7 +411,7 @@ static void parseSilentlyForTheSymbolAtTheCursor(ArgumentsVector startupOptions,
 static int itemsAt(Position position, ReferenceableItem *items[]) {
     int count = 0;
     if (position.file != NO_FILE_NUMBER)
-        count = referenceableItemsAt(position, items, MAX_ITEMS_AT_THE_CURSOR);
+        count = referenceableItemsAt(position, items, MAX_ITEMS_AT_A_POSITION);
     return count;
 }
 
@@ -425,7 +423,7 @@ static bool lookupFailed(ReferenceableItem *items[], int count) {
  * fit of the parse picks, is left to the parse. */
 static void selectTheSymbolAtTheCursor(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
                                        Prerequisites *prerequisites) {
-    ReferenceableItem *items[MAX_ITEMS_AT_THE_CURSOR];
+    ReferenceableItem *items[MAX_ITEMS_AT_A_POSITION];
     Position position = positionOfTheCursor();
     int count = itemsAt(position, items);
 
@@ -462,7 +460,7 @@ static bool requestIsAHeader(void) {
 static void buildTheReachOfTheSymbolAtTheCursor(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
                                                 Prerequisites *prerequisites) {
     restoreRequestOptions(requestOptions);
-    ReferenceableItem *items[MAX_ITEMS_AT_THE_CURSOR];
+    ReferenceableItem *items[MAX_ITEMS_AT_A_POSITION];
     Position position = positionOfTheCursor();
     int count = itemsAt(position, items);
 

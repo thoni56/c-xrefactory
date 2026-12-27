@@ -26,8 +26,6 @@ static const char *bareNameOf(const char *linkName) {
     return bare;
 }
 
-#define MAX_ITEMS_AT_THE_POSITION 100
-
 /* The start of the identifier at the LSP position, as the native server finds it */
 static Position positionOfTheIdentifierAt(char *filePath, int lspLine, int lspCharacter) {
     EditorBuffer *buffer = getOpenedAndLoadedEditorBuffer(filePath);
@@ -37,6 +35,32 @@ static Position positionOfTheIdentifierAt(char *filePath, int lspLine, int lspCh
     /* LSP lines are 0-based, c-xrefactory's 1-based, and both columns 0-based */
     moveEditorMarkerToLineAndColumn(&marker, lspLine + 1, lspCharacter);
     return positionOfIdentifierAtMarker(&marker);
+}
+
+static cJSON *add_lsp_location_from_position(ReferenceableItem *item, Position definition, FileItem *fileItem) {
+    char *definitionFilePath = fileItem->name;
+
+    /* Create URI from file path */
+    char uri_buffer[1024];
+    snprintf(uri_buffer, sizeof(uri_buffer), "file://%s", definitionFilePath);
+
+    /* Create location JSON object */
+    cJSON *location = cJSON_CreateObject();
+    cJSON_AddStringToObject(location, "uri", uri_buffer);
+
+    /* Add range spanning the entire identifier */
+    /* Convert c-xrefactory line (1-based) to LSP line (0-based) */
+    int lspDefLine = definition.line - 1;
+    int lspDefStartCol = definition.col;
+    int identifierLength = strlen(bareNameOf(item->linkName));
+    int lspDefEndCol = lspDefStartCol + identifierLength;
+
+    add_lsp_range(location, lspDefLine, lspDefStartCol, lspDefLine, lspDefEndCol);
+
+    log_trace("findDefinition: Returning location at %s:%d:%d-%d", definitionFilePath, lspDefLine,
+              lspDefStartCol, lspDefEndCol);
+
+    return location;
 }
 
 JSON *findDefinition(const char *uri, JSON *positionJson) {
@@ -58,10 +82,10 @@ JSON *findDefinition(const char *uri, JSON *positionJson) {
     char *filePath = uriToFilePath(uri);
 
     Position position = positionOfTheIdentifierAt(filePath, lspLine, lspCharacter);
-    ReferenceableItem *items[MAX_ITEMS_AT_THE_POSITION];
+    ReferenceableItem *items[MAX_ITEMS_AT_A_POSITION];
     int count = 0;
     if (position.file != NO_FILE_NUMBER)
-        count = referenceableItemsAt(position, items, MAX_ITEMS_AT_THE_POSITION);
+        count = referenceableItemsAt(position, items, MAX_ITEMS_AT_A_POSITION);
     if (count == 0) {
         log_trace("findDefinition: No referenceable found at %s %d:%d", filePath, lspLine, lspCharacter);
         LEAVE();
@@ -86,26 +110,7 @@ JSON *findDefinition(const char *uri, JSON *positionJson) {
         return NULL;
     }
 
-    char *definitionFilePath = fileItem->name;
-
-    /* Create URI from file path */
-    char uri_buffer[1024];
-    snprintf(uri_buffer, sizeof(uri_buffer), "file://%s", definitionFilePath);
-
-    /* Create location JSON object */
-    cJSON *location = cJSON_CreateObject();
-    cJSON_AddStringToObject(location, "uri", uri_buffer);
-
-    /* Add range spanning the entire identifier */
-    /* Convert c-xrefactory line (1-based) to LSP line (0-based) */
-    int lspDefLine = definition.line - 1;
-    int lspDefStartCol = definition.col;
-    int identifierLength = strlen(bareNameOf(item->linkName));
-    int lspDefEndCol = lspDefStartCol + identifierLength;
-
-    add_lsp_range(location, lspDefLine, lspDefStartCol, lspDefLine, lspDefEndCol);
-
-    log_trace("findDefinition: Returning location at %s:%d:%d-%d", definitionFilePath, lspDefLine, lspDefStartCol, lspDefEndCol);
+    cJSON *location = add_lsp_location_from_position(item, definition, fileItem);
 
     LEAVE();
     return location;
