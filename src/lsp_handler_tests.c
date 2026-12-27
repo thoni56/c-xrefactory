@@ -21,6 +21,7 @@
 #include "lsp_sender.mock"
 #include "options.mock"
 #include "parsing.mock"
+#include "server.mock"
 #include "startup.mock"
 
 
@@ -145,8 +146,7 @@ Ensure(LspHandler, handles_did_open) {
     JSON *did_open_request = parse_json(did_open_request_json);
 
     EditorBuffer buffer;
-    expect(initializeProjectContext, will_return(true));
-    expect(loadSnapshotFromStore, will_return(true));
+    expect(setUpProject, will_return(true));
     expect(createNewEditorBuffer, when(fileName, is_equal_to_string("/path/to/file.c")),
         will_return(&buffer));
     expect(loadTextIntoEditorBuffer, when(buffer, is_equal_to(&buffer)), when(text, is_equal_to_string(text)));
@@ -174,9 +174,8 @@ Ensure(LspHandler, sets_up_the_project_of_the_first_opened_file) {
     JSON *did_open = create_did_open_notification("file:///project/src/file.c");
     EditorBuffer buffer;
 
-    expect(initializeProjectContext, when(fileName, is_equal_to_string("/project/src/file.c")),
+    expect(setUpProject, when(fileName, is_equal_to_string("/project/src/file.c")),
            will_return(true));
-    expect(loadSnapshotFromStore, will_return(true));
     expect(createNewEditorBuffer, will_return(&buffer));
     expect(loadTextIntoEditorBuffer);
     expect(startCompilationUnit);
@@ -192,9 +191,8 @@ Ensure(LspHandler, sets_up_the_project_only_for_the_first_opened_file) {
     JSON *second = create_did_open_notification("file:///project/src/second.c");
     EditorBuffer buffer;
 
-    expect(initializeProjectContext, when(fileName, is_equal_to_string("/project/src/first.c")),
+    expect(setUpProject, when(fileName, is_equal_to_string("/project/src/first.c")),
            will_return(true), times(1));
-    expect(loadSnapshotFromStore, will_return(true));
     expect(createNewEditorBuffer, will_return(&buffer), times(2));
     expect(loadTextIntoEditorBuffer, times(2));
     expect(startCompilationUnit, times(2));
@@ -212,8 +210,7 @@ Ensure(LspHandler, loads_the_snapshot_when_it_sets_up_the_project) {
     JSON *did_open = create_did_open_notification("file:///project/src/file.c");
     EditorBuffer buffer;
 
-    expect(initializeProjectContext, will_return(true));
-    expect(loadSnapshotFromStore, will_return(true));
+    expect(setUpProject, will_return(true));
     expect(createNewEditorBuffer, will_return(&buffer));
     expect(loadTextIntoEditorBuffer);
     expect(startCompilationUnit);
@@ -228,7 +225,7 @@ Ensure(LspHandler, loads_the_snapshot_when_it_sets_up_the_project) {
 Ensure(LspHandler, does_not_parse_a_file_without_a_project) {
     JSON *did_open = create_did_open_notification("file:///nowhere/file.c");
 
-    expect(initializeProjectContext, will_return(false));
+    expect(setUpProject, will_return(false));
     expect(send_message_and_delete);
     never_expect(createNewEditorBuffer);
     never_expect(parseToCreateReferences);
@@ -245,7 +242,7 @@ Ensure(LspHandler, shows_an_error_for_a_file_without_a_project) {
         "\"params\":{\"type\":1,\"message\":\"No project configuration (.c-xrefrc) found for this file\"}}");
     JSON *captured_message = NULL;
 
-    expect(initializeProjectContext, will_return(false));
+    expect(setUpProject, will_return(false));
     expect(send_message_and_delete, will_capture_parameter(message, captured_message));
 
     handle_did_open(did_open);
@@ -263,12 +260,11 @@ Ensure(LspHandler, sets_up_the_project_of_the_next_file_after_a_file_without_one
     JSON *with = create_did_open_notification("file:///project/src/file.c");
     EditorBuffer buffer;
 
-    expect(initializeProjectContext, when(fileName, is_equal_to_string("/nowhere/file.c")),
+    expect(setUpProject, when(fileName, is_equal_to_string("/nowhere/file.c")),
            will_return(false));
     expect(send_message_and_delete);
-    expect(initializeProjectContext, when(fileName, is_equal_to_string("/project/src/file.c")),
+    expect(setUpProject, when(fileName, is_equal_to_string("/project/src/file.c")),
            will_return(true));
-    expect(loadSnapshotFromStore, will_return(true));
     expect(createNewEditorBuffer, will_return(&buffer));
     expect(loadTextIntoEditorBuffer);
     expect(startCompilationUnit);

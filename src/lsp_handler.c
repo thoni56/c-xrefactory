@@ -111,16 +111,15 @@ static bool projectIsSetUp = false;
 /* The project is the one whose .c-xrefrc is found upwards from the file, as in the
  * native server, not the client's rootUri */
 static bool setUpProjectFor(char *fileName) {
-    char *noArguments[] = {"c-xref"};
-    ArgumentsVector arguments = {.argc = 1, .argv = noArguments};
-    if (!initializeProjectContext(fileName, arguments, arguments)) {
-        showErrorMessage("No project configuration (.c-xrefrc) found for this file");
+    char *arguments[] = {"c-xref"};
+    ArgumentsVector noArguments = {.argc = 1, .argv = arguments};
+
+    if (!setUpProject(fileName, noArguments, noArguments))
         return false;
-    }
-    loadSnapshotFromStore();
+
+    projectIsSetUp = true;
     /* The config's options start from the presets, and the parser needs the mode */
     options.mode = ServerMode;
-    projectIsSetUp = true;
     return true;
 }
 
@@ -136,8 +135,11 @@ void handle_did_open(JSON *notification) {
     log_trace("LSP: Opened file '%s', text = '%s'", uri, text);
 
     char *fileName = filename_from_uri(uri);
-    if (!projectIsSetUp && !setUpProjectFor(fileName))
-        return;
+    if (!projectIsSetUp)
+        if (!setUpProjectFor(fileName)) {
+            showErrorMessage("No project configuration (.c-xrefrc) found for this file");
+            return;
+        }
     EditorBuffer *buffer = createNewEditorBuffer(fileName, NULL, fileTimestampNow(), strlen(text));
     loadTextIntoEditorBuffer(buffer, fileTimestampNow(), text);
     buffer->textLoaded = true;  /* Mark text as loaded for getOpenedAndLoadedEditorBuffer() */

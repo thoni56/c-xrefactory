@@ -64,6 +64,7 @@ typedef enum {
 extern const char* operationNamesTable[];
 
 extern void initServer(ArgumentsVector args);
+extern bool setUpProject(char *fileName, ArgumentsVector startupOptions, ArgumentsVector requestOptions);
 extern void callServer(ArgumentsVector args, ArgumentsVector nargs);
 extern void server(ArgumentsVector args);
 

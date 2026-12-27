@@ -259,11 +259,10 @@ static int countCompilationUnits(void) {
     return count;
 }
 
-static bool setUpProject(char *fileName, ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
+bool setUpProject(char *fileName, ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
     bool initialized = initializeProjectContext(fileName, startupOptions, requestOptions);
     if (!initialized) {
         /* No project configuration found - c-xrefactory cannot operate. */
-        errorMessage(ERR_ST, "No project configuration (.c-xrefrc) found for this file");
         return false;
     }
     loadSnapshotFromStore();
@@ -519,10 +518,12 @@ void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) 
     bool hasInputFile = prepareInputFileForRequest();
 
     /* SETUP */
-    if (!projectContextInitialized && options.serverOperation == OP_OPEN_PROJECT
-        && !setUpProject(options.projectToOpen, startupOptions, requestOptions)) {
-        LEAVE();
-        return;
+    if (!projectContextInitialized && options.serverOperation == OP_OPEN_PROJECT) {
+        if (!setUpProject(options.projectToOpen, startupOptions, requestOptions)) {
+            errorMessage(ERR_ST, "No project configuration (.c-xrefrc) found for this file");
+            LEAVE();
+            return;
+        }
     }
 
     if (isAProjectRequest(options.serverOperation)) {

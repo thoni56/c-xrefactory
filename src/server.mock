@@ -10,6 +10,12 @@ void initServer(ArgumentsVector args) {
     mock(args.argc, args.argv);
 }
 
+bool setUpProject(char *fileName, ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
+    ArgumentsVector *startupOptionsP = &startupOptions;
+    ArgumentsVector *requestOptionsP = &requestOptions;
+    return (bool)mock(fileName, startupOptionsP, requestOptionsP);
+}
+
 void callServer(ArgumentsVector args, ArgumentsVector nargs) {
   mock(args.argc, args.argv, nargs.argc, nargs.argv);
 }
