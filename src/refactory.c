@@ -85,8 +85,10 @@ static void beInteractive(void) {
         ppcSynchronize();
         deepCopyOptionsFromTo(&localSavedOptions, &options);
 
-        ArgumentsVector args = {.argc = argumentCount(serverDefaultArguments), .argv = serverDefaultArguments};
-        processOptions(args, NULL);
+        ArgumentsVector defaultArgs = {
+            .argc = argumentCount(serverDefaultArguments),
+            .argv = serverDefaultArguments};
+        processOptions(defaultArgs, NULL);
 
         ArgumentsVector pipedOptions = readOptionsFromPipe();
         openOutputFile(refactoringOptions.outputFileName);
@@ -97,7 +99,7 @@ static void beInteractive(void) {
         if (options.continueRefactoring != RC_NONE)
             break;
 
-        callServer(args, pipedOptions);
+        callServer(defaultArgs, pipedOptions);
         answerEditorAction();
     }
     LEAVE();
