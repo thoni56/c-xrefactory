@@ -294,6 +294,25 @@ directories the walk visits and list again those whose time moved; a vanished fi
 a change. `06-principles` (New files and deleted files) and `08-algorithms` (Deletion
 Detection) describe more than the code does (Mac, session `4839a129`, 2026-11-06).
 
+### (#177) A CU that is only in an editor buffer is deleted `buffer-only-cu-deleted`
+
+A new `.c` file that the editor has not yet saved has no file on disk.
+Three places then mark it deleted and remove its references:
+
+- The walk, `markMissingFilesAsDeleted()`, which does not look at buffers. It runs on
+  the first code request of each session, also after a snapshot load, and on a config change.
+- The build, `buildKnowledgeOfCU()` and `collectOutOfDateHeldCUs()`, through
+  `editorFileExists()`. That counts a buffer only if it has `preLoadedFromFile`.
+  An LSP buffer from `didOpen` has none, so in the LSP this happens at any build of the CU.
+- The release, `closeEditorBuffersNoLongerHeld()`. This one is deliberate, e.g. for a file
+  that a refactoring created and the client undid.
+
+`13-components` ("Design boundary") says that a new file enters through the editor.
+Start with a native system test of an unsaved `.c` file. It also shows whether the file
+comes back on the next preload or a save (WSL, session `1b9c4a62`, 2026-12-27).
+
+After: files-appear-vanish
+
 ### (#94) Investigate: which refactorings insert text copied from the server's buffer `inserted-text-loses-non-ascii`
 
 *no repo home yet.* A loaded buffer has each multibyte character replaced by a space
@@ -905,12 +924,12 @@ read beside the server's log (WSL, session `d25255b8`, 2026-11-23).
 
 After: refactoring-stale-buffer
 
-### (#120) LSP follows an edited document, and answers across files `lsp-implementation-path`
+### (#120) LSP follows an edited document `lsp-implementation-path`
 
-11-planned-features → LSP Integration → Implementation Path, steps 2–4: the project
-set up on `initialize`, `didChange`, `didSave` and `didClose`, and `definition` from
-every file. Today only `didOpen` is handled, so an edited document is answered from
-its opened text, and a definition outside it is not found.
+11-planned-features → LSP Integration → Implementation Path, step 3: `didChange`,
+`didSave` and `didClose`. Today only `didOpen` is handled, so an edited document is
+answered from its opened text. `definition` answers with the first item at the position,
+not with a Location for each item in the set.
 
 After: lsp-mode
 

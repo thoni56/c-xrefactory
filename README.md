@@ -142,13 +142,10 @@ a full implementation is still out of reach.  A lot of refactoring
 needs to be done to clean up the current modules and API to get
 closer to that point.
 
-Experimental work has been started and it is possible to hook up
-the `c-xrefactory` server to an LSP client. The basic communication
-works and `textDocument/definition` (go-to-definition) is implemented
-for file global symbols (functions, global variables, types). Symbols
-outside the current document and local variables are not yet handled
-due to architectural differences in how the LSP mode indexes symbols
-compared to the native Emacs client.
+Experimental work has been started and it is possible to hook up the `c-xrefactory`
+server to an LSP client. The basic communication works and `textDocument/definition`
+(go-to-definition) works across the project's files for both local and external
+symbols.
 
 > [!CAUTION]
 > `c-xrefactory` is still under constant radical refactorings and restructuring, and

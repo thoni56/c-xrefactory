@@ -105,17 +105,23 @@ Language Server Protocol (LSP) integration enables `c-xrefactory` to work with m
 * Functions - Jump to function definition from any call site
 * Global variables - Navigate to variable declarations
 * Types - Find typedef and struct definitions
+* Local variables and parameters
+* A definition in another file of the project, also one that is not opened.
+  It goes to the declaration when there is no definition, as a Push does.
 
-**File Parsing**:
+**Projects**:
 
+* The first opened file sets up the project from its `.c-xrefrc`, and loads the snapshot.
+  A file without a `.c-xrefrc` is refused with a message, as in the native server.
 * Files are parsed as they're opened in the editor
-* Symbols become available for navigation immediately
 
 ==== Current Limitations
 
-**Single-file scope**: Only symbols in the currently opened file are accessible. To navigate to a function in another file, you must first open that file.
+**No edits followed**: Only `didOpen` is handled. An edited document is answered from the text it was opened with.
 
-**No local variables**: Go-to-definition doesn't work for local variables or function parameters. This works in Emacs mode but requires architectural changes for LSP.
+**One answer**: When several symbols are at the position, `definition` answers with the first one only.
+
+**Saved files only**: A `.c` file that is not yet saved is deleted from the project at the first scan, the same as in the native server.
 
 **Missing LSP features**: Only `textDocument/definition` is implemented. Coming features:
 
@@ -137,7 +143,6 @@ See the README for LSP client configuration examples. Basic setup:
 ==== Related Work
 
 * link:/workspace/1/documentation/C-xrefactory#major-codebase-improvements[Chapter 19: Major Codebase Improvements] discusses the technical architecture
-* Multi-file support requires include graph and on-demand parsing (foundational work described in Chapter 19)
 
 ==== Implementation Path
 
@@ -147,17 +152,16 @@ events are entry-refresh sync points (link:/workspace/1/documentation/C-xrefacto
 1. *Use `referenceableItemTable`* (done) — the separate `referenceDatabase` was removed;
    `findDefinition()` queries the shared table, and `didOpen` calls
    `parseToCreateReferences()` to populate it.
-2. *Project initialization on startup* — on `initialize` / first `didOpen`, run the native
-   setup (`initializeProjectContext` → `loadFileNumbersFromStore` →
-   `scanProjectForFilesAndIncludes`) for config, compiler include paths, the snapshot, and
-   include structure. Care: reconcile the overlapping init with `initializeParsingSubsystem`.
+2. *Project initialization* (done) — the first `didOpen` calls the native `setUpProject()`,
+   for the config, the compiler include paths and the snapshot. The include structure is
+   scanned at the first `definition`.
 3. *Reparse on document events* — `didOpen` / `didChange` reparse the file; `didSave`
    triggers link:/workspace/1/documentation/C-xrefactory#entry-refresh-pass-2[Pass 2] (reverse-include reparse). Same `bringHeldFilesUpToDate` logic, but
    changes arrive in real time. `didClose` releases the document's buffer, so the file
    is read from disk again, as an un-preload is in the native path.
-4. *Multi-file navigation* — with 1–3 the table holds references from all project files,
-   so `definition` works across files with no new query mechanism; Pass 3 sibling parsing
-   triggers lazily.
+4. *Multi-file navigation* (done) — `definition` looks up the symbol with the native
+   `referenceableItemsAt()`, and builds the CUs that reach the files declaring it
+   (`buildTheReachOf()`), as a Push does.
 
 Exposing refactorings follows the three tiers in
 link:/workspace/1/documentation/C-xrefactory#lsp-refactoring-reach[Roadmap: Reaching refactorings]: standard requests
