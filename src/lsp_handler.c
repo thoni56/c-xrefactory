@@ -112,7 +112,6 @@ static bool projectIsSetUp = false;
 static bool setUpProjectFor(char *fileName) {
     char *noArguments[] = {"c-xref"};
     ArgumentsVector arguments = {.argc = 1, .argv = noArguments};
-    projectIsSetUp = true;
     if (!initializeProjectContext(fileName, arguments, arguments)) {
         showErrorMessage("No project configuration (.c-xrefrc) found for this file");
         return false;

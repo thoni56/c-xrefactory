@@ -236,6 +236,29 @@ Ensure(LspHandler, shows_an_error_for_a_file_without_a_project) {
     delete_json(did_open);
 }
 
+/* As the native server, the next file tries again, since it may have a .c-xrefrc */
+Ensure(LspHandler, sets_up_the_project_of_the_next_file_after_a_file_without_one) {
+    JSON *without = create_did_open_notification("file:///nowhere/file.c");
+    JSON *with = create_did_open_notification("file:///project/src/file.c");
+    EditorBuffer buffer;
+
+    expect(initializeProjectContext, when(fileName, is_equal_to_string("/nowhere/file.c")),
+           will_return(false));
+    expect(send_message_and_delete);
+    expect(initializeProjectContext, when(fileName, is_equal_to_string("/project/src/file.c")),
+           will_return(true));
+    expect(createNewEditorBuffer, will_return(&buffer));
+    expect(loadTextIntoEditorBuffer);
+    expect(startCompilationUnit);
+    expect(parseToCreateReferences);
+
+    handle_did_open(without);
+    handle_did_open(with);
+
+    delete_json(without);
+    delete_json(with);
+}
+
 Ensure(LspHandler, handles_definition) {
     // Define the expected request
     const char *definition_request_text =
