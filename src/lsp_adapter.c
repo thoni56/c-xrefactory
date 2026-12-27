@@ -127,6 +127,11 @@ JSON *findDefinition(const char *uri, JSON *positionJson) {
         if (location != NULL)
             cJSON_AddItemToArray(locations, location);
     }
+    /* No definition is no answer, as for one item */
+    if (cJSON_GetArraySize(locations) == 0) {
+        cJSON_Delete(locations);
+        locations = NULL;
+    }
     LEAVE();
     return locations;
 }

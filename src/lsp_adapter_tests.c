@@ -220,3 +220,28 @@ Ensure(LspAdapter, findDefinition_returns_a_location_for_each_item_at_the_positi
     cJSON_Delete(position);
     cJSON_Delete(result);
 }
+
+Ensure(LspAdapter, findDefinition_returns_null_when_no_item_at_the_position_has_a_definition) {
+    cJSON *position = cJSON_CreateObject();
+    cJSON_AddNumberToObject(position, "line", 4);
+    cJSON_AddNumberToObject(position, "character", 6);
+
+    Reference grammarUse = {.position = {.file = 1, .line = 5, .col = 6}, .usage = UsageUsed};
+    ReferenceableItem grammarSymbol = {.linkName = "NUMBER", .references = &grammarUse};
+    testItem = &grammarSymbol;
+    Reference enumUse = {.position = {.file = 1, .line = 5, .col = 6}, .usage = UsageUsed};
+    ReferenceableItem enumConstant = {.linkName = "NUMBER", .references = &enumUse};
+    secondTestItem = &enumConstant;
+
+    expect_the_identifier_at_the_cursor_to_start_at(grammarUse.position);
+    expect(buildTheReachOf);
+    expect(getDefinitionReference, will_return(NULL));
+    expect(getDefinitionReference, will_return(NULL));
+
+    cJSON *result = findDefinition("file:///project/grammar.y", position);
+
+    assert_that(result, is_null);
+
+    cJSON_Delete(position);
+    cJSON_Delete(result);
+}
