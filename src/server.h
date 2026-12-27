@@ -57,15 +57,21 @@
 #error OP_NONE != 0
 #endif
 
+
 typedef enum {
        ALL_OPERATION_ENUMS(GENERATE_ENUM_VALUE)
 } ServerOperation;
 
-extern const char* operationNamesTable[];
+extern const char *operationNamesTable[];
+
 
 extern void initServer(ArgumentsVector args);
+
+#define NO_PROJECT_CONFIGURATION_MESSAGE "No project configuration (.c-xrefrc) found for this file"
 extern bool setUpProject(char *fileName, ArgumentsVector startupOptions, ArgumentsVector requestOptions);
+
 extern void callServer(ArgumentsVector args, ArgumentsVector nargs);
+
 extern void server(ArgumentsVector args);
 
 #endif

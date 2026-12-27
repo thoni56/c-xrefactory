@@ -125,7 +125,7 @@ void handle_did_open(JSON *notification) {
         /* The project is the one whose .c-xrefrc is found upwards from the file, as in
          * the native server, not the client's rootUri */
         if (!setUpProject(fileName, noArguments, noArguments)) {
-            showErrorMessage("No project configuration (.c-xrefrc) found for this file");
+            showErrorMessage(NO_PROJECT_CONFIGURATION_MESSAGE);
             return;
         }
         projectIsSetUp = true;

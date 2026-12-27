@@ -520,7 +520,7 @@ void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) 
     /* SETUP */
     if (!projectContextInitialized && options.serverOperation == OP_OPEN_PROJECT) {
         if (!setUpProject(options.projectToOpen, startupOptions, requestOptions)) {
-            errorMessage(ERR_ST, "No project configuration (.c-xrefrc) found for this file");
+            errorMessage(ERR_ST, NO_PROJECT_CONFIGURATION_MESSAGE);
             LEAVE();
             return;
         }
