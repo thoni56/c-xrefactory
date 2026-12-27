@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "editorbuffer.h"
+#include "editormarker.h"
 #include "head.h"
 #include "filetable.h"
 #include "json_utils.h"
@@ -14,12 +16,6 @@
 #include "usage.h"
 
 
-/* Context for searching the ReferenceableItemTable by position */
-typedef struct {
-    Position targetPosition;
-    ReferenceableItem *found;
-} FindReferenceableContext;
-
 /* Get the bare (source-level) name from a possibly qualified linkName */
 static const char *bareNameOf(const char *linkName) {
     const char *bare = linkName;
@@ -30,43 +26,17 @@ static const char *bareNameOf(const char *linkName) {
     return bare;
 }
 
-/* Check if target position is within the reference identifier */
-static bool positionIsWithinReference(Position refStart, Position target, const char *linkName) {
-    if (refStart.file != target.file || refStart.line != target.line)
-        return false;
+#define MAX_ITEMS_AT_THE_POSITION 100
 
-    int length = strlen(bareNameOf(linkName));
-    return target.col >= refStart.col && target.col < refStart.col + length;
-}
-
-/* Callback for mapOverReferenceableItemTableWithPointer */
-static void checkReferenceableItemAtPosition(ReferenceableItem *item, void *contextPtr) {
-    FindReferenceableContext *context = (FindReferenceableContext *)contextPtr;
-
-    if (context->found != NULL)
-        return;
-
-    for (Reference *ref = item->references; ref != NULL; ref = ref->next) {
-        if (positionIsWithinReference(ref->position, context->targetPosition, item->linkName)) {
-            log_trace("Found referenceable '%s' at %d:%d (target was %d:%d, length %zu)",
-                     item->linkName, ref->position.line, ref->position.col,
-                     context->targetPosition.line, context->targetPosition.col,
-                     strlen(item->linkName));
-            context->found = item;
-            return;
-        }
-    }
-}
-
-static ReferenceableItem *findReferenceableItemWithReferenceAt(Position position) {
-    FindReferenceableContext context = {
-        .targetPosition = position,
-        .found = NULL
-    };
-
-    mapOverReferenceableItemTableWithPointer(checkReferenceableItemAtPosition, &context);
-
-    return context.found;
+/* The start of the identifier at the LSP position, as the native server finds it */
+static Position positionOfTheIdentifierAt(char *filePath, int lspLine, int lspCharacter) {
+    EditorBuffer *buffer = getOpenedAndLoadedEditorBuffer(filePath);
+    if (buffer == NULL)
+        return NO_POSITION;
+    EditorMarker marker = {.buffer = buffer, .offset = 0};
+    /* LSP lines are 0-based, c-xrefactory's 1-based, and both columns 0-based */
+    moveEditorMarkerToLineAndColumn(&marker, lspLine + 1, lspCharacter);
+    return positionOfIdentifierAtMarker(&marker);
 }
 
 JSON *findDefinition(const char *uri, JSON *positionJson) {
@@ -87,28 +57,18 @@ JSON *findDefinition(const char *uri, JSON *positionJson) {
     /* Convert URI to file path */
     char *filePath = uriToFilePath(uri);
 
-    /* Convert file path to file number */
-    int fileNumber = getFileNumberFromFileName(filePath);
-    if (fileNumber == -1) {
-        log_trace("findDefinition: File not found in file table: %s", filePath);
+    Position position = positionOfTheIdentifierAt(filePath, lspLine, lspCharacter);
+    ReferenceableItem *items[MAX_ITEMS_AT_THE_POSITION];
+    int count = 0;
+    if (position.file != NO_FILE_NUMBER)
+        count = referenceableItemsAt(position, items, MAX_ITEMS_AT_THE_POSITION);
+    if (count == 0) {
+        log_trace("findDefinition: No referenceable found at %s %d:%d", filePath, lspLine, lspCharacter);
         LEAVE();
         return NULL;
     }
-
-    /* Create Position from LSP coordinates (LSP is 0-based, c-xrefactory is 1-based for lines) */
-    Position position = {
-        .file = fileNumber,
-        .line = lspLine + 1,     // Convert 0-based to 1-based
-        .col = lspCharacter      // Both use 0-based columns
-    };
-
-    /* Find the referenceable at cursor position */
-    ReferenceableItem *item = findReferenceableItemWithReferenceAt(position);
-    if (item == NULL) {
-        log_trace("findDefinition: No referenceable found at position %d:%d:%d", position.file, position.line, position.col);
-        LEAVE();
-        return NULL;
-    }
+    /* The first of the set, until the answer is a set of Locations */
+    ReferenceableItem *item = items[0];
 
     /* Find the definition */
     Reference *reference = getDefinitionReference(item->references);

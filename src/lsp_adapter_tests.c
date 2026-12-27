@@ -17,22 +17,39 @@
 #include "reference.mock"
 
 
-/* We need a custom mock for referenceableitemtable that actually invokes
- * the callback with our test data */
+#include "editorbuffer.mock"
+#include "editormarker.mock"
+
+/* A fake referenceableItemsAt() that gives our test data, the table itself is not linked */
 #include "referenceableitemtable.h"
 
 ReferenceableItemTable referenceableItemTable;
 
-/* Test fixture: the item that mapOver will yield to the callback */
+/* Test fixture: the item found at the position of the identifier */
 static ReferenceableItem *testItem = NULL;
+static Position positionAskedFor;
 
-void mapOverReferenceableItemTableWithPointer(void (*fun)(ReferenceableItem *, void *), void *pointer) {
-    if (testItem != NULL)
-        fun(testItem, pointer);
+int referenceableItemsAt(Position position, ReferenceableItem *items[], int max) {
+    positionAskedFor = position;
+    if (testItem == NULL || max < 1)
+        return 0;
+    items[0] = testItem;
+    return 1;
 }
 
 /* Stubs for other referenceableitemtable functions (not used but needed by linker) */
 void initReferenceableItemTable(int size) { (void)size; }
+
+static EditorBuffer buffer;
+static Position identifierStart;
+
+/* The adapter finds the identifier at the LSP position in the opened buffer */
+static void expect_the_identifier_at_the_cursor_to_start_at(Position start) {
+    identifierStart = start;
+    expect(getOpenedAndLoadedEditorBuffer, will_return(&buffer));
+    expect(moveEditorMarkerToLineAndColumn);
+    expect(positionOfIdentifierAtMarker, will_return(&identifierStart));
+}
 
 
 Describe(LspAdapter);
@@ -50,9 +67,9 @@ Ensure(LspAdapter, findDefinition_returns_null_when_no_referenceable_at_position
     cJSON_AddNumberToObject(position, "line", 5);
     cJSON_AddNumberToObject(position, "character", 20);
 
-    expect(getFileNumberFromFileName, will_return(1));
+    expect_the_identifier_at_the_cursor_to_start_at((Position){.file = 1, .line = 6, .col = 18});
 
-    /* No testItem set - mapOver yields nothing */
+    /* No testItem set, so nothing is found at the position */
 
     cJSON *result = findDefinition(uri, position);
 
@@ -69,15 +86,14 @@ Ensure(LspAdapter, findDefinition_returns_the_location_of_the_definition) {
     cJSON_AddNumberToObject(position, "line", 5);
     cJSON_AddNumberToObject(position, "character", 20);
 
-    /* The fake table finds the item by its reference at the cursor, line 6 = LSP line 5 + 1 */
-    Reference use = {.position = {.file = 1, .line = 6, .col = 20}, .usage = UsageUsed};
+    Reference use = {.position = {.file = 1, .line = 6, .col = 18}, .usage = UsageUsed};
     ReferenceableItem item = {.linkName = "symbol", .references = &use};
     testItem = &item;
 
     Reference definition = {.position = {.file = 42, .line = 2, .col = 6}, .usage = UsageDefined};
     FileItem definingFile = {.name = "/project/symbol.c"};
 
-    expect(getFileNumberFromFileName, will_return(1));
+    expect_the_identifier_at_the_cursor_to_start_at(use.position);
     expect(getDefinitionReference, when(references, is_equal_to(&use)), will_return(&definition));
     expect(getFileItemWithFileNumber, when(fileNumber, is_equal_to(42)),
            will_return_by_value(definingFile, sizeof(definingFile)));
@@ -110,12 +126,28 @@ Ensure(LspAdapter, findDefinition_returns_null_when_there_is_neither_definition_
     ReferenceableItem item = {.linkName = "undeclared", .references = &use};
     testItem = &item;
 
-    expect(getFileNumberFromFileName, will_return(1));
+    expect_the_identifier_at_the_cursor_to_start_at(use.position);
     expect(getDefinitionReference, will_return(NULL));
 
     cJSON *result = findDefinition(uri, position);
 
     assert_that(result, is_null);
+
+    cJSON_Delete(position);
+}
+
+/* The table is asked at the start of the identifier, not at the cursor in it */
+Ensure(LspAdapter, findDefinition_looks_up_the_start_of_the_identifier_at_the_cursor) {
+    cJSON *position = cJSON_CreateObject();
+    cJSON_AddNumberToObject(position, "line", 5);
+    cJSON_AddNumberToObject(position, "character", 21);
+
+    Position start = {.file = 1, .line = 6, .col = 17};
+    expect_the_identifier_at_the_cursor_to_start_at(start);
+
+    findDefinition("file:///project/source.c", position);
+
+    assert_that(positionsAreEqual(positionAskedFor, start));
 
     cJSON_Delete(position);
 }
