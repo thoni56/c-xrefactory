@@ -843,6 +843,24 @@ should take its place in the session, so that browsing goes on (WSL, session `1b
 
 After: index-based-sessions
 
+### (#176) Undo Last Refactoring undoes the buffers the refactoring edited, and only those `undo-edited-buffers`
+
+The client takes a checkpoint of every open buffer whose suffix is in
+`c-xref-undo-allowed-suffixes` (`c-xref-editor-undo-state()`, `editors/emacs/c-xref.el`).
+The undo then has two faults:
+
+- An edited buffer with another suffix is not undone. A rename that edited a `.mock`
+  left the `.mock` renamed after the undo. `.mock` is now in the list, and
+  `editors/emacs/tests/c-xref-undo-tests.el` has the test.
+- A buffer without a checkpoint is undone completely, on the belief that the
+  refactoring opened it. A source file opened and edited after the refactoring loses
+  those edits.
+
+The client applies the server's edits, so it can record the buffers there. Then the
+suffix list goes (WSL, session `1b9c4a62`, 2026-12-27).
+
+After: refused-rename-references
+
 ### (#117) After a refused or undone refactoring, a later one edited the wrong places `refused-rename-references`
 
 Seen in daily use: a rename of `popReferenceOnly()` to the existing `popSession`, refused or

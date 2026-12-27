@@ -74,7 +74,7 @@
 ;; recorded.  C-xrefactory  undo will operate  only on files  with those
 ;; suffixes
 
-(defvar c-xref-undo-allowed-suffixes '(".c" ".h" ".tc" ".th" ".y"))
+(defvar c-xref-undo-allowed-suffixes '(".c" ".h" ".tc" ".th" ".y" ".mock"))
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
