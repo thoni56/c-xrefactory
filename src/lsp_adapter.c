@@ -38,7 +38,7 @@ static Position positionOfTheIdentifierAt(char *filePath, int lspLine, int lspCh
     return positionOfIdentifierAtMarker(&marker);
 }
 
-static cJSON *add_lsp_location_from_position(ReferenceableItem *item, Position definition, FileItem *fileItem) {
+static cJSON *locationAt(char *linkName, Position position, FileItem *fileItem) {
     char *definitionFilePath = fileItem->name;
 
     /* Create URI from file path */
@@ -51,15 +51,15 @@ static cJSON *add_lsp_location_from_position(ReferenceableItem *item, Position d
 
     /* Add range spanning the entire identifier */
     /* Convert c-xrefactory line (1-based) to LSP line (0-based) */
-    int lspDefLine = definition.line - 1;
-    int lspDefStartCol = definition.col;
-    int identifierLength = strlen(bareNameOf(item->linkName));
-    int lspDefEndCol = lspDefStartCol + identifierLength;
+    int line = position.line - 1;
+    int startCol = position.col;
+    int identifierLength = strlen(bareNameOf(linkName));
+    int endCol = startCol + identifierLength;
 
-    add_lsp_range(location, lspDefLine, lspDefStartCol, lspDefLine, lspDefEndCol);
+    add_lsp_range(location, line, startCol, line, endCol);
 
-    log_trace("findDefinition: Returning location at %s:%d:%d-%d", definitionFilePath, lspDefLine,
-              lspDefStartCol, lspDefEndCol);
+    log_trace("findDefinition: Returning location at %s:%d:%d-%d", definitionFilePath, line,
+              startCol, endCol);
 
     return location;
 }
@@ -71,15 +71,15 @@ static cJSON *locationOfTheDefinitionOf(ReferenceableItem *item) {
         log_trace("findDefinition: No definition or declaration");
         return NULL;
     }
-    Position definition = reference->position;
+    Position position = reference->position;
 
-    FileItem *fileItem = getFileItemWithFileNumber(definition.file);
+    FileItem *fileItem = getFileItemWithFileNumber(position.file);
     if (fileItem == NULL) {
-        log_trace("findDefinition: Could not get file item for file number %d", definition.file);
+        log_trace("findDefinition: Could not get file item for file number %d", position.file);
         return NULL;
     }
 
-    return add_lsp_location_from_position(item, definition, fileItem);
+    return locationAt(item->linkName, position, fileItem);
 }
 
 JSON *findDefinition(const char *uri, JSON *positionJson) {
