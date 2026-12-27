@@ -1,0 +1,50 @@
+[
+    {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "rootUri": "file://CURDIR",
+            "capabilities": {}
+        }
+    },
+    {
+        "jsonrpc": "2.0",
+        "method": "initialized"
+    },
+    {
+        "jsonrpc": "2.0",
+        "method": "textDocument/didOpen",
+        "params": {
+            "textDocument": {
+                "uri": "file://CURDIR/lexer.c",
+                "languageId": "c",
+                "version": 1,
+                "text": "#include \"grammar.tab.h\"\n\nint yylex(void) {\n    return NUMBER;\n}\n"
+            }
+        }
+    },
+    {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "textDocument/definition",
+        "params": {
+            "textDocument": {
+                "uri": "file://CURDIR/lexer.c"
+            },
+            "position": {
+                "line": 3,
+                "character": 11
+            }
+        }
+    },
+    {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "shutdown"
+    },
+    {
+        "jsonrpc": "2.0",
+        "method": "exit"
+    }
+]

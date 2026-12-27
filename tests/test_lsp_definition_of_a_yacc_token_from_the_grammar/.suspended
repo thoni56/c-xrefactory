@@ -1,0 +1,20 @@
+Missing: a %token and the enum constant Bison generates for it are not the same symbol
+
+The answer from each end is only its own side. From lexer.c it is the enum constant in
+grammar.tab.h, and from grammar.y it is the %token. A native push gives the same.
+
+The .y file records %token NUMBER as a TypeYaccSymbol (addYaccSymbolReference(),
+yacc_parser.y). The lexer sees NUMBER as an enum constant of yytokentype in the generated
+header, or as a #define in older Yacc output. These are two items, and the lookup at the
+position finds only the one with a reference there.
+
+A grammar symbol name also resolves to a C symbol that the prologue can see. A typical
+prologue does not include the generated header, so in this project nothing joins them.
+
+A likely fix is that the parse of a %token also gives a reference to the C symbol of the
+same name, i.e. the enum constant's or the macro's link name. Decide first:
+- whether the %token is a definition of that C symbol, or a declaration;
+- whether a #define token, as older Yacc generates, is handled the same way;
+- what this does to the native Push, which then also gets a menu.
+
+WSL, session 1b9c4a62, 2026-12-27.
