@@ -82,6 +82,28 @@ Ensure(LspHandler, sends_correct_initialize_response) {
     deleteJson(mock_request);
 }
 
+/* The client sends the whole text on each change */
+Ensure(LspHandler, asks_for_full_text_document_sync_in_the_initialize_response) {
+    JSON *captured_response = NULL;
+
+    expect(totalTaskEntryInitialisations);
+    expect(initializeParsingSubsystem);
+    expect(sendMessageAndDelete, will_capture_parameter(message, captured_response));
+
+    JSON *request = create_initialize_request();
+
+    handleInitialize(request);
+
+    JSON *capabilities = getJsonItem(getJsonItem(captured_response, "result"), "capabilities");
+    JSON *textDocumentSync = getJsonItem(capabilities, "textDocumentSync");
+    assert_that(textDocumentSync, is_not_null);
+    if (textDocumentSync != NULL)
+        assert_that(textDocumentSync->valueint, is_equal_to(1)); /* TextDocumentSyncKind.Full */
+
+    deleteJson(captured_response);
+    deleteJson(request);
+}
+
 Ensure(LspHandler, creates_code_action) {
     const char *editable_expected_code_action_response =
         "{"

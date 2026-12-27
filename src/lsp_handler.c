@@ -34,6 +34,7 @@ void handleInitialize(JSON *request) {
     JSON *capabilities = addJsonItem(result, "capabilities");
     //addJsonBool(capabilities, "codeActionProvider", true);
     addJsonBool(capabilities, "definitionProvider", true);
+    cJSON_AddNumberToObject(capabilities, "textDocumentSync", 1); /* TextDocumentSyncKind.Full */
     addJsonString(capabilities, "positionEncoding", "utf-8");
 
     /* The same task entry initialisations as the native server */
