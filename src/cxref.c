@@ -1848,7 +1848,7 @@ static unsigned filterLevelFromMenu(BrowsingMenu *menu, ReferenceableItem *refer
             return level;
     }
 
-    log_debug("filterLevelFromMenu: linkName='%s' type=%d storage=%d visibility=%d",
+    log_debug("%s: linkName='%s' type=%d storage=%d visibility=%d", __func__,
               referenceableItem->linkName,
               referenceableItem->type,
               referenceableItem->storage,
@@ -1856,15 +1856,15 @@ static unsigned filterLevelFromMenu(BrowsingMenu *menu, ReferenceableItem *refer
         );
 
     if (strcmp(menu->referenceable.linkName, referenceableItem->linkName) == 0) {
-        log_debug("filterLevelFromMenu: +sameName (NAME_MATCH_EXACT)");
+        log_debug("%s: +sameName (NAME_MATCH_EXACT)", __func__);
         level |= NAME_MATCH_EXACT;
     }
     if (referenceableItem->includeFileNumber == menu->referenceable.includeFileNumber) {
-        log_debug("filterLevelFromMenu: +sameFile (FILE_MATCH_SAME)");
+        log_debug("%s: +sameFile (FILE_MATCH_SAME)", __func__);
         level |= FILE_MATCH_SAME;
     }
 
-    log_debug("filterLevelFromMenu: +level = %o", level);
+    log_debug("%s: +level = %o", __func__, level);
     return level;
 }
 

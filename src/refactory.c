@@ -329,7 +329,7 @@ void applyWholeRefactoringFromUndo(void) {
 
 static void renameFromTo(EditorMarker *marker, char *originalName, char *newName) {
     char *actualName = getIdentifierOnMarker_static(marker);
-    log_debug("renameFromTo: oldName='%s' actName='%s' offset=%d file='%s'",
+    log_debug("%s: oldName='%s' actName='%s' offset=%d file='%s'", __func__,
               originalName, actualName, marker->offset, marker->buffer->fileName);
     assert(strcmp(actualName, originalName) == 0);
     checkedReplaceString(marker, originalName, newName);

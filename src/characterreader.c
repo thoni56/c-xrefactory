@@ -89,7 +89,7 @@ bool refillBuffer(CharacterBuffer *buffer) {
         buffer->nextUnread = buffer->chars+MAX_UNGET_CHARS;
     }
 
-    log_trace("refillBuffer: (%s) buffer->next=%p, buffer->end=%p", buffer->nextUnread == buffer->end?"equal":"not equal", buffer->nextUnread, buffer->end);
+    log_trace("%s: (%s) buffer->next=%p, buffer->end=%p", __func__, buffer->nextUnread == buffer->end?"equal":"not equal", buffer->nextUnread, buffer->end);
     return buffer->nextUnread != buffer->end;
 }
 

@@ -190,7 +190,7 @@ static void updateSessionReferencesForFile(SessionStackEntry *sessionEntry, int 
  * If exact match not found (e.g., lines shifted due to edits), find nearest in same file.
  */
 void restoreToNearestReference(SessionStackEntry *sessionEntry, Position savedPos, int filterLevel) {
-    log_debug("restoreToNearestReference: savedPos=%d:%d:%d, references=%p",
+    log_debug("%s: savedPos=%d:%d:%d, references=%p", __func__,
               savedPos.file, savedPos.line, savedPos.col, (void*)sessionEntry->references);
     Reference *exactMatch = NULL;
     Reference *nearestInSameFile = NULL;

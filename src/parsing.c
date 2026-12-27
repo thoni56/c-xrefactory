@@ -143,18 +143,18 @@ void parseToCreateReferences(const char *fileName) {
     if (buffer == NULL) {
         buffer = findOrCreateAndLoadEditorBufferForFile((char *)fileName);
         if (buffer == NULL) {
-            log_error("parseToCreateReferences: Could not open '%s'", fileName);
+            log_error("%s: Could not open '%s'", __func__, fileName);
             return;
         }
     }
 
     startParsingBuffer(buffer, PARSE_TO_CREATE_REFERENCES);
 
-    log_trace("parseToCreateReferences: Parsing '%s' as %s", fileName,
+    log_trace("%s: Parsing '%s' as %s", __func__, fileName,
               parsingConfig.language == LANG_YACC ? "YACC" : "C");
 
     /* Parse the file - populating the ReferenceableItemTable */
     callParser();
 
-    log_trace("parseToCreateReferences: Completed parsing '%s'", fileName);
+    log_trace("%s: Completed parsing '%s'", __func__, fileName);
 }

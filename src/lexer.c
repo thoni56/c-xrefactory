@@ -88,7 +88,7 @@ static void noteNewLexemPosition(LexemBuffer *lb, CharacterBuffer *cb) {
     lb->position.file = cb->fileNumber;
     lb->position.line = cb->lineNumber;
     lb->position.col  = columnPosition(cb);
-    log_trace("noteNewLexemPosition: file=%d line=%d col=%d offset=%d",
+    log_trace("%s: file=%d line=%d col=%d offset=%d", __func__,
               cb->fileNumber, cb->lineNumber, columnPosition(cb), fileOffsetFor(cb));
 }
 
@@ -344,7 +344,7 @@ static int handleNewline(CharacterBuffer *cb, LexemBuffer *lb, int lexemStarting
         FATAL_ERROR(ERR_ST, "position over MAX_REFERENCABLE_LINE, read TROUBLES in README file",
                     EXIT_FAILURE);
     }
-    log_trace("handleNewline: line %d -> %d (file %d)", cb->lineNumber, cb->lineNumber + 1, cb->fileNumber);
+    log_trace("%s: line %d -> %d (file %d)", __func__, cb->lineNumber, cb->lineNumber + 1, cb->fileNumber);
     cb->lineNumber++;
     cb->lineBegin    = cb->nextUnread;
     cb->columnOffset = 0;

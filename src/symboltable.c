@@ -17,7 +17,7 @@ SymbolTable *symbolTable;
 
 void initSymbolTable(int size) {
     symbolTable = stackMemoryAlloc(sizeof(SymbolTable));
-    log_debug("initSymbolTable: symbolTable allocated at %p", symbolTable);
+    log_debug("%s: symbolTable allocated at %p", __func__, symbolTable);
     symbolTableInit(symbolTable, size);
 }
 

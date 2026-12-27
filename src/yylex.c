@@ -2547,7 +2547,7 @@ static LexemStream *getActualMacroArguments(MacroBody *macroBody, Position macro
                                            &actualArgs[argumentIndex], macroBody->argCount, argumentIndex);
             //ON_LEXEM_EXCEPTION_GOTO(lexem, endOfFile, endOfMacroArgument); /* CAUTION! Contains goto:s! */
             /* At the end of the file lexem is an exception, which has no name */
-            log_debug("getActualMacroArgument: %s", (int)lexem < 0 ? "exception" : lexemEnumNames[lexem]);
+            log_debug("%s: %s", __func__, (int)lexem < 0 ? "exception" : lexemEnumNames[lexem]);
             //printf("Macroposition: %d:%d:%d\n", macroPosition.file, macroPosition.line, macroPosition.col);
             argumentIndex++;
             if (lexem != ',' || argumentIndex >= macroBody->argCount)
