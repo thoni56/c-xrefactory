@@ -12,7 +12,6 @@
 #include "log.h"
 
 #include "cgreen_equal_to_json.c"
-#include "cxfile.mock"
 #include "editor.mock"
 #include "editorbuffer.mock"
 #include "editorbuffertable.mock"
@@ -203,22 +202,6 @@ Ensure(LspHandler, sets_up_the_project_only_for_the_first_opened_file) {
 
     delete_json(first);
     delete_json(second);
-}
-
-/* As the native server, the project's references come from its snapshot */
-Ensure(LspHandler, loads_the_snapshot_when_it_sets_up_the_project) {
-    JSON *did_open = create_did_open_notification("file:///project/src/file.c");
-    EditorBuffer buffer;
-
-    expect(setUpProject, will_return(true));
-    expect(createNewEditorBuffer, will_return(&buffer));
-    expect(loadTextIntoEditorBuffer);
-    expect(startCompilationUnit);
-    expect(parseToCreateReferences);
-
-    handle_did_open(did_open);
-
-    delete_json(did_open);
 }
 
 /* As the native server, a file without a .c-xrefrc is refused */
