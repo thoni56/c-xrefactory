@@ -84,17 +84,25 @@ else, an unbound name is reported, and personal options are editor settings only
 ## Consequences and Risks
 
 - *The syntax of a default is not chosen.* `${NAME:-default}` is the shell's. It needs
-  the expansion to learn it.
-- *Where the fragment lives is open.* A sibling `.c-xrefrc.local` is simple, but it is
-  inside the repository and relies on `.gitignore`. A per-user file keyed by the root
-  path, which ADR-0029 makes the project's identity, can never be checked in by
-  mistake. That is not the home config coming back: the home config defined projects,
-  this only binds names.
+  the expansion to learn it. A default must also be able to leave the option out. For
+  `-I ${CGREEN_INCLUDE}` the right default on most machines is no `-I` at all, since the
+  compiler already finds the headers. An empty value would leave `-I` without a
+  directory.
+- *The fragment is a sibling `.c-xrefrc.local`* in the project root. It is inside the
+  repository and relies on `.gitignore`. A per-user file keyed by the root path would
+  survive a deleted repository, but that is mostly a moved one, and then the bindings
+  probably change anyway.
+- *Project > New adds `.c-xrefrc.local` and `.c-xref/` to the root's `.gitignore`*, after
+  asking, and only the lines that are missing. The database has the same problem today,
+  nothing keeps it out of git. An existing project gets the lines by hand.
 - *Reporting an unbound name needs a place in the protocol*, an answer to
   `-getproject` or `-openproject` (ADR-0030) that lists the names.
 - *Required or optional.* An unbound library to navigate into could be optional, i.e.
   not navigable, while an unbound toolchain `-I` makes parsing go wrong. A name with a
-  default is never unbound, so perhaps a name without one is required.
+  default is never unbound, so perhaps a name without one is required. The first real
+  case is optional: c-xrefactory's own `src/.c-xrefrc` needs
+  `-I /home/linuxbrew/.linuxbrew/include` on WSL and `/opt/homebrew/include` on an arm
+  Mac, for `cgreen.h`. Without it only the `_tests.c` files miss their headers.
 - *Two more options look local but are not bindings.* `-filescasesensitive` and
   `-filescaseunsensitive` are a property of the filesystem, and `-crlfconversion` and
   `-crconversion` of the checkout. They are better detected than configured. This
@@ -119,3 +127,7 @@ and bindings only became the leading direction on the Mac, session `36694da1`,
 session `d25255b8`, 2026-10-11, and a sweep over the options in `src/options.c` found
 `-compiler=` the only other local one, and the personal options belonging in neither
 file.
+
+The sibling `.c-xrefrc.local`, and the `.gitignore` from Project > New, were decided on WSL,
+session `1b9c4a62`, 2026-12-27, from the Cgreen `-I` above. Until then it was an uncommitted
+line in `src/.c-xrefrc`.

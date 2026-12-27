@@ -1030,9 +1030,11 @@ After: refactoring-help
 
 ### (#27) Local config fragments: the config names, the fragment binds `local-config-fragments`
 
-ADR-0034, proposed. Decide it, with where the fragment lives and the syntax of a
-default. Then: expand defaults, report an unbound name, read the fragment before the
-environment, and ignore the personal options in a config, with a warning.
+ADR-0034, proposed. The fragment is a sibling `.c-xrefrc.local`. Decide the syntax of a
+default, which can also leave the option out. Then: expand defaults, report an unbound
+name, read the fragment before the environment, ignore the personal options in a config,
+with a warning, and let Project > New add `.c-xrefrc.local` and `.c-xref/` to `.gitignore`.
+The first user is the Cgreen `-I` in `src/.c-xrefrc`.
 
 After: openproject-tripwire
 
