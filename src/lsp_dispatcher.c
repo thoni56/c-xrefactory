@@ -17,17 +17,17 @@ typedef struct dispatchEntry {
 } DispatchEntry;
 
 DispatchEntry dispatch[] = {
-    {"initialize", handle_initialize},
-    {"initialized", handle_initialized},
-    {"shutdown", handle_shutdown},
-    {"exit", handle_exit},
+    {"initialize", handleInitialize},
+    {"initialized", handleInitialized},
+    {"shutdown", handleShutdown},
+    {"exit", handleExit},
 
-    {"textDocument/didOpen", handle_did_open},
-    {"textDocument/codeAction", handle_code_action},
-    {"textDocument/definition", handle_definition_request},
-    {"workspace/executeCommand", handle_execute_command},
+    {"textDocument/didOpen", handleDidOpen},
+    {"textDocument/codeAction", handleCodeAction},
+    {"textDocument/definition", handleDefinitionRequest},
+    {"workspace/executeCommand", handleExecuteCommand},
 
-    {"$/cancelRequest", handle_cancel}
+    {"$/cancelRequest", handleCancel}
 };
 
 #define ARRAY_SIZE(table) sizeof(table) / sizeof(table[0])
@@ -43,7 +43,7 @@ LspReturnCode dispatch_lsp_message(JSON *message) {
     const char *method = get_json_string_item(message, "method");
     if (shutdownRequested && strcmp(method, "exit") != 0) {
         if (get_json_item(message, "id") != NULL)
-            handle_invalid_request(message);
+            handleInvalidRequest(message);
         return LSP_RETURN_OK;
     }
     for (int i=0; i < ARRAY_SIZE(dispatch); i++) {
@@ -60,7 +60,7 @@ LspReturnCode dispatch_lsp_message(JSON *message) {
     }
     if (get_json_item(message, "id") != NULL) {
         log_trace("LSP: Received unsupported request '%s'", method);
-        handle_method_not_found(message);
+        handleMethodNotFound(message);
     } else
         log_trace("LSP: Received unsupported notification '%s'", method);
     return LSP_RETURN_ERROR_METHOD_NOT_FOUND;

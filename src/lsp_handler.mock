@@ -3,46 +3,46 @@
 #include "lsp_handler.h"
 
 
-void handle_initialize(JSON *request) {
+void handleInitialize(JSON *request) {
     mock(request);
 }
 
-void handle_initialized(JSON *notification) {
+void handleInitialized(JSON *notification) {
     mock(notification);
 }
 
-void handle_code_action(JSON *request) {
+void handleCodeAction(JSON *request) {
     mock(request);
 }
 
-void handle_execute_command(JSON *request) {
+void handleExecuteCommand(JSON *request) {
     mock(request);
 }
 
-void handle_did_open(JSON *notification) {
+void handleDidOpen(JSON *notification) {
     mock(notification);
 }
 
-void handle_definition_request(JSON *request) {
+void handleDefinitionRequest(JSON *request) {
     mock(request);
 }
 
-void handle_cancel(JSON *notification) {
+void handleCancel(JSON *notification) {
     mock(notification);
 }
 
-void handle_exit(JSON *request) {
+void handleExit(JSON *request) {
     mock(request);
 }
 
-void handle_shutdown(JSON *request) {
+void handleShutdown(JSON *request) {
     mock(request);
 }
 
-void handle_method_not_found(JSON *request) {
+void handleMethodNotFound(JSON *request) {
     mock(request);
 }
 
-void handle_invalid_request(JSON *request) {
+void handleInvalidRequest(JSON *request) {
     mock(request);
 }

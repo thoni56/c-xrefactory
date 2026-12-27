@@ -814,7 +814,7 @@ So it lands in the wrong place when the statement started on an earlier line, an
 
 Even so it was an immense help when generalizing a function.
 Extracting the varying parts of a function body as variables first, and then extracting the function, gives them as parameters.
-The case was `handle_invalid_request()` and `handle_method_not_found()` in `lsp_handler.c`, which differed only in an error code and a message.
+The case was `handleInvalidRequest()` and `handleMethodNotFound()` in `lsp_handler.c`, which differed only in an error code and a message.
 
 ==== Proposed Behaviour
 

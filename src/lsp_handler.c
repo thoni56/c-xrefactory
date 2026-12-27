@@ -17,7 +17,7 @@
 #include "parsing.h"
 #include "timestamp.h"
 
-static char *filename_from_uri(const char *uri) {
+static char *filenameFromUri(const char *uri) {
     char *uri_prefix = "file://";
     if (strncmp(uri, uri_prefix, strlen(uri_prefix)) == 0)
         return (char *)&uri[strlen(uri_prefix)];
@@ -25,7 +25,7 @@ static char *filename_from_uri(const char *uri) {
         return NULL;
 }
 
-void handle_initialize(JSON *request) {
+void handleInitialize(JSON *request) {
     log_trace("LSP: Handling 'initialize'");
 
     JSON *response = create_lsp_message_with_id(id_of_request(request));
@@ -45,12 +45,12 @@ void handle_initialize(JSON *request) {
     send_message_and_delete(response);
 }
 
-void handle_initialized(JSON *notification) {
+void handleInitialized(JSON *notification) {
     /* Just ignore it for now... */
 }
 
 /* What code actions are available at this location? */
-void handle_code_action(JSON *request) {
+void handleCodeAction(JSON *request) {
     log_trace("LSP: Handling 'textDocument/codeAction'");
 
     JSON *response = create_lsp_message_with_id(id_of_request(request));
@@ -79,7 +79,7 @@ void handle_code_action(JSON *request) {
     send_message_and_delete(response);
 }
 
-void handle_execute_command(JSON *request) {
+void handleExecuteCommand(JSON *request) {
     log_trace("LSP: Handling 'workspace/executeCommand'");
 
     JSON *params = get_json_item(request, "params");
@@ -108,7 +108,7 @@ static void showErrorMessage(const char *text) {
 
 static bool projectIsSetUp = false;
 
-void handle_did_open(JSON *notification) {
+void handleDidOpen(JSON *notification) {
     log_trace("LSP: Handling 'textDocument/didOpen'");
 
     JSON *params = get_json_item(notification, "params");
@@ -119,7 +119,7 @@ void handle_did_open(JSON *notification) {
 
     log_trace("LSP: Opened file '%s', text = '%s'", uri, text);
 
-    char *fileName = filename_from_uri(uri);
+    char *fileName = filenameFromUri(uri);
     if (!projectIsSetUp) {
         ArgumentsVector noArguments = {0};
         /* The project is the one whose .c-xrefrc is found upwards from the file, as in
@@ -144,7 +144,7 @@ void handle_did_open(JSON *notification) {
     log_trace("LSP: Finished parsing file '%s'", buffer->fileName);
 }
 
-void handle_definition_request(JSON *request) {
+void handleDefinitionRequest(JSON *request) {
     log_trace("LSP: Handling 'textDocument/definition'");
 
     JSON *params = get_json_item(request, "params");
@@ -159,11 +159,11 @@ void handle_definition_request(JSON *request) {
     send_message_and_delete(response);
 }
 
-void handle_cancel(JSON *notification) {
+void handleCancel(JSON *notification) {
     // For now there is nothing that can be cancelled
 }
 
-void handle_shutdown(JSON *request) {
+void handleShutdown(JSON *request) {
     log_trace("LSP: Handling 'shutdown'");
 
     JSON *response = create_lsp_message_with_id(id_of_request(request));
@@ -172,11 +172,11 @@ void handle_shutdown(JSON *request) {
     send_message_and_delete(response);
 }
 
-void handle_exit(JSON *request) {
+void handleExit(JSON *request) {
     log_trace("LSP: Handling 'exit'");
 }
 
-static JSON *create_error_response(JSON *request, int code, char *message) {
+static JSON *createErrorResponse(JSON *request, int code, char *message) {
     JSON *response = create_lsp_message_with_id(id_of_request(request));
     JSON *error = cJSON_CreateObject();
     cJSON_AddNumberToObject(error, "code", code);
@@ -186,18 +186,18 @@ static JSON *create_error_response(JSON *request, int code, char *message) {
     return response;
 }
 
-void handle_method_not_found(JSON *request) {
+void handleMethodNotFound(JSON *request) {
     log_trace("LSP: Handling 'method not found'");
 
-    JSON *response = create_error_response(request, -32601, "Method not found");
+    JSON *response = createErrorResponse(request, -32601, "Method not found");
 
     send_message_and_delete(response);
 }
 
-void handle_invalid_request(JSON *request) {
+void handleInvalidRequest(JSON *request) {
     log_trace("LSP: Handling 'invalid request'");
 
-    JSON *response = create_error_response(request, -32600, "Server has been shut down");
+    JSON *response = createErrorResponse(request, -32600, "Server has been shut down");
 
     send_message_and_delete(response);
 }

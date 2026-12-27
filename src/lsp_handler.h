@@ -19,16 +19,16 @@ typedef struct lspLocation {
 } LspLocation;
 
 /* Requests will *not* be deleted since they are allocated by caller */
-extern void handle_initialize(JSON *request);
-extern void handle_initialized(JSON *notification);
-extern void handle_did_open(JSON *notification);
-extern void handle_definition_request(JSON *request);
-extern void handle_code_action(JSON *request);
-extern void handle_execute_command(JSON *request);
-extern void handle_cancel(JSON *notification);
-extern void handle_shutdown(JSON *request);
-extern void handle_exit(JSON *request);
-extern void handle_method_not_found(JSON *request);
-extern void handle_invalid_request(JSON *request);
+extern void handleInitialize(JSON *request);
+extern void handleInitialized(JSON *notification);
+extern void handleDidOpen(JSON *notification);
+extern void handleDefinitionRequest(JSON *request);
+extern void handleCodeAction(JSON *request);
+extern void handleExecuteCommand(JSON *request);
+extern void handleCancel(JSON *notification);
+extern void handleShutdown(JSON *request);
+extern void handleExit(JSON *request);
+extern void handleMethodNotFound(JSON *request);
+extern void handleInvalidRequest(JSON *request);
 
 #endif

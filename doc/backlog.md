@@ -944,8 +944,8 @@ After: lsp-implementation-path
 ### (#25) LSP tiers 1–2 `lsp-tiers`
 
 Code actions and `workspace/executeCommand` for extract, move
-function and the parameter refactorings. Stubs exist: `handle_code_action`,
-`handle_execute_command`, with `codeActionProvider` commented out in
+function and the parameter refactorings. Stubs exist: `handleCodeAction`,
+`handleExecuteCommand`, with `codeActionProvider` commented out in
 `src/lsp_handler.c`. Keep tier 3 (custom methods + per-editor extension code) small.
 First, the refactorings have to return their edits, so that a protocol can write
 them. Today they write native protocol records as they go (`ppc…()` calls in

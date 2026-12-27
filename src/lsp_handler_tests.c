@@ -72,7 +72,7 @@ Ensure(LspHandler, sends_correct_initialize_response) {
 
     JSON *mock_request = create_initialize_request();
 
-    handle_initialize(mock_request);
+    handleInitialize(mock_request);
 
     // Remove capabilities from the actual response since they will change over time
     cJSON_ReplaceItemInObject(captured_response, "capabilities", cJSON_CreateObject());
@@ -118,7 +118,7 @@ Ensure(LspHandler, creates_code_action) {
 
     cJSON *mock_request = create_code_action_request(2, "file:///path/to/file.c", 0, 1, 2, 3);
 
-    handle_code_action(mock_request);
+    handleCodeAction(mock_request);
 
     assert_that(captured_response, is_equal_to_json(expected_code_action_response));
 
@@ -153,7 +153,7 @@ Ensure(LspHandler, handles_did_open) {
     expect(parseToCreateReferences);
 
     // Action
-    handle_did_open(did_open_request);
+    handleDidOpen(did_open_request);
 
     delete_json(did_open_request);
 }
@@ -180,7 +180,7 @@ Ensure(LspHandler, sets_up_the_project_of_the_first_opened_file) {
     expect(startCompilationUnit);
     expect(parseToCreateReferences);
 
-    handle_did_open(did_open);
+    handleDidOpen(did_open);
 
     delete_json(did_open);
 }
@@ -197,8 +197,8 @@ Ensure(LspHandler, sets_up_the_project_only_for_the_first_opened_file) {
     expect(startCompilationUnit, times(2));
     expect(parseToCreateReferences, times(2));
 
-    handle_did_open(first);
-    handle_did_open(second);
+    handleDidOpen(first);
+    handleDidOpen(second);
 
     delete_json(first);
     delete_json(second);
@@ -213,7 +213,7 @@ Ensure(LspHandler, does_not_parse_a_file_without_a_project) {
     never_expect(createNewEditorBuffer);
     never_expect(parseToCreateReferences);
 
-    handle_did_open(did_open);
+    handleDidOpen(did_open);
 
     delete_json(did_open);
 }
@@ -228,7 +228,7 @@ Ensure(LspHandler, shows_an_error_for_a_file_without_a_project) {
     expect(setUpProject, will_return(false));
     expect(send_message_and_delete, will_capture_parameter(message, captured_message));
 
-    handle_did_open(did_open);
+    handleDidOpen(did_open);
 
     assert_that(captured_message, is_equal_to_json(expected_message));
 
@@ -253,8 +253,8 @@ Ensure(LspHandler, sets_up_the_project_of_the_next_file_after_a_file_without_one
     expect(startCompilationUnit);
     expect(parseToCreateReferences);
 
-    handle_did_open(without);
-    handle_did_open(with);
+    handleDidOpen(without);
+    handleDidOpen(with);
 
     delete_json(without);
     delete_json(with);
@@ -314,7 +314,7 @@ Ensure(LspHandler, handles_definition) {
     expect(send_message_and_delete, will_capture_parameter(message, captured_response));
 
     // Action
-    handle_definition_request(definition_request);
+    handleDefinitionRequest(definition_request);
 
     assert_that(captured_response, is_equal_to_json(expected_response_json));
 
