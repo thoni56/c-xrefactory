@@ -14,14 +14,14 @@
 #define MAX_HEADER_FIELD_LEN 1000
 
 
-bool want_lsp_server(ArgumentsVector args) {
+bool wantLspServer(ArgumentsVector args) {
     for (int i=0; i<args.argc; i++)
         if (strcmp(args.argv[i], "-lsp") == 0)
             return true;
     return false;
 }
 
-static LspReturnCode wait_for_and_parse_lsp_header(FILE *input_stream, unsigned long *content_length) {
+static LspReturnCode waitForAndParseLspHeader(FILE *input_stream, unsigned long *content_length) {
     char buffer[MAX_HEADER_FIELD_LEN];
     *content_length = 0;
 
@@ -43,7 +43,7 @@ static LspReturnCode wait_for_and_parse_lsp_header(FILE *input_stream, unsigned 
     }
 }
 
-static LspReturnCode lsp_parse_content(FILE *input_stream, unsigned long content_length, JSON **request) {
+static LspReturnCode lspParseContent(FILE *input_stream, unsigned long content_length, JSON **request) {
     char *buffer = malloc(content_length + 1);
     if (buffer == NULL)
         return LSP_RETURN_ERROR_OUT_OF_MEMORY;
@@ -62,29 +62,29 @@ static LspReturnCode lsp_parse_content(FILE *input_stream, unsigned long content
     return LSP_RETURN_OK;
 }
 
-static LspReturnCode read_lsp_message(FILE *input_stream, JSON **message) {
+static LspReturnCode readLspMessage(FILE *input_stream, JSON **message) {
     unsigned long content_length;
-    LspReturnCode result = wait_for_and_parse_lsp_header(input_stream, &content_length);
+    LspReturnCode result = waitForAndParseLspHeader(input_stream, &content_length);
     if (result != LSP_RETURN_OK)
         return result;
-    return lsp_parse_content(input_stream, content_length, message);
+    return lspParseContent(input_stream, content_length, message);
 }
 
-int lsp_server(FILE *input_stream) {
+int lspServer(FILE *input_stream) {
     log_trace("LSP: Server started");
 
     LspReturnCode result = LSP_RETURN_OK;
     while (result == LSP_RETURN_OK) {
         JSON *message;
-        result = read_lsp_message(input_stream, &message);
+        result = readLspMessage(input_stream, &message);
         if (result == LSP_RETURN_INPUT_ENDED) {
-            result = dispatch_lsp_input_ended();
+            result = dispatchLspInputEnded();
             break;
         }
         if (result != LSP_RETURN_OK)
             break;
 
-        result = dispatch_lsp_message(message);
+        result = dispatchLspMessage(message);
 
         deleteJson(message);
         if (result == LSP_RETURN_ERROR_METHOD_NOT_FOUND)

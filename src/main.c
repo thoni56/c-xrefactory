@@ -87,8 +87,8 @@ int main(int argc, char *argv[]) {
     ENTER();
 
     /* And if we want to run the experimental LSP server, ignore anything else */
-    if (want_lsp_server(args))
-        return lsp_server(stdin);
+    if (wantLspServer(args))
+        return lspServer(stdin);
 
     int exitCode = 0;
     if (argumentsContain(args, "-help"))

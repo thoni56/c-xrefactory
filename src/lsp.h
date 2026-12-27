@@ -7,7 +7,7 @@
 #include "argumentsvector.h"
 
 
-extern bool want_lsp_server(ArgumentsVector args);
-extern int lsp_server(FILE *input);
+extern bool wantLspServer(ArgumentsVector args);
+extern int lspServer(FILE *input);
 
 #endif

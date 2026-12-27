@@ -42,7 +42,7 @@ void handleInitialize(JSON *request) {
     /* Initialize parsing subsystem */
     initializeParsingSubsystem();
 
-    send_message_and_delete(response);
+    sendMessageAndDelete(response);
 }
 
 void handleInitialized(JSON *notification) {
@@ -69,14 +69,14 @@ void handleCodeAction(JSON *request) {
 
     JSON *params = getJsonItem(request, "params");
 
-    int start_line, start_character, end_line, end_character;
-    getLspRangePositions(params, &start_line, &start_character, &end_line, &end_character);
+    int startLine, startCharacter, endLine, endCharacter;
+    getLspRangePositions(params, &startLine, &startCharacter, &endLine, &endCharacter);
 
-    addLspRange(change, start_line, start_character, end_line, end_character);
+    addLspRange(change, startLine, startCharacter, endLine, endCharacter);
 
     addLspNewText(change, "Dummy Text");
 
-    send_message_and_delete(response);
+    sendMessageAndDelete(response);
 }
 
 void handleExecuteCommand(JSON *request) {
@@ -92,7 +92,7 @@ void handleExecuteCommand(JSON *request) {
     }
 
     JSON *response = cJSON_CreateNull();
-    send_message_and_delete(response);
+    sendMessageAndDelete(response);
 }
 
 /* An error from a notification has no response to go in, so the client shows it */
@@ -103,7 +103,7 @@ static void showErrorMessage(const char *text) {
     JSON *params = addJsonItem(message, "params");
     cJSON_AddNumberToObject(params, "type", 1); /* MessageType.Error */
     addJsonString(params, "message", text);
-    send_message_and_delete(message);
+    sendMessageAndDelete(message);
 }
 
 static bool projectIsSetUp = false;
@@ -156,7 +156,7 @@ void handleDefinitionRequest(JSON *request) {
 
     JSON *response = createLspResponse(idOfRequest(request), definition);
 
-    send_message_and_delete(response);
+    sendMessageAndDelete(response);
 }
 
 void handleCancel(JSON *notification) {
@@ -169,7 +169,7 @@ void handleShutdown(JSON *request) {
     JSON *response = createLspMessageWithId(idOfRequest(request));
     cJSON_AddNullToObject(response, "result");
 
-    send_message_and_delete(response);
+    sendMessageAndDelete(response);
 }
 
 void handleExit(JSON *request) {
@@ -191,7 +191,7 @@ void handleMethodNotFound(JSON *request) {
 
     JSON *response = createErrorResponse(request, -32601, "Method not found");
 
-    send_message_and_delete(response);
+    sendMessageAndDelete(response);
 }
 
 void handleInvalidRequest(JSON *request) {
@@ -199,5 +199,5 @@ void handleInvalidRequest(JSON *request) {
 
     JSON *response = createErrorResponse(request, -32600, "Server has been shut down");
 
-    send_message_and_delete(response);
+    sendMessageAndDelete(response);
 }

@@ -68,7 +68,7 @@ Ensure(LspHandler, sends_correct_initialize_response) {
     expect(totalTaskEntryInitialisations);
     expect(initializeParsingSubsystem);
 
-    expect(send_message_and_delete, will_capture_parameter(message, captured_response));
+    expect(sendMessageAndDelete, will_capture_parameter(message, captured_response));
 
     JSON *mock_request = create_initialize_request();
 
@@ -114,7 +114,7 @@ Ensure(LspHandler, creates_code_action) {
     JSON *expected_code_action_response = parseJson(editable_expected_code_action_response);
 
     cJSON *captured_response; // A copy created by the mock function for send_message_and_delete()
-    expect(send_message_and_delete, will_capture_parameter(message, captured_response));
+    expect(sendMessageAndDelete, will_capture_parameter(message, captured_response));
 
     cJSON *mock_request = create_code_action_request(2, "file:///path/to/file.c", 0, 1, 2, 3);
 
@@ -209,7 +209,7 @@ Ensure(LspHandler, does_not_parse_a_file_without_a_project) {
     JSON *did_open = create_did_open_notification("file:///nowhere/file.c");
 
     expect(setUpProject, will_return(false));
-    expect(send_message_and_delete);
+    expect(sendMessageAndDelete);
     never_expect(createNewEditorBuffer);
     never_expect(parseToCreateReferences);
 
@@ -226,7 +226,7 @@ Ensure(LspHandler, shows_an_error_for_a_file_without_a_project) {
     JSON *captured_message = NULL;
 
     expect(setUpProject, will_return(false));
-    expect(send_message_and_delete, will_capture_parameter(message, captured_message));
+    expect(sendMessageAndDelete, will_capture_parameter(message, captured_message));
 
     handleDidOpen(did_open);
 
@@ -245,7 +245,7 @@ Ensure(LspHandler, sets_up_the_project_of_the_next_file_after_a_file_without_one
 
     expect(setUpProject, when(fileName, is_equal_to_string("/nowhere/file.c")),
            will_return(false));
-    expect(send_message_and_delete);
+    expect(sendMessageAndDelete);
     expect(setUpProject, when(fileName, is_equal_to_string("/project/src/file.c")),
            will_return(true));
     expect(createNewEditorBuffer, will_return(&buffer));
@@ -311,7 +311,7 @@ Ensure(LspHandler, handles_definition) {
 
     // Mock response handling
     JSON *captured_response;
-    expect(send_message_and_delete, will_capture_parameter(message, captured_response));
+    expect(sendMessageAndDelete, will_capture_parameter(message, captured_response));
 
     // Action
     handleDefinitionRequest(definition_request);

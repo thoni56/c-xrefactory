@@ -19,20 +19,20 @@ AfterEach(Lsp) {}
 Ensure(Lsp, returns_true_when_lsp_option_is_in_argv) {
     char *one_arg[] = {"-lsp"};
     ArgumentsVector oneArgs = {.argc = sizeof(one_arg)/sizeof(one_arg[0]), one_arg};
-    assert_that(want_lsp_server(oneArgs));
+    assert_that(wantLspServer(oneArgs));
 
     char *three_args[] = {"program", "arg1", "-lsp"};
     ArgumentsVector args = {.argc = sizeof(three_args)/sizeof(three_args[0]), three_args};
-    assert_that(want_lsp_server(args));
+    assert_that(wantLspServer(args));
 }
 
 Ensure(Lsp, returns_false_when_lsp_option_is_not_in_argv) {
     char *arguments[] = {"abc"};
     ArgumentsVector args = {.argc = 0, .argv = NULL};
-    assert_that(!want_lsp_server(args));
+    assert_that(!wantLspServer(args));
 
     args = (ArgumentsVector){.argc = 1, .argv = arguments};
-    assert_that(!want_lsp_server(args));
+    assert_that(!wantLspServer(args));
 }
 
 Ensure(Lsp, will_return_ok_when_dispatcher_returns_exit) {
@@ -43,9 +43,9 @@ Ensure(Lsp, will_return_ok_when_dispatcher_returns_exit) {
     // Create a mock input stream
     FILE *mock_stdin = fmemopen((void *)input, strlen(input), "r");
 
-    expect(dispatch_lsp_message, will_return(LSP_RETURN_EXIT));
+    expect(dispatchLspMessage, will_return(LSP_RETURN_EXIT));
 
-    int result = lsp_server(mock_stdin);
+    int result = lspServer(mock_stdin);
 
     // Returns the result code from the dispatcher
     assert_that(result, is_equal_to(LSP_RETURN_OK));
@@ -60,9 +60,9 @@ Ensure(Lsp, returns_1_when_dispatcher_returns_exit_without_shutdown) {
         "{\"jsonrpc\":\"2.0\",\"method\":\"exit\"}";
     FILE *mock_stdin = fmemopen((void *)input, strlen(input), "r");
 
-    expect(dispatch_lsp_message, will_return(LSP_RETURN_EXIT_WITHOUT_SHUTDOWN));
+    expect(dispatchLspMessage, will_return(LSP_RETURN_EXIT_WITHOUT_SHUTDOWN));
 
-    int result = lsp_server(mock_stdin);
+    int result = lspServer(mock_stdin);
 
     assert_that(result, is_equal_to(1));
 
@@ -75,10 +75,10 @@ Ensure(Lsp, asks_the_dispatcher_what_an_ending_input_means) {
         "{\"jsonrpc\":\"2.0\",\"method\":\"initialized\"}";
     FILE *mock_stdin = fmemopen((void *)input, strlen(input), "r");
 
-    expect(dispatch_lsp_message, will_return(LSP_RETURN_OK));
-    expect(dispatch_lsp_input_ended, will_return(LSP_RETURN_EXIT_WITHOUT_SHUTDOWN));
+    expect(dispatchLspMessage, will_return(LSP_RETURN_OK));
+    expect(dispatchLspInputEnded, will_return(LSP_RETURN_EXIT_WITHOUT_SHUTDOWN));
 
-    int result = lsp_server(mock_stdin);
+    int result = lspServer(mock_stdin);
 
     assert_that(result, is_equal_to(1));
 
@@ -89,7 +89,7 @@ Ensure(Lsp, returns_header_incomplete_for_a_header_without_a_length) {
     const char *input = "\r\n";
     FILE *mock_stdin = fmemopen((void *)input, strlen(input), "r");
 
-    int result = lsp_server(mock_stdin);
+    int result = lspServer(mock_stdin);
 
     assert_that(result, is_equal_to(LSP_RETURN_ERROR_HEADER_INCOMPLETE));
 
@@ -102,7 +102,7 @@ Ensure(Lsp, returns_io_error_for_content_shorter_than_its_length) {
         "{}";
     FILE *mock_stdin = fmemopen((void *)input, strlen(input), "r");
 
-    int result = lsp_server(mock_stdin);
+    int result = lspServer(mock_stdin);
 
     assert_that(result, is_equal_to(LSP_RETURN_ERROR_IO_ERROR));
 
@@ -115,7 +115,7 @@ Ensure(Lsp, returns_json_parse_error_for_content_that_does_not_parse) {
         "abc";
     FILE *mock_stdin = fmemopen((void *)input, strlen(input), "r");
 
-    int result = lsp_server(mock_stdin);
+    int result = lspServer(mock_stdin);
 
     assert_that(result, is_equal_to(LSP_RETURN_ERROR_JSON_PARSE_ERROR));
 

@@ -4,10 +4,10 @@
 #include "json_utils.h"
 
 
-int dispatch_lsp_message(JSON *message) {
+int dispatchLspMessage(JSON *message) {
     return mock(message);
 }
 
-int dispatch_lsp_input_ended(void) {
+int dispatchLspInputEnded(void) {
     return mock();
 }

@@ -20,7 +20,7 @@ Ensure(LspDispatcher, dispatches_trivial_initialize_request) {
 
     expect(handleInitialize);
 
-    LspReturnCode result = dispatch_lsp_message(request);
+    LspReturnCode result = dispatchLspMessage(request);
 
     assert_that(result, is_equal_to(LSP_RETURN_OK));
 }
@@ -30,7 +30,7 @@ Ensure(LspDispatcher, dispatches_exit_without_shutdown_as_exit_without_shutdown)
 
     expect(handleExit);
 
-    LspReturnCode result = dispatch_lsp_message(exit);
+    LspReturnCode result = dispatchLspMessage(exit);
 
     assert_that(result, is_equal_to(LSP_RETURN_EXIT_WITHOUT_SHUTDOWN));
 }
@@ -42,14 +42,14 @@ Ensure(LspDispatcher, dispatches_exit_after_shutdown_as_exit) {
     expect(handleShutdown);
     expect(handleExit);
 
-    dispatch_lsp_message(shutdown);
-    LspReturnCode result = dispatch_lsp_message(exit);
+    dispatchLspMessage(shutdown);
+    LspReturnCode result = dispatchLspMessage(exit);
 
     assert_that(result, is_equal_to(LSP_RETURN_EXIT));
 }
 
 Ensure(LspDispatcher, takes_an_ending_input_without_shutdown_as_exit_without_shutdown) {
-    LspReturnCode result = dispatch_lsp_input_ended();
+    LspReturnCode result = dispatchLspInputEnded();
 
     assert_that(result, is_equal_to(LSP_RETURN_EXIT_WITHOUT_SHUTDOWN));
 }
@@ -59,8 +59,8 @@ Ensure(LspDispatcher, takes_an_ending_input_after_shutdown_as_exit) {
 
     expect(handleShutdown);
 
-    dispatch_lsp_message(shutdown);
-    LspReturnCode result = dispatch_lsp_input_ended();
+    dispatchLspMessage(shutdown);
+    LspReturnCode result = dispatchLspInputEnded();
 
     assert_that(result, is_equal_to(LSP_RETURN_EXIT));
 }
@@ -71,7 +71,7 @@ Ensure(LspDispatcher, dispatches_responds_with_not_found_for_unsupported_request
 
     expect(handleMethodNotFound);
 
-    LspReturnCode result = dispatch_lsp_message(request);
+    LspReturnCode result = dispatchLspMessage(request);
 
     assert_that(result, is_equal_to(LSP_RETURN_ERROR_METHOD_NOT_FOUND));
 }
@@ -82,7 +82,7 @@ Ensure(LspDispatcher, dispatches_does_not_respond_to_unsupported_notification) {
 
     never_expect(handleMethodNotFound);
 
-    LspReturnCode result = dispatch_lsp_message(request);
+    LspReturnCode result = dispatchLspMessage(request);
 
     assert_that(result, is_equal_to(LSP_RETURN_ERROR_METHOD_NOT_FOUND));
 }
@@ -93,7 +93,7 @@ Ensure(LspDispatcher, dispatches_shutdown) {
 
     expect(handleShutdown);
 
-    LspReturnCode result = dispatch_lsp_message(request);
+    LspReturnCode result = dispatchLspMessage(request);
 
     assert_that(result, is_equal_to(LSP_RETURN_OK));
 }
@@ -106,8 +106,8 @@ Ensure(LspDispatcher, dispatches_request_after_shutdown_as_invalid_request) {
     never_expect(handleDefinitionRequest);
     expect(handleInvalidRequest);
 
-    dispatch_lsp_message(shutdown);
-    dispatch_lsp_message(request);
+    dispatchLspMessage(shutdown);
+    dispatchLspMessage(request);
 }
 
 Ensure(LspDispatcher, drops_notification_after_shutdown) {
@@ -118,6 +118,6 @@ Ensure(LspDispatcher, drops_notification_after_shutdown) {
     never_expect(handleDidOpen);
     never_expect(handleInvalidRequest);
 
-    dispatch_lsp_message(shutdown);
-    dispatch_lsp_message(notification);
+    dispatchLspMessage(shutdown);
+    dispatchLspMessage(notification);
 }

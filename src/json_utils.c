@@ -36,33 +36,33 @@ JSON *addLspAction(JSON *target, const char *title, const char *kind) {
     return action;
 }
 
-JSON *addLspRange(JSON *target, int start_line, int start_character, int end_line, int end_character) {
+JSON *addLspRange(JSON *target, int startLine, int startCharacter, int endLine, int endCharacter) {
     cJSON *range = cJSON_CreateObject();
     cJSON *start = cJSON_CreateObject();
-    cJSON_AddNumberToObject(start, "line", start_line);
-    cJSON_AddNumberToObject(start, "character", start_character);
+    cJSON_AddNumberToObject(start, "line", startLine);
+    cJSON_AddNumberToObject(start, "character", startCharacter);
     cJSON_AddItemToObject(range, "start", start);
     cJSON *end = cJSON_CreateObject();
-    cJSON_AddNumberToObject(end, "line", end_line);
-    cJSON_AddNumberToObject(end, "character", end_character);
+    cJSON_AddNumberToObject(end, "line", endLine);
+    cJSON_AddNumberToObject(end, "character", endCharacter);
     cJSON_AddItemToObject(range, "end", end);
     cJSON_AddItemToObject(target, "range", range);
     return range;
 }
 
-JSON *addLspNewText(JSON *target, const char *new_text) {
-    return cJSON_AddStringToObject(target, "newText", new_text);
+JSON *addLspNewText(JSON *target, const char *newText) {
+    return cJSON_AddStringToObject(target, "newText", newText);
 }
 
-void getLspRangePositions(JSON *json, int *start_line, int *start_character, int *end_line, int *end_character) {
+void getLspRangePositions(JSON *json, int *startLine, int *startCharacter, int *endLine, int *endCharacter) {
     JSON *range = cJSON_GetObjectItem(json, "range");
     JSON *start = cJSON_GetObjectItem(range, "start");
     JSON *end   = cJSON_GetObjectItem(range, "end");
 
-    *start_line = cJSON_GetObjectItem(start, "line")->valueint;
-    *start_character = cJSON_GetObjectItem(start, "character")->valueint;
-    *end_line   = cJSON_GetObjectItem(end, "line")->valueint;
-    *end_character   = cJSON_GetObjectItem(end, "character")->valueint;
+    *startLine = cJSON_GetObjectItem(start, "line")->valueint;
+    *startCharacter = cJSON_GetObjectItem(start, "character")->valueint;
+    *endLine   = cJSON_GetObjectItem(end, "line")->valueint;
+    *endCharacter   = cJSON_GetObjectItem(end, "character")->valueint;
 }
 
 

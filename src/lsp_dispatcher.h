@@ -10,11 +10,11 @@
  *
  * @param[in] request - The incoming request in JSON format, will *not* be deleted
  */
-extern LspReturnCode dispatch_lsp_message(JSON *request);
+extern LspReturnCode dispatchLspMessage(JSON *request);
 
 /**
  * @brief What it means that the input ended, which is the client exiting
  */
-extern LspReturnCode dispatch_lsp_input_ended(void);
+extern LspReturnCode dispatchLspInputEnded(void);
 
 #endif

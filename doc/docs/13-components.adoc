@@ -225,8 +225,8 @@ The LSP adapter is a proof-of-concept. Key gaps:
 [source,c]
 ----
 // Top-level entry: detect -lsp flag and run the LSP message loop
-bool want_lsp_server(ArgumentsVector args);
-int lsp_server(FILE *input);
+bool wantLspServer(ArgumentsVector args);
+int lspServer(FILE *input);
 
 // Adapter: bridge LSP requests to `c-xrefactory` operations
 JSON *findDefinition(const char *uri, JSON *position);

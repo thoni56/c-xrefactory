@@ -38,7 +38,7 @@ static LspReturnCode exit_return_code(void) {
     return shutdownRequested ? LSP_RETURN_EXIT : LSP_RETURN_EXIT_WITHOUT_SHUTDOWN;
 }
 
-LspReturnCode dispatch_lsp_message(JSON *message) {
+LspReturnCode dispatchLspMessage(JSON *message) {
 
     const char *method = getJsonStringItem(message, "method");
     if (shutdownRequested && strcmp(method, "exit") != 0) {
@@ -66,7 +66,7 @@ LspReturnCode dispatch_lsp_message(JSON *message) {
     return LSP_RETURN_ERROR_METHOD_NOT_FOUND;
 }
 
-LspReturnCode dispatch_lsp_input_ended(void) {
+LspReturnCode dispatchLspInputEnded(void) {
     log_trace("LSP: Input ended");
     return exit_return_code();
 }
