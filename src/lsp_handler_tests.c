@@ -12,6 +12,7 @@
 #include "log.h"
 
 #include "cgreen_equal_to_json.c"
+#include "cxfile.mock"
 #include "editor.mock"
 #include "editorbuffer.mock"
 #include "editorbuffertable.mock"
@@ -145,6 +146,7 @@ Ensure(LspHandler, handles_did_open) {
 
     EditorBuffer buffer;
     expect(initializeProjectContext, will_return(true));
+    expect(loadSnapshotFromStore, will_return(true));
     expect(createNewEditorBuffer, when(fileName, is_equal_to_string("/path/to/file.c")),
         will_return(&buffer));
     expect(loadTextIntoEditorBuffer, when(buffer, is_equal_to(&buffer)), when(text, is_equal_to_string(text)));
@@ -174,6 +176,7 @@ Ensure(LspHandler, sets_up_the_project_of_the_first_opened_file) {
 
     expect(initializeProjectContext, when(fileName, is_equal_to_string("/project/src/file.c")),
            will_return(true));
+    expect(loadSnapshotFromStore, will_return(true));
     expect(createNewEditorBuffer, will_return(&buffer));
     expect(loadTextIntoEditorBuffer);
     expect(startCompilationUnit);
@@ -191,6 +194,7 @@ Ensure(LspHandler, sets_up_the_project_only_for_the_first_opened_file) {
 
     expect(initializeProjectContext, when(fileName, is_equal_to_string("/project/src/first.c")),
            will_return(true), times(1));
+    expect(loadSnapshotFromStore, will_return(true));
     expect(createNewEditorBuffer, will_return(&buffer), times(2));
     expect(loadTextIntoEditorBuffer, times(2));
     expect(startCompilationUnit, times(2));
@@ -201,6 +205,23 @@ Ensure(LspHandler, sets_up_the_project_only_for_the_first_opened_file) {
 
     delete_json(first);
     delete_json(second);
+}
+
+/* As the native server, the project's references come from its snapshot */
+Ensure(LspHandler, loads_the_snapshot_when_it_sets_up_the_project) {
+    JSON *did_open = create_did_open_notification("file:///project/src/file.c");
+    EditorBuffer buffer;
+
+    expect(initializeProjectContext, will_return(true));
+    expect(loadSnapshotFromStore, will_return(true));
+    expect(createNewEditorBuffer, will_return(&buffer));
+    expect(loadTextIntoEditorBuffer);
+    expect(startCompilationUnit);
+    expect(parseToCreateReferences);
+
+    handle_did_open(did_open);
+
+    delete_json(did_open);
 }
 
 /* As the native server, a file without a .c-xrefrc is refused */
@@ -247,6 +268,7 @@ Ensure(LspHandler, sets_up_the_project_of_the_next_file_after_a_file_without_one
     expect(send_message_and_delete);
     expect(initializeProjectContext, when(fileName, is_equal_to_string("/project/src/file.c")),
            will_return(true));
+    expect(loadSnapshotFromStore, will_return(true));
     expect(createNewEditorBuffer, will_return(&buffer));
     expect(loadTextIntoEditorBuffer);
     expect(startCompilationUnit);

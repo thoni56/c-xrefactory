@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "cxfile.h"
 #include "editor.h"
 #include "editorbuffer.h"
 #include "editorbuffertable.h"
@@ -116,6 +117,7 @@ static bool setUpProjectFor(char *fileName) {
         showErrorMessage("No project configuration (.c-xrefrc) found for this file");
         return false;
     }
+    loadSnapshotFromStore();
     /* The config's options start from the presets, and the parser needs the mode */
     options.mode = ServerMode;
     projectIsSetUp = true;
