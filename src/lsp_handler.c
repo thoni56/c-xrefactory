@@ -109,6 +109,17 @@ static void showErrorMessage(const char *text) {
 
 static bool projectIsSetUp = false;
 
+static void loadAndParse(EditorBuffer *buffer, const char *text) {
+    loadTextIntoEditorBuffer(buffer, fileTimestampNow(), text);
+
+    /* Parse the file to populate the reference database.
+     * Language is derived from filename extension by parseToCreateReferences(). */
+    log_trace("LSP: Parsing file '%s'", buffer->fileName);
+    startCompilationUnit();
+    parseToCreateReferences(buffer->fileName);
+    log_trace("LSP: Finished parsing file '%s'", buffer->fileName);
+}
+
 void handleDidOpen(JSON *notification) {
     log_trace("LSP: Handling 'textDocument/didOpen'");
 
@@ -134,15 +145,8 @@ void handleDidOpen(JSON *notification) {
         options.mode = ServerMode;
     }
     EditorBuffer *buffer = createNewEditorBuffer(fileName, NULL, fileTimestampNow(), strlen(text));
-    loadTextIntoEditorBuffer(buffer, fileTimestampNow(), text);
-    buffer->textLoaded = true;  /* Mark text as loaded for getOpenedAndLoadedEditorBuffer() */
 
-    /* Parse the file to populate the reference database.
-     * Language is derived from filename extension by parseToCreateReferences(). */
-    log_trace("LSP: Parsing file '%s'", buffer->fileName);
-    startCompilationUnit();
-    parseToCreateReferences(buffer->fileName);
-    log_trace("LSP: Finished parsing file '%s'", buffer->fileName);
+    loadAndParse(buffer, text);
 }
 
 void handleDidChange(JSON *notification) {
@@ -159,10 +163,8 @@ void handleDidChange(JSON *notification) {
 
     char *fileName = filenameFromUri(uri);
     EditorBuffer *buffer = getOpenedAndLoadedEditorBuffer(fileName);
-    loadTextIntoEditorBuffer(buffer, fileTimestampNow(), text);
 
-    startCompilationUnit();
-    parseToCreateReferences(buffer->fileName);
+    loadAndParse(buffer, text);
 }
 
 void handleDefinitionRequest(JSON *request) {
