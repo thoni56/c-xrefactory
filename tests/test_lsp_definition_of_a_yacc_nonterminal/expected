@@ -1,0 +1,4 @@
+
+{"jsonrpc":"2.0","id":2,"result":{"uri":"file://CURDIR/grammar.y","range":{"start":{"line":4,"character":0},"end":{"line":4,"character":4}}}}
+
+{"jsonrpc":"2.0","id":3,"result":null}

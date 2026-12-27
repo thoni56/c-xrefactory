@@ -1,0 +1,4 @@
+
+{"jsonrpc":"2.0","id":2,"result":{"uri":"file://CURDIR/file2.c","range":{"start":{"line":2,"character":4},"end":{"line":2,"character":8}}}}
+
+{"jsonrpc":"2.0","id":3,"result":null}
