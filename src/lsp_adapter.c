@@ -56,7 +56,7 @@ static cJSON *locationAt(char *linkName, Position position, FileItem *fileItem) 
     int identifierLength = strlen(bareNameOf(linkName));
     int endCol = startCol + identifierLength;
 
-    add_lsp_range(location, line, startCol, line, endCol);
+    addLspRange(location, line, startCol, line, endCol);
 
     log_trace("findDefinition: Returning location at %s:%d:%d-%d", definitionFilePath, line,
               startCol, endCol);

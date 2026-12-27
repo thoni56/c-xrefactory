@@ -16,7 +16,7 @@ AfterEach(LspDispatcher) {}
 
 Ensure(LspDispatcher, dispatches_trivial_initialize_request) {
     const char *message = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}";
-    JSON *request = parse_json(message);
+    JSON *request = parseJson(message);
 
     expect(handleInitialize);
 
@@ -26,7 +26,7 @@ Ensure(LspDispatcher, dispatches_trivial_initialize_request) {
 }
 
 Ensure(LspDispatcher, dispatches_exit_without_shutdown_as_exit_without_shutdown) {
-    JSON *exit = parse_json("{\"jsonrpc\":\"2.0\",\"method\":\"exit\"}");
+    JSON *exit = parseJson("{\"jsonrpc\":\"2.0\",\"method\":\"exit\"}");
 
     expect(handleExit);
 
@@ -36,8 +36,8 @@ Ensure(LspDispatcher, dispatches_exit_without_shutdown_as_exit_without_shutdown)
 }
 
 Ensure(LspDispatcher, dispatches_exit_after_shutdown_as_exit) {
-    JSON *shutdown = parse_json("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"shutdown\"}");
-    JSON *exit = parse_json("{\"jsonrpc\":\"2.0\",\"method\":\"exit\"}");
+    JSON *shutdown = parseJson("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"shutdown\"}");
+    JSON *exit = parseJson("{\"jsonrpc\":\"2.0\",\"method\":\"exit\"}");
 
     expect(handleShutdown);
     expect(handleExit);
@@ -55,7 +55,7 @@ Ensure(LspDispatcher, takes_an_ending_input_without_shutdown_as_exit_without_shu
 }
 
 Ensure(LspDispatcher, takes_an_ending_input_after_shutdown_as_exit) {
-    JSON *shutdown = parse_json("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"shutdown\"}");
+    JSON *shutdown = parseJson("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"shutdown\"}");
 
     expect(handleShutdown);
 
@@ -67,7 +67,7 @@ Ensure(LspDispatcher, takes_an_ending_input_after_shutdown_as_exit) {
 
 Ensure(LspDispatcher, dispatches_responds_with_not_found_for_unsupported_request) {
     const char *message = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"not-known\"}";
-    JSON *request = parse_json(message);
+    JSON *request = parseJson(message);
 
     expect(handleMethodNotFound);
 
@@ -78,7 +78,7 @@ Ensure(LspDispatcher, dispatches_responds_with_not_found_for_unsupported_request
 
 Ensure(LspDispatcher, dispatches_does_not_respond_to_unsupported_notification) {
     const char *message = "{\"jsonrpc\":\"2.0\",\"method\":\"not-known\"}";
-    JSON *request = parse_json(message);
+    JSON *request = parseJson(message);
 
     never_expect(handleMethodNotFound);
 
@@ -89,7 +89,7 @@ Ensure(LspDispatcher, dispatches_does_not_respond_to_unsupported_notification) {
 
 Ensure(LspDispatcher, dispatches_shutdown) {
     const char *message = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"shutdown\"}";
-    JSON *request = parse_json(message);
+    JSON *request = parseJson(message);
 
     expect(handleShutdown);
 
@@ -99,8 +99,8 @@ Ensure(LspDispatcher, dispatches_shutdown) {
 }
 
 Ensure(LspDispatcher, dispatches_request_after_shutdown_as_invalid_request) {
-    JSON *shutdown = parse_json("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"shutdown\"}");
-    JSON *request = parse_json("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"textDocument/definition\"}");
+    JSON *shutdown = parseJson("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"shutdown\"}");
+    JSON *request = parseJson("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"textDocument/definition\"}");
 
     expect(handleShutdown);
     never_expect(handleDefinitionRequest);
@@ -111,8 +111,8 @@ Ensure(LspDispatcher, dispatches_request_after_shutdown_as_invalid_request) {
 }
 
 Ensure(LspDispatcher, drops_notification_after_shutdown) {
-    JSON *shutdown = parse_json("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"shutdown\"}");
-    JSON *notification = parse_json("{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didOpen\"}");
+    JSON *shutdown = parseJson("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"shutdown\"}");
+    JSON *notification = parseJson("{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didOpen\"}");
 
     expect(handleShutdown);
     never_expect(handleDidOpen);

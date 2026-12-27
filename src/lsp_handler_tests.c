@@ -31,7 +31,7 @@ BeforeEach(LspHandler) {
 AfterEach(LspHandler) {}
 
 static cJSON *create_request(double id, const char *method) {
-    cJSON *request = create_lsp_message_with_id(id);
+    cJSON *request = createLspMessageWithId(id);
     cJSON_AddStringToObject(request, "method", method);
     return request;
 }
@@ -45,14 +45,14 @@ static cJSON *create_code_action_request(double id, const char *uri, int start_l
     // Create the root request object
     cJSON *request = create_request(id, "textDocument/codeAction");
 
-    cJSON *params = add_json_item(request, "params");
-    cJSON *textDocument = add_json_item(params, "textDocument");
-    add_json_string(textDocument, "uri", uri);
+    cJSON *params = addJsonItem(request, "params");
+    cJSON *textDocument = addJsonItem(params, "textDocument");
+    addJsonString(textDocument, "uri", uri);
 
-    add_lsp_range(params, start_line, start_character, end_line, end_character);
+    addLspRange(params, start_line, start_character, end_line, end_character);
 
     // Add context (empty for simplicity)
-    add_json_item(params, "context");
+    addJsonItem(params, "context");
 
     return request;
 }
@@ -61,7 +61,7 @@ static cJSON *create_code_action_request(double id, const char *uri, int start_l
 Ensure(LspHandler, sends_correct_initialize_response) {
     const char *expected_response_text =
         "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"capabilities\":{}}}";
-    JSON *expected_response = parse_json(expected_response_text);
+    JSON *expected_response = parseJson(expected_response_text);
     JSON *captured_response; // A copy created by the mock function for send_message_and_delete()
 
     /* The same task entry initialisations as the native server */
@@ -79,7 +79,7 @@ Ensure(LspHandler, sends_correct_initialize_response) {
 
     assert_that(expected_response, is_equal_to_json(captured_response));
 
-    delete_json(mock_request);
+    deleteJson(mock_request);
 }
 
 Ensure(LspHandler, creates_code_action) {
@@ -111,7 +111,7 @@ Ensure(LspHandler, creates_code_action) {
         "    }"
         "]"
         "}";
-    JSON *expected_code_action_response = parse_json(editable_expected_code_action_response);
+    JSON *expected_code_action_response = parseJson(editable_expected_code_action_response);
 
     cJSON *captured_response; // A copy created by the mock function for send_message_and_delete()
     expect(send_message_and_delete, will_capture_parameter(message, captured_response));
@@ -122,9 +122,9 @@ Ensure(LspHandler, creates_code_action) {
 
     assert_that(captured_response, is_equal_to_json(expected_code_action_response));
 
-    delete_json(expected_code_action_response);
-    delete_json(captured_response);
-    delete_json(mock_request);
+    deleteJson(expected_code_action_response);
+    deleteJson(captured_response);
+    deleteJson(mock_request);
 }
 
 Ensure(LspHandler, handles_did_open) {
@@ -142,7 +142,7 @@ Ensure(LspHandler, handles_did_open) {
         "        }"
         "    }"
         "}";
-    JSON *did_open_request = parse_json(did_open_request_json);
+    JSON *did_open_request = parseJson(did_open_request_json);
 
     EditorBuffer buffer;
     expect(setUpProject, will_return(true));
@@ -155,7 +155,7 @@ Ensure(LspHandler, handles_did_open) {
     // Action
     handleDidOpen(did_open_request);
 
-    delete_json(did_open_request);
+    deleteJson(did_open_request);
 }
 
 static JSON *create_did_open_notification(const char *uri) {
@@ -165,7 +165,7 @@ static JSON *create_did_open_notification(const char *uri) {
             " \"params\": {\"textDocument\": {\"uri\": \"%s\", \"languageId\": \"c\","
             " \"text\": \"int x;\"}}}",
             uri);
-    return parse_json(json);
+    return parseJson(json);
 }
 
 /* The project is the one whose .c-xrefrc is found upwards from the file, as in the native server */
@@ -182,7 +182,7 @@ Ensure(LspHandler, sets_up_the_project_of_the_first_opened_file) {
 
     handleDidOpen(did_open);
 
-    delete_json(did_open);
+    deleteJson(did_open);
 }
 
 Ensure(LspHandler, sets_up_the_project_only_for_the_first_opened_file) {
@@ -200,8 +200,8 @@ Ensure(LspHandler, sets_up_the_project_only_for_the_first_opened_file) {
     handleDidOpen(first);
     handleDidOpen(second);
 
-    delete_json(first);
-    delete_json(second);
+    deleteJson(first);
+    deleteJson(second);
 }
 
 /* As the native server, a file without a .c-xrefrc is refused */
@@ -215,14 +215,14 @@ Ensure(LspHandler, does_not_parse_a_file_without_a_project) {
 
     handleDidOpen(did_open);
 
-    delete_json(did_open);
+    deleteJson(did_open);
 }
 
 Ensure(LspHandler, shows_an_error_for_a_file_without_a_project) {
     JSON *did_open = create_did_open_notification("file:///nowhere/file.c");
-    JSON *expected_message = parse_json(
-        "{\"jsonrpc\":\"2.0\",\"method\":\"window/showMessage\","
-        "\"params\":{\"type\":1,\"message\":\"No project configuration (.c-xrefrc) found for this file\"}}");
+    JSON *expected_message = parseJson("{\"jsonrpc\":\"2.0\",\"method\":\"window/showMessage\","
+                                       "\"params\":{\"type\":1,\"message\":\"No project configuration "
+                                       "(.c-xrefrc) found for this file\"}}");
     JSON *captured_message = NULL;
 
     expect(setUpProject, will_return(false));
@@ -232,9 +232,9 @@ Ensure(LspHandler, shows_an_error_for_a_file_without_a_project) {
 
     assert_that(captured_message, is_equal_to_json(expected_message));
 
-    delete_json(expected_message);
-    delete_json(captured_message);
-    delete_json(did_open);
+    deleteJson(expected_message);
+    deleteJson(captured_message);
+    deleteJson(did_open);
 }
 
 /* As the native server, the next file tries again, since it may have a .c-xrefrc */
@@ -256,8 +256,8 @@ Ensure(LspHandler, sets_up_the_project_of_the_next_file_after_a_file_without_one
     handleDidOpen(without);
     handleDidOpen(with);
 
-    delete_json(without);
-    delete_json(with);
+    deleteJson(without);
+    deleteJson(with);
 }
 
 Ensure(LspHandler, handles_definition) {
@@ -277,7 +277,7 @@ Ensure(LspHandler, handles_definition) {
         "        }"
         "    }"
         "}";
-    JSON *definition_request = parse_json(definition_request_text);
+    JSON *definition_request = parseJson(definition_request_text);
 
     // Define the expected response
     const char *expected_response_text =
@@ -293,7 +293,7 @@ Ensure(LspHandler, handles_definition) {
         "            }"
         "        }"
         "}";
-    JSON *expected_response_json = parse_json(expected_response_text);
+    JSON *expected_response_json = parseJson(expected_response_text);
 
     // Mock expected behavior in the editor
     const char *definition_location_text =
@@ -304,7 +304,7 @@ Ensure(LspHandler, handles_definition) {
         "        \"end\": { \"line\": 4, \"character\": 10 }"
         "    }"
         "}";
-    JSON *definition_location = parse_json(definition_location_text);
+    JSON *definition_location = parseJson(definition_location_text);
     expect(findDefinition,
         when(uri, is_equal_to_string("file:///path/to/file.c")),
         will_return(definition_location));
@@ -318,6 +318,6 @@ Ensure(LspHandler, handles_definition) {
 
     assert_that(captured_response, is_equal_to_json(expected_response_json));
 
-    delete_json(expected_response_json);
-    delete_json(captured_response);
+    deleteJson(expected_response_json);
+    deleteJson(captured_response);
 }

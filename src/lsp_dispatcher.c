@@ -40,9 +40,9 @@ static LspReturnCode exit_return_code(void) {
 
 LspReturnCode dispatch_lsp_message(JSON *message) {
 
-    const char *method = get_json_string_item(message, "method");
+    const char *method = getJsonStringItem(message, "method");
     if (shutdownRequested && strcmp(method, "exit") != 0) {
-        if (get_json_item(message, "id") != NULL)
+        if (getJsonItem(message, "id") != NULL)
             handleInvalidRequest(message);
         return LSP_RETURN_OK;
     }
@@ -58,7 +58,7 @@ LspReturnCode dispatch_lsp_message(JSON *message) {
                 return LSP_RETURN_OK;
         }
     }
-    if (get_json_item(message, "id") != NULL) {
+    if (getJsonItem(message, "id") != NULL) {
         log_trace("LSP: Received unsupported request '%s'", method);
         handleMethodNotFound(message);
     } else

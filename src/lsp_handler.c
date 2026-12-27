@@ -28,13 +28,13 @@ static char *filenameFromUri(const char *uri) {
 void handleInitialize(JSON *request) {
     log_trace("LSP: Handling 'initialize'");
 
-    JSON *response = create_lsp_message_with_id(id_of_request(request));
+    JSON *response = createLspMessageWithId(idOfRequest(request));
 
-    JSON *result = add_json_item(response, "result");
-    JSON *capabilities = add_json_item(result, "capabilities");
-    //add_json_bool(capabilities, "codeActionProvider", true);
-    add_json_bool(capabilities, "definitionProvider", true);
-    add_json_string(capabilities, "positionEncoding", "utf-8");
+    JSON *result = addJsonItem(response, "result");
+    JSON *capabilities = addJsonItem(result, "capabilities");
+    //addJsonBool(capabilities, "codeActionProvider", true);
+    addJsonBool(capabilities, "definitionProvider", true);
+    addJsonString(capabilities, "positionEncoding", "utf-8");
 
     /* The same task entry initialisations as the native server */
     totalTaskEntryInitialisations();
@@ -53,28 +53,28 @@ void handleInitialized(JSON *notification) {
 void handleCodeAction(JSON *request) {
     log_trace("LSP: Handling 'textDocument/codeAction'");
 
-    JSON *response = create_lsp_message_with_id(id_of_request(request));
+    JSON *response = createLspMessageWithId(idOfRequest(request));
 
-    JSON *actions = add_json_array_as(response, "result");
+    JSON *actions = addJsonArrayAs(response, "result");
 
-    add_lsp_action(actions, "Noop Action", "quickfix");
+    addLspAction(actions, "Noop Action", "quickfix");
 
-    JSON *insert_dummy_text_action = add_lsp_action(actions, "Insert Dummy Text", "quickfix");
+    JSON *insert_dummy_text_action = addLspAction(actions, "Insert Dummy Text", "quickfix");
 
-    JSON *edit = add_json_item(insert_dummy_text_action, "edit");
-    JSON *changes = add_json_item(edit, "changes");
+    JSON *edit = addJsonItem(insert_dummy_text_action, "edit");
+    JSON *changes = addJsonItem(edit, "changes");
 
-    JSON *uri = add_json_array_as(changes, get_lsp_uri_string_from_request(request));
-    JSON *change = add_json_object_to_array(uri);
+    JSON *uri = addJsonArrayAs(changes, getLspUriStringFromRequest(request));
+    JSON *change = addJsonObjectToArray(uri);
 
-    JSON *params = get_json_item(request, "params");
+    JSON *params = getJsonItem(request, "params");
 
     int start_line, start_character, end_line, end_character;
-    get_lsp_range_positions(params, &start_line, &start_character, &end_line, &end_character);
+    getLspRangePositions(params, &start_line, &start_character, &end_line, &end_character);
 
-    add_lsp_range(change, start_line, start_character, end_line, end_character);
+    addLspRange(change, start_line, start_character, end_line, end_character);
 
-    add_lsp_new_text(change, "Dummy Text");
+    addLspNewText(change, "Dummy Text");
 
     send_message_and_delete(response);
 }
@@ -82,8 +82,8 @@ void handleCodeAction(JSON *request) {
 void handleExecuteCommand(JSON *request) {
     log_trace("LSP: Handling 'workspace/executeCommand'");
 
-    JSON *params = get_json_item(request, "params");
-    const JSON *command = get_json_item(params, "command");
+    JSON *params = getJsonItem(request, "params");
+    const JSON *command = getJsonItem(params, "command");
     const char *cmd = command->valuestring;
 
     if (command && strcmp(cmd, "dummyCommand") == 0) {
@@ -98,11 +98,11 @@ void handleExecuteCommand(JSON *request) {
 /* An error from a notification has no response to go in, so the client shows it */
 static void showErrorMessage(const char *text) {
     JSON *message = cJSON_CreateObject();
-    add_json_string(message, "jsonrpc", "2.0");
-    add_json_string(message, "method", "window/showMessage");
-    JSON *params = add_json_item(message, "params");
+    addJsonString(message, "jsonrpc", "2.0");
+    addJsonString(message, "method", "window/showMessage");
+    JSON *params = addJsonItem(message, "params");
     cJSON_AddNumberToObject(params, "type", 1); /* MessageType.Error */
-    add_json_string(params, "message", text);
+    addJsonString(params, "message", text);
     send_message_and_delete(message);
 }
 
@@ -111,11 +111,11 @@ static bool projectIsSetUp = false;
 void handleDidOpen(JSON *notification) {
     log_trace("LSP: Handling 'textDocument/didOpen'");
 
-    JSON *params = get_json_item(notification, "params");
+    JSON *params = getJsonItem(notification, "params");
 
-    JSON *textDocument = get_json_item(params, "textDocument");
-    const char *uri = get_json_string_item(textDocument, "uri");
-    const char *text = get_json_string_item(textDocument, "text");
+    JSON *textDocument = getJsonItem(params, "textDocument");
+    const char *uri = getJsonStringItem(textDocument, "uri");
+    const char *text = getJsonStringItem(textDocument, "text");
 
     log_trace("LSP: Opened file '%s', text = '%s'", uri, text);
 
@@ -147,14 +147,14 @@ void handleDidOpen(JSON *notification) {
 void handleDefinitionRequest(JSON *request) {
     log_trace("LSP: Handling 'textDocument/definition'");
 
-    JSON *params = get_json_item(request, "params");
-    JSON *textDocument = get_json_item(params, "textDocument");
-    char *uri = get_json_string_item(textDocument, "uri");
-    JSON *position = get_json_item(params, "position");
+    JSON *params = getJsonItem(request, "params");
+    JSON *textDocument = getJsonItem(params, "textDocument");
+    char *uri = getJsonStringItem(textDocument, "uri");
+    JSON *position = getJsonItem(params, "position");
 
     JSON *definition = findDefinition(uri, position);
 
-    JSON *response = create_lsp_response(id_of_request(request), definition);
+    JSON *response = createLspResponse(idOfRequest(request), definition);
 
     send_message_and_delete(response);
 }
@@ -166,7 +166,7 @@ void handleCancel(JSON *notification) {
 void handleShutdown(JSON *request) {
     log_trace("LSP: Handling 'shutdown'");
 
-    JSON *response = create_lsp_message_with_id(id_of_request(request));
+    JSON *response = createLspMessageWithId(idOfRequest(request));
     cJSON_AddNullToObject(response, "result");
 
     send_message_and_delete(response);
@@ -177,7 +177,7 @@ void handleExit(JSON *request) {
 }
 
 static JSON *createErrorResponse(JSON *request, int code, char *message) {
-    JSON *response = create_lsp_message_with_id(id_of_request(request));
+    JSON *response = createLspMessageWithId(idOfRequest(request));
     JSON *error = cJSON_CreateObject();
     cJSON_AddNumberToObject(error, "code", code);
     cJSON_AddStringToObject(error, "message", message);

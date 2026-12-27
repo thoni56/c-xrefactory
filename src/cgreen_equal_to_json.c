@@ -28,12 +28,12 @@ static Constraint *create_constraint_expecting(CgreenValue expected_value, const
 /* Start of custom Cgreen constraint... */
 
 static bool compare_want_json(Constraint *constraint, CgreenValue actual) {
-    return json_equals((JSON*)actual.value.pointer_value, (JSON*)constraint->expected_value.value.pointer_value);
+    return jsonEquals((JSON*)actual.value.pointer_value, (JSON*)constraint->expected_value.value.pointer_value);
 }
 
 /* A captured value is NULL when the call was never made */
 static char *print_json_or_null(JSON *json) {
-    return json == NULL ? strdup("NULL") : print_json(json);
+    return json == NULL ? strdup("NULL") : printJson(json);
 }
 
 char *failure_message_for_json(Constraint *constraint, const char *actual_string,

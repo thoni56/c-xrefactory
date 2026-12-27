@@ -54,7 +54,7 @@ static LspReturnCode lsp_parse_content(FILE *input_stream, unsigned long content
     }
     buffer[content_length] = '\0';
 
-    *request = parse_json(buffer);
+    *request = parseJson(buffer);
 
     free(buffer);
     if (*request == NULL)
@@ -86,7 +86,7 @@ int lsp_server(FILE *input_stream) {
 
         result = dispatch_lsp_message(message);
 
-        delete_json(message);
+        deleteJson(message);
         if (result == LSP_RETURN_ERROR_METHOD_NOT_FOUND)
             result = LSP_RETURN_OK;
     }

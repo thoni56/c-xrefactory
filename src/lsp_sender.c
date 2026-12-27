@@ -9,14 +9,14 @@
 
 
 int send_message_and_delete(JSON *message) {
-    char *message_string = print_json(message);
+    char *message_string = printJson(message);
     log_trace("LSP: Sent message: '%s'", message_string);
 
     printf("Content-Length: %zu\r\n\r\n%s", strlen(message_string), message_string);
     fflush(stdout);
 
     free(message_string);
-    delete_json(message);
+    deleteJson(message);
 
     return LSP_RETURN_OK;
 }
