@@ -115,6 +115,19 @@ Reference *reverseReferenceList(Reference *list) {
     return reversed;
 }
 
+Reference *getDefinitionReference(Reference *references) {
+    Reference *definitionReference = NULL;
+
+    for (Reference *r = references; r != NULL; r = r->next) {
+        if (r->usage == UsageDefined || r->usage == UsageOLBestFitDefined) {
+            definitionReference = r;
+        }
+        if (definitionReference == NULL && r->usage == UsageDeclared)
+            definitionReference = r;
+    }
+    return definitionReference;
+}
+
 int fileNumberOfReference(Reference reference) {
     return reference.position.file;
 }

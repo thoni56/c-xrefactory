@@ -43,5 +43,6 @@ extern bool isReferenceInList(Reference *r, Reference *list);
 extern Reference *addReferenceToList(Reference *ref, Reference **rlist);
 extern Reference *reverseReferenceList(Reference *list);
 extern int fileNumberOfReference(Reference reference);
+extern Reference *getDefinitionReference(Reference *references);
 
 #endif

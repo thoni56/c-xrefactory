@@ -69,15 +69,6 @@ static ReferenceableItem *findReferenceableItemWithReferenceAt(Position position
     return context.found;
 }
 
-static Position extractDefinitionPosition(ReferenceableItem *item) {
-    for (Reference *ref = item->references; ref != NULL; ref = ref->next) {
-        if (isDefinitionUsage(ref->usage))
-            return ref->position;
-    }
-    return NO_POSITION;
-}
-
-
 JSON *findDefinition(const char *uri, JSON *positionJson) {
     ENTER();
 
@@ -120,12 +111,13 @@ JSON *findDefinition(const char *uri, JSON *positionJson) {
     }
 
     /* Find the definition */
-    Position definition = extractDefinitionPosition(item);
-    if (definition.file == NO_FILE_NUMBER) {
-        log_trace("findDefinition: Definition has invalid file number");
+    Reference *reference = getDefinitionReference(item->references);
+    if (reference == NULL) {
+        log_trace("findDefinition: No definition or declaration");
         LEAVE();
         return NULL;
     }
+    Position definition = reference->position;
 
     FileItem *fileItem = getFileItemWithFileNumber(definition.file);
     if (fileItem == NULL) {

@@ -246,7 +246,7 @@ static ProgramGraphNode *getGraphAddress(ProgramGraphNode *program, Reference *r
     return result;
 }
 
-static Reference *getDefinitionReference(ReferenceableItem *lab) {
+static Reference *getLabelDefinitionReference(ReferenceableItem *lab) {
     Reference *result;
 
     for (result=lab->references; result!=NULL && result->usage!=UsageDefined; result=result->next)
@@ -265,7 +265,7 @@ static ProgramGraphNode *getLabelGraphAddress(ProgramGraphNode *program,
     ProgramGraphNode  *res;
     Reference         *defref;
     assert(lab->type == TypeLabel);
-    defref = getDefinitionReference(lab);
+    defref = getLabelDefinitionReference(lab);
     res = getGraphAddress(program, defref);
     return res;
 }

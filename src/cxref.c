@@ -43,6 +43,7 @@
 #include "type.h"
 #include "usage.h"
 #include "visibility.h"
+#include "reference.h"
 
 
 #define MAX_TAG_SEARCH_INDENT 80          /* maximal tag search indentation with scroll */
@@ -86,19 +87,6 @@ static void renameCollationSymbols(BrowsingMenu *menu) {
 
 
 /* *********************************************************************** */
-
-static Reference *getDefinitionReference(Reference *reference) {
-    Reference *definitionReference = NULL;
-
-    for (Reference *r=reference; r!=NULL; r=r->next) {
-        if (r->usage==UsageDefined || r->usage==UsageOLBestFitDefined) {
-            definitionReference = r;
-        }
-        if (definitionReference==NULL && r->usage==UsageDeclared)
-            definitionReference = r;
-    }
-    return definitionReference;
-}
 
 static void setAvailableRefactorings(Symbol *symbol, Visibility visibility, Usage usage) {
     switch (symbol->type) {

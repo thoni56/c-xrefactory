@@ -45,6 +45,10 @@ Reference *reverseReferenceList(Reference *list) {
     return (Reference *) mock(list);
 }
 
+Reference *getDefinitionReference(Reference *references) {
+    return (Reference *)mock(references);
+}
+
 int fileNumberOfReference(Reference ref) {
     Reference *reference = &ref;
     return mock(reference);
