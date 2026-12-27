@@ -32,3 +32,24 @@ Ensure(ReferenceableItem, reverses_a_list_and_gives_its_new_head) {
     assert_that(second.next, is_equal_to(&first));
     assert_that(first.next, is_null);
 }
+
+Ensure(ReferenceableItem, gives_the_definition_before_a_declaration) {
+    Reference definition  = {.usage = UsageDefined, .next = NULL};
+    Reference declaration = {.usage = UsageDeclared, .next = &definition};
+    Reference use         = {.usage = UsageUsed, .next = &declaration};
+
+    assert_that(getDefinitionReference(&use), is_equal_to(&definition));
+}
+
+Ensure(ReferenceableItem, gives_the_declaration_when_there_is_no_definition) {
+    Reference declaration = {.usage = UsageDeclared, .next = NULL};
+    Reference use         = {.usage = UsageUsed, .next = &declaration};
+
+    assert_that(getDefinitionReference(&use), is_equal_to(&declaration));
+}
+
+Ensure(ReferenceableItem, gives_no_definition_when_there_is_neither_definition_nor_declaration) {
+    Reference use = {.usage = UsageUsed, .next = NULL};
+
+    assert_that(getDefinitionReference(&use), is_null);
+}
