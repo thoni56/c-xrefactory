@@ -144,6 +144,26 @@ void handleDidOpen(JSON *notification) {
     log_trace("LSP: Finished parsing file '%s'", buffer->fileName);
 }
 
+void handleDidChange(JSON *notification) {
+    log_trace("LSP: Handling 'textDocument/didChange'");
+
+    JSON *params = getJsonItem(notification, "params");
+    JSON *textDocument = getJsonItem(params, "textDocument");
+    const char *uri = getJsonStringItem(textDocument, "uri");
+
+    /* With full sync the last change has the whole text */
+    JSON *contentChanges = getJsonItem(params, "contentChanges");
+    JSON *lastChange = cJSON_GetArrayItem(contentChanges, cJSON_GetArraySize(contentChanges) - 1);
+    const char *text = getJsonStringItem(lastChange, "text");
+
+    char *fileName = filenameFromUri(uri);
+    EditorBuffer *buffer = getOpenedAndLoadedEditorBuffer(fileName);
+    loadTextIntoEditorBuffer(buffer, fileTimestampNow(), text);
+
+    startCompilationUnit();
+    parseToCreateReferences(buffer->fileName);
+}
+
 void handleDefinitionRequest(JSON *request) {
     log_trace("LSP: Handling 'textDocument/definition'");
 

@@ -926,9 +926,8 @@ After: refactoring-stale-buffer
 
 ### (#120) LSP follows an edited document `lsp-implementation-path`
 
-11-planned-features → LSP Integration → Implementation Path, step 3: `didChange`,
-`didSave` and `didClose`. Today only `didOpen` is handled, so an edited document is
-answered from its opened text.
+11-planned-features → LSP Integration → Implementation Path, step 3: `didSave` and
+`didClose`. Today a closed document is still answered from its last text.
 
 After: lsp-mode
 

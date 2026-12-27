@@ -87,6 +87,16 @@ Ensure(LspDispatcher, dispatches_does_not_respond_to_unsupported_notification) {
     assert_that(result, is_equal_to(LSP_RETURN_ERROR_METHOD_NOT_FOUND));
 }
 
+Ensure(LspDispatcher, dispatches_did_change) {
+    JSON *notification = parseJson("{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didChange\"}");
+
+    expect(handleDidChange);
+
+    LspReturnCode result = dispatchLspMessage(notification);
+
+    assert_that(result, is_equal_to(LSP_RETURN_OK));
+}
+
 Ensure(LspDispatcher, dispatches_shutdown) {
     const char *message = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"shutdown\"}";
     JSON *request = parseJson(message);

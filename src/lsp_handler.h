@@ -22,6 +22,7 @@ typedef struct lspLocation {
 extern void handleInitialize(JSON *request);
 extern void handleInitialized(JSON *notification);
 extern void handleDidOpen(JSON *notification);
+extern void handleDidChange(JSON *notification);
 extern void handleDefinitionRequest(JSON *request);
 extern void handleCodeAction(JSON *request);
 extern void handleExecuteCommand(JSON *request);

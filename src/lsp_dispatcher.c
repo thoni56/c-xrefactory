@@ -23,6 +23,7 @@ DispatchEntry dispatch[] = {
     {"exit", handleExit},
 
     {"textDocument/didOpen", handleDidOpen},
+    {"textDocument/didChange", handleDidChange},
     {"textDocument/codeAction", handleCodeAction},
     {"textDocument/definition", handleDefinitionRequest},
     {"workspace/executeCommand", handleExecuteCommand},

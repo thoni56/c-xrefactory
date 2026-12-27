@@ -23,6 +23,10 @@ void handleDidOpen(JSON *notification) {
     mock(notification);
 }
 
+void handleDidChange(JSON *notification) {
+    mock(notification);
+}
+
 void handleDefinitionRequest(JSON *request) {
     mock(request);
 }

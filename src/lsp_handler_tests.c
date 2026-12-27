@@ -260,6 +260,26 @@ Ensure(LspHandler, sets_up_the_project_of_the_next_file_after_a_file_without_one
     deleteJson(with);
 }
 
+/* The client sends the whole text on each change, as the initialize answer asks */
+Ensure(LspHandler, loads_the_changed_text_into_the_open_buffer_and_parses_it) {
+    JSON *did_change = parseJson("{\"jsonrpc\": \"2.0\", \"method\": \"textDocument/didChange\","
+                                 " \"params\": {\"textDocument\": {\"uri\": \"file:///project/src/file.c\","
+                                 " \"version\": 2},"
+                                 " \"contentChanges\": [{\"text\": \"int y;\"}]}}");
+    EditorBuffer buffer;
+
+    expect(getOpenedAndLoadedEditorBuffer, when(name, is_equal_to_string("/project/src/file.c")),
+           will_return(&buffer));
+    expect(loadTextIntoEditorBuffer, when(buffer, is_equal_to(&buffer)),
+           when(text, is_equal_to_string("int y;")));
+    expect(startCompilationUnit);
+    expect(parseToCreateReferences);
+
+    handleDidChange(did_change);
+
+    deleteJson(did_change);
+}
+
 Ensure(LspHandler, handles_definition) {
     // Define the expected request
     const char *definition_request_text =
