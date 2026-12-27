@@ -10,6 +10,7 @@
 
 #include "log.h"
 #include "referenceableitem.h"
+#include "server.h"
 #include "usage.h"
 
 #include "commons.mock"
@@ -19,6 +20,7 @@
 
 #include "editorbuffer.mock"
 #include "editormarker.mock"
+#include "server.mock"
 
 /* A fake referenceableItemsAt() that gives our test data, the table itself is not linked */
 #include "referenceableitemtable.h"
@@ -94,6 +96,7 @@ Ensure(LspAdapter, findDefinition_returns_the_location_of_the_definition) {
     FileItem definingFile = {.name = "/project/symbol.c"};
 
     expect_the_identifier_at_the_cursor_to_start_at(use.position);
+    expect(buildTheReachOf);
     expect(getDefinitionReference, when(references, is_equal_to(&use)), will_return(&definition));
     expect(getFileItemWithFileNumber, when(fileNumber, is_equal_to(42)),
            will_return_by_value(definingFile, sizeof(definingFile)));
@@ -127,6 +130,7 @@ Ensure(LspAdapter, findDefinition_returns_null_when_there_is_neither_definition_
     testItem = &item;
 
     expect_the_identifier_at_the_cursor_to_start_at(use.position);
+    expect(buildTheReachOf);
     expect(getDefinitionReference, will_return(NULL));
 
     cJSON *result = findDefinition(uri, position);
@@ -148,6 +152,26 @@ Ensure(LspAdapter, findDefinition_looks_up_the_start_of_the_identifier_at_the_cu
     findDefinition("file:///project/source.c", position);
 
     assert_that(positionsAreEqual(positionAskedFor, start));
+
+    cJSON_Delete(position);
+}
+
+/* The definition can be in a CU that nothing has parsed, e.g. other.c including the header
+ * that declares the symbol */
+Ensure(LspAdapter, findDefinition_builds_the_reach_of_the_symbol_at_the_cursor) {
+    cJSON *position = cJSON_CreateObject();
+    cJSON_AddNumberToObject(position, "line", 2);
+    cJSON_AddNumberToObject(position, "character", 24);
+
+    Reference use = {.position = {.file = 1, .line = 3, .col = 24}, .usage = UsageUsed};
+    ReferenceableItem item = {.linkName = "counter", .references = &use};
+    testItem = &item;
+
+    expect_the_identifier_at_the_cursor_to_start_at(use.position);
+    expect(buildTheReachOf, when(count, is_equal_to(1)));
+    expect(getDefinitionReference, will_return(NULL));
+
+    findDefinition("file:///project/source.c", position);
 
     cJSON_Delete(position);
 }

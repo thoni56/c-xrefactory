@@ -448,6 +448,17 @@ static void collectCUsReachingItems(BuildList *reach, Prerequisites *prerequisit
     free(declaringFiles);
 }
 
+/* The CUs that reach the files declaring the items, built when they are out of date. The
+ * first call scans the project */
+void buildTheReachOf(ReferenceableItem *items[], int count, ArgumentsVector startupOptions) {
+    Prerequisites *prerequisites = scanIncludesOfChangedFiles(false);
+    BuildList *reach = newBuildList(MAX_FILES);
+    collectCUsReachingItems(reach, prerequisites, items, count);
+    buildKnowledgeOfAll(reach, startupOptions);
+    freeBuildList(reach);
+    freePrerequisites(prerequisites);
+}
+
 /* Only a CU is built as the request CU, so in a header nothing may be known yet, and its
  * includers are what the answer needs. In a CU, nothing found is a local after a restart,
  * or no symbol, and the parse of the request CU is the answer */

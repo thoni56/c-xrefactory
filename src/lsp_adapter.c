@@ -13,6 +13,7 @@
 #include "position.h"
 #include "referenceableitem.h"
 #include "referenceableitemtable.h"
+#include "server.h"
 #include "usage.h"
 
 
@@ -91,6 +92,11 @@ JSON *findDefinition(const char *uri, JSON *positionJson) {
         LEAVE();
         return NULL;
     }
+    /* The definition can be in a CU that nothing has parsed yet. The LSP has no startup
+     * options, the project's options come from its .c-xrefrc */
+    ArgumentsVector noStartupOptions = {0};
+    buildTheReachOf(items, count, noStartupOptions);
+
     /* The first of the set, until the answer is a set of Locations */
     ReferenceableItem *item = items[0];
 
