@@ -75,7 +75,7 @@ void setupParsingConfig(int fileNumber);
 void callParser(int fileNumber, Language language);
 ----
 
-`parseToCreateReferences()` is the clean entry point used by LSP mode, the entry-point reparse loop, and navigation refresh. It takes a filename, determines the language, sets up configuration, and parses.
+`parseToCreateReferences()` is the clean entry point. The build calls it from `parseFileWithFullInit()` in `rebuild.c`. It takes a filename, determines the language, sets up configuration, and parses.
 
 `callParser()` is the lower-level dispatch used by server mode's `parseInputFile()`, where configuration is set up separately with cursor position and operation-specific state.
 
@@ -173,7 +173,7 @@ void initServer(ArgumentsVector args);   // Per-request initialization
 
 ==== Responsibilities
 
-Implement the Language Server Protocol interface, allowing LSP-capable editors (VS Code, Emacs lsp-mode, etc.) to use `c-xrefactory`'s parsing and navigation capabilities. Currently at proof-of-concept stage with partial `textDocument/definition` support.
+Implement the Language Server Protocol interface, allowing LSP-capable editors (VS Code, Emacs lsp-mode, etc.) to use `c-xrefactory`'s parsing and navigation capabilities. `textDocument/definition` and `textDocument/references` work across the project's files.
 
 ==== Internal Structure
 
@@ -181,14 +181,14 @@ The LSP adapter is a self-contained subsystem with clear internal layering:
 
 * **Message loop** (`lsp.c`) — reads LSP framed messages (Content-Length headers + JSON body) from stdin, delegates to the dispatcher, and runs until `exit` or until the input ends, which also counts as an exit, a failed one unless a `shutdown` came first
 * **Dispatcher** (`lsp_dispatcher.c`) — maps LSP method strings (`"textDocument/definition"`, `"initialize"`, etc.) to handler functions via a static dispatch table
-* **Handlers** (`lsp_handler.c`) — implement individual LSP requests and notifications: `initialize` (sets up file table, editor buffers, parsing subsystem, and reference database), `textDocument/didOpen` (loads file content and parses it), `textDocument/definition` (delegates to adapter), `shutdown`/`exit` (cleanup)
-* **Adapter** (`lsp_adapter.c`) — bridges LSP concepts to `c-xrefactory` internals. `findDefinition()` converts LSP URI and position to an internal `Position`, queries the `referenceableItemTable` directly, and returns an LSP location JSON object
+* **Handlers** (`lsp_handler.c`) — implement individual LSP requests and notifications: `initialize` (announces the capabilities, and initialises the task entries and the parsing subsystem), `textDocument/didOpen` (sets up the project at the first open, and loads the text into an editor buffer), `textDocument/didChange` (loads the new text into the buffer), `textDocument/definition` and `textDocument/references` (delegate to the adapter), `shutdown`/`exit` (cleanup)
+* **Adapter** (`lsp_adapter.c`) — bridges LSP concepts to `c-xrefactory` internals. `findDefinition()` and `findReferences()` convert the LSP URI and position to a cursor in the editor buffer, prepare the knowledge as a Push does with `prepareTheKnowledgeFor()`, find the items at the cursor in the `referenceableItemTable`, and return LSP Locations
 * **Sender** (`lsp_sender.c`) — formats and sends JSON responses with Content-Length framing
 * **Utilities** (`lsp_utils.c`) — coordinate conversions: URI to file path, LSP line/character to byte offset and back
 
 ==== Architectural Differences from Server Mode
 
-The LSP adapter takes a fundamentally different approach from the legacy editor server:
+The LSP adapter uses the same flow as the server mode. The differences are in how the requests and the texts arrive, and how the answers are packed:
 
 [cols="1,1,1",options="header"]
 |===
@@ -198,27 +198,29 @@ The LSP adapter takes a fundamentally different approach from the legacy editor 
 |Custom text protocol (command-line options over pipe)
 |Standard LSP (JSON-RPC over Content-Length framing)
 
-|**Initialization**
-|Relies on pre-existing `.cx` database files
-|Builds in-memory reference database from scratch via parsing
+|**Project setup**
+|`setUpProject()` from the `.c-xrefrc`, and the snapshot
+|The same, at the first `textDocument/didOpen`
 
-|**File handling**
-|Editor sends preloads; server uses file table scheduling
-|`textDocument/didOpen` loads content and parses immediately
+|**Editor texts**
+|Preloads sent with each request
+|`textDocument/didOpen` and `textDocument/didChange` load the text into a buffer
 
-|**Entry point**
-|`parseInputFile()` via server dispatch
-|`parseToCreateReferences()` — the clean parsing entry point
+|**Knowledge for a request**
+|`prepareTheKnowledgeFor()` in `callServer()`
+|`prepareTheKnowledgeFor()` in the adapter
+
+|**Answer**
+|Packed for the Emacs client
+|LSP Locations
 |===
 
 ==== Current Limitations
 
-The LSP adapter is a proof-of-concept. Key gaps:
-
-* Only `textDocument/definition` partially works — and only for files that have been opened (parsed) in the current session
-* No incremental updates: modifying a file after opening does not re-parse
-* No project-wide indexing: symbols from unopened files are invisible
-* The LSP adapter queries `referenceableItemTable` directly
+* Only `textDocument/definition` and `textDocument/references` are implemented. The refactorings are not yet code actions.
+* `textDocument/didClose` is not handled, so a closed document is still answered from its last text.
+* A cold first request sends no progress, and a client can stop waiting before the answer comes.
+* A definition in code that no CU parses as active answers null, where the native Push parses the file for it.
 
 ==== Interface
 
@@ -230,6 +232,7 @@ int lspServer(FILE *input);
 
 // Adapter: bridge LSP requests to `c-xrefactory` operations
 JSON *findDefinition(const char *uri, JSON *position);
+JSON *findReferences(const char *uri, JSON *position, bool includeDeclaration);
 ----
 
 === Refactory

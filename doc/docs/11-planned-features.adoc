@@ -109,11 +109,19 @@ Language Server Protocol (LSP) integration enables `c-xrefactory` to work with m
 * A definition in another file of the project, also one that is not opened.
   It goes to the declaration when there is no definition, as a Push does.
 
+**Find References** (`textDocument/references`):
+
+* Every reference of the symbol in the project, also in files that are not opened.
+* Without the declarations and the definition, when the client asks for that (`includeDeclaration` is false).
+* The same usages as the native browser shows.
+
 **Projects**:
 
 * The first opened file sets up the project from its `.c-xrefrc`, and loads the snapshot.
   A file without a `.c-xrefrc` is refused with a message, as in the native server.
-* Files are parsed as they're opened in the editor, and again at each change
+* An opened or changed document is not parsed at once.
+  The next request prepares the knowledge as a Push does, and parses what changed.
+* The text of an opened document is used, also when it is not saved.
 
 ==== Current Limitations
 
@@ -121,9 +129,12 @@ Language Server Protocol (LSP) integration enables `c-xrefactory` to work with m
 
 **Saved files only**: A `.c` file that is not yet saved is deleted from the project at the first scan, the same as in the native server.
 
-**Missing LSP features**: Only `textDocument/definition` is implemented. Coming features:
+**No progress for a cold first request**: The first request in a project without a snapshot builds all the CUs it needs, and sends nothing while it does.
+A client can stop waiting before the answer comes.
 
-* Find all references
+**Missing LSP features**: Only `textDocument/definition` and `textDocument/references` are implemented. Coming features:
+
+* Refactorings as code actions
 * Hover information  
 * Code completion
 * Rename refactoring
@@ -136,7 +147,7 @@ See the README for LSP client configuration examples. Basic setup:
 1. Build `c-xrefactory` with `make`
 2. Configure your editor's LSP client to use `c-xref -lsp` as the server command
 3. Open C or Yacc files
-4. Use your editor's "go to definition" command
+4. Use your editor's "go to definition" and "find references" commands
 
 ==== Related Work
 
@@ -148,19 +159,18 @@ The LSP path reuses the native architecture rather than inventing its own — do
 events are entry-refresh sync points (link:/workspace/1/documentation/C-xrefactory#algorithms[Algorithms]). The steps:
 
 1. *Use `referenceableItemTable`* (done) — the separate `referenceDatabase` was removed;
-   `findDefinition()` queries the shared table, and `didOpen` calls
-   `parseToCreateReferences()` to populate it.
+   `findDefinition()` and `findReferences()` query the shared table.
 2. *Project initialization* (done) — the first `didOpen` calls the native `setUpProject()`,
    for the config, the compiler include paths and the snapshot. The include structure is
    scanned at the first `definition`.
-3. *Reparse on document events* — `didOpen` and `didChange` reparse the file (done). The
-   client sends the whole text on each change. `didSave`
-   triggers link:/workspace/1/documentation/C-xrefactory#entry-refresh-pass-2[Pass 2] (reverse-include reparse). Same `bringHeldFilesUpToDate` logic, but
-   changes arrive in real time. `didClose` releases the document's buffer, so the file
-   is read from disk again, as an un-preload is in the native path.
-4. *Multi-file navigation* (done) — `definition` prepares the knowledge with the native
-   flow, as a Push (`prepareTheKnowledgeFor()`), and then looks up the symbol with
-   `referenceableItemsAt()`.
+3. *Document events* — `didOpen` and `didChange` load the text into the document's buffer
+   (done). The client sends the whole text on each change. The new text gets a new content
+   token, so the next request finds the file changed, as the native flow does. `didSave`
+   needs nothing more. `didClose` releases the document's buffer, so the file is read
+   from disk again, as for a dropped buffer in the native path.
+4. *Multi-file navigation* (done) — `definition` and `references` prepare the knowledge
+   with the native flow, as a Push (`prepareTheKnowledgeFor()`), and then look up the
+   symbol with `referenceableItemsAt()`.
 
 Exposing refactorings follows the three tiers in
 link:/workspace/1/documentation/C-xrefactory#lsp-refactoring-reach[Roadmap: Reaching refactorings]: standard requests
