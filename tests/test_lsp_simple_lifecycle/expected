@@ -1,6 +1,6 @@
-Content-Length: 126
+Content-Length: 152
 
-{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"definitionProvider":true,"textDocumentSync":1,"positionEncoding":"utf-8"}}}
+{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"definitionProvider":true,"referencesProvider":true,"textDocumentSync":1,"positionEncoding":"utf-8"}}}
 Content-Length: 38
 
 {"jsonrpc":"2.0","id":2,"result":null}
