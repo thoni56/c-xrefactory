@@ -78,3 +78,23 @@ Ensure(LspProgress, ends_with_the_text_as_message_under_the_same_token) {
     deleteJson(create);
     deleteJson(end);
 }
+
+Ensure(LspProgress, creates_a_new_id_and_token_for_each_progress) {
+    JSON *firstCreate = NULL;
+    JSON *secondCreate = NULL;
+    expect(sendMessageAndDelete, will_capture_parameter(message, firstCreate));
+    expect(sendMessageAndDelete);
+    expect(sendMessageAndDelete);
+    expect(sendMessageAndDelete, will_capture_parameter(message, secondCreate));
+    expect(sendMessageAndDelete);
+
+    lspProgressSink.started("Analysing 1 file... 0 remaining");
+    lspProgressSink.finished("Analysing 1 file... Done.");
+    lspProgressSink.started("Analysing 1 file... 0 remaining");
+
+    assert_false(jsonEquals(getJsonItem(firstCreate, "id"), getJsonItem(secondCreate, "id")));
+    assert_false(jsonEquals(tokenOf(firstCreate), tokenOf(secondCreate)));
+
+    deleteJson(firstCreate);
+    deleteJson(secondCreate);
+}
