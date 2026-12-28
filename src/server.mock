@@ -29,11 +29,3 @@ Prerequisites *prepareTheKnowledgeFor(ServerOperation operation, int fileNumber,
                                       bool projectWasOpen, bool hasInputFile) {
     return (Prerequisites *)mock(operation, fileNumber, cursorOffset, projectWasOpen, hasInputFile);
 }
-
-void prepareTheRequestFile(int fileNumber, ArgumentsVector startupOptions) {
-    mock(fileNumber);
-}
-
-void buildTheReachOf(ReferenceableItem *items[], int count, ArgumentsVector startupOptions) {
-    mock(items, count);
-}

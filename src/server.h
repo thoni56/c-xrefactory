@@ -76,8 +76,6 @@ extern Prerequisites *prepareTheKnowledgeFor(ServerOperation operation, int file
                                              ArgumentsVector startupOptions,
                                              ArgumentsVector requestOptions, bool projectWasOpen,
                                              bool hasInputFile);
-extern void prepareTheRequestFile(int fileNumber, ArgumentsVector startupOptions);
-extern void buildTheReachOf(ReferenceableItem *items[], int count, ArgumentsVector startupOptions);
 
 extern void callServer(ArgumentsVector args, ArgumentsVector nargs);
 

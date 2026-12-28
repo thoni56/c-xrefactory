@@ -158,9 +158,9 @@ events are entry-refresh sync points (link:/workspace/1/documentation/C-xrefacto
    triggers link:/workspace/1/documentation/C-xrefactory#entry-refresh-pass-2[Pass 2] (reverse-include reparse). Same `bringHeldFilesUpToDate` logic, but
    changes arrive in real time. `didClose` releases the document's buffer, so the file
    is read from disk again, as an un-preload is in the native path.
-4. *Multi-file navigation* (done) — `definition` looks up the symbol with the native
-   `referenceableItemsAt()`, and builds the CUs that reach the files declaring it
-   (`buildTheReachOf()`), as a Push does.
+4. *Multi-file navigation* (done) — `definition` prepares the knowledge with the native
+   flow, as a Push (`prepareTheKnowledgeFor()`), and then looks up the symbol with
+   `referenceableItemsAt()`.
 
 Exposing refactorings follows the three tiers in
 link:/workspace/1/documentation/C-xrefactory#lsp-refactoring-reach[Roadmap: Reaching refactorings]: standard requests
