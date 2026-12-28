@@ -135,6 +135,9 @@ void handleDidOpen(JSON *notification) {
         options.mode = ServerMode;
     }
     EditorBuffer *buffer = createNewEditorBuffer(fileName, NULL, fileTimestampNow(), strlen(text));
+    /* Held, as a -preload, and kept by each request until didClose */
+    buffer->opened = true;
+    buffer->keptThisRequest = true;
 
     loadTextIntoEditorBuffer(buffer, fileTimestampNow(), text);
 }

@@ -292,6 +292,23 @@ Ensure(LspHandler, sets_up_the_project_of_the_next_file_after_a_file_without_one
     deleteJson(with);
 }
 
+/* The client holds the text from didOpen, and keeps it for each request until didClose */
+Ensure(LspHandler, marks_the_opened_buffer_held_and_kept) {
+    JSON *did_open = create_did_open_notification("file:///project/src/file.c");
+    EditorBuffer buffer = {.opened = false, .keptThisRequest = false};
+
+    expect(setUpProject, will_return(true));
+    expect(createNewEditorBuffer, will_return(&buffer));
+    expect(loadTextIntoEditorBuffer);
+
+    handleDidOpen(did_open);
+
+    assert_that(buffer.opened);
+    assert_that(buffer.keptThisRequest);
+
+    deleteJson(did_open);
+}
+
 /* The client sends the whole text on each change, as the initialize answer asks */
 Ensure(LspHandler, loads_the_changed_text_into_the_open_buffer) {
     JSON *did_change = parseJson("{\"jsonrpc\": \"2.0\", \"method\": \"textDocument/didChange\","
