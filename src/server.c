@@ -326,39 +326,40 @@ static void collectCUsReachingSymbolsOf(BuildList *buildList, Prerequisites *pre
     free(declaringFiles);
 }
 
-static void collectGoal(BuildList *buildList, BuildList *wholeProject, bool projectWasOpen,
-                        bool hasInputFile, Prerequisites *prerequisites) {
+static void collectGoal(ServerOperation operation, int fileNumber, BuildList *buildList,
+                        BuildList *wholeProject, bool projectWasOpen, bool hasInputFile,
+                        Prerequisites *prerequisites) {
     /* The held CUs that are out of date are in every code request's goal, so every code
      * request sees what is in the editor, but only in a project that was open already */
     if (projectWasOpen)
         collectOutOfDateHeldCUs(buildList, prerequisites);
 
-    if (hasInputFile && stripsItsRequestCU(options.serverOperation))
-        collectRequestCUForStripping(buildList, prerequisites, requestFileNumber);
+    if (hasInputFile && stripsItsRequestCU(operation))
+        collectRequestCUForStripping(buildList, prerequisites, fileNumber);
 
-    if (hasInputFile && answersFromItsRequestCU(options.serverOperation))
-        collectRequestCUToBuild(buildList, prerequisites, requestFileNumber);
+    if (hasInputFile && answersFromItsRequestCU(operation))
+        collectRequestCUToBuild(buildList, prerequisites, fileNumber);
 
     /* An operation on the session's symbols: the CUs that reach the files declaring them */
-    if (browsesSessionSymbols(options.serverOperation)) {
+    if (browsesSessionSymbols(operation)) {
         if (browsingStack.top != NULL)
             collectCUsReachingSymbolsOf(buildList, prerequisites, browsingStack.top);
     }
     /* Sibling CUs that share headers with the request file but are out of date,
      * e.g. on a cold start. A push builds the reach of its symbol instead, after the
      * request CU (buildTheReachOfTheSymbolAtTheCursor()) */
-    else if (hasInputFile && !needsWholeProjectParsed(options.serverOperation)
-             && !looksUpTheSymbolAtTheCursor(options.serverOperation))
-        collectSiblingCUs(buildList, prerequisites, requestFileNumber);
+    else if (hasInputFile && !needsWholeProjectParsed(operation)
+             && !looksUpTheSymbolAtTheCursor(operation))
+        collectSiblingCUs(buildList, prerequisites, fileNumber);
 
     /* An operation on a name: every other CU that is out of date, built after asking */
-    if (needsWholeProjectParsed(options.serverOperation))
+    if (needsWholeProjectParsed(operation))
         collectOutOfDateCUsNotIn(wholeProject, buildList, prerequisites);
 }
 
 /* Above the budget the user is asked */
-static bool okToAnalyse(int outOfDateCUs) {
-    if (options.serverOperation == OP_PARSE_ALL)    /* Parsing everything is the request */
+static bool okToAnalyse(ServerOperation operation, int outOfDateCUs) {
+    if (operation == OP_PARSE_ALL)    /* Parsing everything is the request */
         return true;
     if (!needsConfirmationToAnalyseThatMany(outOfDateCUs))
         return true;
@@ -366,25 +367,25 @@ static bool okToAnalyse(int outOfDateCUs) {
         return options.presetAnswer == RC_CONTINUE;
     char msg[TMP_STRING_SIZE];
     sprintf(msg, "%d of %d files need analysing. Analyse all before %s?", outOfDateCUs,
-            countCompilationUnits(), parseAllPromptFor(options.serverOperation));
+            countCompilationUnits(), parseAllPromptFor(operation));
     return ppcWaitConfirmation(msg);
 }
 
-static void buildAfterAsking(ArgumentsVector startupOptions, BuildList *list) {
+static void buildAfterAsking(ServerOperation operation, ArgumentsVector startupOptions, BuildList *list) {
     int outOfDateCUs = buildListCount(list);
-    if (okToAnalyse(outOfDateCUs))
+    if (okToAnalyse(operation, outOfDateCUs))
         buildKnowledgeOfAll(list, startupOptions);
 }
 
 /* The position of the identifier at the cursor, NO_POSITION if there is none, e.g. a push
  * on the file itself */
-static Position positionOfTheCursor(void) {
-    if (options.cursorOffset <= 0)
+static Position positionOfTheCursor(int fileNumber, int cursorOffset) {
+    if (cursorOffset <= 0)
         return NO_POSITION;
-    EditorBuffer *buffer = findOrCreateAndLoadEditorBufferForFile(getFileItemWithFileNumber(requestFileNumber)->name);
+    EditorBuffer *buffer = findOrCreateAndLoadEditorBufferForFile(getFileItemWithFileNumber(fileNumber)->name);
     if (buffer == NULL)
         return NO_POSITION;
-    EditorMarker cursor = {.buffer = buffer, .offset = options.cursorOffset};
+    EditorMarker cursor = {.buffer = buffer, .offset = cursorOffset};
     return positionOfIdentifierAtMarker(&cursor);
 }
 
@@ -424,7 +425,7 @@ static bool lookupFailed(ReferenceableItem *items[], int count) {
 static void selectTheSymbolAtTheCursor(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
                                        Prerequisites *prerequisites) {
     ReferenceableItem *items[MAX_ITEMS_AT_A_POSITION];
-    Position position = positionOfTheCursor();
+    Position position = positionOfTheCursor(requestFileNumber, options.cursorOffset);
     int count = itemsAt(position, items);
 
     if (lookupFailed(items, count))
@@ -474,24 +475,26 @@ void buildTheReachOf(ReferenceableItem *items[], int count, ArgumentsVector star
 /* Only a CU is built as the request CU, so in a header nothing may be known yet, and its
  * includers are what the answer needs. In a CU, nothing found is a local after a restart,
  * or no symbol, and the parse of the request CU is the answer */
-static bool requestIsAHeader(void) {
-    return !isCompilationUnit(getFileItemWithFileNumber(requestFileNumber)->name);
+static bool requestIsAHeader(int fileNumber) {
+    return !isCompilationUnit(getFileItemWithFileNumber(fileNumber)->name);
 }
 
 /* The CUs that reach the files declaring the symbols at the cursor, a macro's #defines too.
  * When nothing is found, a header keeps its includers */
-static void buildTheReachOfTheSymbolAtTheCursor(ArgumentsVector startupOptions, ArgumentsVector requestOptions,
+static void buildTheReachOfTheSymbolAtTheCursor(int fileNumber, int cursorOffset,
+                                                ArgumentsVector startupOptions,
+                                                ArgumentsVector requestOptions,
                                                 Prerequisites *prerequisites) {
     restoreRequestOptions(requestOptions);
     ReferenceableItem *items[MAX_ITEMS_AT_A_POSITION];
-    Position position = positionOfTheCursor();
+    Position position = positionOfTheCursor(fileNumber, cursorOffset);
     int count = itemsAt(position, items);
 
     BuildList *reach = newBuildList(MAX_FILES);
     if (count > 0)
         collectCUsReachingItems(reach, prerequisites, items, count);
-    else if (requestIsAHeader())
-        collectSiblingCUs(reach, prerequisites, requestFileNumber);
+    else if (requestIsAHeader(fileNumber))
+        collectSiblingCUs(reach, prerequisites, fileNumber);
     buildKnowledgeOfAll(reach, startupOptions);
     freeBuildList(reach);
 }
@@ -531,9 +534,11 @@ static bool isAProjectRequest(ServerOperation operation) {
            || operation == OP_DUMP; /* shows the table as it is, refreshing would change it */
 }
 
-static Prerequisites *prepareTheKnowledgeFor(ArgumentsVector startupOptions,
+static Prerequisites *prepareTheKnowledgeFor(ServerOperation operation, int fileNumber, int cursorOffset,
+                                             ArgumentsVector startupOptions,
                                              ArgumentsVector requestOptions, bool projectWasOpen,
-                                             bool hasInputFile) {
+                                             bool hasInputFile)
+{
     /* CHANGED */
     BuildList *buildList = newBuildList(MAX_FILES);
     bool configChanged = findChangedFiles(buildList, startupOptions, requestOptions);
@@ -546,18 +551,18 @@ static Prerequisites *prepareTheKnowledgeFor(ArgumentsVector startupOptions,
 
     /* GOAL */
     BuildList *wholeProject = newBuildList(MAX_FILES);
-    collectGoal(buildList, wholeProject, projectWasOpen, hasInputFile, prerequisites);
+    collectGoal(operation, fileNumber, buildList, wholeProject, projectWasOpen, hasInputFile, prerequisites);
 
     /* Another REMOVE... */
-    stripRequestCU(buildList, requestFileNumber);
+    stripRequestCU(buildList, fileNumber);
 
     /* BUILD */
     buildKnowledgeOfAll(buildList, startupOptions);
-    buildAfterAsking(startupOptions, wholeProject);
+    buildAfterAsking(operation, startupOptions, wholeProject);
 
     /* REACH: a push builds the reach of the symbol it finds in the request CU */
-    if (hasInputFile && looksUpTheSymbolAtTheCursor(options.serverOperation))
-        buildTheReachOfTheSymbolAtTheCursor(startupOptions, requestOptions, prerequisites);
+    if (hasInputFile && looksUpTheSymbolAtTheCursor(operation))
+        buildTheReachOfTheSymbolAtTheCursor(fileNumber, cursorOffset, startupOptions, requestOptions, prerequisites);
 
     freeBuildList(buildList);
     freeBuildList(wholeProject);
@@ -591,7 +596,7 @@ void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) 
     }
 
     Prerequisites *prerequisites =
-        prepareTheKnowledgeFor(startupOptions, requestOptions, projectWasOpen, hasInputFile);
+        prepareTheKnowledgeFor(options.serverOperation, requestFileNumber, options.cursorOffset, startupOptions, requestOptions, projectWasOpen, hasInputFile);
 
     /* ANSWER */
     parseForTheAnswer(startupOptions, requestOptions, hasInputFile, prerequisites);
