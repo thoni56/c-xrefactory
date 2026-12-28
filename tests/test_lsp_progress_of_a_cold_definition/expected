@@ -1,0 +1,16 @@
+
+{"jsonrpc":"2.0","method":"window/workDoneProgress/create","id":"c-xref-progress-1","params":{"token":"c-xref-progress-1"}}
+
+{"jsonrpc":"2.0","method":"$/progress","params":{"token":"c-xref-progress-1","value":{"kind":"begin","title":"Analysing 1 file... 0 remaining"}}}
+
+{"jsonrpc":"2.0","method":"$/progress","params":{"token":"c-xref-progress-1","value":{"kind":"end","message":"Analysing 1 file... Done."}}}
+
+{"jsonrpc":"2.0","method":"window/workDoneProgress/create","id":"c-xref-progress-2","params":{"token":"c-xref-progress-2"}}
+
+{"jsonrpc":"2.0","method":"$/progress","params":{"token":"c-xref-progress-2","value":{"kind":"begin","title":"Analysing 1 file... 0 remaining"}}}
+
+{"jsonrpc":"2.0","method":"$/progress","params":{"token":"c-xref-progress-2","value":{"kind":"end","message":"Analysing 1 file... Done."}}}
+
+{"jsonrpc":"2.0","id":2,"result":{"uri":"file://CURDIR/other.c","range":{"start":{"line":1,"character":4},"end":{"line":1,"character":11}}}}
+
+{"jsonrpc":"2.0","id":3,"result":null}

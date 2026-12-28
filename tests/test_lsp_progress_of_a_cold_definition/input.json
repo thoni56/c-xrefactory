@@ -1,0 +1,40 @@
+[
+    {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "rootUri": "file://CURDIR",
+            "capabilities": {"window": {"workDoneProgress": true}}
+        }
+    },
+    {"jsonrpc":"2.0","method":"initialized"},
+    {
+        "jsonrpc": "2.0",
+        "method": "textDocument/didOpen",
+        "params": {
+            "textDocument": {
+                "uri": "file://CURDIR/source.c",
+                "languageId": "c",
+                "version": 1,
+                "text": "#include \"counter.h\"\n\nint next(void) { return counter + 1; }\n"
+            }
+        }
+    },
+    {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "textDocument/definition",
+        "params": {
+            "textDocument": {
+                "uri": "file://CURDIR/source.c"
+            },
+            "position": {
+                "line": 2,
+                "character": 24
+            }
+        }
+    },
+    {"jsonrpc":"2.0","id":3,"method":"shutdown"},
+    {"jsonrpc":"2.0","method":"exit"}
+]
