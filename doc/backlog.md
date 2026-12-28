@@ -154,10 +154,20 @@ check of the mode deep in the code is where packing is mixed into collecting. `s
 chosen at startup: `<log>` and `<analysing>` for `-server`,
 `textDocument/publishDiagnostics` for `-lsp`, which replaces a document's diagnostics
 as a reparse replaces a unit's group. The first case of what #25 needs.
-The progress has such a sink already, `ProgressSink` in `src/progress.c`. A cold first
-definition in `src/` built 75 CUs, longer than lsp-mode waits (10 s), and lsp-mode shows
-`$/progress` only after its timeout (WSL, session `1b9c4a62`, 2026-12-28). Whether the LSP
-asks above the time budget, through `window/showMessageRequest`, is still to decide.
+The progress has such a sink already, `ProgressSink` in `src/progress.c`.
+
+After: lsp-cold-request-timeout
+
+### (#181) A cold first LSP request times out in lsp-mode `lsp-cold-request-timeout`
+
+11-planned-features → LSP Integration → Current Limitations. lsp-mode waits for a definition
+synchronously, 10 s, and draws nothing meanwhile. A cold definition built 75 CUs in `src/`
+and 1900 in ffmpeg. The `$/progress` shows only after the timeout, and the answer is
+dropped. The server reads no message during a build, so `$/cancelRequest` comes too late
+(WSL, session `1b9c4a62`, 2026-12-28). First check whether the goal of a cold definition
+is bigger than the answer needs. Then decide whether to ask above the time budget, through
+`window/showMessageRequest`. Its answer is a response, which the server must then read
+before it builds.
 
 ### (#7) Decide, and enforce, what the startup command line may carry `startup-command-line`
 
@@ -967,8 +977,18 @@ First, the refactorings have to return their edits, so that a protocol can write
 them. Today they write native protocol records as they go (`ppc…()` calls in
 `refactory.c`, `extract.c` and `cxref.c`). The `assert(options.cxrefProtocol)` lines
 roughly map where an operation depends on the native protocol, so keep them until then.
+The refactorings' progress, `writeRelativeProgress()`, has no heading, so in LSP it never
+sends its `end`.
 
 After: lsp-mode
+
+### (#182) The LSP progress has no percentage `lsp-progress-percentage`
+
+lsp-mode's echo-area display, `lsp-on-progress-legacy`, updates only from the `percentage`,
+so without it the count-down stays at the first number. `initProgress()` gets only a
+heading, while `setupProgress()` in `src/rebuild.c` knows the count.
+
+After: lsp-tiers
 
 ### (#26) Move Function next steps `move-function-next`
 
