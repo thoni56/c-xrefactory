@@ -22,7 +22,7 @@
   ;; Register the LSP server
   (lsp-register-client
    (make-lsp-client
-    :new-connection (lsp-stdio-connection (list c-xref-exec "-lsp" "-log=log" "-trace"))
+    :new-connection (lsp-stdio-connection (list c-xref-exec "-lsp" "-log=log"))
     :activation-fn (lsp-activate-on "c")
     :major-modes '(c-mode)
     :server-id 'c-xrefactory-lsp
