@@ -37,7 +37,9 @@ static void started(const char *text) {
     sendProgress("begin", "title", text);
 }
 
-static void reported(const char *text) {}
+static void reported(const char *text) {
+    sendProgress("report", "message", text);
+}
 
 static void finished(const char *text) {}
 
