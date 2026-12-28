@@ -11,10 +11,12 @@
 #include "json_utils.h"
 #include "log.h"
 #include "lsp_adapter.h"
+#include "lsp_progress.h"
 #include "lsp_sender.h"
 #include "options.h"
 #include "startup.h"
 #include "parsing.h"
+#include "progress.h"
 #include "timestamp.h"
 
 static char *filenameFromUri(const char *uri) {
@@ -45,6 +47,10 @@ void handleInitialize(JSON *request) {
     initializeParsingSubsystem();
 
     sendMessageAndDelete(response);
+
+    JSON *clientCapabilities = getJsonItem(getJsonItem(request, "params"), "capabilities");
+    if (cJSON_IsTrue(getJsonItem(getJsonItem(clientCapabilities, "window"), "workDoneProgress")))
+        setProgressSink(&lspProgressSink);
 }
 
 void handleInitialized(JSON *notification) {

@@ -17,9 +17,11 @@
 #include "editorbuffertable.mock"
 #include "filetable.mock"
 #include "lsp_adapter.mock"
+#include "lsp_progress.mock"
 #include "lsp_sender.mock"
 #include "options.mock"
 #include "parsing.mock"
+#include "progress.mock"
 #include "server.mock"
 #include "startup.mock"
 
@@ -101,6 +103,21 @@ Ensure(LspHandler, asks_for_full_text_document_sync_in_the_initialize_response) 
         assert_that(textDocumentSync->valueint, is_equal_to(1)); /* TextDocumentSyncKind.Full */
 
     deleteJson(captured_response);
+    deleteJson(request);
+}
+
+Ensure(LspHandler, sends_progress_when_the_client_can_show_it) {
+    expect(totalTaskEntryInitialisations);
+    expect(initializeParsingSubsystem);
+    expect(sendMessageAndDelete);
+    expect(setProgressSink, when(sink, is_equal_to(&lspProgressSink)));
+
+    JSON *request = create_initialize_request();
+    JSON *capabilities = addJsonItem(addJsonItem(request, "params"), "capabilities");
+    addJsonBool(addJsonItem(capabilities, "window"), "workDoneProgress", true);
+
+    handleInitialize(request);
+
     deleteJson(request);
 }
 

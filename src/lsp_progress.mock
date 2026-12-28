@@ -1,0 +1,6 @@
+#include <cgreen/mocks.h>
+
+#include "lsp_progress.h"
+
+
+ProgressSink lspProgressSink;
