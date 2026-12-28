@@ -27,7 +27,6 @@ static const char *bareNameOf(const char *linkName) {
     return bare;
 }
 
-/* The start of the identifier at the LSP position, as the native server finds it */
 /* The cursor at the LSP position in the opened buffer, without a buffer if there is none */
 static EditorMarker cursorAt(char *filePath, JSON *lspPosition) {
     EditorMarker cursor = {.buffer = NULL, .offset = 0};
@@ -108,26 +107,31 @@ static JSON *locationsOfTheDefinitionsOf(ReferenceableItem *items[], int count) 
     return locations;
 }
 
+/* The items at the identifier at the LSP position, none if the document is not open */
+static int itemsAtTheCursor(char *filePath, JSON *positionJson, ReferenceableItem *items[]) {
+    EditorMarker cursor = cursorAt(filePath, positionJson);
+    if (cursor.buffer == NULL)
+        return 0;
+
+    /* As the native push: the definition can be in a CU that nothing has parsed yet.
+     * The LSP has no startup or request options, the project's come from its .c-xrefrc */
+    ArgumentsVector noOptions = {0};
+    Prerequisites *prerequisites = prepareTheKnowledgeFor(OP_BROWSE_PUSH, cursor.buffer->fileNumber,
+                                                          cursor.offset, noOptions, noOptions, true, true);
+    freePrerequisites(prerequisites);
+
+    Position position = positionOfIdentifierAtMarker(&cursor);
+    if (position.file == NO_FILE_NUMBER)
+        return 0;
+    return referenceableItemsAt(position, items, MAX_ITEMS_AT_A_POSITION);
+}
+
 JSON *findDefinition(const char *uri, JSON *positionJson) {
     ENTER();
 
     char *filePath = uriToFilePath(uri);
-    EditorMarker cursor = cursorAt(filePath, positionJson);
-
     ReferenceableItem *items[MAX_ITEMS_AT_A_POSITION];
-    int count = 0;
-    if (cursor.buffer != NULL) {
-        /* As the native push: the definition can be in a CU that nothing has parsed yet.
-         * The LSP has no startup or request options, the project's come from its .c-xrefrc */
-        ArgumentsVector noOptions = {0};
-        Prerequisites *prerequisites = prepareTheKnowledgeFor(OP_BROWSE_PUSH, cursor.buffer->fileNumber,
-                                                              cursor.offset, noOptions, noOptions, true, true);
-        freePrerequisites(prerequisites);
-
-        Position position = positionOfIdentifierAtMarker(&cursor);
-        if (position.file != NO_FILE_NUMBER)
-            count = referenceableItemsAt(position, items, MAX_ITEMS_AT_A_POSITION);
-    }
+    int count = itemsAtTheCursor(filePath, positionJson, items);
     if (count == 0) {
         log_trace("%s: No referenceable found in %s", __func__, filePath);
         LEAVE();
