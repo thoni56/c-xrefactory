@@ -41,7 +41,9 @@ static void reported(const char *text) {
     sendProgress("report", "message", text);
 }
 
-static void finished(const char *text) {}
+static void finished(const char *text) {
+    sendProgress("end", "message", text);
+}
 
 ProgressSink lspProgressSink = {
     .started = started,
