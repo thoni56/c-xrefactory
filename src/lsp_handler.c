@@ -157,13 +157,20 @@ void handleDidChange(JSON *notification) {
     loadTextIntoEditorBuffer(buffer, fileTimestampNow(), text);
 }
 
+static void getUriAndPosition(JSON *params, char **uri, JSON **position) {
+    JSON *textDocument = getJsonItem(params, "textDocument");
+    *uri = getJsonStringItem(textDocument, "uri");
+    *position = getJsonItem(params, "position");
+}
+
 void handleDefinitionRequest(JSON *request) {
     log_trace("LSP: Handling 'textDocument/definition'");
 
     JSON *params = getJsonItem(request, "params");
-    JSON *textDocument = getJsonItem(params, "textDocument");
-    char *uri = getJsonStringItem(textDocument, "uri");
-    JSON *position = getJsonItem(params, "position");
+
+    char *uri;
+    JSON *position;
+    getUriAndPosition(params, &uri, &position);
 
     JSON *definition = findDefinition(uri, position);
 
@@ -176,9 +183,11 @@ void handleReferencesRequest(JSON *request) {
     log_trace("LSP: Handling 'textDocument/references'");
 
     JSON *params = getJsonItem(request, "params");
-    JSON *textDocument = getJsonItem(params, "textDocument");
-    char *uri = getJsonStringItem(textDocument, "uri");
-    JSON *position = getJsonItem(params, "position");
+
+    char *uri;
+    JSON *position;
+    getUriAndPosition(params, &uri, &position);
+
     JSON *context = getJsonItem(params, "context");
     bool includeDeclaration = !cJSON_IsFalse(getJsonItem(context, "includeDeclaration"));
 
