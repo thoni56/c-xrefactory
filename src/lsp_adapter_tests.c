@@ -342,3 +342,36 @@ Ensure(LspAdapter, findReferences_without_the_declaration_leaves_out_the_declara
     cJSON_Delete(position);
     cJSON_Delete(result);
 }
+
+/* The file numbers follow the order of the scan, which differs between file systems, so
+ * the answer is sorted by file, as in the native browser */
+Ensure(LspAdapter, findReferences_answers_in_file_order) {
+    cJSON *position = cJSON_CreateObject();
+    cJSON_AddNumberToObject(position, "line", 2);
+    cJSON_AddNumberToObject(position, "character", 24);
+
+    Reference declaration = {.position = {.file = 2, .line = 1, .col = 11}, .usage = UsageDeclared};
+    Reference use = {.position = {.file = 1, .line = 3, .col = 24}, .usage = UsageUsed, .next = &declaration};
+    ReferenceableItem item = {.linkName = "counter", .references = &use};
+    testItem = &item;
+
+    FileItem usingFile = {.name = "/project/source.c"};
+    FileItem header = {.name = "/project/counter.h"};
+
+    expect_the_identifier_at_the_cursor_to_start_at(use.position);
+    expect(getFileItemWithFileNumber, when(fileNumber, is_equal_to(1)),
+           will_return_by_value(usingFile, sizeof(usingFile)));
+    expect(getFileItemWithFileNumber, when(fileNumber, is_equal_to(2)),
+           will_return_by_value(header, sizeof(header)));
+
+    cJSON *result = findReferences("file:///project/source.c", position, true);
+
+    assert_that(cJSON_GetArraySize(result), is_equal_to(2));
+    assert_that(cJSON_GetObjectItem(cJSON_GetArrayItem(result, 0), "uri")->valuestring,
+                is_equal_to_string("file:///project/counter.h"));
+    assert_that(cJSON_GetObjectItem(cJSON_GetArrayItem(result, 1), "uri")->valuestring,
+                is_equal_to_string("file:///project/source.c"));
+
+    cJSON_Delete(position);
+    cJSON_Delete(result);
+}

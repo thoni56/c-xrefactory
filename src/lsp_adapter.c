@@ -144,6 +144,34 @@ JSON *findDefinition(const char *uri, JSON *positionJson) {
     return answer;
 }
 
+static bool locationIsLessThan(cJSON *location1, cJSON *location2) {
+    int fileOrder = strcmp(cJSON_GetObjectItem(location1, "uri")->valuestring,
+                           cJSON_GetObjectItem(location2, "uri")->valuestring);
+    if (fileOrder != 0)
+        return fileOrder < 0;
+    cJSON *start1 = cJSON_GetObjectItem(cJSON_GetObjectItem(location1, "range"), "start");
+    cJSON *start2 = cJSON_GetObjectItem(cJSON_GetObjectItem(location2, "range"), "start");
+    int line1 = cJSON_GetObjectItem(start1, "line")->valueint;
+    int line2 = cJSON_GetObjectItem(start2, "line")->valueint;
+    if (line1 != line2)
+        return line1 < line2;
+    int character1 = cJSON_GetObjectItem(start1, "character")->valueint;
+    int character2 = cJSON_GetObjectItem(start2, "character")->valueint;
+    return character1 < character2;
+}
+
+/* The file numbers follow the order of the scan, so the answer is sorted by file, line
+ * and column, as in the native browser */
+static void addInFileOrder(cJSON *locations, cJSON *location) {
+    int index = 0;
+    for (cJSON *l = locations->child; l != NULL && !locationIsLessThan(location, l); l = l->next)
+        index++;
+    if (index == cJSON_GetArraySize(locations))
+        cJSON_AddItemToArray(locations, location);
+    else
+        cJSON_InsertItemInArray(locations, index, location);
+}
+
 static JSON *locationsOfTheReferencesOf(ReferenceableItem *items[], int count, bool includeDeclaration) {
     cJSON *locations = cJSON_CreateArray();
     for (int i = 0; i < count; i++) {
@@ -154,7 +182,7 @@ static JSON *locationsOfTheReferencesOf(ReferenceableItem *items[], int count, b
                 continue;
             cJSON *location = locationOfTheReference(items[i]->linkName, r);
             if (location != NULL)
-                cJSON_AddItemToArray(locations, location);
+                addInFileOrder(locations, location);
         }
     }
     return locations;
