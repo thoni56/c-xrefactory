@@ -157,6 +157,8 @@ static JSON *locationsOfTheReferencesOf(ReferenceableItem *items[], int count) {
     cJSON *locations = cJSON_CreateArray();
     for (int i = 0; i < count; i++) {
         for (Reference *r = items[i]->references; r != NULL; r = r->next) {
+            if (!isVisibleUsage(r->usage))
+                continue;
             cJSON *location = locationOfTheReference(items[i]->linkName, r);
             if (location != NULL)
                 cJSON_AddItemToArray(locations, location);

@@ -291,3 +291,28 @@ Ensure(LspAdapter, findReferences_returns_a_location_for_each_reference) {
     cJSON_Delete(position);
     cJSON_Delete(result);
 }
+
+/* As in the native browser, an invisible usage is no reference */
+Ensure(LspAdapter, findReferences_leaves_out_an_invisible_usage) {
+    cJSON *position = cJSON_CreateObject();
+    cJSON_AddNumberToObject(position, "line", 2);
+    cJSON_AddNumberToObject(position, "character", 24);
+
+    Reference use = {.position = {.file = 1, .line = 3, .col = 24}, .usage = UsageUsed};
+    Reference invisible = {.position = {.file = 2, .line = 1, .col = 0}, .usage = UsageNone, .next = &use};
+    ReferenceableItem item = {.linkName = "counter", .references = &invisible};
+    testItem = &item;
+
+    FileItem usingFile = {.name = "/project/source.c"};
+
+    expect_the_identifier_at_the_cursor_to_start_at(use.position);
+    expect(getFileItemWithFileNumber, when(fileNumber, is_equal_to(1)),
+           will_return_by_value(usingFile, sizeof(usingFile)));
+
+    cJSON *result = findReferences("file:///project/source.c", position);
+
+    assert_that(cJSON_GetArraySize(result), is_equal_to(1));
+
+    cJSON_Delete(position);
+    cJSON_Delete(result);
+}
