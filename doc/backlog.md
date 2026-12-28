@@ -541,6 +541,16 @@ probably the better look, like the time left for an install. That is still to de
 
 After: symbol-at-cursor-from-table
 
+### (#179) A preloaded CU is built at each Push with nothing changed `preloaded-cu-built-each-push`
+
+A Push in `a.h`, with `a.c` and `a.h` preloaded and unchanged, built `a.c` at each of
+three Pushes. Before the third, the references of `a.h` were removed, as if it had
+changed. The files are the ones of `test_lsp_definition_in_a_header_follows_its_includer`,
+run natively with `-preload` of both (WSL, session `1b9c4a62`, 2026-12-27). Not yet
+followed up. Probably the preload sent again with each request.
+
+After: header-filtered-siblings
+
 ### (#17) Extend the lightweight scan to `<...>` includes `scan-angle-includes`
 
 Blocked on header-filtered
