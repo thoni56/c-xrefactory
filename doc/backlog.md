@@ -147,13 +147,18 @@ After: project-config-constructor
 ### (#68) An `LspMode`, and a sink for the messages `lsp-mode`
 
 *no repo home yet.*
-LSP sets `ServerMode` (`src/parsing.c:140`), a stop-gap for the `assert(options.mode)`
+LSP sets `ServerMode` (`src/parsing.c:127`, `src/lsp_handler.c:134`), a stop-gap for the `assert(options.mode)`
 that are gone now, and nothing reads the mode any more. `Mode` becomes `ServerMode`
 or `LspMode`, set once from argv (`startup-command-line`), and it replaces `cxrefProtocol`. A
 check of the mode deep in the code is where packing is mixed into collecting. `src/commons.c` then sends messages to a sink
 chosen at startup: `<log>` and `<analysing>` for `-server`,
 `textDocument/publishDiagnostics` for `-lsp`, which replaces a document's diagnostics
 as a reparse replaces a unit's group. The first case of what #25 needs.
+For `-lsp`, `<analysing>` becomes `$/progress`. A cold first definition in `src/` built 75
+CUs, much longer than lsp-mode waits (10 s), with no progress and no question above the
+budget (WSL, session `1b9c4a62`, 2026-12-28). Whether the LSP then asks, through
+`window/showMessageRequest`, or builds before the first request, e.g. at `initialized`, is
+still to decide.
 
 ### (#7) Decide, and enforce, what the startup command line may carry `startup-command-line`
 
