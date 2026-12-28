@@ -2,7 +2,7 @@ MODULES = browsingmenu c_parser.tab cppexp_parser.tab characterreader commandlog
 commons complete contenttoken counters cpp_conditionals cxfile cxref dump editor editorbuffer editorbuffertable	\
 editormarker encoding extract filedescriptor fileio filetable freshness globals hash id	\
 includegraph init lexemstream json_utils lexem lexembuffer lexer log lsp lsp_adapter	\
-lsp_dispatcher lsp_handler lsp_utils lsp_sender macroargumenttable main match memory	\
+lsp_dispatcher lsp_handler lsp_progress lsp_utils lsp_sender macroargumenttable main match memory	\
 misc navigation options move_function optionsets organize_includes parsing parsers	\
 position ppc progress projectstructure protocol rebuild refactorings refactory		\
 reference referenceableitem referenceableitemtable search semact server session		\
