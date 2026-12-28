@@ -481,7 +481,7 @@ void closeAllEditorBuffersIfClosable(void) {
     freeEditorBufferListButNotBuffers(allEditorBuffers);
 }
 
-void clearHeldThisRequestFlags(void) {
+void clearKeptThisRequestFlags(void) {
     EditorBufferList *allEditorBuffers = computeListOfAllEditorBuffers();
     for (EditorBufferList *l = allEditorBuffers; l != NULL; l = l->next) {
         l->buffer->keptThisRequest = false;
@@ -489,15 +489,15 @@ void clearHeldThisRequestFlags(void) {
     freeEditorBufferListButNotBuffers(allEditorBuffers);
 }
 
-static bool isDropped(EditorBufferList *l) {
-    return isHeld(l->buffer) && !l->buffer->keptThisRequest;
+static bool isDropped(EditorBuffer *buffer) {
+    return isHeld(buffer) && !buffer->keptThisRequest;
 }
 
-void closeEditorBuffersNoLongerHeld(BuildList *list) {
+void releaseDroppedBuffers(BuildList *list) {
     EditorBufferList *allEditorBuffers = computeListOfAllEditorBuffers();
     for (EditorBufferList *l = allEditorBuffers; l != NULL; l = l->next) {
-        if (isDropped(l)) {
-            log_trace("Closing held ghost buffer '%s' (fileNumber=%d)", l->buffer->fileName, l->buffer->fileNumber);
+        if (isDropped(l->buffer)) {
+            log_trace("Releasing dropped buffer '%s' (fileNumber=%d)", l->buffer->fileName, l->buffer->fileNumber);
             int fileNumber = l->buffer->fileNumber; /* Save it before deregistering the buffer */
             EditorBuffer *buffer = deregisterEditorBuffer(l->buffer->fileName);
             freeEditorBuffer(buffer);

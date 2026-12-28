@@ -437,7 +437,7 @@ Then a changed project configuration is read again (`rereadTheProjectConfigurati
 
 |`findChangedFiles()`
 |Reads the buffers the client sent, the content of a held file (`loadAllOpenedEditorBuffers()`).
-Closes a buffer the client no longer sends, and puts its CU on the build list (`closeEditorBuffersNoLongerHeld()`).
+Closes a buffer the client no longer sends, and puts its CU on the build list (`releaseDroppedBuffers()`).
 Reloads a changed config (`isProjectConfigChanged()`, `reloadProjectConfig()`).
 |changed, build
 
@@ -731,7 +731,7 @@ build; see Pass 2 for the rationale.
 callServer():
   │
   ├─ loadAllOpenedEditorBuffers()
-  ├─ closeEditorBuffersNoLongerHeld()        ← ghost buffer pruning
+  ├─ releaseDroppedBuffers()                 ← the dropped buffers are released
   │
   ├─ IF projectContextInitialized:
   │   bringHeldFilesUpToDate(baseArgs)                ← buffer-driven
@@ -1017,12 +1017,12 @@ This is how the server carries it out in each request:
 ----
 server() request loop:
   │
-  ├─ clearHeldThisRequestFlags()          ← no buffer is held yet
-  ├─ initServer(pipedOptions)             ← each -preload holds its buffer
+  ├─ clearKeptThisRequestFlags()          ← no buffer is kept yet
+  ├─ initServer(pipedOptions)             ← each -preload keeps its buffer
   │   └─ openEditorBufferFromPreload()      (a new tmp file mtime reloads it)
   │
   ├─ callServer()
-  │   ├─ closeEditorBuffersNoLongerHeld() ← a held buffer not sent is released:
+  │   ├─ releaseDroppedBuffers()          ← a dropped buffer is released:
   │   │                                       a CU goes on the build list, from disk
   │   │                                       a header gets the disk's token
   │   │                                       a file not on disk is marked deleted

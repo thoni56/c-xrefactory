@@ -275,7 +275,7 @@ static bool findChangedFiles(BuildList *buildList, ArgumentsVector startupOption
     /* Close preloaded buffers that the client no longer sends - the user has saved
      * and/or closed the file in the editor. Without this, the server would keep parsing
      * from preloaded content the client has dropped. */
-    closeEditorBuffersNoLongerHeld(buildList);
+    releaseDroppedBuffers(buildList);
 
     bool configChanged = false;
     /* A project is only found with its root, see applyConventionBasedDatabasePath() */
@@ -635,7 +635,7 @@ void server(ArgumentsVector args) {
         progressFactor = 1;
 
         log_trace("Server: Getting request");
-        clearHeldThisRequestFlags();
+        clearKeptThisRequestFlags();
         initServer(pipedOptions);
         if (outputFile==stdout && options.outputFileName!=NULL) {
             openOutputFile(options.outputFileName);

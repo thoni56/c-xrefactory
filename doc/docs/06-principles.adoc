@@ -70,8 +70,8 @@ Editor-open files stay current::
   editor in real time. This is the case the design optimizes for.
 
 Saved or closed files re-sync from disk::
-  When the user saves or closes a file the editor stops preloading it; ghost-buffer
-  cleanup (`closeEditorBuffersNoLongerHeld`) frees the now-stale buffer and
+  When the user saves or closes a file the editor stops preloading it; the release of
+  the dropped buffer (`releaseDroppedBuffers()`) frees the now-stale buffer and
   re-reads the file from disk, so the saved content is picked up.
 
 A held buffer wins over a changed disk file::
@@ -443,7 +443,7 @@ Released::
   What happens to a dropped file. The server frees its buffer, and the disk is the truth
   for the file again. A CU is built again from disk. A header gets the disk's token,
   which is a change for the CUs that include it. A file that is not on disk is marked
-  deleted (`closeEditorBuffersNoLongerHeld()`).
+  deleted (`releaseDroppedBuffers()`).
 
 Request::
   A message from the client that the server answers. The sync mark ends the answer.

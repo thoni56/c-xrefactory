@@ -26,8 +26,8 @@ extern void replaceStringInEditorBuffer(EditorBuffer *buff, int position, int de
 extern void moveBlockInEditorBuffer(EditorMarker *src, EditorMarker *dest, int size, EditorUndo **undo);
 extern void loadAllOpenedEditorBuffers(void);
 extern void closeAllEditorBuffersIfClosable(void);
-extern void clearHeldThisRequestFlags(void);
-extern void closeEditorBuffersNoLongerHeld(BuildList *list);
+extern void clearKeptThisRequestFlags(void);
+extern void releaseDroppedBuffers(BuildList *list);
 
 extern void freeTextSpace(char *space, int index);
 extern void loadFileIntoEditorBuffer(EditorBuffer *buffer, FileTimestamp modificationTime, size_t fileSize);

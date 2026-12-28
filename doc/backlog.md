@@ -304,7 +304,7 @@ Three places then mark it deleted and remove its references:
 - The build, `buildKnowledgeOfCU()` and `collectOutOfDateHeldCUs()`, through
   `editorFileExists()`. That counts a buffer only if it has `preLoadedFromFile`.
   An LSP buffer from `didOpen` has none, so in the LSP this happens at any build of the CU.
-- The release, `closeEditorBuffersNoLongerHeld()`. This one is deliberate, e.g. for a file
+- The release, `releaseDroppedBuffers()`. This one is deliberate, e.g. for a file
   that a refactoring created and the client undid.
 
 `13-components` ("Design boundary") says that a new file enters through the editor.

@@ -56,11 +56,11 @@ void closeAllEditorBuffersIfClosable(void) {
   mock();
 }
 
-void clearHeldThisRequestFlags(void) {
+void clearKeptThisRequestFlags(void) {
   mock();
 }
 
-void closeEditorBuffersNoLongerHeld(BuildList *list) {
+void releaseDroppedBuffers(BuildList *list) {
   mock(list);
 }
 
