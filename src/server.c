@@ -450,8 +450,8 @@ static void collectCUsReachingItems(BuildList *reach, Prerequisites *prerequisit
 }
 
 /* Only a CU is built as the request CU, so in a header nothing may be known yet, and its
- * includers are what the answer needs. In a CU, nothing found is a local after a restart,
- * or no symbol, and the parse of the request CU is the answer */
+ * includers are what the answer needs. In a CU, nothing found is no symbol, or code that no
+ * CU parses as active, and the parse of the request CU is the answer */
 static bool requestIsAHeader(int fileNumber) {
     return !isCompilationUnit(getFileItemWithFileNumber(fileNumber)->name);
 }
