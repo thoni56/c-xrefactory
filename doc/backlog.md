@@ -164,10 +164,12 @@ After: lsp-cold-request-timeout
 synchronously, 10 s, and draws nothing meanwhile. A cold definition built 75 CUs in `src/`
 and 1900 in ffmpeg. The `$/progress` shows only after the timeout, and the answer is
 dropped. The server reads no message during a build, so `$/cancelRequest` comes too late
-(WSL, session `1b9c4a62`, 2026-12-28). First check whether the goal of a cold definition
-is bigger than the answer needs. Then decide whether to ask above the time budget, through
-`window/showMessageRequest`. Its answer is a response, which the server must then read
-before it builds.
+(WSL, session `1b9c4a62`, 2026-12-28). A question does not help, since the clock runs
+while it is asked. The way is to respond first: when the build has run for a few seconds,
+the server sends the error `ServerCancelled` (-32802), with the progress title as its
+message, and goes on building the same goal. A spike with a fake server showed lsp-mode
+signal the message as the error, and then draw the progress to its end (same session).
+Also check whether the goal of a cold definition is bigger than the answer needs.
 
 ### (#7) Decide, and enforce, what the startup command line may carry `startup-command-line`
 
