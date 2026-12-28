@@ -353,3 +353,28 @@ Ensure(LspHandler, handles_definition) {
     deleteJson(expected_response_json);
     deleteJson(captured_response);
 }
+
+Ensure(LspHandler, answers_references_with_the_locations_the_adapter_finds) {
+    JSON *request = parseJson("{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"textDocument/references\","
+                              "\"params\":{\"textDocument\":{\"uri\":\"file:///path/to/file.c\"},"
+                              "\"position\":{\"line\":10,\"character\":5},"
+                              "\"context\":{\"includeDeclaration\":true}}}");
+    JSON *locations = parseJson("[{\"uri\":\"file:///path/to/file.c\",\"range\":{"
+                                "\"start\":{\"line\":10,\"character\":4},\"end\":{\"line\":10,\"character\":9}}}]");
+    JSON *expected_response = parseJson("{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":"
+                                        "[{\"uri\":\"file:///path/to/file.c\",\"range\":{"
+                                        "\"start\":{\"line\":10,\"character\":4},"
+                                        "\"end\":{\"line\":10,\"character\":9}}}]}");
+
+    expect(findReferences, when(uri, is_equal_to_string("file:///path/to/file.c")), will_return(locations));
+    JSON *captured_response = NULL;
+    expect(sendMessageAndDelete, will_capture_parameter(message, captured_response));
+
+    handleReferencesRequest(request);
+
+    assert_that(captured_response, is_equal_to_json(expected_response));
+
+    deleteJson(expected_response);
+    deleteJson(captured_response);
+    deleteJson(request);
+}

@@ -26,6 +26,7 @@ DispatchEntry dispatch[] = {
     {"textDocument/didChange", handleDidChange},
     {"textDocument/codeAction", handleCodeAction},
     {"textDocument/definition", handleDefinitionRequest},
+    {"textDocument/references", handleReferencesRequest},
     {"workspace/executeCommand", handleExecuteCommand},
 
     {"$/cancelRequest", handleCancel}

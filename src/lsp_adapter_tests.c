@@ -250,3 +250,44 @@ Ensure(LspAdapter, findDefinition_returns_null_when_no_item_at_the_position_has_
     cJSON_Delete(position);
     cJSON_Delete(result);
 }
+
+/* The definition can be in a CU that nothing has parsed, and so can the uses, so the
+ * knowledge is prepared as for a push, and each reference of the item is a Location */
+Ensure(LspAdapter, findReferences_returns_a_location_for_each_reference) {
+    cJSON *position = cJSON_CreateObject();
+    cJSON_AddNumberToObject(position, "line", 2);
+    cJSON_AddNumberToObject(position, "character", 24);
+
+    Reference use = {.position = {.file = 1, .line = 3, .col = 24}, .usage = UsageUsed};
+    Reference definition = {.position = {.file = 3, .line = 2, .col = 4}, .usage = UsageDefined, .next = &use};
+    Reference declaration = {.position = {.file = 2, .line = 1, .col = 11}, .usage = UsageDeclared,
+                             .next = &definition};
+    ReferenceableItem item = {.linkName = "counter", .references = &declaration};
+    testItem = &item;
+
+    FileItem header = {.name = "/project/counter.h"};
+    FileItem definingFile = {.name = "/project/other.c"};
+    FileItem usingFile = {.name = "/project/source.c"};
+
+    expect_the_identifier_at_the_cursor_to_start_at(use.position);
+    expect(getFileItemWithFileNumber, when(fileNumber, is_equal_to(2)),
+           will_return_by_value(header, sizeof(header)));
+    expect(getFileItemWithFileNumber, when(fileNumber, is_equal_to(3)),
+           will_return_by_value(definingFile, sizeof(definingFile)));
+    expect(getFileItemWithFileNumber, when(fileNumber, is_equal_to(1)),
+           will_return_by_value(usingFile, sizeof(usingFile)));
+
+    cJSON *result = findReferences("file:///project/source.c", position);
+
+    assert_that(cJSON_IsArray(result));
+    assert_that(cJSON_GetArraySize(result), is_equal_to(3));
+    assert_that(cJSON_GetObjectItem(cJSON_GetArrayItem(result, 0), "uri")->valuestring,
+                is_equal_to_string("file:///project/counter.h"));
+    assert_that(cJSON_GetObjectItem(cJSON_GetArrayItem(result, 1), "uri")->valuestring,
+                is_equal_to_string("file:///project/other.c"));
+    assert_that(cJSON_GetObjectItem(cJSON_GetArrayItem(result, 2), "uri")->valuestring,
+                is_equal_to_string("file:///project/source.c"));
+
+    cJSON_Delete(position);
+    cJSON_Delete(result);
+}

@@ -142,3 +142,42 @@ JSON *findDefinition(const char *uri, JSON *positionJson) {
     LEAVE();
     return answer;
 }
+
+/* The reference as a Location, NULL if its file is not known */
+static cJSON *locationOfTheReference(char *linkName, Reference *reference) {
+    FileItem *fileItem = getFileItemWithFileNumber(reference->position.file);
+    if (fileItem == NULL) {
+        log_trace("%s: Could not get file item for file number %d", __func__, reference->position.file);
+        return NULL;
+    }
+    return locationAt(linkName, reference->position, fileItem);
+}
+
+static JSON *locationsOfTheReferencesOf(ReferenceableItem *items[], int count) {
+    cJSON *locations = cJSON_CreateArray();
+    for (int i = 0; i < count; i++) {
+        for (Reference *r = items[i]->references; r != NULL; r = r->next) {
+            cJSON *location = locationOfTheReference(items[i]->linkName, r);
+            if (location != NULL)
+                cJSON_AddItemToArray(locations, location);
+        }
+    }
+    return locations;
+}
+
+JSON *findReferences(const char *uri, JSON *positionJson) {
+    ENTER();
+
+    char *filePath = uriToFilePath(uri);
+    ReferenceableItem *items[MAX_ITEMS_AT_A_POSITION];
+    int count = itemsAtTheCursor(filePath, positionJson, items);
+    if (count == 0) {
+        log_trace("%s: No referenceable found in %s", __func__, filePath);
+        LEAVE();
+        return NULL;
+    }
+
+    JSON *answer = locationsOfTheReferencesOf(items, count);
+    LEAVE();
+    return answer;
+}

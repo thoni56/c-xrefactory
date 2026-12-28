@@ -171,6 +171,21 @@ void handleDefinitionRequest(JSON *request) {
     sendMessageAndDelete(response);
 }
 
+void handleReferencesRequest(JSON *request) {
+    log_trace("LSP: Handling 'textDocument/references'");
+
+    JSON *params = getJsonItem(request, "params");
+    JSON *textDocument = getJsonItem(params, "textDocument");
+    char *uri = getJsonStringItem(textDocument, "uri");
+    JSON *position = getJsonItem(params, "position");
+
+    JSON *references = findReferences(uri, position);
+
+    JSON *response = createLspResponse(idOfRequest(request), references);
+
+    sendMessageAndDelete(response);
+}
+
 void handleCancel(JSON *notification) {
     // For now there is nothing that can be cancelled
 }
