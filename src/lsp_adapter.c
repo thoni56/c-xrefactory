@@ -45,11 +45,11 @@ static EditorMarker cursorAt(char *filePath, JSON *lspPosition) {
 }
 
 static cJSON *locationAt(char *linkName, Position position, FileItem *fileItem) {
-    char *definitionFilePath = fileItem->name;
+    char *filePath = fileItem->name;
 
     /* Create URI from file path */
     char uri_buffer[1024];
-    snprintf(uri_buffer, sizeof(uri_buffer), "file://%s", definitionFilePath);
+    snprintf(uri_buffer, sizeof(uri_buffer), "file://%s", filePath);
 
     /* Create location JSON object */
     cJSON *location = cJSON_CreateObject();
@@ -64,10 +64,20 @@ static cJSON *locationAt(char *linkName, Position position, FileItem *fileItem) 
 
     addLspRange(location, line, startCol, line, endCol);
 
-    log_trace("%s: Returning location at %s:%d:%d-%d", __func__, definitionFilePath, line, startCol,
+    log_trace("%s: Returning location at %s:%d:%d-%d", __func__, filePath, line, startCol,
               endCol);
 
     return location;
+}
+
+/* The reference as a Location, NULL if its file is not known */
+static cJSON *locationOfTheReference(char *linkName, Reference *reference) {
+    FileItem *fileItem = getFileItemWithFileNumber(reference->position.file);
+    if (fileItem == NULL) {
+        log_trace("%s: Could not get file item for file number %d", __func__, reference->position.file);
+        return NULL;
+    }
+    return locationAt(linkName, reference->position, fileItem);
 }
 
 /* The definition of the item, else its declaration, NULL if it has neither */
@@ -77,15 +87,7 @@ static cJSON *locationOfTheDefinitionOf(ReferenceableItem *item) {
         log_trace("%s: No definition or declaration", __func__);
         return NULL;
     }
-    Position position = reference->position;
-
-    FileItem *fileItem = getFileItemWithFileNumber(position.file);
-    if (fileItem == NULL) {
-        log_trace("%s: Could not get file item for file number %d", __func__, position.file);
-        return NULL;
-    }
-
-    return locationAt(item->linkName, position, fileItem);
+    return locationOfTheReference(item->linkName, reference);
 }
 
 /* The answer is a set, its size decides: one item is a Location, several an array */
@@ -108,49 +110,38 @@ static JSON *locationsOfTheDefinitionsOf(ReferenceableItem *items[], int count) 
 }
 
 /* The items at the identifier at the LSP position, none if the document is not open */
-static int itemsAtTheCursor(char *filePath, JSON *positionJson, ReferenceableItem *items[]) {
+static int itemsAtTheCursor(const char *uri, JSON *positionJson, ReferenceableItem *items[]) {
+    char *filePath = uriToFilePath(uri);
     EditorMarker cursor = cursorAt(filePath, positionJson);
-    if (cursor.buffer == NULL)
+    if (cursor.buffer == NULL) {
+        log_trace("%s: %s is not open", __func__, filePath);
         return 0;
+    }
 
-    /* As the native push: the definition can be in a CU that nothing has parsed yet.
-     * The LSP has no startup or request options, the project's come from its .c-xrefrc */
+    /* As the native push: the definition and the references can be in a CU that nothing
+     * has parsed yet. The LSP has no startup or request options, the project's come from
+     * its .c-xrefrc */
     ArgumentsVector noOptions = {0};
     Prerequisites *prerequisites = prepareTheKnowledgeFor(OP_BROWSE_PUSH, cursor.buffer->fileNumber,
                                                           cursor.offset, noOptions, noOptions, true, true);
     freePrerequisites(prerequisites);
 
     Position position = positionOfIdentifierAtMarker(&cursor);
-    if (position.file == NO_FILE_NUMBER)
-        return 0;
-    return referenceableItemsAt(position, items, MAX_ITEMS_AT_A_POSITION);
+    int count = 0;
+    if (position.file != NO_FILE_NUMBER)
+        count = referenceableItemsAt(position, items, MAX_ITEMS_AT_A_POSITION);
+    if (count == 0)
+        log_trace("%s: No referenceable found in %s", __func__, filePath);
+    return count;
 }
 
 JSON *findDefinition(const char *uri, JSON *positionJson) {
     ENTER();
-
-    char *filePath = uriToFilePath(uri);
     ReferenceableItem *items[MAX_ITEMS_AT_A_POSITION];
-    int count = itemsAtTheCursor(filePath, positionJson, items);
-    if (count == 0) {
-        log_trace("%s: No referenceable found in %s", __func__, filePath);
-        LEAVE();
-        return NULL;
-    }
-
-    JSON *answer = locationsOfTheDefinitionsOf(items, count);
+    int count = itemsAtTheCursor(uri, positionJson, items);
+    JSON *answer = count == 0 ? NULL : locationsOfTheDefinitionsOf(items, count);
     LEAVE();
     return answer;
-}
-
-/* The reference as a Location, NULL if its file is not known */
-static cJSON *locationOfTheReference(char *linkName, Reference *reference) {
-    FileItem *fileItem = getFileItemWithFileNumber(reference->position.file);
-    if (fileItem == NULL) {
-        log_trace("%s: Could not get file item for file number %d", __func__, reference->position.file);
-        return NULL;
-    }
-    return locationAt(linkName, reference->position, fileItem);
 }
 
 static JSON *locationsOfTheReferencesOf(ReferenceableItem *items[], int count, bool includeDeclaration) {
@@ -171,17 +162,9 @@ static JSON *locationsOfTheReferencesOf(ReferenceableItem *items[], int count, b
 
 JSON *findReferences(const char *uri, JSON *positionJson, bool includeDeclaration) {
     ENTER();
-
-    char *filePath = uriToFilePath(uri);
     ReferenceableItem *items[MAX_ITEMS_AT_A_POSITION];
-    int count = itemsAtTheCursor(filePath, positionJson, items);
-    if (count == 0) {
-        log_trace("%s: No referenceable found in %s", __func__, filePath);
-        LEAVE();
-        return NULL;
-    }
-
-    JSON *answer = locationsOfTheReferencesOf(items, count, includeDeclaration);
+    int count = itemsAtTheCursor(uri, positionJson, items);
+    JSON *answer = count == 0 ? NULL : locationsOfTheReferencesOf(items, count, includeDeclaration);
     LEAVE();
     return answer;
 }
