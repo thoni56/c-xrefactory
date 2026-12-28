@@ -302,7 +302,8 @@ Content token::
 
 Dropped::
   A held file that the current request does not keep (`isDropped()`). A dropped file is
-  released. A project request drops nothing (ADR-0039).
+  released. A project request drops nothing (ADR-0039). An LSP `didClose` drops the file,
+  and the next request releases it.
 
 Entry refresh::
   What a request does before it answers, so that the knowledge the answer reads is up to
@@ -326,7 +327,8 @@ Goal::
 Held::
   A file whose text the server reads from the editor's buffer, not from the disk
   (`isHeld()`). The first `-preload` of a file makes it held, and so does an edit of it by
-  a refactoring. A held file stays held between requests, until it is released.
+  a refactoring. An LSP `didOpen` also makes it held. A held file stays held between
+  requests, until it is released.
 
 Include structure::
   The graph of `#include` relationships between files, represented in the reference table
@@ -343,7 +345,8 @@ Initialization::
 
 Kept::
   A held file that the current request preloads or edits (`keptThisRequest`). Each
-  `-preload` keeps the file for that request, also when its tmp file is unchanged.
+  `-preload` keeps the file for that request, also when its tmp file is unchanged. An LSP
+  client keeps an opened file for each request, until its `didClose`.
 
 Knowledge::
   The references that parsing one CU adds to referenceable items, wherever they are

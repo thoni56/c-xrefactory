@@ -122,10 +122,10 @@ Language Server Protocol (LSP) integration enables `c-xrefactory` to work with m
 * An opened or changed document is not parsed at once.
   The next request prepares the knowledge as a Push does, and parses what changed.
 * The text of an opened document is used, also when it is not saved.
+* A closed document is read from disk again, from the next request.
+  A save needs nothing more, since the client sends the whole text on each change.
 
 ==== Current Limitations
-
-**No saves or closes followed**: Only `didOpen` and `didChange` are handled. A closed document is still answered from its last text.
 
 **Saved files only**: A `.c` file that is not yet saved is deleted from the project at the first scan, the same as in the native server.
 
@@ -163,11 +163,12 @@ events are entry-refresh sync points (link:/workspace/1/documentation/C-xrefacto
 2. *Project initialization* (done) — the first `didOpen` calls the native `setUpProject()`,
    for the config, the compiler include paths and the snapshot. The include structure is
    scanned at the first `definition`.
-3. *Document events* — `didOpen` and `didChange` load the text into the document's buffer
-   (done). The client sends the whole text on each change. The new text gets a new content
-   token, so the next request finds the file changed, as the native flow does. `didSave`
-   needs nothing more. `didClose` releases the document's buffer, so the file is read
-   from disk again, as for a dropped buffer in the native path.
+3. *Document events* (done) — `didOpen` and `didChange` load the text into the document's
+   buffer, and `didOpen` makes the file held and kept. The client sends the whole text on
+   each change. The new text gets a new content token, so the next request finds the file
+   changed, as the native flow does. `didSave` needs nothing more. `didClose` drops the
+   document, and the next request releases its buffer, as for a dropped buffer in the
+   native path. The file is then read from disk again.
 4. *Multi-file navigation* (done) — `definition` and `references` prepare the knowledge
    with the native flow, as a Push (`prepareTheKnowledgeFor()`), and then look up the
    symbol with `referenceableItemsAt()`.

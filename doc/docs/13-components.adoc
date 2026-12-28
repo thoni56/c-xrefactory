@@ -181,7 +181,7 @@ The LSP adapter is a self-contained subsystem with clear internal layering:
 
 * **Message loop** (`lsp.c`) — reads LSP framed messages (Content-Length headers + JSON body) from stdin, delegates to the dispatcher, and runs until `exit` or until the input ends, which also counts as an exit, a failed one unless a `shutdown` came first
 * **Dispatcher** (`lsp_dispatcher.c`) — maps LSP method strings (`"textDocument/definition"`, `"initialize"`, etc.) to handler functions via a static dispatch table
-* **Handlers** (`lsp_handler.c`) — implement individual LSP requests and notifications: `initialize` (announces the capabilities, and initialises the task entries and the parsing subsystem), `textDocument/didOpen` (sets up the project at the first open, and loads the text into an editor buffer), `textDocument/didChange` (loads the new text into the buffer), `textDocument/definition` and `textDocument/references` (delegate to the adapter), `shutdown`/`exit` (cleanup)
+* **Handlers** (`lsp_handler.c`) — implement individual LSP requests and notifications: `initialize` (announces the capabilities, and initialises the task entries and the parsing subsystem), `textDocument/didOpen` (sets up the project at the first open, and loads the text into an editor buffer), `textDocument/didChange` (loads the new text into the buffer), `textDocument/didClose` (drops the document, so the next request releases its buffer), `textDocument/definition` and `textDocument/references` (delegate to the adapter), `shutdown`/`exit` (cleanup)
 * **Adapter** (`lsp_adapter.c`) — bridges LSP concepts to `c-xrefactory` internals. `findDefinition()` and `findReferences()` convert the LSP URI and position to a cursor in the editor buffer, prepare the knowledge as a Push does with `prepareTheKnowledgeFor()`, find the items at the cursor in the `referenceableItemTable`, and return LSP Locations
 * **Sender** (`lsp_sender.c`) — formats and sends JSON responses with Content-Length framing
 * **Utilities** (`lsp_utils.c`) — coordinate conversions: URI to file path, LSP line/character to byte offset and back
@@ -218,7 +218,6 @@ The LSP adapter uses the same flow as the server mode. The differences are in ho
 ==== Current Limitations
 
 * Only `textDocument/definition` and `textDocument/references` are implemented. The refactorings are not yet code actions.
-* `textDocument/didClose` is not handled, so a closed document is still answered from its last text.
 * A cold first request sends no progress, and a client can stop waiting before the answer comes.
 * A definition in code that no CU parses as active answers null, where the native Push parses the file for it.
 
@@ -510,7 +509,7 @@ Content buffers (the `EditorBuffer` struct) serve three distinct roles:
 
 |**LSP document state**
 |NULL
-|Content arrives in a `textDocument/didOpen` JSON message. No tmp file, no disk read. Lives from `didOpen` to `didClose`.
+|Content arrives in a `textDocument/didOpen` JSON message. No tmp file, no disk read. Held from `didOpen` until the request after `didClose` releases it.
 |===
 
 ==== How Parsing Uses Buffers
@@ -563,10 +562,10 @@ Buffer lifetime depends on the server mode and buffer role:
 |Subject to the same closeable-check; the disk-cache role typically allows reaping, but a buffer held by markers (mid-refactoring) is preserved.
 
 |**LSP mode, document state**
-|Persistent from `didOpen` to `didClose`. Not affected by request boundaries.
+|Held and kept from `didOpen` to `didClose`. The next request after `didClose` releases it.
 |===
 
-The existing `bufferIsCloseable()` predicate distinguishes these cases: it returns `false` for preloaded buffers (preserving editor content) and `true` for loaded, unmodified, marker-free buffers (allowing cache cleanup).
+The existing `bufferIsCloseable()` predicate distinguishes these cases: it returns `false` for held buffers (preserving editor content) and `true` for loaded, marker-free buffers that are not held (allowing cache cleanup).
 
 ==== Staleness Detection
 

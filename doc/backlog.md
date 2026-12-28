@@ -953,14 +953,8 @@ After: refactoring-stale-buffer
 
 ### (#120) LSP follows an edited document `lsp-implementation-path`
 
-11-planned-features → LSP Integration. This round of the LSP ends after these two, in
-this order:
-
-1. `didClose`. An open document is held and never dropped, and `didClose` releases it
-   (06-principles → Terminology). Today a closed document is still answered from its
-   last text. `didSave` needs nothing more, since the client sends the whole text on
-   each change.
-2. The `$/progress` half of #68, for a cold first request.
+11-planned-features → LSP Integration. This round of the LSP ends after the `$/progress`
+half of #68, for a cold first request.
 
 ### (#180) An LSP definition in code no CU parses as active `lsp-directed-parse`
 
