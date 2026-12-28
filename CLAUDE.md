@@ -169,6 +169,20 @@ contradicts".
 Older staleness that the change did not cause is not this pass's job, it is backlog
 item `docs-audit`.
 
+### Vocabulary check
+
+This check has a trigger, and does not run every round. The trigger is a word in the
+code or the docs that names two things. A concept that needs a long explanation, or a
+qualifier ("held in the sense of..."), is the usual sign. Say so in one line, and suggest
+a word for each thing. The user decides whether the detour is worth taking now.
+
+The Terminology is the project's ubiquitous language, in the sense of Domain-Driven Design
+(Evans). A word that names two things is a sign that the model is unclear, not only the name.
+
+The fix is usually a rename or two, and an entry in the Terminology of `06-principles`.
+For example, "held" meant both "the server reads the editor's text" and "this request
+sent it". It became held, kept, dropped and released (0262a4c9b, a4b1b09fa).
+
 ## Write simply
 
 In explanations, the docs and the backlog, follow the main rules of Simplified Technical

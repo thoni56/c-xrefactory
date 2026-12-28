@@ -261,6 +261,9 @@ file table does not support.
 
 === Terminology
 
+This is the project's ubiquitous language (as in Domain-Driven Design).
+One word for each concept, the same in the code, the docs and the conversation.
+
 The following terms are used throughout the documentation and codebase. Preferred terms
 are listed alphabetically; terms to avoid are noted to reduce ambiguity.
 
