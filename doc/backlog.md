@@ -160,6 +160,8 @@ budget (WSL, session `1b9c4a62`, 2026-12-28). Whether the LSP then asks, through
 `window/showMessageRequest`, or builds before the first request, e.g. at `initialized`, is
 still to decide.
 
+After: lsp-implementation-path
+
 ### (#7) Decide, and enforce, what the startup command line may carry `startup-command-line`
 
 *no repo home yet.*
@@ -941,10 +943,17 @@ After: refactoring-stale-buffer
 
 ### (#120) LSP follows an edited document `lsp-implementation-path`
 
-11-planned-features → LSP Integration → Implementation Path, step 3: `didSave` and
-`didClose`. Today a closed document is still answered from its last text.
+11-planned-features → LSP Integration. This round of the LSP ends after these three, in
+this order:
 
-After: lsp-mode
+1. `textDocument/references`. The reach that a push builds is the CUs that can reference
+   the symbol, so this is the same `prepareTheKnowledgeFor()`, and the items' references
+   as Locations. `initialize` then announces `referencesProvider`.
+2. `didClose`. An open document is held and never dropped, and `didClose` releases it
+   (06-principles → Terminology). Today a closed document is still answered from its
+   last text. `didSave` needs nothing more, since the client sends the whole text on
+   each change.
+3. The `$/progress` half of #68, for a cold first request.
 
 ### (#180) An LSP definition in code no CU parses as active `lsp-directed-parse`
 
