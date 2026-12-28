@@ -531,31 +531,9 @@ static bool isAProjectRequest(ServerOperation operation) {
            || operation == OP_DUMP; /* shows the table as it is, refreshing would change it */
 }
 
-void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
-
-    ENTER();
-
-    bool projectWasOpen = projectContextInitialized;
-    bool hasInputFile = prepareInputFileForRequest();
-
-    /* SETUP */
-    if (!projectContextInitialized && options.serverOperation == OP_OPEN_PROJECT) {
-        if (!setUpProject(options.projectToOpen, startupOptions, requestOptions)) {
-            errorMessage(ERR_ST, NO_PROJECT_CONFIGURATION_MESSAGE);
-            LEAVE();
-            return;
-        }
-    }
-
-    if (isAProjectRequest(options.serverOperation)) {
-        /* The membership reads the include graph, and is asked right after the open */
-        if (options.serverOperation == OP_OPEN_PROJECT)
-            freePrerequisites(scanIncludesOfChangedFiles(false));
-        rereadTheProjectConfiguration(startupOptions, requestOptions);
-        LEAVE();
-        return;
-    }
-
+static Prerequisites *prepareTheKnowledgeFor(ArgumentsVector startupOptions,
+                                             ArgumentsVector requestOptions, bool projectWasOpen,
+                                             bool hasInputFile) {
     /* CHANGED */
     BuildList *buildList = newBuildList(MAX_FILES);
     bool configChanged = findChangedFiles(buildList, startupOptions, requestOptions);
@@ -581,12 +559,44 @@ void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) 
     if (hasInputFile && looksUpTheSymbolAtTheCursor(options.serverOperation))
         buildTheReachOfTheSymbolAtTheCursor(startupOptions, requestOptions, prerequisites);
 
+    freeBuildList(buildList);
+    freeBuildList(wholeProject);
+
+    return prerequisites;
+}
+
+void callServer(ArgumentsVector startupOptions, ArgumentsVector requestOptions) {
+
+    ENTER();
+
+    bool projectWasOpen = projectContextInitialized;
+    bool hasInputFile = prepareInputFileForRequest();
+
+    /* SETUP */
+    if (!projectContextInitialized && options.serverOperation == OP_OPEN_PROJECT) {
+        if (!setUpProject(options.projectToOpen, startupOptions, requestOptions)) {
+            errorMessage(ERR_ST, NO_PROJECT_CONFIGURATION_MESSAGE);
+            LEAVE();
+            return;
+        }
+    }
+
+    if (isAProjectRequest(options.serverOperation)) {
+        /* The membership reads the include graph, and is asked right after the open */
+        if (options.serverOperation == OP_OPEN_PROJECT)
+            freePrerequisites(scanIncludesOfChangedFiles(false));
+        rereadTheProjectConfiguration(startupOptions, requestOptions);
+        LEAVE();
+        return;
+    }
+
+    Prerequisites *prerequisites =
+        prepareTheKnowledgeFor(startupOptions, requestOptions, projectWasOpen, hasInputFile);
+
     /* ANSWER */
     parseForTheAnswer(startupOptions, requestOptions, hasInputFile, prerequisites);
 
     freePrerequisites(prerequisites);
-    freeBuildList(wholeProject);
-    freeBuildList(buildList);
     LEAVE();
 }
 
