@@ -297,6 +297,10 @@ Content token::
   on disk its modification time and size, for a held buffer those of its preload. A file
   that does not exist has none (ADR-0036).
 
+Dropped::
+  A held file that the current request does not keep (`isDropped()`). A dropped file is
+  released. A project request drops nothing (ADR-0039).
+
 Entry refresh::
   What a request does before it answers, so that the knowledge the answer reads is up to
   date: the steps of the shape, from _discover_ to _build_, in
@@ -316,6 +320,11 @@ Goal::
   that of the CUs in the symbol's reach, for an operation on a name that of every CU
   (ADR-0032). `make`'s word for what is asked for. A target is what a rule builds.
 
+Held::
+  A file whose text the server reads from the editor's buffer, not from the disk
+  (`isHeld()`). The first `-preload` of a file makes it held, and so does an edit of it by
+  a refactoring. A held file stays held between requests, until it is released.
+
 Include structure::
   The graph of `#include` relationships between files, represented in the reference table
   as `TypeCppInclude` references. Cheap to build (text scanning for `#include` lines).
@@ -328,6 +337,10 @@ Initialization::
   snapshot. +
   Process start does none of it. `-openproject` does all of it. A request sent before
   any open gets an error, and does none of it.
+
+Kept::
+  A held file that the current request preloads or edits (`keptThisRequest`). Each
+  `-preload` keeps the file for that request, also when its tmp file is unchanged.
 
 Knowledge::
   The references that parsing one CU adds to referenceable items, wherever they are
@@ -425,6 +438,12 @@ Reference table::
   by parsing, snapshot restoration, and lightweight scanning. +
   _Avoid "in-memory db", "memory db"._ It is the live working set, not a database in
   the traditional sense.
+
+Released::
+  What happens to a dropped file. The server frees its buffer, and the disk is the truth
+  for the file again. A CU is built again from disk. A header gets the disk's token,
+  which is a change for the CUs that include it. A file that is not on disk is marked
+  deleted (`closeEditorBuffersNoLongerHeld()`).
 
 Request::
   A message from the client that the server answers. The sync mark ends the answer.
