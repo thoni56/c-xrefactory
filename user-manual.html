@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.26">
-<meta name="author" content="v{VERSION} - Generated 2026-12-26">
+<meta name="author" content="v{VERSION} - Generated 2026-12-28">
 <title>C-xrefactory User Manual</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
 <style>
@@ -441,7 +441,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div id="header">
 <h1>C-xrefactory User Manual</h1>
 <div class="details">
-<span id="author" class="author">v{VERSION} - Generated 2026-12-26</span><br>
+<span id="author" class="author">v{VERSION} - Generated 2026-12-28</span><br>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -566,16 +566,11 @@ It removes the project&#8217;s saved references, and the following operations an
 <div class="paragraph">
 <p>The <code>.c-xrefrc</code> file marks the root of a source tree.
 The directory containing <code>.c-xrefrc</code> and its subdirectories are always scanned for compilation units.
-A minimal config only needs a section header naming the project:</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-none hljs">[my-project]</code></pre>
-</div>
+A minimal config is an empty <code>.c-xrefrc</code> in the project root.
+Project &gt; New creates one for you.</p>
 </div>
 <div class="paragraph">
-<p>The section header <code>[&#8230;&#8203;]</code> names the project.
-Lines below it configure the project:</p>
+<p>Each line in it configures the project:</p>
 </div>
 <div class="dlist">
 <dl>
@@ -585,8 +580,7 @@ Lines below it configure the project:</p>
 Additional source directories only need to be listed for multi-directory projects, e.g. when source files live outside the project root:</p>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-none hljs">[my-project]
-  ../shared/library</code></pre>
+<pre class="highlightjs highlight"><code class="language-none hljs">../shared/library</code></pre>
 </div>
 </div>
 </dd>
@@ -595,8 +589,7 @@ Additional source directories only need to be listed for multi-directory project
 <p><code>-I</code> options tell c-xrefactory where to find header files, just like the compiler flag:</p>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-none hljs">[my-project]
-  -I ../external/headers</code></pre>
+<pre class="highlightjs highlight"><code class="language-none hljs">-I ../external/headers</code></pre>
 </div>
 </div>
 </dd>
@@ -612,9 +605,8 @@ The argument is a path <strong>relative to the project root</strong> (the direct
 Useful for build outputs or vendored third-party code:</p>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-none hljs">[my-project]
-  -prune build
-  -prune third_party/vendored</code></pre>
+<pre class="highlightjs highlight"><code class="language-none hljs">-prune build
+-prune third_party/vendored</code></pre>
 </div>
 </div>
 <div class="admonitionblock note">
@@ -639,8 +631,7 @@ It is left out of the scan, as if it was pruned.
 To make it part of this project anyway, e.g. a library checked out inside it, list it as a source directory:</p>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-none hljs">[my-project]
-  libs/checked-out-library</code></pre>
+<pre class="highlightjs highlight"><code class="language-none hljs">libs/checked-out-library</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -657,6 +648,18 @@ To make it part of this project anyway, e.g. a library checked out inside it, li
 </td>
 <td class="content">
 Paths in <code>.c-xrefrc</code> are resolved relative to the config file&#8217;s directory, so the configuration is portable and can be checked into version control.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+A <code>[name]</code> line from older versions is reported, and the rest of the file is still read.
 </td>
 </tr>
 </table>
@@ -1177,7 +1180,7 @@ Search → Declarations → enter <code>config*</code> → browse results</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-26 17:56:17 UTC
+Last updated 2026-12-28 15:10:03 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>

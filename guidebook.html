@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.26">
-<meta name="author" content="v{VERSION} - Generated 2026-12-26">
+<meta name="author" content="v{VERSION} - Generated 2026-12-28">
 <title>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
 <style>
@@ -441,7 +441,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div id="header">
 <h1>C-xrefactory - a C/Yacc refactoring and code browsing tool - Design Documentation</h1>
 <div class="details">
-<span id="author" class="author">v{VERSION} - Generated 2026-12-26</span><br>
+<span id="author" class="author">v{VERSION} - Generated 2026-12-28</span><br>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -1146,8 +1146,8 @@ editor in real time. This is the case the design optimizes for.</p>
 </dd>
 <dt class="hdlist1">Saved or closed files re-sync from disk</dt>
 <dd>
-<p>When the user saves or closes a file the editor stops preloading it; ghost-buffer
-cleanup (<code>closeEditorBuffersNoLongerHeld</code>) frees the now-stale buffer and
+<p>When the user saves or closes a file the editor stops preloading it; the release of
+the dropped buffer (<code>releaseDroppedBuffers()</code>) frees the now-stale buffer and
 re-reads the file from disk, so the saved content is picked up.</p>
 </dd>
 <dt class="hdlist1">A held buffer wins over a changed disk file</dt>
@@ -1419,6 +1419,10 @@ file table does not support.
 <div class="sect2">
 <h3 id="_terminology">6.9. Terminology</h3>
 <div class="paragraph">
+<p>This is the project&#8217;s ubiquitous language (as in Domain-Driven Design).
+One word for each concept, the same in the code, the docs and the conversation.</p>
+</div>
+<div class="paragraph">
 <p>The following terms are used throughout the documentation and codebase. Preferred terms
 are listed alphabetically; terms to avoid are noted to reduce ambiguity.</p>
 </div>
@@ -1464,6 +1468,11 @@ the time budget (ADR-0032).</p>
 on disk its modification time and size, for a held buffer those of its preload. A file
 that does not exist has none (ADR-0036).</p>
 </dd>
+<dt class="hdlist1">Dropped</dt>
+<dd>
+<p>A held file that the current request does not keep (<code>isDropped()</code>). A dropped file is
+released. A project request drops nothing (ADR-0039).</p>
+</dd>
 <dt class="hdlist1">Entry refresh</dt>
 <dd>
 <p>What a request does before it answers, so that the knowledge the answer reads is up to
@@ -1486,6 +1495,12 @@ meaning the identifier gets becomes a referent of its own (ADR-0027).</p>
 that of the CUs in the symbol&#8217;s reach, for an operation on a name that of every CU
 (ADR-0032). `make&#8217;s word for what is asked for. A target is what a rule builds.</p>
 </dd>
+<dt class="hdlist1">Held</dt>
+<dd>
+<p>A file whose text the server reads from the editor&#8217;s buffer, not from the disk
+(<code>isHeld()</code>). The first <code>-preload</code> of a file makes it held, and so does an edit of it by
+a refactoring. A held file stays held between requests, until it is released.</p>
+</dd>
 <dt class="hdlist1">Include structure</dt>
 <dd>
 <p>The graph of <code>#include</code> relationships between files, represented in the reference table
@@ -1500,6 +1515,11 @@ start — initialization happens on every session, cold start describes the <em>
 snapshot.<br>
 Process start does none of it. <code>-openproject</code> does all of it. A request sent before
 any open gets an error, and does none of it.</p>
+</dd>
+<dt class="hdlist1">Kept</dt>
+<dd>
+<p>A held file that the current request preloads or edits (<code>keptThisRequest</code>). Each
+<code>-preload</code> keeps the file for that request, also when its tmp file is unchanged.</p>
 </dd>
 <dt class="hdlist1">Knowledge</dt>
 <dd>
@@ -1616,6 +1636,13 @@ modification tracking), and <code>TypeCppInclude</code> references (include stru
 by parsing, snapshot restoration, and lightweight scanning.<br>
 <em>Avoid "in-memory db", "memory db".</em> It is the live working set, not a database in
 the traditional sense.</p>
+</dd>
+<dt class="hdlist1">Released</dt>
+<dd>
+<p>What happens to a dropped file. The server frees its buffer, and the disk is the truth
+for the file again. A CU is built again from disk. A header gets the disk&#8217;s token,
+which is a change for the CUs that include it. A file that is not on disk is marked
+deleted (<code>releaseDroppedBuffers()</code>).</p>
 </dd>
 <dt class="hdlist1">Request</dt>
 <dd>
@@ -2482,7 +2509,7 @@ Then a changed project configuration is read again (<code>rereadTheProjectConfig
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>findChangedFiles()</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Reads the buffers the client sent, the content of a held file (<code>loadAllOpenedEditorBuffers()</code>).
-Closes a buffer the client no longer sends, and puts its CU on the build list (<code>closeEditorBuffersNoLongerHeld()</code>).
+Closes a buffer the client no longer sends, and puts its CU on the build list (<code>releaseDroppedBuffers()</code>).
 Reloads a changed config (<code>isProjectConfigChanged()</code>, <code>reloadProjectConfig()</code>).</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">changed, build</p></td>
 </tr>
@@ -2908,7 +2935,7 @@ build; see Pass 2 for the rationale.</p>
 <pre class="highlightjs highlight"><code class="language-none hljs">callServer():
   │
   ├─ loadAllOpenedEditorBuffers()
-  ├─ closeEditorBuffersNoLongerHeld()        ← ghost buffer pruning
+  ├─ releaseDroppedBuffers()                 ← the dropped buffers are released
   │
   ├─ IF projectContextInitialized:
   │   bringHeldFilesUpToDate(baseArgs)                ← buffer-driven
@@ -3265,7 +3292,7 @@ the <code>-preload</code> option to transmit modified buffers:</p>
     char *preLoadedFromFile;       // Path to temp file with buffer content
     FileTimestamp modificationTime; // When buffer was last modified
     bool modified;                 // Content changed (by refactoring)
-    bool heldThisRequest;          // Did this request hold it (preload or edit)?
+    bool keptThisRequest;          // Did this request keep it (preload or edit)?
     ...
 }</code></pre>
 </div>
@@ -3307,12 +3334,12 @@ This is how the server carries it out in each request:</p>
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-none hljs">server() request loop:
   │
-  ├─ clearHeldThisRequestFlags()          ← no buffer is held yet
-  ├─ initServer(pipedOptions)             ← each -preload holds its buffer
+  ├─ clearKeptThisRequestFlags()          ← no buffer is kept yet
+  ├─ initServer(pipedOptions)             ← each -preload keeps its buffer
   │   └─ openEditorBufferFromPreload()      (a new tmp file mtime reloads it)
   │
   ├─ callServer()
-  │   ├─ closeEditorBuffersNoLongerHeld() ← a held buffer not sent is released:
+  │   ├─ releaseDroppedBuffers()          ← a dropped buffer is released:
   │   │                                       a CU goes on the build list, from disk
   │   │                                       a header gets the disk's token
   │   │                                       a file not on disk is marked deleted
@@ -5622,18 +5649,46 @@ Bob -&gt; Alice : hello
 <li>
 <p>Types - Find typedef and struct definitions</p>
 </li>
+<li>
+<p>Local variables and parameters</p>
+</li>
+<li>
+<p>A definition in another file of the project, also one that is not opened.
+It goes to the declaration when there is no definition, as a Push does.</p>
+</li>
 </ul>
 </div>
 <div class="paragraph">
-<p><strong>File Parsing</strong>:</p>
+<p><strong>Find References</strong> (<code>textDocument/references</code>):</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p>Files are parsed as they&#8217;re opened in the editor</p>
+<p>Every reference of the symbol in the project, also in files that are not opened.</p>
 </li>
 <li>
-<p>Symbols become available for navigation immediately</p>
+<p>Without the declarations and the definition, when the client asks for that (<code>includeDeclaration</code> is false).</p>
+</li>
+<li>
+<p>The same usages as the native browser shows.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Projects</strong>:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The first opened file sets up the project from its <code>.c-xrefrc</code>, and loads the snapshot.
+A file without a <code>.c-xrefrc</code> is refused with a message, as in the native server.</p>
+</li>
+<li>
+<p>An opened or changed document is not parsed at once.
+The next request prepares the knowledge as a Push does, and parses what changed.</p>
+</li>
+<li>
+<p>The text of an opened document is used, also when it is not saved.</p>
 </li>
 </ul>
 </div>
@@ -5641,18 +5696,22 @@ Bob -&gt; Alice : hello
 <div class="sect3">
 <h4 id="_current_limitations">11.3.3. Current Limitations</h4>
 <div class="paragraph">
-<p><strong>Single-file scope</strong>: Only symbols in the currently opened file are accessible. To navigate to a function in another file, you must first open that file.</p>
+<p><strong>No saves or closes followed</strong>: Only <code>didOpen</code> and <code>didChange</code> are handled. A closed document is still answered from its last text.</p>
 </div>
 <div class="paragraph">
-<p><strong>No local variables</strong>: Go-to-definition doesn&#8217;t work for local variables or function parameters. This works in Emacs mode but requires architectural changes for LSP.</p>
+<p><strong>Saved files only</strong>: A <code>.c</code> file that is not yet saved is deleted from the project at the first scan, the same as in the native server.</p>
 </div>
 <div class="paragraph">
-<p><strong>Missing LSP features</strong>: Only <code>textDocument/definition</code> is implemented. Coming features:</p>
+<p><strong>No progress for a cold first request</strong>: The first request in a project without a snapshot builds all the CUs it needs, and sends nothing while it does.
+A client can stop waiting before the answer comes.</p>
+</div>
+<div class="paragraph">
+<p><strong>Missing LSP features</strong>: Only <code>textDocument/definition</code> and <code>textDocument/references</code> are implemented. Coming features:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p>Find all references</p>
+<p>Refactorings as code actions</p>
 </li>
 <li>
 <p>Hover information</p>
@@ -5686,7 +5745,7 @@ Bob -&gt; Alice : hello
 <p>Open C or Yacc files</p>
 </li>
 <li>
-<p>Use your editor&#8217;s "go to definition" command</p>
+<p>Use your editor&#8217;s "go to definition" and "find references" commands</p>
 </li>
 </ol>
 </div>
@@ -5697,9 +5756,6 @@ Bob -&gt; Alice : hello
 <ul>
 <li>
 <p><a href="/workspace/1/documentation/C-xrefactory#major-codebase-improvements">Chapter 19: Major Codebase Improvements</a> discusses the technical architecture</p>
-</li>
-<li>
-<p>Multi-file support requires include graph and on-demand parsing (foundational work described in Chapter 19)</p>
 </li>
 </ul>
 </div>
@@ -5714,25 +5770,24 @@ events are entry-refresh sync points (<a href="/workspace/1/documentation/C-xref
 <ol class="arabic">
 <li>
 <p><strong>Use <code>referenceableItemTable</code></strong> (done) — the separate <code>referenceDatabase</code> was removed;
-<code>findDefinition()</code> queries the shared table, and <code>didOpen</code> calls
-<code>parseToCreateReferences()</code> to populate it.</p>
+<code>findDefinition()</code> and <code>findReferences()</code> query the shared table.</p>
 </li>
 <li>
-<p><strong>Project initialization on startup</strong> — on <code>initialize</code> / first <code>didOpen</code>, run the native
-setup (<code>initializeProjectContext</code> → <code>loadFileNumbersFromStore</code> →
-<code>scanProjectForFilesAndIncludes</code>) for config, compiler include paths, the snapshot, and
-include structure. Care: reconcile the overlapping init with <code>initializeParsingSubsystem</code>.</p>
+<p><strong>Project initialization</strong> (done) — the first <code>didOpen</code> calls the native <code>setUpProject()</code>,
+for the config, the compiler include paths and the snapshot. The include structure is
+scanned at the first <code>definition</code>.</p>
 </li>
 <li>
-<p><strong>Reparse on document events</strong> — <code>didOpen</code> / <code>didChange</code> reparse the file; <code>didSave</code>
-triggers <a href="/workspace/1/documentation/C-xrefactory#entry-refresh-pass-2">Pass 2</a> (reverse-include reparse). Same <code>bringHeldFilesUpToDate</code> logic, but
-changes arrive in real time. <code>didClose</code> releases the document&#8217;s buffer, so the file
-is read from disk again, as an un-preload is in the native path.</p>
+<p><strong>Document events</strong> — <code>didOpen</code> and <code>didChange</code> load the text into the document&#8217;s buffer
+(done). The client sends the whole text on each change. The new text gets a new content
+token, so the next request finds the file changed, as the native flow does. <code>didSave</code>
+needs nothing more. <code>didClose</code> releases the document&#8217;s buffer, so the file is read
+from disk again, as for a dropped buffer in the native path.</p>
 </li>
 <li>
-<p><strong>Multi-file navigation</strong> — with 1–3 the table holds references from all project files,
-so <code>definition</code> works across files with no new query mechanism; Pass 3 sibling parsing
-triggers lazily.</p>
+<p><strong>Multi-file navigation</strong> (done) — <code>definition</code> and <code>references</code> prepare the knowledge
+with the native flow, as a Push (<code>prepareTheKnowledgeFor()</code>), and then look up the
+symbol with <code>referenceableItemsAt()</code>.</p>
 </li>
 </ol>
 </div>
@@ -5991,10 +6046,8 @@ matching files:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-none hljs">[/path/to/project]
-  /path/to/project
-  -unused-exclude *_tests.c
-  -unused-exclude *.y</code></pre>
+<pre class="highlightjs highlight"><code class="language-none hljs">-unused-exclude *_tests.c
+-unused-exclude *.y</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -6627,7 +6680,7 @@ So it lands in the wrong place when the statement started on an earlier line, an
 <div class="paragraph">
 <p>Even so it was an immense help when generalizing a function.
 Extracting the varying parts of a function body as variables first, and then extracting the function, gives them as parameters.
-The case was <code>handle_invalid_request()</code> and <code>handle_method_not_found()</code> in <code>lsp_handler.c</code>, which differed only in an error code and a message.</p>
+The case was <code>handleInvalidRequest()</code> and <code>handleMethodNotFound()</code> in <code>lsp_handler.c</code>, which differed only in an error code and a message.</p>
 </div>
 </div>
 <div class="sect3">
@@ -7439,7 +7492,7 @@ void callParser(int fileNumber, Language language);</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p><code>parseToCreateReferences()</code> is the clean entry point used by LSP mode, the entry-point reparse loop, and navigation refresh. It takes a filename, determines the language, sets up configuration, and parses.</p>
+<p><code>parseToCreateReferences()</code> is the clean entry point. The build calls it from <code>parseFileWithFullInit()</code> in <code>rebuild.c</code>. It takes a filename, determines the language, sets up configuration, and parses.</p>
 </div>
 <div class="paragraph">
 <p><code>callParser()</code> is the lower-level dispatch used by server mode&#8217;s <code>parseInputFile()</code>, where configuration is set up separately with cursor position and operation-specific state.</p>
@@ -7599,7 +7652,7 @@ void initServer(ArgumentsVector args);   // Per-request initialization</code></p
 <div class="sect3">
 <h4 id="_responsibilities_3">13.3.1. Responsibilities</h4>
 <div class="paragraph">
-<p>Implement the Language Server Protocol interface, allowing LSP-capable editors (VS Code, Emacs lsp-mode, etc.) to use <code>c-xrefactory&#8217;s parsing and navigation capabilities. Currently at proof-of-concept stage with partial `textDocument/definition</code> support.</p>
+<p>Implement the Language Server Protocol interface, allowing LSP-capable editors (VS Code, Emacs lsp-mode, etc.) to use <code>c-xrefactory&#8217;s parsing and navigation capabilities. `textDocument/definition</code> and <code>textDocument/references</code> work across the project&#8217;s files.</p>
 </div>
 </div>
 <div class="sect3">
@@ -7616,10 +7669,10 @@ void initServer(ArgumentsVector args);   // Per-request initialization</code></p
 <p><strong>Dispatcher</strong> (<code>lsp_dispatcher.c</code>) — maps LSP method strings (<code>"textDocument/definition"</code>, <code>"initialize"</code>, etc.) to handler functions via a static dispatch table</p>
 </li>
 <li>
-<p><strong>Handlers</strong> (<code>lsp_handler.c</code>) — implement individual LSP requests and notifications: <code>initialize</code> (sets up file table, editor buffers, parsing subsystem, and reference database), <code>textDocument/didOpen</code> (loads file content and parses it), <code>textDocument/definition</code> (delegates to adapter), <code>shutdown</code>/<code>exit</code> (cleanup)</p>
+<p><strong>Handlers</strong> (<code>lsp_handler.c</code>) — implement individual LSP requests and notifications: <code>initialize</code> (announces the capabilities, and initialises the task entries and the parsing subsystem), <code>textDocument/didOpen</code> (sets up the project at the first open, and loads the text into an editor buffer), <code>textDocument/didChange</code> (loads the new text into the buffer), <code>textDocument/definition</code> and <code>textDocument/references</code> (delegate to the adapter), <code>shutdown</code>/<code>exit</code> (cleanup)</p>
 </li>
 <li>
-<p><strong>Adapter</strong> (<code>lsp_adapter.c</code>) — bridges LSP concepts to <code>c-xrefactory</code> internals. <code>findDefinition()</code> converts LSP URI and position to an internal <code>Position</code>, queries the <code>referenceableItemTable</code> directly, and returns an LSP location JSON object</p>
+<p><strong>Adapter</strong> (<code>lsp_adapter.c</code>) — bridges LSP concepts to <code>c-xrefactory</code> internals. <code>findDefinition()</code> and <code>findReferences()</code> convert the LSP URI and position to a cursor in the editor buffer, prepare the knowledge as a Push does with <code>prepareTheKnowledgeFor()</code>, find the items at the cursor in the <code>referenceableItemTable</code>, and return LSP Locations</p>
 </li>
 <li>
 <p><strong>Sender</strong> (<code>lsp_sender.c</code>) — formats and sends JSON responses with Content-Length framing</p>
@@ -7633,7 +7686,7 @@ void initServer(ArgumentsVector args);   // Per-request initialization</code></p
 <div class="sect3">
 <h4 id="_architectural_differences_from_server_mode">13.3.3. Architectural Differences from Server Mode</h4>
 <div class="paragraph">
-<p>The LSP adapter takes a fundamentally different approach from the legacy editor server:</p>
+<p>The LSP adapter uses the same flow as the server mode. The differences are in how the requests and the texts arrive, and how the answers are packed:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -7655,41 +7708,43 @@ void initServer(ArgumentsVector args);   // Per-request initialization</code></p
 <td class="tableblock halign-left valign-top"><p class="tableblock">Standard LSP (JSON-RPC over Content-Length framing)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Initialization</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Relies on pre-existing <code>.cx</code> database files</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Builds in-memory reference database from scratch via parsing</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Project setup</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>setUpProject()</code> from the <code>.c-xrefrc</code>, and the snapshot</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The same, at the first <code>textDocument/didOpen</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>File handling</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Editor sends preloads; server uses file table scheduling</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>textDocument/didOpen</code> loads content and parses immediately</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Editor texts</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Preloads sent with each request</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>textDocument/didOpen</code> and <code>textDocument/didChange</code> load the text into a buffer</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Entry point</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>parseInputFile()</code> via server dispatch</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>parseToCreateReferences()</code> — the clean parsing entry point</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Knowledge for a request</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>prepareTheKnowledgeFor()</code> in <code>callServer()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>prepareTheKnowledgeFor()</code> in the adapter</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Answer</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Packed for the Emacs client</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">LSP Locations</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="sect3">
 <h4 id="_current_limitations_2">13.3.4. Current Limitations</h4>
-<div class="paragraph">
-<p>The LSP adapter is a proof-of-concept. Key gaps:</p>
-</div>
 <div class="ulist">
 <ul>
 <li>
-<p>Only <code>textDocument/definition</code> partially works — and only for files that have been opened (parsed) in the current session</p>
+<p>Only <code>textDocument/definition</code> and <code>textDocument/references</code> are implemented. The refactorings are not yet code actions.</p>
 </li>
 <li>
-<p>No incremental updates: modifying a file after opening does not re-parse</p>
+<p><code>textDocument/didClose</code> is not handled, so a closed document is still answered from its last text.</p>
 </li>
 <li>
-<p>No project-wide indexing: symbols from unopened files are invisible</p>
+<p>A cold first request sends no progress, and a client can stop waiting before the answer comes.</p>
 </li>
 <li>
-<p>The LSP adapter queries <code>referenceableItemTable</code> directly</p>
+<p>A definition in code that no CU parses as active answers null, where the native Push parses the file for it.</p>
 </li>
 </ul>
 </div>
@@ -7699,11 +7754,12 @@ void initServer(ArgumentsVector args);   // Per-request initialization</code></p
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">// Top-level entry: detect -lsp flag and run the LSP message loop
-bool want_lsp_server(ArgumentsVector args);
-int lsp_server(FILE *input);
+bool wantLspServer(ArgumentsVector args);
+int lspServer(FILE *input);
 
 // Adapter: bridge LSP requests to `c-xrefactory` operations
-JSON *findDefinition(const char *uri, JSON *position);</code></pre>
+JSON *findDefinition(const char *uri, JSON *position);
+JSON *findReferences(const char *uri, JSON *position, bool includeDeclaration);</code></pre>
 </div>
 </div>
 </div>
@@ -15313,7 +15369,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-26 17:56:51 UTC
+Last updated 2026-12-28 15:10:44 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
