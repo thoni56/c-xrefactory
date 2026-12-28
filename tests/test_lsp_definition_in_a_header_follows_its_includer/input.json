@@ -1,0 +1,62 @@
+[
+    {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "rootUri": "file://CURDIR",
+            "capabilities": {}
+        }
+    },
+    {
+        "jsonrpc": "2.0",
+        "method": "initialized"
+    },
+    {
+        "jsonrpc": "2.0",
+        "method": "textDocument/didOpen",
+        "params": {
+            "textDocument": {
+                "uri": "file://CURDIR/a.c",
+                "languageId": "c",
+                "version": 1,
+                "text": "#define FEATURE\n#include \"a.h\"\nint use(void) { return value; }\n"
+            }
+        }
+    },
+    {
+        "jsonrpc": "2.0",
+        "method": "textDocument/didOpen",
+        "params": {
+            "textDocument": {
+                "uri": "file://CURDIR/a.h",
+                "languageId": "c",
+                "version": 1,
+                "text": "#ifdef FEATURE\nint value;\n#else\nint value;\n#endif\n"
+            }
+        }
+    },
+    {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "textDocument/definition",
+        "params": {
+            "textDocument": {
+                "uri": "file://CURDIR/a.h"
+            },
+            "position": {
+                "line": 1,
+                "character": 4
+            }
+        }
+    },
+    {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "shutdown"
+    },
+    {
+        "jsonrpc": "2.0",
+        "method": "exit"
+    }
+]
