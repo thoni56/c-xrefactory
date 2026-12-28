@@ -464,8 +464,7 @@ static void freeEditorBufferListButNotBuffers(EditorBufferList *list) {
 
 static bool bufferIsCloseable(EditorBuffer *buffer) {
     return buffer != NULL && buffer->textLoaded && buffer->markers==NULL
-        && buffer->preLoadedFromFile == NULL  /* not -preloaded */
-        && ! buffer->modified;
+        && !isHeld(buffer);
 }
 
 void closeAllEditorBuffersIfClosable(void) {
