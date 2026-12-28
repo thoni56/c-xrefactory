@@ -180,10 +180,11 @@ Implement the Language Server Protocol interface, allowing LSP-capable editors (
 The LSP adapter is a self-contained subsystem with clear internal layering:
 
 * **Message loop** (`lsp.c`) — reads LSP framed messages (Content-Length headers + JSON body) from stdin, delegates to the dispatcher, and runs until `exit` or until the input ends, which also counts as an exit, a failed one unless a `shutdown` came first
-* **Dispatcher** (`lsp_dispatcher.c`) — maps LSP method strings (`"textDocument/definition"`, `"initialize"`, etc.) to handler functions via a static dispatch table
-* **Handlers** (`lsp_handler.c`) — implement individual LSP requests and notifications: `initialize` (announces the capabilities, and initialises the task entries and the parsing subsystem), `textDocument/didOpen` (sets up the project at the first open, and loads the text into an editor buffer), `textDocument/didChange` (loads the new text into the buffer), `textDocument/didClose` (drops the document, so the next request releases its buffer), `textDocument/definition` and `textDocument/references` (delegate to the adapter), `shutdown`/`exit` (cleanup)
+* **Dispatcher** (`lsp_dispatcher.c`) — maps LSP method strings (`"textDocument/definition"`, `"initialize"`, etc.) to handler functions via a static dispatch table. A message without a method is the client's response to a request from the server, and it is ignored
+* **Handlers** (`lsp_handler.c`) — implement individual LSP requests and notifications: `initialize` (announces the capabilities, initialises the task entries and the parsing subsystem, and sets the progress sink if the client can show progress), `textDocument/didOpen` (sets up the project at the first open, and loads the text into an editor buffer), `textDocument/didChange` (loads the new text into the buffer), `textDocument/didClose` (drops the document, so the next request releases its buffer), `textDocument/definition` and `textDocument/references` (delegate to the adapter), `shutdown`/`exit` (cleanup)
 * **Adapter** (`lsp_adapter.c`) — bridges LSP concepts to `c-xrefactory` internals. `findDefinition()` and `findReferences()` convert the LSP URI and position to a cursor in the editor buffer, prepare the knowledge as a Push does with `prepareTheKnowledgeFor()`, find the items at the cursor in the `referenceableItemTable`, and return LSP Locations
 * **Sender** (`lsp_sender.c`) — formats and sends JSON responses with Content-Length framing
+* **Progress** (`lsp_progress.c`) — the progress sink for LSP. Each progress sends `window/workDoneProgress/create` with a token of its own, and then `$/progress` with `begin`, `report` and `end`. It does not wait for the answer to `create`, since the server reads no message during a build
 * **Utilities** (`lsp_utils.c`) — coordinate conversions: URI to file path, LSP line/character to byte offset and back
 
 ==== Architectural Differences from Server Mode
@@ -218,7 +219,7 @@ The LSP adapter uses the same flow as the server mode. The differences are in ho
 ==== Current Limitations
 
 * Only `textDocument/definition` and `textDocument/references` are implemented. The refactorings are not yet code actions.
-* A cold first request sends no progress, and a client can stop waiting before the answer comes.
+* A cold first request can take longer than a client waits. Its progress is sent, but lsp-mode shows it only after its timeout.
 * A definition in code that no CU parses as active answers null, where the native Push parses the file for it.
 
 ==== Interface

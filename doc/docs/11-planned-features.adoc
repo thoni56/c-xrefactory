@@ -125,12 +125,18 @@ Language Server Protocol (LSP) integration enables `c-xrefactory` to work with m
 * A closed document is read from disk again, from the next request.
   A save needs nothing more, since the client sends the whole text on each change.
 
+**Progress**:
+
+* A request that builds CUs sends its progress as `$/progress`, when the client can show it (`window.workDoneProgress`).
+  It is the same count-down as the native server shows, e.g. "Analysing 3 files... 2 remaining".
+
 ==== Current Limitations
 
 **Saved files only**: A `.c` file that is not yet saved is deleted from the project at the first scan, the same as in the native server.
 
-**No progress for a cold first request**: The first request in a project without a snapshot builds all the CUs it needs, and sends nothing while it does.
+**A cold first request can time out**: The first request in a project without a snapshot builds all the CUs it needs.
 A client can stop waiting before the answer comes.
+lsp-mode waits synchronously and draws nothing until then, so it shows the progress only after its timeout.
 
 **Missing LSP features**: Only `textDocument/definition` and `textDocument/references` are implemented. Coming features:
 
