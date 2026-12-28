@@ -27,3 +27,5 @@ latex
 .cgreen-debug-commands
 .last_git_tag
 .tag-stamp
+# Each machine has its own, an empty one is fine
+.c-xrefrc.cgreen
