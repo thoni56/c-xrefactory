@@ -325,6 +325,33 @@ Ensure(LspHandler, drops_the_closed_document) {
     deleteJson(did_close);
 }
 
+/* A document whose didOpen was refused has no buffer */
+Ensure(LspHandler, closes_a_document_without_a_buffer) {
+    JSON *did_close = parseJson("{\"jsonrpc\": \"2.0\", \"method\": \"textDocument/didClose\","
+                                " \"params\": {\"textDocument\": {\"uri\": \"file:///nowhere/file.c\"}}}");
+
+    expect(getOpenedAndLoadedEditorBuffer, will_return(NULL));
+
+    handleDidClose(did_close);
+
+    deleteJson(did_close);
+}
+
+/* A document whose didOpen was refused has no buffer */
+Ensure(LspHandler, changes_a_document_without_a_buffer) {
+    JSON *did_change = parseJson("{\"jsonrpc\": \"2.0\", \"method\": \"textDocument/didChange\","
+                                 " \"params\": {\"textDocument\": {\"uri\": \"file:///nowhere/file.c\","
+                                 " \"version\": 2},"
+                                 " \"contentChanges\": [{\"text\": \"int y;\"}]}}");
+
+    expect(getOpenedAndLoadedEditorBuffer, will_return(NULL));
+    never_expect(loadTextIntoEditorBuffer);
+
+    handleDidChange(did_change);
+
+    deleteJson(did_change);
+}
+
 /* The client sends the whole text on each change, as the initialize answer asks */
 Ensure(LspHandler, loads_the_changed_text_into_the_open_buffer) {
     JSON *did_change = parseJson("{\"jsonrpc\": \"2.0\", \"method\": \"textDocument/didChange\","

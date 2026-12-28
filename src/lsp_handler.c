@@ -156,6 +156,8 @@ void handleDidChange(JSON *notification) {
 
     char *fileName = filenameFromUri(uri);
     EditorBuffer *buffer = getOpenedAndLoadedEditorBuffer(fileName);
+    if (buffer == NULL) /* Its didOpen was refused */
+        return;
 
     loadTextIntoEditorBuffer(buffer, fileTimestampNow(), text);
 }
@@ -169,6 +171,8 @@ void handleDidClose(JSON *notification) {
 
     /* No longer kept, so the next request releases it, and reads the file from disk */
     EditorBuffer *buffer = getOpenedAndLoadedEditorBuffer(filenameFromUri(uri));
+    if (buffer == NULL) /* Its didOpen was refused */
+        return;
     buffer->keptThisRequest = false;
 }
 
