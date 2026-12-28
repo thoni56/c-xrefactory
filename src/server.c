@@ -534,7 +534,7 @@ static bool isAProjectRequest(ServerOperation operation) {
            || operation == OP_DUMP; /* shows the table as it is, refreshing would change it */
 }
 
-static Prerequisites *prepareTheKnowledgeFor(ServerOperation operation, int fileNumber, int cursorOffset,
+Prerequisites *prepareTheKnowledgeFor(ServerOperation operation, int fileNumber, int cursorOffset,
                                              ArgumentsVector startupOptions,
                                              ArgumentsVector requestOptions, bool projectWasOpen,
                                              bool hasInputFile)

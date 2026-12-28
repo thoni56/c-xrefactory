@@ -20,6 +20,7 @@
 
 #include "editorbuffer.mock"
 #include "editormarker.mock"
+#include "freshness.mock"
 #include "server.mock"
 
 /* A fake referenceableItemsAt() that gives our test data, the table itself is not linked */
@@ -47,15 +48,22 @@ void initReferenceableItemTable(int size) { (void)size; }
 
 static EditorBuffer buffer;
 static Position identifierStart;
+static EditorMarker cursor;
+static char thePrerequisites; /* Only its address is used */
 
-/* The adapter finds the identifier at the LSP position in the opened buffer */
+/* The adapter finds the identifier at the LSP position in the opened buffer, and the
+ * knowledge is prepared as for a push at the cursor before the items there are looked up */
 static void expect_the_identifier_at_the_cursor_to_start_at(Position start) {
     identifierStart = start;
+    buffer.fileNumber = start.file;
+    cursor = (EditorMarker){.buffer = &buffer, .offset = 42};
     expect(getOpenedAndLoadedEditorBuffer, will_return(&buffer));
-    expect(moveEditorMarkerToLineAndColumn);
+    expect(moveEditorMarkerToLineAndColumn, will_set_contents_of_parameter(marker, &cursor, sizeof(cursor)));
+    expect(prepareTheKnowledgeFor, when(operation, is_equal_to(OP_BROWSE_PUSH)),
+           when(fileNumber, is_equal_to(start.file)), when(cursorOffset, is_equal_to(42)),
+           will_return(&thePrerequisites));
+    expect(freePrerequisites, when(prerequisites, is_equal_to(&thePrerequisites)));
     expect(positionOfIdentifierAtMarker, will_return(&identifierStart));
-    /* The request file is up to date before the items at the position are looked up */
-    expect(prepareTheRequestFile, when(fileNumber, is_equal_to(start.file)));
 }
 
 
@@ -102,7 +110,6 @@ Ensure(LspAdapter, findDefinition_returns_the_location_of_the_definition) {
     FileItem definingFile = {.name = "/project/symbol.c"};
 
     expect_the_identifier_at_the_cursor_to_start_at(use.position);
-    expect(buildTheReachOf);
     expect(getDefinitionReference, when(references, is_equal_to(&use)), will_return(&definition));
     expect(getFileItemWithFileNumber, when(fileNumber, is_equal_to(42)),
            will_return_by_value(definingFile, sizeof(definingFile)));
@@ -136,7 +143,6 @@ Ensure(LspAdapter, findDefinition_returns_null_when_there_is_neither_definition_
     testItem = &item;
 
     expect_the_identifier_at_the_cursor_to_start_at(use.position);
-    expect(buildTheReachOf);
     expect(getDefinitionReference, will_return(NULL));
 
     cJSON *result = findDefinition(uri, position);
@@ -163,8 +169,8 @@ Ensure(LspAdapter, findDefinition_looks_up_the_start_of_the_identifier_at_the_cu
 }
 
 /* The definition can be in a CU that nothing has parsed, e.g. other.c including the header
- * that declares the symbol */
-Ensure(LspAdapter, findDefinition_builds_the_reach_of_the_symbol_at_the_cursor) {
+ * that declares the symbol, so the knowledge is prepared as the native push does */
+Ensure(LspAdapter, findDefinition_prepares_the_knowledge_as_for_a_push_at_the_cursor) {
     cJSON *position = cJSON_CreateObject();
     cJSON_AddNumberToObject(position, "line", 2);
     cJSON_AddNumberToObject(position, "character", 24);
@@ -174,7 +180,6 @@ Ensure(LspAdapter, findDefinition_builds_the_reach_of_the_symbol_at_the_cursor) 
     testItem = &item;
 
     expect_the_identifier_at_the_cursor_to_start_at(use.position);
-    expect(buildTheReachOf, when(count, is_equal_to(1)));
     expect(getDefinitionReference, will_return(NULL));
 
     findDefinition("file:///project/source.c", position);
@@ -202,7 +207,6 @@ Ensure(LspAdapter, findDefinition_returns_a_location_for_each_item_at_the_positi
     FileItem generatedHeader = {.name = "/project/grammar.tab.h"};
 
     expect_the_identifier_at_the_cursor_to_start_at(grammarUse.position);
-    expect(buildTheReachOf, when(count, is_equal_to(2)));
     expect(getDefinitionReference, when(references, is_equal_to(&grammarUse)), will_return(&tokenDeclaration));
     expect(getFileItemWithFileNumber, when(fileNumber, is_equal_to(1)),
            will_return_by_value(grammarFile, sizeof(grammarFile)));
@@ -236,7 +240,6 @@ Ensure(LspAdapter, findDefinition_returns_null_when_no_item_at_the_position_has_
     secondTestItem = &enumConstant;
 
     expect_the_identifier_at_the_cursor_to_start_at(grammarUse.position);
-    expect(buildTheReachOf);
     expect(getDefinitionReference, will_return(NULL));
     expect(getDefinitionReference, will_return(NULL));
 

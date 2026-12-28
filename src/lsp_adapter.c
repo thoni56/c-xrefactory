@@ -28,21 +28,21 @@ static const char *bareNameOf(const char *linkName) {
 }
 
 /* The start of the identifier at the LSP position, as the native server finds it */
-static Position positionOfTheIdentifierAt(char *filePath, JSON *lspPosition) {
+/* The cursor at the LSP position in the opened buffer, without a buffer if there is none */
+static EditorMarker cursorAt(char *filePath, JSON *lspPosition) {
+    EditorMarker cursor = {.buffer = NULL, .offset = 0};
     JSON *lineJson = cJSON_GetObjectItem(lspPosition, "line");
     JSON *characterJson = cJSON_GetObjectItem(lspPosition, "character");
     if (lineJson == NULL || characterJson == NULL)
-        return NO_POSITION;
-    int lspLine = lineJson->valueint;
-    int lspCharacter = characterJson->valueint;
+        return cursor;
 
     EditorBuffer *buffer = getOpenedAndLoadedEditorBuffer(filePath);
     if (buffer == NULL)
-        return NO_POSITION;
-    EditorMarker marker = {.buffer = buffer, .offset = 0};
+        return cursor;
+    cursor.buffer = buffer;
     /* LSP lines are 0-based, c-xrefactory's 1-based, and both columns 0-based */
-    moveEditorMarkerToLineAndColumn(&marker, lspLine + 1, lspCharacter);
-    return positionOfIdentifierAtMarker(&marker);
+    moveEditorMarkerToLineAndColumn(&cursor, lineJson->valueint + 1, characterJson->valueint);
+    return cursor;
 }
 
 static cJSON *locationAt(char *linkName, Position position, FileItem *fileItem) {
@@ -112,24 +112,27 @@ JSON *findDefinition(const char *uri, JSON *positionJson) {
     ENTER();
 
     char *filePath = uriToFilePath(uri);
-    Position position = positionOfTheIdentifierAt(filePath, positionJson);
-
-    /* The LSP has no startup options, the project's options come from its .c-xrefrc */
-    ArgumentsVector noStartupOptions = {0};
+    EditorMarker cursor = cursorAt(filePath, positionJson);
 
     ReferenceableItem *items[MAX_ITEMS_AT_A_POSITION];
     int count = 0;
-    if (position.file != NO_FILE_NUMBER) {
-        prepareTheRequestFile(position.file, noStartupOptions);
-        count = referenceableItemsAt(position, items, MAX_ITEMS_AT_A_POSITION);
+    if (cursor.buffer != NULL) {
+        /* As the native push: the definition can be in a CU that nothing has parsed yet.
+         * The LSP has no startup or request options, the project's come from its .c-xrefrc */
+        ArgumentsVector noOptions = {0};
+        Prerequisites *prerequisites = prepareTheKnowledgeFor(OP_BROWSE_PUSH, cursor.buffer->fileNumber,
+                                                              cursor.offset, noOptions, noOptions, true, true);
+        freePrerequisites(prerequisites);
+
+        Position position = positionOfIdentifierAtMarker(&cursor);
+        if (position.file != NO_FILE_NUMBER)
+            count = referenceableItemsAt(position, items, MAX_ITEMS_AT_A_POSITION);
     }
     if (count == 0) {
         log_trace("%s: No referenceable found in %s", __func__, filePath);
         LEAVE();
         return NULL;
     }
-    /* The definition can be in a CU that nothing has parsed yet */
-    buildTheReachOf(items, count, noStartupOptions);
 
     JSON *answer = locationsOfTheDefinitionsOf(items, count);
     LEAVE();

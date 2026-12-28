@@ -24,6 +24,12 @@ void server(ArgumentsVector args) {
     mock(args.argc, args.argv);
 }
 
+Prerequisites *prepareTheKnowledgeFor(ServerOperation operation, int fileNumber, int cursorOffset,
+                                      ArgumentsVector startupOptions, ArgumentsVector requestOptions,
+                                      bool projectWasOpen, bool hasInputFile) {
+    return (Prerequisites *)mock(operation, fileNumber, cursorOffset, projectWasOpen, hasInputFile);
+}
+
 void prepareTheRequestFile(int fileNumber, ArgumentsVector startupOptions) {
     mock(fileNumber);
 }
