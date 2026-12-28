@@ -1471,7 +1471,8 @@ that does not exist has none (ADR-0036).</p>
 <dt class="hdlist1">Dropped</dt>
 <dd>
 <p>A held file that the current request does not keep (<code>isDropped()</code>). A dropped file is
-released. A project request drops nothing (ADR-0039).</p>
+released. A project request drops nothing (ADR-0039). An LSP <code>didClose</code> drops the file,
+and the next request releases it.</p>
 </dd>
 <dt class="hdlist1">Entry refresh</dt>
 <dd>
@@ -1499,7 +1500,8 @@ that of the CUs in the symbol&#8217;s reach, for an operation on a name that of 
 <dd>
 <p>A file whose text the server reads from the editor&#8217;s buffer, not from the disk
 (<code>isHeld()</code>). The first <code>-preload</code> of a file makes it held, and so does an edit of it by
-a refactoring. A held file stays held between requests, until it is released.</p>
+a refactoring. An LSP <code>didOpen</code> also makes it held. A held file stays held between
+requests, until it is released.</p>
 </dd>
 <dt class="hdlist1">Include structure</dt>
 <dd>
@@ -1519,7 +1521,8 @@ any open gets an error, and does none of it.</p>
 <dt class="hdlist1">Kept</dt>
 <dd>
 <p>A held file that the current request preloads or edits (<code>keptThisRequest</code>). Each
-<code>-preload</code> keeps the file for that request, also when its tmp file is unchanged.</p>
+<code>-preload</code> keeps the file for that request, also when its tmp file is unchanged. An LSP
+client keeps an opened file for each request, until its <code>didClose</code>.</p>
 </dd>
 <dt class="hdlist1">Knowledge</dt>
 <dd>
@@ -5690,20 +5693,33 @@ The next request prepares the knowledge as a Push does, and parses what changed.
 <li>
 <p>The text of an opened document is used, also when it is not saved.</p>
 </li>
+<li>
+<p>A closed document is read from disk again, from the next request.
+A save needs nothing more, since the client sends the whole text on each change.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Progress</strong>:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A request that builds CUs sends its progress as <code>$/progress</code>, when the client can show it (<code>window.workDoneProgress</code>).
+It is the same count-down as the native server shows, e.g. "Analysing 3 files&#8230;&#8203; 2 remaining".</p>
+</li>
 </ul>
 </div>
 </div>
 <div class="sect3">
 <h4 id="_current_limitations">11.3.3. Current Limitations</h4>
 <div class="paragraph">
-<p><strong>No saves or closes followed</strong>: Only <code>didOpen</code> and <code>didChange</code> are handled. A closed document is still answered from its last text.</p>
-</div>
-<div class="paragraph">
 <p><strong>Saved files only</strong>: A <code>.c</code> file that is not yet saved is deleted from the project at the first scan, the same as in the native server.</p>
 </div>
 <div class="paragraph">
-<p><strong>No progress for a cold first request</strong>: The first request in a project without a snapshot builds all the CUs it needs, and sends nothing while it does.
-A client can stop waiting before the answer comes.</p>
+<p><strong>A cold first request can time out</strong>: The first request in a project without a snapshot builds all the CUs it needs.
+A client can stop waiting before the answer comes.
+lsp-mode waits synchronously and draws nothing until then, so it shows the progress only after its timeout.</p>
 </div>
 <div class="paragraph">
 <p><strong>Missing LSP features</strong>: Only <code>textDocument/definition</code> and <code>textDocument/references</code> are implemented. Coming features:</p>
@@ -5778,11 +5794,12 @@ for the config, the compiler include paths and the snapshot. The include structu
 scanned at the first <code>definition</code>.</p>
 </li>
 <li>
-<p><strong>Document events</strong> — <code>didOpen</code> and <code>didChange</code> load the text into the document&#8217;s buffer
-(done). The client sends the whole text on each change. The new text gets a new content
-token, so the next request finds the file changed, as the native flow does. <code>didSave</code>
-needs nothing more. <code>didClose</code> releases the document&#8217;s buffer, so the file is read
-from disk again, as for a dropped buffer in the native path.</p>
+<p><strong>Document events</strong> (done) — <code>didOpen</code> and <code>didChange</code> load the text into the document&#8217;s
+buffer, and <code>didOpen</code> makes the file held and kept. The client sends the whole text on
+each change. The new text gets a new content token, so the next request finds the file
+changed, as the native flow does. <code>didSave</code> needs nothing more. <code>didClose</code> drops the
+document, and the next request releases its buffer, as for a dropped buffer in the
+native path. The file is then read from disk again.</p>
 </li>
 <li>
 <p><strong>Multi-file navigation</strong> (done) — <code>definition</code> and <code>references</code> prepare the knowledge
@@ -7666,16 +7683,19 @@ void initServer(ArgumentsVector args);   // Per-request initialization</code></p
 <p><strong>Message loop</strong> (<code>lsp.c</code>) — reads LSP framed messages (Content-Length headers + JSON body) from stdin, delegates to the dispatcher, and runs until <code>exit</code> or until the input ends, which also counts as an exit, a failed one unless a <code>shutdown</code> came first</p>
 </li>
 <li>
-<p><strong>Dispatcher</strong> (<code>lsp_dispatcher.c</code>) — maps LSP method strings (<code>"textDocument/definition"</code>, <code>"initialize"</code>, etc.) to handler functions via a static dispatch table</p>
+<p><strong>Dispatcher</strong> (<code>lsp_dispatcher.c</code>) — maps LSP method strings (<code>"textDocument/definition"</code>, <code>"initialize"</code>, etc.) to handler functions via a static dispatch table. A message without a method is the client&#8217;s response to a request from the server, and it is ignored</p>
 </li>
 <li>
-<p><strong>Handlers</strong> (<code>lsp_handler.c</code>) — implement individual LSP requests and notifications: <code>initialize</code> (announces the capabilities, and initialises the task entries and the parsing subsystem), <code>textDocument/didOpen</code> (sets up the project at the first open, and loads the text into an editor buffer), <code>textDocument/didChange</code> (loads the new text into the buffer), <code>textDocument/definition</code> and <code>textDocument/references</code> (delegate to the adapter), <code>shutdown</code>/<code>exit</code> (cleanup)</p>
+<p><strong>Handlers</strong> (<code>lsp_handler.c</code>) — implement individual LSP requests and notifications: <code>initialize</code> (announces the capabilities, initialises the task entries and the parsing subsystem, and sets the progress sink if the client can show progress), <code>textDocument/didOpen</code> (sets up the project at the first open, and loads the text into an editor buffer), <code>textDocument/didChange</code> (loads the new text into the buffer), <code>textDocument/didClose</code> (drops the document, so the next request releases its buffer), <code>textDocument/definition</code> and <code>textDocument/references</code> (delegate to the adapter), <code>shutdown</code>/<code>exit</code> (cleanup)</p>
 </li>
 <li>
 <p><strong>Adapter</strong> (<code>lsp_adapter.c</code>) — bridges LSP concepts to <code>c-xrefactory</code> internals. <code>findDefinition()</code> and <code>findReferences()</code> convert the LSP URI and position to a cursor in the editor buffer, prepare the knowledge as a Push does with <code>prepareTheKnowledgeFor()</code>, find the items at the cursor in the <code>referenceableItemTable</code>, and return LSP Locations</p>
 </li>
 <li>
 <p><strong>Sender</strong> (<code>lsp_sender.c</code>) — formats and sends JSON responses with Content-Length framing</p>
+</li>
+<li>
+<p><strong>Progress</strong> (<code>lsp_progress.c</code>) — the progress sink for LSP. Each progress sends <code>window/workDoneProgress/create</code> with a token of its own, and then <code>$/progress</code> with <code>begin</code>, <code>report</code> and <code>end</code>. It does not wait for the answer to <code>create</code>, since the server reads no message during a build</p>
 </li>
 <li>
 <p><strong>Utilities</strong> (<code>lsp_utils.c</code>) — coordinate conversions: URI to file path, LSP line/character to byte offset and back</p>
@@ -7738,10 +7758,7 @@ void initServer(ArgumentsVector args);   // Per-request initialization</code></p
 <p>Only <code>textDocument/definition</code> and <code>textDocument/references</code> are implemented. The refactorings are not yet code actions.</p>
 </li>
 <li>
-<p><code>textDocument/didClose</code> is not handled, so a closed document is still answered from its last text.</p>
-</li>
-<li>
-<p>A cold first request sends no progress, and a client can stop waiting before the answer comes.</p>
+<p>A cold first request can take longer than a client waits. Its progress is sent, but lsp-mode shows it only after its timeout.</p>
 </li>
 <li>
 <p>A definition in code that no CU parses as active answers null, where the native Push parses the file for it.</p>
@@ -8251,7 +8268,7 @@ bool memoryIsAtTop(Memory *memory, void *pointer, size_t size);</code></pre>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>LSP document state</strong></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">NULL</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Content arrives in a <code>textDocument/didOpen</code> JSON message. No tmp file, no disk read. Lives from <code>didOpen</code> to <code>didClose</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Content arrives in a <code>textDocument/didOpen</code> JSON message. No tmp file, no disk read. Held from <code>didOpen</code> until the request after <code>didClose</code> releases it.</p></td>
 </tr>
 </tbody>
 </table>
@@ -8359,12 +8376,12 @@ bool memoryIsAtTop(Memory *memory, void *pointer, size_t size);</code></pre>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>LSP mode, document state</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Persistent from <code>didOpen</code> to <code>didClose</code>. Not affected by request boundaries.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Held and kept from <code>didOpen</code> to <code>didClose</code>. The next request after <code>didClose</code> releases it.</p></td>
 </tr>
 </tbody>
 </table>
 <div class="paragraph">
-<p>The existing <code>bufferIsCloseable()</code> predicate distinguishes these cases: it returns <code>false</code> for preloaded buffers (preserving editor content) and <code>true</code> for loaded, unmodified, marker-free buffers (allowing cache cleanup).</p>
+<p>The existing <code>bufferIsCloseable()</code> predicate distinguishes these cases: it returns <code>false</code> for held buffers (preserving editor content) and <code>true</code> for loaded, marker-free buffers that are not held (allowing cache cleanup).</p>
 </div>
 </div>
 <div class="sect3">
@@ -13792,7 +13809,7 @@ pointer to a <code>Symbol</code>.</p>
 <p>Date: 2026-03-17</p>
 </div>
 <div class="paragraph">
-<p>Editor buffers created by the server during parsing (e.g., entry refresh <a href="/workspace/1/documentation/C-xrefactory#entry-refresh-pass-3">Pass 3</a> parsing sibling CUs, or refactoring loading files) have <code>preLoadedFromFile == NULL</code> — they were loaded from disk, not preloaded by the client. After each request, <code>closeAllEditorBuffersIfClosable()</code> in <code>editor.c</code> frees all buffers that are closeable: <code>textLoaded &amp;&amp; markers == NULL &amp;&amp; preLoadedFromFile == NULL &amp;&amp; !modified</code>.</p>
+<p>Editor buffers created by the server during parsing (e.g., entry refresh <a href="/workspace/1/documentation/C-xrefactory#entry-refresh-pass-3">Pass 3</a> parsing sibling CUs, or refactoring loading files) have <code>preLoadedFromFile == NULL</code> — they were loaded from disk, not preloaded by the client. After each request, <code>closeAllEditorBuffersIfClosable()</code> in <code>editor.c</code> frees all buffers that are closeable: <code>textLoaded &amp;&amp; markers == NULL &amp;&amp; !isHeld(buffer)</code>.</p>
 </div>
 <div class="paragraph">
 <p>This means <strong>server-created editor buffers do not linger between requests</strong>. On the next request, files are reloaded from disk with fresh content. This is important because:</p>
@@ -15369,7 +15386,7 @@ carried forward in <a href="/workspace/1/documentation/C-xrefactory#cu-reparse-h
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-28 16:06:05 UTC
+Last updated 2026-12-28 22:09:02 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
