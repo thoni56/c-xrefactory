@@ -154,13 +154,10 @@ check of the mode deep in the code is where packing is mixed into collecting. `s
 chosen at startup: `<log>` and `<analysing>` for `-server`,
 `textDocument/publishDiagnostics` for `-lsp`, which replaces a document's diagnostics
 as a reparse replaces a unit's group. The first case of what #25 needs.
-For `-lsp`, `<analysing>` becomes `$/progress`. A cold first definition in `src/` built 75
-CUs, much longer than lsp-mode waits (10 s), with no progress and no question above the
-budget (WSL, session `1b9c4a62`, 2026-12-28). Whether the LSP then asks, through
-`window/showMessageRequest`, or builds before the first request, e.g. at `initialized`, is
-still to decide.
-
-After: lsp-implementation-path
+The progress has such a sink already, `ProgressSink` in `src/progress.c`. A cold first
+definition in `src/` built 75 CUs, longer than lsp-mode waits (10 s), and lsp-mode shows
+`$/progress` only after its timeout (WSL, session `1b9c4a62`, 2026-12-28). Whether the LSP
+asks above the time budget, through `window/showMessageRequest`, is still to decide.
 
 ### (#7) Decide, and enforce, what the startup command line may carry `startup-command-line`
 
@@ -951,11 +948,6 @@ read beside the server's log (WSL, session `d25255b8`, 2026-11-23).
 
 After: refactoring-stale-buffer
 
-### (#120) LSP follows an edited document `lsp-implementation-path`
-
-11-planned-features → LSP Integration. This round of the LSP ends after the `$/progress`
-half of #68, for a cold first request.
-
 ### (#180) An LSP definition in code no CU parses as active `lsp-directed-parse`
 
 A definition in an inactive `#ifdef` branch answers null, where the native push parses the
@@ -976,7 +968,7 @@ them. Today they write native protocol records as they go (`ppc…()` calls in
 `refactory.c`, `extract.c` and `cxref.c`). The `assert(options.cxrefProtocol)` lines
 roughly map where an operation depends on the native protocol, so keep them until then.
 
-After: lsp-implementation-path
+After: lsp-mode
 
 ### (#26) Move Function next steps `move-function-next`
 
