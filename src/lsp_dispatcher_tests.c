@@ -87,6 +87,16 @@ Ensure(LspDispatcher, dispatches_does_not_respond_to_unsupported_notification) {
     assert_that(result, is_equal_to(LSP_RETURN_ERROR_METHOD_NOT_FOUND));
 }
 
+Ensure(LspDispatcher, ignores_a_response_from_the_client) {
+    JSON *response = parseJson("{\"jsonrpc\":\"2.0\",\"id\":\"create-1\",\"result\":null}");
+
+    never_expect(handleMethodNotFound);
+
+    LspReturnCode result = dispatchLspMessage(response);
+
+    assert_that(result, is_equal_to(LSP_RETURN_OK));
+}
+
 Ensure(LspDispatcher, dispatches_did_change) {
     JSON *notification = parseJson("{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didChange\"}");
 

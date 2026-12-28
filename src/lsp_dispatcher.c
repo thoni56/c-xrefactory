@@ -44,6 +44,11 @@ static LspReturnCode exit_return_code(void) {
 LspReturnCode dispatchLspMessage(JSON *message) {
 
     const char *method = getJsonStringItem(message, "method");
+    /* Without a method it is the client's response to a request from the server */
+    if (method == NULL) {
+        log_trace("LSP: Received a response");
+        return LSP_RETURN_OK;
+    }
     if (shutdownRequested && strcmp(method, "exit") != 0) {
         if (getJsonItem(message, "id") != NULL)
             handleInvalidRequest(message);
