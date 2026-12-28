@@ -33,11 +33,14 @@ _C_ & _Yacc_.
 implementation. A full implementation would mean that `c-xrefactory`
 could be slot-in into all LSP-compliant editors/IDEs like VSCode.
 
-One feature has so far been rudimentary implemented as a proof of concept:
+Two features work so far:
 
 - `textDocument/definition` - translates to Goto Definition or similar command in editors
+- `textDocument/references` - translates to Find References or similar
 
-Experimental configs for Emacs/LSP and VSCode/LSP exist but might not work. YMMV.
+Both work across the project's files, also the ones you have not opened, and on the text in the editor even if it is not saved.
+
+Experimental configs for Emacs/LSP and VSCode/LSP exist and might actually work. YMMV.
 
 ## Install
 
@@ -143,9 +146,9 @@ needs to be done to clean up the current modules and API to get
 closer to that point.
 
 Experimental work has been started and it is possible to hook up the `c-xrefactory`
-server to an LSP client. The basic communication works and `textDocument/definition`
-(go-to-definition) works across the project's files for both local and external
-symbols.
+server to an LSP client. The basic communication works, and `textDocument/definition`
+(go-to-definition) and `textDocument/references` (find references) work across the
+project's files for both local and external symbols.
 
 > [!CAUTION]
 > `c-xrefactory` is still under constant radical refactorings and restructuring, and
