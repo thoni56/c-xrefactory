@@ -397,6 +397,16 @@ name that is not the placeholder for every non-ASCII letter. From reading the co
 
 After: lsp-position-encoding
 
+### (#178) A Yacc token is one symbol with the enum constant Bison generates `yacc-token-is-the-c-symbol`
+
+A Push on a token from the lexer gives only the enum constant in the generated header, and
+one from the grammar only the `%token`. The LSP definition does the same. The cause and what
+to decide first are in the `.suspended` note of
+`tests/test_lsp_definition_of_a_yacc_token_from_the_lexer` and its `_from_the_grammar` pair.
+A native Push test should probably drive the fix.
+
+After: push-by-name
+
 ### (#58) Investigate: the client asks for search result number 0 `search-result-line-zero`
 
 Typing a search string gave `-search-goto=0` at once, twice, each time
@@ -963,15 +973,6 @@ the two ways are in the `.suspended` note of
 `tests/test_lsp_definition_in_code_no_cu_parses_as_active`.
 
 After: index-based-sessions
-
-### (#178) A Yacc token is one symbol with the enum constant Bison generates `yacc-token-is-the-c-symbol`
-
-A definition from the lexer gives only the enum constant in the generated header, and one
-from the grammar only the `%token`. The native Push does the same. The cause and what to
-decide first are in the `.suspended` note of
-`tests/test_lsp_definition_of_a_yacc_token_from_the_lexer` and its `_from_the_grammar` pair.
-
-After: lsp-implementation-path
 
 ### (#25) LSP tiers 1–2 `lsp-tiers`
 
