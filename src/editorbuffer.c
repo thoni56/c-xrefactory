@@ -77,7 +77,7 @@ bool isPreloaded(EditorBuffer *buffer) {
     return buffer != NULL && buffer->preLoadedFromFile != NULL;
 }
 
-bool holdsAuthoritativeContent(EditorBuffer *buffer) {
+bool isHeld(EditorBuffer *buffer) {
     return isPreloaded(buffer) || buffer->modified;
 }
 
@@ -156,7 +156,7 @@ EditorBuffer *openEditorBufferFromPreload(char *fileName, char *preLoadedFromFil
         FileTimestamp incomingMtime = fileModificationTime(preLoadedFromFile);
         if (fileTimestampsEqual(incomingMtime, buffer->modificationTime)) {
             log_debug("Preload '%s': unchanged (mtime %ld), keeping existing buffer", fileName, fileTimestampSeconds(incomingMtime));
-            buffer->heldThisRequest = true;
+            buffer->keptThisRequest = true;
             return buffer;
         }
         log_debug("Preload '%s': content changed (mtime %ld -> %ld), reloading", fileName,
@@ -164,12 +164,12 @@ EditorBuffer *openEditorBufferFromPreload(char *fileName, char *preLoadedFromFil
         free(buffer->preLoadedFromFile);
         buffer->preLoadedFromFile = strdup(normalizeFileName_static(preLoadedFromFile, cwd));
         loadFileIntoEditorBuffer(buffer, incomingMtime, fileSize(preLoadedFromFile));
-        buffer->heldThisRequest = true;
+        buffer->keptThisRequest = true;
         return buffer;
     }
     buffer = createNewEditorBuffer(fileName, preLoadedFromFile, fileModificationTime(preLoadedFromFile),
                                    fileSize(preLoadedFromFile));
-    buffer->heldThisRequest = true;
+    buffer->keptThisRequest = true;
     return buffer;
 }
 
@@ -187,7 +187,7 @@ void setSizeOfEditorBuffer(EditorBuffer *buffer, size_t size) {
 
 void setEditorBufferModified(EditorBuffer *buffer) {
     buffer->modified = true;
-    buffer->heldThisRequest = true;
+    buffer->keptThisRequest = true;
     buffer->modificationTime = fileTimestampNow();
 }
 

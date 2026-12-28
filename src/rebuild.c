@@ -319,7 +319,7 @@ int collectCUsIncluding(Prerequisites *prerequisites, int fileNumber, int cuFile
 
 /* Only a CU whose content the client holds */
 static bool heldCUIsOutOfDate(Prerequisites *prerequisites, EditorBuffer *buffer) {
-    if (!holdsAuthoritativeContent(buffer))
+    if (!isHeld(buffer))
         return false;
     FileItem *fileItem = getFileItemWithFileNumber(buffer->fileNumber);
     return !fileItem->isDeleted && isCompilationUnit(fileItem->name)

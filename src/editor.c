@@ -484,15 +484,19 @@ void closeAllEditorBuffersIfClosable(void) {
 void clearHeldThisRequestFlags(void) {
     EditorBufferList *allEditorBuffers = computeListOfAllEditorBuffers();
     for (EditorBufferList *l = allEditorBuffers; l != NULL; l = l->next) {
-        l->buffer->heldThisRequest = false;
+        l->buffer->keptThisRequest = false;
     }
     freeEditorBufferListButNotBuffers(allEditorBuffers);
+}
+
+static bool isDropped(EditorBufferList *l) {
+    return isHeld(l->buffer) && !l->buffer->keptThisRequest;
 }
 
 void closeEditorBuffersNoLongerHeld(BuildList *list) {
     EditorBufferList *allEditorBuffers = computeListOfAllEditorBuffers();
     for (EditorBufferList *l = allEditorBuffers; l != NULL; l = l->next) {
-        if (holdsAuthoritativeContent(l->buffer) && !l->buffer->heldThisRequest) {
+        if (isDropped(l)) {
             log_trace("Closing held ghost buffer '%s' (fileNumber=%d)", l->buffer->fileName, l->buffer->fileNumber);
             int fileNumber = l->buffer->fileNumber; /* Save it before deregistering the buffer */
             EditorBuffer *buffer = deregisterEditorBuffer(l->buffer->fileName);

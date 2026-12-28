@@ -985,7 +985,7 @@ EditorBuffer {
     char *preLoadedFromFile;       // Path to temp file with buffer content
     FileTimestamp modificationTime; // When buffer was last modified
     bool modified;                 // Content changed (by refactoring)
-    bool heldThisRequest;          // Did this request hold it (preload or edit)?
+    bool keptThisRequest;          // Did this request keep it (preload or edit)?
     ...
 }
 ----

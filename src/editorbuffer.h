@@ -26,7 +26,7 @@ typedef struct editorBuffer {
     FileTimestamp              modificationTime;
     bool                       textLoaded : 1;
     bool                       modified : 1;
-    bool                       heldThisRequest : 1;
+    bool                       keptThisRequest : 1;
     size_t                     size;
     struct editorMarker       *markers;
     EditorBufferAllocationData allocation;
@@ -55,6 +55,6 @@ extern void setSizeOfEditorBuffer(EditorBuffer *buffer, size_t size);
 
 extern void setEditorBufferModified(EditorBuffer *buffer);
 extern bool isPreloaded(EditorBuffer *buffer);
-extern bool holdsAuthoritativeContent(EditorBuffer *buffer);
+extern bool isHeld(EditorBuffer *buffer);
 
 #endif
