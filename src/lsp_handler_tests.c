@@ -396,3 +396,19 @@ Ensure(LspHandler, answers_references_with_the_locations_the_adapter_finds) {
     deleteJson(captured_response);
     deleteJson(request);
 }
+
+Ensure(LspHandler, asks_for_the_references_without_the_declaration_when_the_client_does) {
+    JSON *request = parseJson("{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"textDocument/references\","
+                              "\"params\":{\"textDocument\":{\"uri\":\"file:///path/to/file.c\"},"
+                              "\"position\":{\"line\":10,\"character\":5},"
+                              "\"context\":{\"includeDeclaration\":false}}}");
+
+    expect(findReferences, when(includeDeclaration, is_false), will_return(cJSON_CreateArray()));
+    JSON *captured_response = NULL;
+    expect(sendMessageAndDelete, will_capture_parameter(message, captured_response));
+
+    handleReferencesRequest(request);
+
+    deleteJson(captured_response);
+    deleteJson(request);
+}

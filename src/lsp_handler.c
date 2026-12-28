@@ -179,8 +179,10 @@ void handleReferencesRequest(JSON *request) {
     JSON *textDocument = getJsonItem(params, "textDocument");
     char *uri = getJsonStringItem(textDocument, "uri");
     JSON *position = getJsonItem(params, "position");
+    JSON *context = getJsonItem(params, "context");
+    bool includeDeclaration = !cJSON_IsFalse(getJsonItem(context, "includeDeclaration"));
 
-    JSON *references = findReferences(uri, position);
+    JSON *references = findReferences(uri, position, includeDeclaration);
 
     JSON *response = createLspResponse(idOfRequest(request), references);
 

@@ -153,11 +153,13 @@ static cJSON *locationOfTheReference(char *linkName, Reference *reference) {
     return locationAt(linkName, reference->position, fileItem);
 }
 
-static JSON *locationsOfTheReferencesOf(ReferenceableItem *items[], int count) {
+static JSON *locationsOfTheReferencesOf(ReferenceableItem *items[], int count, bool includeDeclaration) {
     cJSON *locations = cJSON_CreateArray();
     for (int i = 0; i < count; i++) {
         for (Reference *r = items[i]->references; r != NULL; r = r->next) {
             if (!isVisibleUsage(r->usage))
+                continue;
+            if (!includeDeclaration && isDefinitionOrDeclarationUsage(r->usage))
                 continue;
             cJSON *location = locationOfTheReference(items[i]->linkName, r);
             if (location != NULL)
@@ -167,7 +169,7 @@ static JSON *locationsOfTheReferencesOf(ReferenceableItem *items[], int count) {
     return locations;
 }
 
-JSON *findReferences(const char *uri, JSON *positionJson) {
+JSON *findReferences(const char *uri, JSON *positionJson, bool includeDeclaration) {
     ENTER();
 
     char *filePath = uriToFilePath(uri);
@@ -179,7 +181,7 @@ JSON *findReferences(const char *uri, JSON *positionJson) {
         return NULL;
     }
 
-    JSON *answer = locationsOfTheReferencesOf(items, count);
+    JSON *answer = locationsOfTheReferencesOf(items, count, includeDeclaration);
     LEAVE();
     return answer;
 }
