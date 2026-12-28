@@ -171,8 +171,6 @@ Ensure(LspHandler, handles_did_open) {
     expect(createNewEditorBuffer, when(fileName, is_equal_to_string("/path/to/file.c")),
         will_return(&buffer));
     expect(loadTextIntoEditorBuffer, when(buffer, is_equal_to(&buffer)), when(text, is_equal_to_string(text)));
-    expect(startCompilationUnit);
-    expect(parseToCreateReferences);
 
     // Action
     handleDidOpen(did_open_request);
@@ -199,8 +197,6 @@ Ensure(LspHandler, sets_up_the_project_of_the_first_opened_file) {
            will_return(true));
     expect(createNewEditorBuffer, will_return(&buffer));
     expect(loadTextIntoEditorBuffer);
-    expect(startCompilationUnit);
-    expect(parseToCreateReferences);
 
     handleDidOpen(did_open);
 
@@ -216,8 +212,6 @@ Ensure(LspHandler, sets_up_the_project_only_for_the_first_opened_file) {
            will_return(true), times(1));
     expect(createNewEditorBuffer, will_return(&buffer), times(2));
     expect(loadTextIntoEditorBuffer, times(2));
-    expect(startCompilationUnit, times(2));
-    expect(parseToCreateReferences, times(2));
 
     handleDidOpen(first);
     handleDidOpen(second);
@@ -272,8 +266,6 @@ Ensure(LspHandler, sets_up_the_project_of_the_next_file_after_a_file_without_one
            will_return(true));
     expect(createNewEditorBuffer, will_return(&buffer));
     expect(loadTextIntoEditorBuffer);
-    expect(startCompilationUnit);
-    expect(parseToCreateReferences);
 
     handleDidOpen(without);
     handleDidOpen(with);
@@ -283,7 +275,7 @@ Ensure(LspHandler, sets_up_the_project_of_the_next_file_after_a_file_without_one
 }
 
 /* The client sends the whole text on each change, as the initialize answer asks */
-Ensure(LspHandler, loads_the_changed_text_into_the_open_buffer_and_parses_it) {
+Ensure(LspHandler, loads_the_changed_text_into_the_open_buffer) {
     JSON *did_change = parseJson("{\"jsonrpc\": \"2.0\", \"method\": \"textDocument/didChange\","
                                  " \"params\": {\"textDocument\": {\"uri\": \"file:///project/src/file.c\","
                                  " \"version\": 2},"
@@ -294,8 +286,6 @@ Ensure(LspHandler, loads_the_changed_text_into_the_open_buffer_and_parses_it) {
            will_return(&buffer));
     expect(loadTextIntoEditorBuffer, when(buffer, is_equal_to(&buffer)),
            when(text, is_equal_to_string("int y;")));
-    expect(startCompilationUnit);
-    expect(parseToCreateReferences);
 
     handleDidChange(did_change);
 
