@@ -16,6 +16,21 @@ BeforeEach(LspProgress) {
 AfterEach(LspProgress) {}
 
 
+static JSON *tokenOf(JSON *create) {
+    return getJsonItem(getJsonItem(create, "params"), "token");
+}
+
+static void assertProgress(JSON *notification, JSON *token, const char *kind, const char *textName,
+                           const char *text) {
+    assert_that(getJsonStringItem(notification, "method"), is_equal_to_string("$/progress"));
+    JSON *params = getJsonItem(notification, "params");
+    assert_that(jsonEquals(getJsonItem(params, "token"), token));
+    JSON *value = getJsonItem(params, "value");
+    assert_that(getJsonStringItem(value, "kind"), is_equal_to_string(kind));
+    assert_that(getJsonStringItem(value, textName), is_equal_to_string(text));
+}
+
+
 Ensure(LspProgress, creates_a_token_and_begins_with_the_text_as_title) {
     JSON *create = NULL;
     JSON *begin = NULL;
@@ -26,14 +41,7 @@ Ensure(LspProgress, creates_a_token_and_begins_with_the_text_as_title) {
 
     assert_that(getJsonStringItem(create, "method"), is_equal_to_string("window/workDoneProgress/create"));
     assert_that(getJsonItem(create, "id"), is_non_null);
-    JSON *token = getJsonItem(getJsonItem(create, "params"), "token");
-
-    assert_that(getJsonStringItem(begin, "method"), is_equal_to_string("$/progress"));
-    JSON *params = getJsonItem(begin, "params");
-    assert_that(jsonEquals(getJsonItem(params, "token"), token));
-    JSON *value = getJsonItem(params, "value");
-    assert_that(getJsonStringItem(value, "kind"), is_equal_to_string("begin"));
-    assert_that(getJsonStringItem(value, "title"), is_equal_to_string("Analysing 3 files... 2 remaining"));
+    assertProgress(begin, tokenOf(create), "begin", "title", "Analysing 3 files... 2 remaining");
 
     deleteJson(create);
     deleteJson(begin);
@@ -49,13 +57,7 @@ Ensure(LspProgress, reports_the_text_as_message_under_the_same_token) {
     lspProgressSink.started("Analysing 3 files... 2 remaining");
     lspProgressSink.reported("Analysing 3 files... 1 remaining");
 
-    JSON *token = getJsonItem(getJsonItem(create, "params"), "token");
-    assert_that(getJsonStringItem(report, "method"), is_equal_to_string("$/progress"));
-    JSON *params = getJsonItem(report, "params");
-    assert_that(jsonEquals(getJsonItem(params, "token"), token));
-    JSON *value = getJsonItem(params, "value");
-    assert_that(getJsonStringItem(value, "kind"), is_equal_to_string("report"));
-    assert_that(getJsonStringItem(value, "message"), is_equal_to_string("Analysing 3 files... 1 remaining"));
+    assertProgress(report, tokenOf(create), "report", "message", "Analysing 3 files... 1 remaining");
 
     deleteJson(create);
     deleteJson(report);
