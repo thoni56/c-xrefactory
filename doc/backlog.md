@@ -941,6 +941,15 @@ After: refactoring-stale-buffer
 
 After: lsp-mode
 
+### (#180) An LSP definition in code no CU parses as active `lsp-directed-parse`
+
+A definition in an inactive `#ifdef` branch answers null, where the native push parses the
+request file for the answer. The same parse picks a macro's active `#define`. The cause and
+the two ways are in the `.suspended` note of
+`tests/test_lsp_definition_in_code_no_cu_parses_as_active`.
+
+After: index-based-sessions
+
 ### (#178) A Yacc token is one symbol with the enum constant Bison generates `yacc-token-is-the-c-symbol`
 
 A definition from the lexer gives only the enum constant in the generated header, and one

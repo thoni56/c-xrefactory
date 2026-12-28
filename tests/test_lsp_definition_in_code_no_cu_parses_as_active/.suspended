@@ -1,0 +1,21 @@
+Missing: a definition in code that no CU parses as active is answered by a directed parse, as the native push
+
+a.h has `int value;` in both branches of `#ifdef FEATURE`, and a.c defines FEATURE before
+it includes a.h. A definition request on `value` in the inactive `#else` branch answers
+null. The native push answers the name itself, a.h 3:4 in LSP numbers (checked natively
+with both files preloaded, WSL, session 1b9c4a62, 2026-12-27).
+
+Cause: no CU parses the `#else` branch, so the table has nothing at the cursor. The native
+select (`selectTheSymbolAtTheCursor()`) then parses the request file for the answer
+(`parseSilentlyForTheSymbolAtTheCursor()`). It does the same for a macro, where the parse
+picks the `#define` that is active at the cursor (`lookupFailed()`). The LSP looks up only
+the table.
+
+The parse puts what it finds into the browsing session on top (`selectReferenceableAtCursor()`
+asserts `browsingStack.top`), and reads `options.cursorOffset` and `options.serverOperation`.
+So the likely fix is that the LSP answers through the native select: push a session, select,
+read the session's menu, answer the definitions, pop. The other way is a directed parse that
+collects what it finds without a session, i.e. a second mechanism beside the native one.
+
+To decide first: whether the LSP should depend on browsing sessions, which index-based
+sessions are reshaping. The second request checks that the parse's reference does not stay.
