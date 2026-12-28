@@ -84,3 +84,10 @@ Ensure(EditorBuffer, loads_a_registered_buffer_without_text_and_without_preload_
 
     assert_that(findOrCreateAndLoadEditorBufferForFile("source.c"), is_equal_to(&buffer));
 }
+
+/* An LSP client's didOpen sends the text, as a -preload does */
+Ensure(EditorBuffer, is_held_when_a_client_opened_it) {
+    EditorBuffer buffer = {.fileName = "source.c", .opened = true};
+
+    assert_that(isHeld(&buffer));
+}

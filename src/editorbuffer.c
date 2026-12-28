@@ -78,7 +78,7 @@ bool isPreloaded(EditorBuffer *buffer) {
 }
 
 bool isHeld(EditorBuffer *buffer) {
-    return isPreloaded(buffer) || buffer->modified;
+    return isPreloaded(buffer) || buffer->modified || buffer->opened;
 }
 
 void freeEditorBuffer(EditorBuffer *buffer) {

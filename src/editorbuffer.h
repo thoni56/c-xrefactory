@@ -27,6 +27,7 @@ typedef struct editorBuffer {
     bool                       textLoaded : 1;
     bool                       modified : 1;
     bool                       keptThisRequest : 1;
+    bool                       opened : 1;          /* An LSP client sent its text with didOpen */
     size_t                     size;
     struct editorMarker       *markers;
     EditorBufferAllocationData allocation;
