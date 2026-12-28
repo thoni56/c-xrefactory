@@ -24,6 +24,7 @@ DispatchEntry dispatch[] = {
 
     {"textDocument/didOpen", handleDidOpen},
     {"textDocument/didChange", handleDidChange},
+    {"textDocument/didClose", handleDidClose},
     {"textDocument/codeAction", handleCodeAction},
     {"textDocument/definition", handleDefinitionRequest},
     {"textDocument/references", handleReferencesRequest},

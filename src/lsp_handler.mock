@@ -27,6 +27,10 @@ void handleDidChange(JSON *notification) {
     mock(notification);
 }
 
+void handleDidClose(JSON *notification) {
+    mock(notification);
+}
+
 void handleReferencesRequest(JSON *request) {
     mock(request);
 }

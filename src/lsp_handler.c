@@ -160,6 +160,18 @@ void handleDidChange(JSON *notification) {
     loadTextIntoEditorBuffer(buffer, fileTimestampNow(), text);
 }
 
+void handleDidClose(JSON *notification) {
+    log_trace("LSP: Handling 'textDocument/didClose'");
+
+    JSON *params = getJsonItem(notification, "params");
+    JSON *textDocument = getJsonItem(params, "textDocument");
+    const char *uri = getJsonStringItem(textDocument, "uri");
+
+    /* No longer kept, so the next request releases it, and reads the file from disk */
+    EditorBuffer *buffer = getOpenedAndLoadedEditorBuffer(filenameFromUri(uri));
+    buffer->keptThisRequest = false;
+}
+
 static void getUriAndPosition(JSON *params, char **uri, JSON **position) {
     JSON *textDocument = getJsonItem(params, "textDocument");
     *uri = getJsonStringItem(textDocument, "uri");

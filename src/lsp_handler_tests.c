@@ -309,6 +309,22 @@ Ensure(LspHandler, marks_the_opened_buffer_held_and_kept) {
     deleteJson(did_open);
 }
 
+/* A closed document is no longer kept, so the next request releases it */
+Ensure(LspHandler, drops_the_closed_document) {
+    JSON *did_close = parseJson("{\"jsonrpc\": \"2.0\", \"method\": \"textDocument/didClose\","
+                                " \"params\": {\"textDocument\": {\"uri\": \"file:///project/src/file.c\"}}}");
+    EditorBuffer buffer = {.opened = true, .keptThisRequest = true};
+
+    expect(getOpenedAndLoadedEditorBuffer, when(name, is_equal_to_string("/project/src/file.c")),
+           will_return(&buffer));
+
+    handleDidClose(did_close);
+
+    assert_that(buffer.keptThisRequest, is_false);
+
+    deleteJson(did_close);
+}
+
 /* The client sends the whole text on each change, as the initialize answer asks */
 Ensure(LspHandler, loads_the_changed_text_into_the_open_buffer) {
     JSON *did_change = parseJson("{\"jsonrpc\": \"2.0\", \"method\": \"textDocument/didChange\","

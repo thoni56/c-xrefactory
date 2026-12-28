@@ -97,6 +97,16 @@ Ensure(LspDispatcher, dispatches_did_change) {
     assert_that(result, is_equal_to(LSP_RETURN_OK));
 }
 
+Ensure(LspDispatcher, dispatches_did_close) {
+    JSON *notification = parseJson("{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didClose\"}");
+
+    expect(handleDidClose);
+
+    LspReturnCode result = dispatchLspMessage(notification);
+
+    assert_that(result, is_equal_to(LSP_RETURN_OK));
+}
+
 Ensure(LspDispatcher, dispatches_references) {
     JSON *request = parseJson("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"textDocument/references\"}");
 
