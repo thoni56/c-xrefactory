@@ -415,18 +415,15 @@ void buildKnowledgeOfAll(BuildList *list, ArgumentsVector startupOptions) {
         return;
 
     log_info("Building %d CU(s)", list->count);
-    if (options.cxrefProtocol)
-        setupProgress(list);
+    setupProgress(list);
 
     for (int i = 0; i < list->count; i++) {
         buildKnowledgeOfCU(list->fileNumbers[i], startupOptions);
         getFileItemWithFileNumber(list->fileNumbers[i])->needsBrowsingStackRefresh = true;
-        if (options.cxrefProtocol)
-            writeProgressInformation(list->count - i - 1);
+        writeProgressInformation(list->count - i - 1);
         /* Save the snapshot every 100 CUs, so a long build survives Ctrl-g or a crash */
         if ((i + 1) % 100 == 0)
             saveReferences();
     }
-    if (options.cxrefProtocol)
-        finishProgress();
+    finishProgress();
 }

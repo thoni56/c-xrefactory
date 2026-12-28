@@ -12,6 +12,7 @@
 #include "log.h"
 #include "lsp.h"
 #include "memory.h"
+#include "progress.h"
 #include "server.h"
 #include "stackmemory.h"
 #include "startup.h"
@@ -96,6 +97,7 @@ int main(int argc, char *argv[]) {
     else if (argumentsContain(args, "-about"))
         aboutMessage();
     else if (argumentsContain(args, "-server")) {
+        setProgressSink(&serverProgressSink);
         totalTaskEntryInitialisations();
         StringList *operands = NULL;
         mainTaskEntryInitialisations(args, &operands);

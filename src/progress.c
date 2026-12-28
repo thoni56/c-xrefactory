@@ -16,6 +16,22 @@ static char doneText[160];
 static bool        dialogDisplayed = false;
 static struct timespec timeZero;
 static struct timespec lastEmitTime;
+static ProgressSink *progressSink = NULL;
+
+static void writeProgressRecord(const char *text) {
+    fprintf(stdout, "<%s>%s</%s>\n", PPC_PROGRESS, text, PPC_PROGRESS);
+    fflush(stdout);
+}
+
+ProgressSink serverProgressSink = {
+    .started = writeProgressRecord,
+    .reported = writeProgressRecord,
+    .finished = writeProgressRecord,
+};
+
+void setProgressSink(ProgressSink *sink) {
+    progressSink = sink;
+}
 
 static double elapsedSeconds(struct timespec *from, struct timespec *to) {
     return (to->tv_sec - from->tv_sec) + (to->tv_nsec - from->tv_nsec) / 1e9;
@@ -37,36 +53,37 @@ void initProgress(const char *heading) {
 }
 
 void writeProgressInformation(int value) {
+    if (progressSink == NULL)
+        return;
+
     struct timespec now;
     clock_gettime(CLOCK_MONOTONIC, &now);
 
-    const char *format = messageFormat[0] != '\0' ? messageFormat : "progress %d%%";
-
-    if (options.progressUnthrottled) {
-        dialogDisplayed = true;
-    } else if (!dialogDisplayed) {
-        if (elapsedSeconds(&timeZero, &now) <= 1.0)
+    bool first = !dialogDisplayed;
+    if (!options.progressUnthrottled) {
+        if (first && elapsedSeconds(&timeZero, &now) <= 1.0)
             return;
-        dialogDisplayed = true;
-    } else {
-        if (elapsedSeconds(&lastEmitTime, &now) < 0.2)
+        if (!first && elapsedSeconds(&lastEmitTime, &now) < 0.2)
             return;
     }
+    dialogDisplayed = true;
 
-    fprintf(stdout, "<%s>", PPC_PROGRESS);
-    fprintf(stdout, format, value);
-    fprintf(stdout, "</%s>\n", PPC_PROGRESS);
-    fflush(stdout);
+    const char *format = messageFormat[0] != '\0' ? messageFormat : "progress %d%%";
+    char text[200];
+    snprintf(text, sizeof(text), format, value);
+    if (first)
+        progressSink->started(text);
+    else
+        progressSink->reported(text);
     lastEmitTime = now;
 }
 
 /* The last record, so the count-down does not stay behind. Never throttled, and
  * only if progress was shown at all. */
 void finishProgress(void) {
-    if (!dialogDisplayed || doneText[0] == '\0')
+    if (progressSink == NULL || !dialogDisplayed || doneText[0] == '\0')
         return;
-    fprintf(stdout, "<%s>%s</%s>\n", PPC_PROGRESS, doneText, PPC_PROGRESS);
-    fflush(stdout);
+    progressSink->finished(doneText);
 }
 
 void writeRelativeProgress(int progress) {
