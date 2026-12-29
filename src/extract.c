@@ -788,8 +788,8 @@ static ProgramGraphNode *findReturnValue(ProgramGraphNode *program) {
 }
 
 static void generateNewFunctionHead(ProgramGraphNode *program, char *extractionName) {
-    char nhead[MAX_EXTRACT_FUN_HEAD_SIZE + 2];
-    int nhi, ldclaLen;
+    char nhead[MAX_EXTRACT_FUN_HEAD_SIZE + 2] = "";
+    int ldclaLen;
     char ldcla[TMP_STRING_SIZE];
     char declarator[TMP_STRING_SIZE];
     char declaration[MAX_EXTRACT_FUN_HEAD_SIZE];
@@ -798,15 +798,12 @@ static void generateNewFunctionHead(ProgramGraphNode *program, char *extractionN
     char resultingString[EXTRACT_GEN_BUFFER_SIZE + 1] = "";
 
     /* function header */
-    nhi = 0;
-    sprintf(nhead + nhi, "%s", extractionName);
-    nhi += strlen(nhead + nhi);
+    strcat(nhead, extractionName);
     for (ProgramGraphNode *p = program; p != NULL; p = p->next) {
         if (isValueArgument(p)) {
             getLocalVariableDeclarationFromLinkName(p->referenceableItem->linkName, declaration, "",
                                                     true, false);
-            sprintf(nhead + nhi, "%s%s", isFirstArgument ? "(" : ", ", declaration);
-            nhi += strlen(nhead + nhi);
+            strcatf(nhead, "%s%s", isFirstArgument ? "(" : ", ", declaration);
             isFirstArgument = false;
         }
     }
@@ -814,13 +811,11 @@ static void generateNewFunctionHead(ProgramGraphNode *program, char *extractionN
         if (isOutArgument(p)) {
             getLocalVariableDeclarationFromLinkName(p->referenceableItem->linkName, declaration,
                                                     EXTRACT_OUTPUT_PARAM_PREFIX, true, false);
-            sprintf(nhead + nhi, "%s%s", isFirstArgument ? "(" : ", ", declaration);
-            nhi += strlen(nhead + nhi);
+            strcatf(nhead, "%s%s", isFirstArgument ? "(" : ", ", declaration);
             isFirstArgument = false;
         }
     }
-    sprintf(nhead + nhi, "%s)", isFirstArgument ? "(" : "");
-    nhi += strlen(nhead + nhi);
+    strcatf(nhead, "%s)", isFirstArgument ? "(" : "");
 
     strcat(resultingString, "static ");
 
@@ -828,7 +823,9 @@ static void generateNewFunctionHead(ProgramGraphNode *program, char *extractionN
     if (p == NULL) {
         strcatf(resultingString, "void %s", nhead);
     } else {
-        /* The new function is already emitted as 'static', so never repeat it here */
+        /* The declaration of the return value, with the signature where its name was,
+         * so that e.g. 'char *p' gives 'char *newFunction_(...)'. The new function is
+         * already emitted as 'static', so never repeat it here */
         getLocalVariableDeclarationFromLinkName(p->referenceableItem->linkName, declaration, nhead,
                                                 false, false);
         strcatf(resultingString, "%s", declaration);
