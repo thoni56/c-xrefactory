@@ -28,7 +28,12 @@ script:
     # Separate coverage for unittest to Codecov
     - make COVERAGE=--coverage unit
     - if [ "$TRAVIS_OS_NAME" = "linux" ]; then
-        bash <(curl -s https://codecov.io/bash) -X gcovout ;
+        ( cd $HOME &&
+          curl -Os https://cli.codecov.io/latest/linux/codecov &&
+          curl -Os https://cli.codecov.io/latest/linux/codecov.SHA256SUM &&
+          sha256sum -c codecov.SHA256SUM &&
+          chmod +x codecov ) &&
+        $HOME/codecov upload-process --plugin gcov --git-service github -t "$CODECOV_TOKEN" || echo "Codecov upload failed" ;
       fi
     # Now reset coverage and run everything
     - if [ "$TRAVIS_OS_NAME" = "linux" ]; then
