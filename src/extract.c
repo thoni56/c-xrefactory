@@ -784,6 +784,28 @@ static void generateNewFunctionCall(ProgramGraphNode *program, char *extractionN
     bool isFirstArgument = true;
     char resultingString[EXTRACT_GEN_BUFFER_SIZE+1] = "";
 
+    char lastDeclarator[TMP_STRING_SIZE] = "";
+    int lastDeclaratorLength = 0;
+    for (ProgramGraphNode *p=program; p!=NULL; p=p->next) {
+        if (p->classification == CLASSIFIED_AS_LOCAL_OUT_ARGUMENT) {
+            char name[TMP_STRING_SIZE];
+            char declarator[TMP_STRING_SIZE];
+            char declaration[TMP_STRING_SIZE];
+            getLocalVarStringFromLinkName(p->referenceableItem->linkName, name, declarator, declaration, "", true, true);
+            if (strcmp(lastDeclarator, declarator) == 0) {
+                strcatf(resultingString, ",%s", declaration+lastDeclaratorLength);
+            } else {
+                if (lastDeclarator[0] != 0)
+                    strcat(resultingString, ";\n");
+                strcpy(lastDeclarator, declarator);
+                lastDeclaratorLength = strlen(lastDeclarator);
+                strcatf(resultingString, "\t%s", declaration);
+            }
+        }
+    }
+    if (lastDeclarator[0] != 0)
+        strcat(resultingString, ";\n");
+
     ProgramGraphNode *p;
     for (p=program; p!=NULL; p=p->next) {
         if (p->classification == CLASSIFIED_AS_RESULT_VALUE

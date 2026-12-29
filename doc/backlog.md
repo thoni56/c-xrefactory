@@ -669,14 +669,13 @@ Each step starts from a red test.
 
 After: extract-array-used-after
 
-### (#96) Extract Function declares the locals it returns through out parameters `extract-out-locals-declared`
+### (#96) Extract Function returns a local whose address the region takes `extract-out-locals-declared`
 
-When the region declares two or more locals used after it, the call site passes them by
-address but no longer declares them. [GitHub issue #79](https://github.com/thoni56/c-xrefactory/issues/79).
-Test: `tests/test_extract_locals_declared_in_region_used_after` (suspended).
+The call site declares them, and passes them by address. That is not enough when the
+region takes the address of one of them, and the issue stays open for that case.
+[GitHub issue #79](https://github.com/thoni56/c-xrefactory/issues/79).
 
-To declare them at the call site is not enough when the region takes the address of one
-of them. The function then copies the local out by value, and a pointer to it, or to
+The function then copies the local out by value, and a pointer to it, or to
 another local of the region, points into the function's stack frame after the call. Seen
 when a test helper was extracted from `referenceableitemtable_tests.c` (WSL, session
 `1b9c4a62`, 2026-12-08): `will_return(&first.next)` and `first.next = &second`, with
