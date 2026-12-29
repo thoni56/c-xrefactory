@@ -1034,6 +1034,22 @@ static bool refuseToReturnAnArray(ProgramGraphNode *program) {
     return false;
 }
 
+/* The macro body is a block, so a local it declares is gone after the call */
+static bool refuseToPassALocalToAMacro(ProgramGraphNode *program) {
+    for (ProgramGraphNode *p=program; p!=NULL; p=p->next) {
+        if (p->classification == CLASSIFIED_AS_LOCAL_OUT_ARGUMENT) {
+            char name[TMP_STRING_SIZE];
+            char message[TMP_STRING_SIZE+100];
+            getLocalVariableNameFromLinkName(p->referenceableItem->linkName, name);
+            sprintf(message, "'%s' is used after the region, so a macro can't declare it. Declare it before the region.",
+                    name);
+            errorMessage(ERR_ST, message);
+            return true;
+        }
+    }
+    return false;
+}
+
 /* Needs no program graph: the region is an expression, so its markers
  * are a syntax error and the graph can miss what recovery skipped. */
 static void makeVariableExtraction(void) {
@@ -1081,6 +1097,8 @@ static void makeExtraction(void) {
     classifyLocalVariables(program);
     reclassifyInOutVariables(program);
     if (parsingConfig.extractMode == EXTRACT_FUNCTION && refuseToReturnAnArray(program))
+        return;
+    if (parsingConfig.extractMode == EXTRACT_MACRO && refuseToPassALocalToAMacro(program))
         return;
 
     char *extractionName;

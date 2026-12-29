@@ -1,0 +1,6 @@
+CXREF -server
+-openproject CURDIR/source.c
+<sync>
+-rfct-extract-macro -mark=58 -cursor=83 CURDIR/source.c
+<sync>
+<exit>

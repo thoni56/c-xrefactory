@@ -1,0 +1,15 @@
+CXREF -server -o server-buffer
+-openproject CURDIR/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-rfct-extract-macro -mark=58 -cursor=83 CURDIR/source.c
+end-of-options
+
+<sync>
+<error len=<n>>'doubled' is used after the region, so a macro can't declare it. Declare it before the region.
+</error>
+-exit
+end-of-options
+
