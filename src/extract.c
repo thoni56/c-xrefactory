@@ -712,40 +712,37 @@ static bool isMacroArgument(ProgramGraphNode *p) {
         || p->classification == CLASSIFIED_AS_LOCAL_VAR;
 }
 
+static void generateMacroArgumentList(ProgramGraphNode *program, char resultingString[]) {
+    bool isFirst = true;
+    strcat(resultingString, "(");
+    for (ProgramGraphNode *p = program; p != NULL; p = p->next) {
+        if (isMacroArgument(p)) {
+            char name[TMP_STRING_SIZE];
+            getLocalVariableNameFromLinkName(p->referenceableItem->linkName, name);
+            strcatf(resultingString, "%s%s", isFirst ? "" : ", ", name);
+            isFirst = false;
+        }
+    }
+    strcat(resultingString, ")");
+}
+
 static void generateNewMacroHead(ProgramGraphNode *program, char *macroName) {
-    bool isFirstArgument = true;
     char resultingString[EXTRACT_GEN_BUFFER_SIZE+1] = "";
 
     strcatf(resultingString, "#define %s", macroName);
-    for (ProgramGraphNode *p=program; p!=NULL; p=p->next) {
-        if (isMacroArgument(p)) {
-            char name[MAX_EXTRACT_FUN_HEAD_SIZE];
-            getLocalVariableNameFromLinkName(p->referenceableItem->linkName, name);
-            strcatf(resultingString, "%s%s", isFirstArgument?"(":", " , name);
-            isFirstArgument = false;
-        }
-    }
-    strcatf(resultingString, "%s) {\\\n", isFirstArgument?"(":"");
-    assert(strlen(resultingString)<EXTRACT_GEN_BUFFER_SIZE-1);
+    generateMacroArgumentList(program, resultingString);
+    strcatf(resultingString, " {\\\n");
+
+    assert(strlen(resultingString) < EXTRACT_GEN_BUFFER_SIZE - 1);
     ppcGenRecord(PPC_STRING_VALUE, resultingString);
 }
 
 static void generateNewMacroCall(ProgramGraphNode *program, char *macroName) {
-    bool isFirstArgument = true;
     char resultingString[EXTRACT_GEN_BUFFER_SIZE+1] = "";
 
     strcatf(resultingString, "\t%s", macroName);
-
-    for (ProgramGraphNode *p=program; p!=NULL; p=p->next) {
-        if (isMacroArgument(p)) {
-            char name[TMP_STRING_SIZE];
-            getLocalVariableNameFromLinkName(p->referenceableItem->linkName, name);
-            strcatf(resultingString, "%s%s", isFirstArgument?"(":", " , name);
-            isFirstArgument = false;
-        }
-    }
-
-    strcatf(resultingString, "%s);\n", isFirstArgument?"(":"");
+    generateMacroArgumentList(program, resultingString);
+    strcat(resultingString, ";\n");
 
     assert(strlen(resultingString)<EXTRACT_GEN_BUFFER_SIZE-1);
     ppcGenRecord(PPC_STRING_VALUE, resultingString);
