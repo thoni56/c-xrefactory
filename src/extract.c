@@ -23,7 +23,6 @@
 
 
 #define EXTRACT_GEN_BUFFER_SIZE 500000
-#define EXTRACT_REFERENCE_ARG_STRING "&"
 #define EXTRACT_OUTPUT_PARAM_PREFIX "*_"
 
 
@@ -712,7 +711,6 @@ static void generateNewMacroCall(ProgramGraphNode *program, char *extractionName
     for (ProgramGraphNode *p=program; p!=NULL; p=p->next) {
         if (p->classification == CLASSIFIED_AS_VALUE_ARGUMENT
             ||  p->classification == CLASSIFIED_AS_IN_OUT_ARGUMENT
-            ||  p->classification == CLASSIFIED_AS_ADDRESS_ARGUMENT
             ||  p->classification == CLASSIFIED_AS_OUT_ARGUMENT
             ||  p->classification == CLASSIFIED_AS_LOCAL_OUT_ARGUMENT
             ||  p->classification == CLASSIFIED_AS_RESULT_VALUE
@@ -740,7 +738,6 @@ static void generateNewMacroHead(ProgramGraphNode *program, char *extractionName
     for (ProgramGraphNode *p=program; p!=NULL; p=p->next) {
         if (p->classification == CLASSIFIED_AS_VALUE_ARGUMENT
             ||  p->classification == CLASSIFIED_AS_IN_OUT_ARGUMENT
-            ||  p->classification == CLASSIFIED_AS_ADDRESS_ARGUMENT
             ||  p->classification == CLASSIFIED_AS_OUT_ARGUMENT
             ||  p->classification == CLASSIFIED_AS_LOCAL_OUT_ARGUMENT
             ||  p->classification == CLASSIFIED_AS_RESULT_VALUE
@@ -782,7 +779,7 @@ static bool isOutArgument(ProgramGraphNode *p) {
 }
 
 static bool isAddressArgument(ProgramGraphNode *p) {
-    return isOutArgument(p) || p->classification == CLASSIFIED_AS_ADDRESS_ARGUMENT;
+    return isOutArgument(p);
 }
 
 static ProgramGraphNode *findReturnValue(ProgramGraphNode *program) {
@@ -821,15 +818,6 @@ static void generateNewFunctionHead(ProgramGraphNode *program, char *extractionN
         if (isOutArgument(p)) {
             getLocalVariableDeclarationFromLinkName(p->referenceableItem->linkName, declaration,
                                                     EXTRACT_OUTPUT_PARAM_PREFIX, true, false);
-            sprintf(nhead + nhi, "%s%s", isFirstArgument ? "(" : ", ", declaration);
-            nhi += strlen(nhead + nhi);
-            isFirstArgument = false;
-        }
-    }
-    for (ProgramGraphNode *p = program; p != NULL; p = p->next) {
-        if (p->classification == CLASSIFIED_AS_ADDRESS_ARGUMENT) {
-            getLocalVariableDeclarationFromLinkName(p->referenceableItem->linkName, declaration,
-                                                    EXTRACT_REFERENCE_ARG_STRING, true, false);
             sprintf(nhead + nhi, "%s%s", isFirstArgument ? "(" : ", ", declaration);
             nhi += strlen(nhead + nhi);
             isFirstArgument = false;
