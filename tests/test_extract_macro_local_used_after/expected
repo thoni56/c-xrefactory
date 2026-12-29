@@ -1,0 +1,25 @@
+CXREF -server -o server-buffer
+-openproject CURDIR/source.c
+end-of-options
+
+<sync>
+<set-info len=<n>>CURDIR</set-info>
+-rfct-extract-macro -mark=58 -cursor=83 CURDIR/source.c
+end-of-options
+
+<sync>
+<extraction-dialog type=NEW_MACRO_> <str len=<n>>	int doubled;
+	NEW_MACRO_(n, doubled);
+</str>
+ <str len=<n>>#define NEW_MACRO_(n, _doubled) {\
+	int *_doubled_p = &(_doubled);\
+</str>
+ <str len=<n>>	*_doubled_p = doubled;\
+}
+
+</str>
+  <int val=2 len=<n>></int>
+</extraction-dialog>
+-exit
+end-of-options
+

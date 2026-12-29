@@ -1,0 +1,17 @@
+Missing: Extract Macro loses a local that the region declares and the code after it uses
+
+The region declares doubled, and the printf after the region uses it.
+Extract Macro makes doubled a macro parameter. Nothing at the call site declares it,
+and the body's "int doubled = ..." declares a new variable inside the macro's { }.
+The macro argument is text, so a tail copy "_doubled = doubled" would expand to
+"doubled = doubled" and see only the inner variable.
+
+The expected output takes the outer variable's address before the body declares
+the inner one, and copies the value out through it in the tail:
+- the call site declares "int doubled;", as declareTheOutLocals() does for a function
+- the head names the parameter _doubled and adds "int *_doubled_p = &(_doubled);"
+- the tail adds "*_doubled_p = doubled;"
+
+Only CLASSIFIED_AS_LOCAL_OUT_ARGUMENT needs this. An array local stays a limit, as for
+Extract Function. The source keeps the region inside the comments, because a // comment
+in a region breaks Extract Macro on its own (line splicing comes before comment removal).
