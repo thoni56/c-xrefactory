@@ -702,21 +702,42 @@ static int strcatf(char *resultingString, char *format, ...) {
     return vsprintf(resultingString+strlen(resultingString), format, args);
 }
 
-static void generateNewMacroCall(ProgramGraphNode *program, char *extractionName) {
+/* ********************** Macro **************************** */
+
+static bool isMacroArgument(ProgramGraphNode *p) {
+    return p->classification == CLASSIFIED_AS_VALUE_ARGUMENT
+        || p->classification == CLASSIFIED_AS_IN_OUT_ARGUMENT
+        || p->classification == CLASSIFIED_AS_OUT_ARGUMENT
+        || p->classification == CLASSIFIED_AS_LOCAL_OUT_ARGUMENT
+        || p->classification == CLASSIFIED_AS_LOCAL_VAR;
+}
+
+static void generateNewMacroHead(ProgramGraphNode *program, char *macroName) {
     bool isFirstArgument = true;
     char resultingString[EXTRACT_GEN_BUFFER_SIZE+1] = "";
 
-    strcatf(resultingString, "\t%s", extractionName);
+    strcatf(resultingString, "#define %s", macroName);
+    for (ProgramGraphNode *p=program; p!=NULL; p=p->next) {
+        if (isMacroArgument(p)) {
+            char name[MAX_EXTRACT_FUN_HEAD_SIZE];
+            getLocalVariableNameFromLinkName(p->referenceableItem->linkName, name);
+            strcatf(resultingString, "%s%s", isFirstArgument?"(":"," , name);
+            isFirstArgument = false;
+        }
+    }
+    strcatf(resultingString, "%s) {\\\n", isFirstArgument?"(":"");
+    assert(strlen(resultingString)<EXTRACT_GEN_BUFFER_SIZE-1);
+    ppcGenRecord(PPC_STRING_VALUE, resultingString);
+}
+
+static void generateNewMacroCall(ProgramGraphNode *program, char *macroName) {
+    bool isFirstArgument = true;
+    char resultingString[EXTRACT_GEN_BUFFER_SIZE+1] = "";
+
+    strcatf(resultingString, "\t%s", macroName);
 
     for (ProgramGraphNode *p=program; p!=NULL; p=p->next) {
-        if (p->classification == CLASSIFIED_AS_VALUE_ARGUMENT
-            ||  p->classification == CLASSIFIED_AS_IN_OUT_ARGUMENT
-            ||  p->classification == CLASSIFIED_AS_OUT_ARGUMENT
-            ||  p->classification == CLASSIFIED_AS_LOCAL_OUT_ARGUMENT
-            ||  p->classification == CLASSIFIED_AS_RESULT_VALUE
-            ||  p->classification == CLASSIFIED_AS_IN_RESULT_VALUE
-            ||  p->classification == CLASSIFIED_AS_LOCAL_VAR
-        ) {
+        if (isMacroArgument(p)) {
             char name[TMP_STRING_SIZE];
             getLocalVariableNameFromLinkName(p->referenceableItem->linkName, name);
             strcatf(resultingString, "%s%s", isFirstArgument?"(":", " , name);
@@ -726,31 +747,6 @@ static void generateNewMacroCall(ProgramGraphNode *program, char *extractionName
 
     strcatf(resultingString, "%s);\n", isFirstArgument?"(":"");
 
-    assert(strlen(resultingString)<EXTRACT_GEN_BUFFER_SIZE-1);
-    ppcGenRecord(PPC_STRING_VALUE, resultingString);
-}
-
-static void generateNewMacroHead(ProgramGraphNode *program, char *extractionName) {
-    bool isFirstArgument = true;
-    char resultingString[EXTRACT_GEN_BUFFER_SIZE+1] = "";
-
-    strcatf(resultingString, "#define %s", extractionName);
-    for (ProgramGraphNode *p=program; p!=NULL; p=p->next) {
-        if (p->classification == CLASSIFIED_AS_VALUE_ARGUMENT
-            ||  p->classification == CLASSIFIED_AS_IN_OUT_ARGUMENT
-            ||  p->classification == CLASSIFIED_AS_OUT_ARGUMENT
-            ||  p->classification == CLASSIFIED_AS_LOCAL_OUT_ARGUMENT
-            ||  p->classification == CLASSIFIED_AS_RESULT_VALUE
-            ||  p->classification == CLASSIFIED_AS_IN_RESULT_VALUE
-            ||  p->classification == CLASSIFIED_AS_LOCAL_VAR
-        ) {
-            char name[MAX_EXTRACT_FUN_HEAD_SIZE];
-            getLocalVariableNameFromLinkName(p->referenceableItem->linkName, name);
-            strcatf(resultingString, "%s%s", isFirstArgument?"(":"," , name);
-            isFirstArgument = false;
-        }
-    }
-    strcatf(resultingString, "%s) {\\\n", isFirstArgument?"(":"");
     assert(strlen(resultingString)<EXTRACT_GEN_BUFFER_SIZE-1);
     ppcGenRecord(PPC_STRING_VALUE, resultingString);
 }
@@ -1102,13 +1098,12 @@ static void makeExtraction(void) {
         generateNewMacroCall(program, extractionName);
         generateNewMacroHead(program, extractionName);
         generateNewMacroTail();
-        generateLineNumber(extractionInsertionPosition());
     } else {
         generateNewFunctionCall(program, extractionName);
         generateNewFunctionHead(program, extractionName);
         generateNewFunctionTail(program);
-        generateLineNumber(extractionInsertionPosition());
     }
+    generateLineNumber(extractionInsertionPosition());
 
     ppcEnd(PPC_EXTRACTION_DIALOG);
 }
