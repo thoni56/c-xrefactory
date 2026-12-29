@@ -778,10 +778,6 @@ static bool isOutArgument(ProgramGraphNode *p) {
         || p->classification == CLASSIFIED_AS_LOCAL_OUT_ARGUMENT;
 }
 
-static bool isAddressArgument(ProgramGraphNode *p) {
-    return isOutArgument(p);
-}
-
 static ProgramGraphNode *findReturnValue(ProgramGraphNode *program) {
     ProgramGraphNode *p;
     for (p = program; p != NULL; p = p->next) {
@@ -928,7 +924,7 @@ static void generateArgumentList(ProgramGraphNode *program, char resultingString
         }
     }
     for (ProgramGraphNode *p = program; p != NULL; p = p->next) {
-        if (isAddressArgument(p)) {
+        if (isOutArgument(p)) {
             char name[TMP_STRING_SIZE];
             getLocalVariableNameFromLinkName(p->referenceableItem->linkName, name);
             strcatf(resultingString, "%s&%s", isFirst ? "(" : ", ", name);
