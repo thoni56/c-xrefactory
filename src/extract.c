@@ -870,7 +870,6 @@ static void generateNewFunctionHead(ProgramGraphNode *program, char *extractionN
     char declarator[TMP_STRING_SIZE];
     char declaration[MAX_EXTRACT_FUN_HEAD_SIZE];
     char name[MAX_EXTRACT_FUN_HEAD_SIZE];
-    ProgramGraphNode  *p;
     int isFirstArgument = true;
     char resultingString[EXTRACT_GEN_BUFFER_SIZE+1] = "";
 
@@ -878,7 +877,7 @@ static void generateNewFunctionHead(ProgramGraphNode *program, char *extractionN
     nhi = 0;
     sprintf(nhead+nhi,"%s",extractionName);
     nhi += strlen(nhead+nhi);
-    for (p=program; p!=NULL; p=p->next) {
+    for (ProgramGraphNode *p=program; p!=NULL; p=p->next) {
         if (p->classification == CLASSIFIED_AS_VALUE_ARGUMENT
             || p->classification == CLASSIFIED_AS_IN_RESULT_VALUE
         ) {
@@ -888,7 +887,7 @@ static void generateNewFunctionHead(ProgramGraphNode *program, char *extractionN
             isFirstArgument = false;
         }
     }
-    for (p=program; p!=NULL; p=p->next) {
+    for (ProgramGraphNode *p=program; p!=NULL; p=p->next) {
         if (p->classification == CLASSIFIED_AS_IN_OUT_ARGUMENT
             ||  p->classification == CLASSIFIED_AS_OUT_ARGUMENT
             ||  p->classification == CLASSIFIED_AS_LOCAL_OUT_ARGUMENT
@@ -900,7 +899,7 @@ static void generateNewFunctionHead(ProgramGraphNode *program, char *extractionN
             isFirstArgument = false;
         }
     }
-    for (p=program; p!=NULL; p=p->next) {
+    for (ProgramGraphNode *p=program; p!=NULL; p=p->next) {
         if (p->classification == CLASSIFIED_AS_ADDRESS_ARGUMENT) {
             getLocalVariableDeclarationFromLinkName(p->referenceableItem->linkName, declaration, EXTRACT_REFERENCE_ARG_STRING, true, false);
             sprintf(nhead+nhi, "%s%s", isFirstArgument?"(":", " , declaration);
@@ -913,6 +912,7 @@ static void generateNewFunctionHead(ProgramGraphNode *program, char *extractionN
 
     strcat(resultingString, "static ");
 
+    ProgramGraphNode *p;
     for (p=program; p!=NULL; p=p->next) {
         if (p->classification == CLASSIFIED_AS_RESULT_VALUE
             || p->classification == CLASSIFIED_AS_LOCAL_RESULT_VALUE
@@ -932,7 +932,7 @@ static void generateNewFunctionHead(ProgramGraphNode *program, char *extractionN
     ldcla[0] = 0;
     ldclaLen = 0;
     isFirstArgument = true;
-    for (p=program; p!=NULL; p=p->next) {
+    for (ProgramGraphNode *p=program; p!=NULL; p=p->next) {
         if (p->classification == CLASSIFIED_AS_IN_OUT_ARGUMENT
             || p->classification == CLASSIFIED_AS_LOCAL_VAR
             || p->classification == CLASSIFIED_AS_OUT_ARGUMENT
@@ -965,11 +965,10 @@ static void generateNewFunctionHead(ProgramGraphNode *program, char *extractionN
 }
 
 static void generateNewFunctionTail(ProgramGraphNode *program) {
-    char                name[TMP_STRING_SIZE];
-    ProgramGraphNode  *p;
+    char name[TMP_STRING_SIZE];
     char resultingString[EXTRACT_GEN_BUFFER_SIZE+1] = "";
 
-    for (p=program; p!=NULL; p=p->next) {
+    for (ProgramGraphNode *p=program; p!=NULL; p=p->next) {
         if (p->classification == CLASSIFIED_AS_IN_OUT_ARGUMENT
             ||  p->classification == CLASSIFIED_AS_OUT_ARGUMENT
             ||  p->classification == CLASSIFIED_AS_LOCAL_OUT_ARGUMENT
@@ -979,11 +978,11 @@ static void generateNewFunctionTail(ProgramGraphNode *program) {
                     name, name);
         }
     }
-    for (p=program; p!=NULL; p=p->next) {
+    for (ProgramGraphNode *p=program; p!=NULL; p=p->next) {
         if (p->classification == CLASSIFIED_AS_RESULT_VALUE
             || p->classification == CLASSIFIED_AS_IN_RESULT_VALUE
             || p->classification == CLASSIFIED_AS_LOCAL_RESULT_VALUE
-            ) {
+        ) {
             getLocalVariableNameFromLinkName(p->referenceableItem->linkName, name);
             strcatf(resultingString, "\n\treturn %s;\n", name);
         }
