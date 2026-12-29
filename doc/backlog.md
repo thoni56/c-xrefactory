@@ -685,6 +685,16 @@ of the region.
 
 After: extract-typing-ladder
 
+### (#183) Extract Macro breaks on a `//` comment in the region `extract-macro-line-comment`
+
+Each line of the macro ends in `\`, and the lines are joined before the comments are
+removed. So a `//` comment also comments out the line after it. Seen on WSL in session
+`1b9c4a62`, 2026-12-29: in `#define x(n, doubled) {`, the line `// region begin \`
+removed `int doubled = n * 2;`. There is no test yet. Turn the comment into `/* */`, or
+refuse.
+
+After: extract-out-locals-declared
+
 ### (#157) Extract Function offers to replace the other copies of the region `extract-replaces-duplicates`
 
 The other copies of an extracted region are left as they were. In one session the second
