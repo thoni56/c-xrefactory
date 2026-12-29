@@ -721,7 +721,7 @@ static void generateNewMacroHead(ProgramGraphNode *program, char *macroName) {
         if (isMacroArgument(p)) {
             char name[MAX_EXTRACT_FUN_HEAD_SIZE];
             getLocalVariableNameFromLinkName(p->referenceableItem->linkName, name);
-            strcatf(resultingString, "%s%s", isFirstArgument?"(":"," , name);
+            strcatf(resultingString, "%s%s", isFirstArgument?"(":", " , name);
             isFirstArgument = false;
         }
     }

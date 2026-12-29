@@ -10,7 +10,7 @@ end-of-options
 <sync>
 <extraction-dialog type=NEW_MACRO_> <str len=<n>>	NEW_MACRO_(i, n, x, y, t);
 </str>
- <str len=<n>>#define NEW_MACRO_(i,n,x,y,t) {\
+ <str len=<n>>#define NEW_MACRO_(i, n, x, y, t) {\
 </str>
  <str len=<n>>}
 
