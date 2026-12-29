@@ -967,14 +967,7 @@ static void generateNewFunctionTail(ProgramGraphNode *program) {
 }
 
 
-/* ******************************************************************* */
-
-static bool programStructureMismatch() {
-    return extraction.cxMemoryIndexAtFunctionBegin > extraction.cxMemoryIndexAtBlockBegin
-        || extraction.cxMemoryIndexAtBlockBegin > extraction.cxMemoryIndexAtBlockEnd
-        || extraction.cxMemoryIndexAtBlockEnd > extraction.cxMemoryIndexAtFunctionEnd
-        || extraction.blockAtBegin != extraction.blockAtEnd;
-}
+/* ************************** Variable ***************************************** */
 
 static void generateNewVariableAccess(char *extractionName) {
     ppcGenRecord(PPC_STRING_VALUE, extractionName);
@@ -993,6 +986,19 @@ static void generateNewVariableTail(void) {
 
 static void generateLineNumber(int lineNumber) {
     ppcValueRecord(PPC_INT_VALUE, lineNumber, "");
+}
+
+/* Needs no program graph: the region is an expression, so its markers
+ * are a syntax error and the graph can miss what recovery skipped. */
+static void makeVariableExtraction(void) {
+    char *extractionName = "newVariable_";
+
+    ppcBeginWithStringAttribute(PPC_EXTRACTION_DIALOG, PPCA_TYPE, extractionName);
+    generateNewVariableAccess(extractionName);
+    generateNewVariableDeclaration(extractionName);
+    generateNewVariableTail();
+    generateLineNumber(extraction.blockBeginLine);
+    ppcEnd(PPC_EXTRACTION_DIALOG);
 }
 
 /* The line after the previous definition, unless that ended on the line where this
@@ -1050,17 +1056,11 @@ static bool refuseToPassALocalToAMacro(ProgramGraphNode *program) {
     return false;
 }
 
-/* Needs no program graph: the region is an expression, so its markers
- * are a syntax error and the graph can miss what recovery skipped. */
-static void makeVariableExtraction(void) {
-    char *extractionName = "newVariable_";
-
-    ppcBeginWithStringAttribute(PPC_EXTRACTION_DIALOG, PPCA_TYPE, extractionName);
-    generateNewVariableAccess(extractionName);
-    generateNewVariableDeclaration(extractionName);
-    generateNewVariableTail();
-    generateLineNumber(extraction.blockBeginLine);
-    ppcEnd(PPC_EXTRACTION_DIALOG);
+static bool programStructureMismatch() {
+    return extraction.cxMemoryIndexAtFunctionBegin > extraction.cxMemoryIndexAtBlockBegin
+        || extraction.cxMemoryIndexAtBlockBegin > extraction.cxMemoryIndexAtBlockEnd
+        || extraction.cxMemoryIndexAtBlockEnd > extraction.cxMemoryIndexAtFunctionEnd
+        || extraction.blockAtBegin != extraction.blockAtEnd;
 }
 
 static void makeExtraction(void) {
