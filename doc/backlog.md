@@ -695,6 +695,14 @@ refuse.
 
 After: extract-out-locals-declared
 
+### (#184) Extract Macro passes out a local that the code after the region uses `extract-macro-out-locals`
+
+Extract Macro refuses such a local today. The goal, and the trick for it, is in
+`tests/test_extract_macro_local_used_after/.suspended`. Remove
+`test_extract_macro_refuses_local_used_after` in the same commit.
+
+After: extract-macro-line-comment
+
 ### (#157) Extract Function offers to replace the other copies of the region `extract-replaces-duplicates`
 
 The other copies of an extracted region are left as they were. In one session the second
