@@ -1,3 +1,15 @@
+# Version 1.14.0
+
+- c-xrefactory can be an experimental LSP server. Go to Definition and Find References work, but a first request in a large project can time out
+- The parameter refactorings refuse, before any edit, a use that is not a call, a call with too few arguments, a `...` and an argument of a macro that calls the function
+- A parameter refactoring also edits a call inside an argument that moves
+- Add Parameter works on a macro also after its first parameter
+- A refactoring leaves the browser stack as it was
+- Extract Function handles a `switch` and a loop in the region again
+- Undo Last Refactoring also undoes the edits in a `.mock` file
+- A `-prune` with `../` prunes inside a listed directory, and a `-prune` that points to no directory is reported
+- Apply Macro without a keyboard macro says so
+
 # Version 1.13.0
 
 - The project is the one with the nearest `.c-xrefrc` above the file. The search stops at your home directory
