@@ -787,23 +787,18 @@ static ProgramGraphNode *findReturnValue(ProgramGraphNode *program) {
     return p;
 }
 
-static void generateNewFunctionHead(ProgramGraphNode *program, char *extractionName) {
-    char nhead[MAX_EXTRACT_FUN_HEAD_SIZE + 2] = "";
-    int ldclaLen;
-    char ldcla[TMP_STRING_SIZE];
-    char declarator[TMP_STRING_SIZE];
-    char declaration[MAX_EXTRACT_FUN_HEAD_SIZE];
-    char name[MAX_EXTRACT_FUN_HEAD_SIZE];
-    int isFirstArgument = true;
-    char resultingString[EXTRACT_GEN_BUFFER_SIZE + 1] = "";
+static void generateNewFunctionHead(ProgramGraphNode *program, char *functionName) {
+    bool isFirstArgument = true;
 
     /* function header */
-    strcat(nhead, extractionName);
+    char signature[MAX_EXTRACT_FUN_HEAD_SIZE + 2] = "";
+    char declaration[MAX_EXTRACT_FUN_HEAD_SIZE];
+    strcat(signature, functionName);
     for (ProgramGraphNode *p = program; p != NULL; p = p->next) {
         if (isValueArgument(p)) {
             getLocalVariableDeclarationFromLinkName(p->referenceableItem->linkName, declaration, "",
                                                     true, false);
-            strcatf(nhead, "%s%s", isFirstArgument ? "(" : ", ", declaration);
+            strcatf(signature, "%s%s", isFirstArgument ? "(" : ", ", declaration);
             isFirstArgument = false;
         }
     }
@@ -811,31 +806,33 @@ static void generateNewFunctionHead(ProgramGraphNode *program, char *extractionN
         if (isOutArgument(p)) {
             getLocalVariableDeclarationFromLinkName(p->referenceableItem->linkName, declaration,
                                                     EXTRACT_OUTPUT_PARAM_PREFIX, true, false);
-            strcatf(nhead, "%s%s", isFirstArgument ? "(" : ", ", declaration);
+            strcatf(signature, "%s%s", isFirstArgument ? "(" : ", ", declaration);
             isFirstArgument = false;
         }
     }
-    strcatf(nhead, "%s)", isFirstArgument ? "(" : "");
+    strcatf(signature, "%s)", isFirstArgument ? "(" : "");
 
+    char resultingString[EXTRACT_GEN_BUFFER_SIZE + 1] = "";
     strcat(resultingString, "static ");
 
-    ProgramGraphNode *p = findReturnValue(program);
-    if (p == NULL) {
-        strcatf(resultingString, "void %s", nhead);
+    ProgramGraphNode *returnValue = findReturnValue(program);
+    if (returnValue == NULL) {
+        strcatf(resultingString, "void %s", signature);
     } else {
         /* The declaration of the return value, with the signature where its name was,
          * so that e.g. 'char *p' gives 'char *newFunction_(...)'. The new function is
          * already emitted as 'static', so never repeat it here */
-        getLocalVariableDeclarationFromLinkName(p->referenceableItem->linkName, declaration, nhead,
-                                                false, false);
+        getLocalVariableDeclarationFromLinkName(returnValue->referenceableItem->linkName, declaration,
+                                                signature, false, false);
         strcatf(resultingString, "%s", declaration);
     }
 
     /* function body */
     strcat(resultingString, " {\n");
-    ldcla[0] = 0;
-    ldclaLen = 0;
-    isFirstArgument = true;
+    char lastDeclarator[TMP_STRING_SIZE] = "";
+    int lastDeclaratorLength = 0;
+    char declarator[TMP_STRING_SIZE];
+    char name[MAX_EXTRACT_FUN_HEAD_SIZE];
     for (ProgramGraphNode *p = program; p != NULL; p = p->next) {
         if (p->classification == CLASSIFIED_AS_IN_OUT_ARGUMENT
             || p->classification == CLASSIFIED_AS_LOCAL_VAR
@@ -846,23 +843,21 @@ static void generateNewFunctionHead(ProgramGraphNode *program, char *extractionN
             getLocalVariableNameFromLinkName(p->referenceableItem->linkName, name);
             getLocalVarStringFromLinkName(p->referenceableItem->linkName, name, declarator, declaration,
                                           "", true, p->classification != CLASSIFIED_AS_IN_OUT_ARGUMENT);
-            if (strcmp(ldcla, declarator) == 0) {
-                strcatf(resultingString, ",%s", declaration + ldclaLen);
+            if (strcmp(lastDeclarator, declarator) == 0) {
+                strcatf(resultingString, ",%s", declaration + lastDeclaratorLength);
             } else {
-                strcpy(ldcla, declarator);
-                ldclaLen = strlen(ldcla);
-                if (isFirstArgument)
-                    strcatf(resultingString, "\t%s", declaration);
-                else
-                    strcatf(resultingString, ";\n\t%s", declaration);
+                if (lastDeclarator[0] != 0)
+                    strcat(resultingString, ";\n");
+                strcpy(lastDeclarator, declarator);
+                lastDeclaratorLength = strlen(lastDeclarator);
+                strcatf(resultingString, "\t%s", declaration);
             }
             if (p->classification == CLASSIFIED_AS_IN_OUT_ARGUMENT) {
                 strcatf(resultingString, " = %s%s", EXTRACT_OUTPUT_PARAM_PREFIX, name);
             }
-            isFirstArgument = false;
         }
     }
-    if (!isFirstArgument)
+    if (lastDeclarator[0] != 0)
         strcat(resultingString, ";\n");
     assert(strlen(resultingString) < EXTRACT_GEN_BUFFER_SIZE - 1);
     ppcGenRecord(PPC_STRING_VALUE, resultingString);
