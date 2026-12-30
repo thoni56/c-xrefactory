@@ -94,12 +94,11 @@ Position makePositionFromEditorMarker(EditorMarker *marker) {
 /* As the parse gives it: the position of the identifier's first character */
 Position positionOfIdentifierAtMarker(EditorMarker *marker) {
     char *text = marker->buffer->allocation.text;
-    Language language = getLanguageFor(marker->buffer->fileName);
     if (marker->offset >= marker->buffer->allocation.bufferSize
-        || !isIdentifierCharacter(text[marker->offset], language))
+        || !isIdentifierCharacter(text[marker->offset]))
         return NO_POSITION;
     EditorMarker start = *marker;
-    while (start.offset > 0 && isIdentifierCharacter(text[start.offset - 1], language))
+    while (start.offset > 0 && isIdentifierCharacter(text[start.offset - 1]))
         start.offset--;
     return makePositionFromEditorMarker(&start);
 }

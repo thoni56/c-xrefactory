@@ -20,6 +20,6 @@ typedef struct idList {
 
 extern Id makeId(char *name, Symbol *symbol, Position position);
 extern IdList makeIdList(Id id, IdList *next);
-extern bool isIdentifierCharacter(int ch, Language language);
+extern bool isIdentifierCharacter(int ch);
 
 #endif

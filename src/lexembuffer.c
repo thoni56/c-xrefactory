@@ -210,7 +210,7 @@ int putIdentifierLexem(LexemBuffer *lexemBuffer, CharacterBuffer *characterBuffe
         putLexemChar(lexemBuffer, ch);
         length++;
         ch = getChar(characterBuffer);
-    } while (isIdentifierCharacter(ch, parsingConfig.language));
+    } while (isIdentifierCharacter(ch));
 
     /* Special handling for yacc typed references: $<type>$ or $<type>N */
     if (startsWithDollar && length == 1 && ch == '<' && parsingConfig.language == LANG_YACC) {

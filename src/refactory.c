@@ -171,13 +171,12 @@ static char *getIdentifierOnMarker_static(EditorMarker *marker) {
     textMin = buffer->allocation.text;
     textMax = buffer->allocation.text + buffer->allocation.bufferSize;
     // move to the beginning of identifier
-    Language language = getLanguageFor(buffer->fileName);
-    for (; start >= textMin && isIdentifierCharacter(*start, language); start--)
+    for (; start >= textMin && isIdentifierCharacter(*start); start--)
         ;
     for (start++; start < textMax && isdigit(*start); start++)
         ;
     // now get it
-    for (end = start; end < textMax && isIdentifierCharacter(*end, language); end++)
+    for (end = start; end < textMax && isIdentifierCharacter(*end); end++)
         ;
     int length = end - start;
     assert(length < TMP_STRING_SIZE - 1);
