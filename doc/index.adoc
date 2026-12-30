@@ -3,3 +3,5 @@
 * link:user-manual.html[User Manual]
 * link:c-xrefserver.html[Server Protocol] - for developers
 * link:guidebook.html[Software Guidebook] WORK IN PROGRESS!
+* link:backlog-graph.html[Backlog dependency graph]
+* link:backlog-burndown.html[Backlog burndown]

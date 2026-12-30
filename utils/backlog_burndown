@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+#
+# Draw the history of doc/backlog.md as a burndown: for the last commit of each day,
+# the items created, the items open and the items closed.
+#
+# An item is a heading with its number in a numbered section,
+#     ### (#2) Second item `second-item`
+# Its parts, the Foundation and the open questions are not counted. Numbers are handed
+# out in order, so the highest number seen so far is the count of items created, and
+# created minus open is the count closed. A merged or dropped item counts as closed.
+#
+# The format began in 0a88ba997, 2026-11-23. Earlier versions have no such headings and
+# are left out. The history comes from git, so a shallow clone gives few points.
+#
+#     backlog_burndown doc/backlog.md > backlog-burndown.html
+
+import html
+import os
+import re
+import subprocess
+import sys
+
+SECTION = re.compile(r'^## ')
+NUMBERED_SECTION = re.compile(r'^## \d+\. ')
+ITEM = re.compile(r'^### \(#(\d+)\) ')
+
+
+def counts_of(text):
+    open_items = 0
+    highest = 0
+    in_numbered_section = False
+    for line in text.split('\n'):
+        if SECTION.match(line):
+            in_numbered_section = bool(NUMBERED_SECTION.match(line))
+            continue
+        item = ITEM.match(line)
+        if item:
+            highest = max(highest, int(item.group(1)))
+            if in_numbered_section:
+                open_items += 1
+    return open_items, highest
+
+
+def git(directory, *arguments):
+    return subprocess.run(['git', '-C', directory, *arguments], capture_output=True,
+                          text=True, check=True).stdout
+
+
+def history_of(path):
+    directory = os.path.dirname(os.path.abspath(path))
+    name = os.path.basename(path)
+    last_commit_of_day = {}
+    for line in git(directory, 'log', '--reverse', '--format=%H %ad', '--date=short',
+                    '--', name).splitlines():
+        commit, day = line.split()
+        last_commit_of_day[day] = commit
+    points = []
+    created = 0
+    for day, commit in sorted(last_commit_of_day.items()):
+        open_items, highest = counts_of(git(directory, 'show', f'{commit}:./{name}'))
+        # Closing the item with the highest number leaves the count created as it was
+        created = max(created, highest)
+        if created > 0:
+            points.append((day, created, open_items, created - open_items))
+    return points
+
+
+WIDTH, HEIGHT = 900, 420
+LEFT, RIGHT, TOP, BOTTOM = 50, 110, 20, 40
+SERIES = (('created', '#1f77b4', 1), ('open', '#d62728', 2), ('closed', '#2ca02c', 3))
+
+
+def svg_of(points):
+    days = len(points)
+    highest = max(created for _, created, _, _ in points)
+    top_value = max(10, -(-highest // 10) * 10)
+
+    def x(index):
+        if days == 1:
+            return LEFT
+        return LEFT + index * (WIDTH - LEFT - RIGHT) / (days - 1)
+
+    def y(value):
+        return HEIGHT - BOTTOM - value * (HEIGHT - TOP - BOTTOM) / top_value
+
+    parts = []
+    for step in range(0, top_value + 1, max(10, top_value // 10 // 10 * 10)):
+        parts.append(f'<line x1="{LEFT}" x2="{WIDTH - RIGHT}" y1="{y(step):.1f}" '
+                     f'y2="{y(step):.1f}" stroke="#eee"/>')
+        parts.append(f'<text x="{LEFT - 6}" y="{y(step) + 4:.1f}" text-anchor="end">{step}</text>')
+    for index, (day, *_) in enumerate(points):
+        if index == 0 or index == days - 1 or day.endswith('-01'):
+            parts.append(f'<text x="{x(index):.1f}" y="{HEIGHT - BOTTOM + 18}" '
+                         f'text-anchor="middle">{day}</text>')
+    for name, colour, column in SERIES:
+        line = ' '.join(f'{x(i):.1f},{y(point[column]):.1f}' for i, point in enumerate(points))
+        last = points[-1][column]
+        parts.append(f'<polyline points="{line}" fill="none" stroke="{colour}" stroke-width="2"/>')
+        parts.append(f'<text x="{x(days - 1) + 8:.1f}" y="{y(last) + 4:.1f}" '
+                     f'fill="{colour}">{name} {last}</text>')
+    return (f'<svg viewBox="0 0 {WIDTH} {HEIGHT}" width="{WIDTH}" height="{HEIGHT}" '
+            f'font-family="sans-serif" font-size="12">{"".join(parts)}</svg>')
+
+
+def table_of(points):
+    rows = ''.join(f'<tr><td>{day}</td><td>{created}</td><td>{open_items}</td><td>{closed}</td></tr>'
+                   for day, created, open_items, closed in reversed(points))
+    return ('<table><tr><th>Day</th><th>Created</th><th>Open</th><th>Closed</th></tr>'
+            f'{rows}</table>')
+
+
+PAGE = '''<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Backlog burndown</title>
+<style>
+body {{ font-family: sans-serif; margin: 2em; }}
+table {{ border-collapse: collapse; margin-top: 2em; }}
+td, th {{ padding: 2px 12px; text-align: right; border-bottom: 1px solid #eee; }}
+</style>
+</head>
+<body>
+<h1>Backlog burndown</h1>
+<p>For the last version of <code>doc/backlog.md</code> on each day: the items created (the
+highest number), the items open (the numbered items in a numbered section, without their
+parts) and the items closed (created minus open). A merged or dropped item counts as
+closed.</p>
+{svg}
+{table}
+</body>
+</html>'''
+
+
+def page_of(points):
+    if not points:
+        return PAGE.format(svg='<p>No history with numbered items.</p>', table='')
+    return PAGE.format(svg=svg_of(points), table=table_of(points))
+
+
+if __name__ == "__main__":
+    print(page_of(history_of(sys.argv[1])))

@@ -5,13 +5,14 @@
 #   make diagrams - Generate all custom diagram images from PlantUML sources
 #   make stop     - Stop the running Structurizr container
 #   make backlog-graph - Draw the backlog's dependency graph in dist/backlog-graph.html
+#   make backlog-burndown - Draw the backlog's history in dist/backlog-burndown.html
 #
 # CI/HTML generation targets:
 #   make html     - Build static HTML documentation for GitHub Pages
 #   make ci       - Alias for 'html'
 #
 
-.PHONY: all view start stop diagrams clean-diagrams html ci exported-structurizr-diagrams backlog-graph
+.PHONY: all view start stop diagrams clean-diagrams html ci exported-structurizr-diagrams backlog-graph backlog-burndown
 
 # Default target
 all: view
@@ -118,7 +119,7 @@ exported-structurizr-diagrams:
 # asciidoctor only logs an error, e.g. a missing include, and exits with 0 without this
 ASCIIDOCTOR_FLAGS = --failure-level=ERROR
 
-html ci: dist/index.html dist/user-manual.html dist/c-xrefserver.html dist/guidebook.html dist/backlog-graph.html
+html ci: dist/index.html dist/user-manual.html dist/c-xrefserver.html dist/guidebook.html dist/backlog-graph.html dist/backlog-burndown.html
 	@echo "HTML documentation built in dist/"
 
 dist/index.html: index.adoc
@@ -134,6 +135,13 @@ backlog-graph: dist/backlog-graph.html
 dist/backlog-graph.html: backlog.md ../utils/backlog_graph
 	@mkdir -p dist
 	../utils/backlog_graph --html backlog.md > $@
+
+backlog-burndown: dist/backlog-burndown.html
+
+# The points come from the git history of backlog.md, so an uncommitted change is not drawn
+dist/backlog-burndown.html: backlog.md ../utils/backlog_burndown
+	@mkdir -p dist
+	../utils/backlog_burndown backlog.md > $@
 
 dist/c-xrefserver.html: c-xrefserver.md
 	@mkdir -p dist

@@ -13,6 +13,8 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v7  # Checks out your repository under $GITHUB_WORKSPACE
+        with:
+          fetch-depth: 0  # The backlog burndown is drawn from the history
 
       - name: Set up Python 3.x
         uses: actions/setup-python@v7
