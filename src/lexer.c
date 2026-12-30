@@ -509,7 +509,7 @@ bool buildLexemFromCharacters(CharacterBuffer *cb, LexemBuffer *lb) {
 
         ch = skipPossibleStringPrefix(cb, ch);
 
-        if (ch == '_' || isalpha(ch) || (ch=='$' && parsingConfig.language == LANG_YACC)) {
+        if (ch == '_' || isalpha(ch) || ch == '$') {
             ch = putIdentifierLexem(lb, cb, ch);
             lexem = IDENTIFIER;
             goto nextLexem;

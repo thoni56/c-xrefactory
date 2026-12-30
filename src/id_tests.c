@@ -27,8 +27,8 @@ Ensure(Id, takes_letters_digits_and_underscore_as_identifier_characters) {
     assert_that(!isIdentifierCharacter('(', LANG_C));
 }
 
-/* E.g. $$ and $1 in a yacc action */
-Ensure(Id, takes_a_dollar_as_an_identifier_character_in_yacc_only) {
+/* E.g. $$ and $1 in a yacc action, and x$y in C, as GCC and Clang allow */
+Ensure(Id, takes_a_dollar_as_an_identifier_character) {
     assert_that(isIdentifierCharacter('$', LANG_YACC));
-    assert_that(!isIdentifierCharacter('$', LANG_C));
+    assert_that(isIdentifierCharacter('$', LANG_C));
 }

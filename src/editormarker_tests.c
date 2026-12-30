@@ -64,14 +64,14 @@ Ensure(EditorMarker, gives_the_position_of_an_identifier_after_a_tab_on_a_later_
     assert_that(position.col, is_equal_to(1));
 }
 
-/* The lexer ends an identifier at a $ in C, so x$y is x, $ and y */
-Ensure(EditorMarker, gives_the_position_of_the_identifier_after_a_dollar_in_c) {
+/* The lexer takes a $ in a C identifier, so x$y is one identifier */
+Ensure(EditorMarker, gives_the_position_of_an_identifier_with_a_dollar_in_c) {
     EditorBuffer buffer = {.fileName = "x.c", .fileNumber = 42, .allocation = {.text = "x$y = 1;", .bufferSize = 8}};
     EditorMarker marker = {.buffer = &buffer, .offset = 2};
 
     Position position = positionOfIdentifierAtMarker(&marker);
 
-    assert_that(position.col, is_equal_to(2));
+    assert_that(position.col, is_equal_to(0));
 }
 
 Ensure(EditorMarker, reverses_a_list_and_gives_its_new_head) {

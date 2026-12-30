@@ -21,5 +21,6 @@ IdList makeIdList(Id id, IdList *next) {
 }
 
 bool isIdentifierCharacter(int ch, Language language) {
-    return isalnum(ch) || ch == '_' || (ch == '$' && language == LANG_YACC);
+    /* GCC and Clang allow '$' in C identifiers too */
+    return isalnum(ch) || ch == '_' || ch == '$';
 }
