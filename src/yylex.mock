@@ -50,6 +50,10 @@ LexemCode cppexp_yylex(void) {
     return (int)mock();
 }
 
+int ifExpressionError(char *message) {
+    return (int)mock(message);
+}
+
 LexemCode yylex(void) {
     return (int)mock();
 }

@@ -42,6 +42,8 @@
 
 
 static bool isProcessingPreprocessorIf; /* Flag for yylex, to not filter '\n' */
+/* An operator in an #if reported its own error, so the parser's adds nothing */
+static bool ifExpressionErrorReported;
 static Position lastLexemPosition;      /* The one yylex() gave the parser last */
 
 
@@ -1446,6 +1448,7 @@ static LexemCode handleHasIncludeOperator(char *operatorName,
     if (lexem != '(') {
         sprintf(message, "expected '(' after %s", operatorName);
         parsingMessageAt(positionOfLastLexem(), ERR_ST, message);
+        ifExpressionErrorReported = true;
         ungetLexem(lexemStart);
         return 0;
     }
@@ -1473,6 +1476,7 @@ static LexemCode handleHasIncludeOperator(char *operatorName,
         if (!readNameInAngleBrackets(nameBuffer)) {
             sprintf(message, "unterminated < in %s", operatorName);
             parsingMessageAt(position, ERR_ST, message);
+            ifExpressionErrorReported = true;
             return 0;
         }
         includeName = nameBuffer;
@@ -1488,6 +1492,7 @@ static LexemCode handleHasIncludeOperator(char *operatorName,
     } else {
         sprintf(message, "expected string literal or < in %s", operatorName);
         parsingMessageAt(positionOfLexem(lexem), ERR_ST, message);
+        ifExpressionErrorReported = true;
         ungetLexem(lexemStart);
         return 0;
     }
@@ -1589,9 +1594,16 @@ LexemCode cppexp_yylex(void) {
     return lexem;
 }
 
+int ifExpressionError(char *message) {
+    if (ifExpressionErrorReported)
+        return 0;
+    return styyerror(message);
+}
+
 static void processIfDirective(void) {
     int parseError, lexem;
     isProcessingPreprocessorIf = true;
+    ifExpressionErrorReported = false;
     log_debug(": #if");
     parseError = cppexp_yyparse();
     do

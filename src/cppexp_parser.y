@@ -18,7 +18,7 @@
 #ifndef YYDEBUG
 #define YYDEBUG 0
 #endif
-#define cppexp_yyerror styyerror
+#define cppexp_yyerror ifExpressionError
 #define yyErrorRecovery styyErrorRecovery
 
 %}

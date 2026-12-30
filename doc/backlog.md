@@ -490,15 +490,6 @@ of the next lexem. A message at the end of a line lands on the line below, e.g.
 
 After: include-bracket-from-macro
 
-### (#72) A malformed `#if` is reported twice `if-syntax-error-twice`
-
-*no repo home yet.*
-When `handleHasIncludeOperator()` (`src/yylex.c`) has reported what is wrong and
-returns 0, `cppexp_yyparse()` adds "Syntax error on: `__has_include`"
-through `styyerror()` (`src/semact.c`). The second message says nothing more.
-
-After: newline-position
-
 ### (#122) A server waiting for a confirmation after the client failed `server-waits-after-client-error`
 
 *no repo home yet.*
@@ -513,7 +504,7 @@ out of `requiresProcessingInputFile()` the server stops on `log_fatal` in
 `answerEditorAction()` for `OP_NONE`. Probably the request inherited `OP_SEARCH` before
 (WSL, session `d25255b8`, 2026-11-22).
 
-After: if-syntax-error-twice
+After: newline-position
 
 ### (#150) An `#ifdef` of an undefined macro is no reference `ifdef-undefined-macro-reference`
 

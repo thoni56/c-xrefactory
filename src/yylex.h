@@ -45,6 +45,7 @@ extern void pushInclude(FILE *file, EditorBuffer *buff, char *name, char *prepen
 extern void popInclude(void);
 extern void addMacroDefinedByOption(char *option);
 extern LexemCode cppexp_yylex(void);
+extern int ifExpressionError(char *message);
 extern LexemCode yylex(void);
 
 extern void yylexMemoryStatistics(void);
