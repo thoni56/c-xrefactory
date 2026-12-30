@@ -1436,6 +1436,12 @@ unterminated:
     return false;
 }
 
+/* The operator's error ends the expression, and the flag keeps the parser from adding one */
+static void reportIfOperatorError(Position position, char *message) {
+    parsingMessageAt(position, ERR_ST, message);
+    ifExpressionErrorReported = true;
+}
+
 /* __has_include and __has_include_next differ only in how the file is searched for */
 static LexemCode handleHasIncludeOperator(char *operatorName,
                                           bool (*canFind)(char includeType, char *name)) {
@@ -1447,8 +1453,7 @@ static LexemCode handleHasIncludeOperator(char *operatorName,
 
     if (lexem != '(') {
         sprintf(message, "expected '(' after %s", operatorName);
-        parsingMessageAt(positionOfLastLexem(), ERR_ST, message);
-        ifExpressionErrorReported = true;
+        reportIfOperatorError(positionOfLastLexem(), message);
         ungetLexem(lexemStart);
         return 0;
     }
@@ -1475,8 +1480,7 @@ static LexemCode handleHasIncludeOperator(char *operatorName,
 
         if (!readNameInAngleBrackets(nameBuffer)) {
             sprintf(message, "unterminated < in %s", operatorName);
-            parsingMessageAt(position, ERR_ST, message);
-            ifExpressionErrorReported = true;
+            reportIfOperatorError(position, message);
             return 0;
         }
         includeName = nameBuffer;
@@ -1491,8 +1495,7 @@ static LexemCode handleHasIncludeOperator(char *operatorName,
         }
     } else {
         sprintf(message, "expected string literal or < in %s", operatorName);
-        parsingMessageAt(positionOfLexem(lexem), ERR_ST, message);
-        ifExpressionErrorReported = true;
+        reportIfOperatorError(positionOfLexem(lexem), message);
         ungetLexem(lexemStart);
         return 0;
     }
