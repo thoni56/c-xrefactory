@@ -10,7 +10,7 @@ end-of-options
 <sync>
 <extraction-dialog type=newFunction_> <str len=<n>>	newFunction_();
 </str>
- <str len=<n>>static void newFunction_() {
+ <str len=<n>>static void newFunction_(void) {
 </str>
  <str len=<n>>}
 

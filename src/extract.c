@@ -803,7 +803,7 @@ static void generateNewFunctionHead(ProgramGraphNode *program, char *functionNam
             isFirstArgument = false;
         }
     }
-    strcatf(signature, "%s)", isFirstArgument ? "(" : "");
+    strcatf(signature, "%s)", isFirstArgument ? "(void" : "");
 
     char resultingString[EXTRACT_GEN_BUFFER_SIZE + 1] = "";
     strcat(resultingString, "static ");
